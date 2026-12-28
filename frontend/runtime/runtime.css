@@ -159,6 +159,7 @@
 @import './css/tokens/bloom-type.css';
 @import './css/pages/media-grammar.css';
 @import './css/pages/window.css';
+@import './css/pages/window-status.css';
 /* The calendar's day and the sheet that sends a photo: window sheets, linked
    with their code (#327). */
 /* on demand: @import './css/pages/calendar-day.css'; */
