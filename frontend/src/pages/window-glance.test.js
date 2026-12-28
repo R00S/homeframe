@@ -8,11 +8,11 @@ import { installGlance } from './window-glance.js';
 const STORM = [{ event: 'Winter Storm Warning', severity: 'severe', until: new Date(Date.now() + 5 * 3600_000).toISOString() }];
 const WATCH = [{ event: 'Frost Advisory', severity: 'minor', until: new Date(Date.now() + 5 * 3600_000).toISOString() }];
 
-function lines({ height, alerts = [], trash = null }) {
+function lines({ height, alerts = [], trash = null, weather = 'weather.home' }) {
   const states = { 'weather.home': { state: 'cloudy', attributes: { temperature: 12, alerts } } };
   const mk = () => document.createElement('div');
   const w = {
-    config: { morning: false, weather: 'weather.home' },
+    config: { morning: false, weather },
     root: { classList: { toggle() {} }, clientHeight: height },
     timeNode: mk(), ampmNode: mk(), dateNode: mk(), linesNode: mk(), hoursNode: mk(), quietNode: mk(),
     live: { states, dashboard: {} }, alerts: [], hourly: [], daily: [], events: [], countdowns: [], trash,
@@ -40,5 +40,13 @@ describe('the lines on a short glass lead with what matters', () => {
   it('a tall glass keeps the usual order, weather first', () => {
     expect(lines({ height: 800, alerts: STORM, trash }).slice(0, 2)).toEqual(['12°, cloudy', expect.stringMatching(/^Winter Storm/)]);
     expect(lines({ height: 800, trash }).at(-1)).toBe('Trash day today');
+  });
+
+  it('a board with weather.line false drops the weather line but keeps its alerts', () => {
+    const off = { entity: 'weather.home', line: false };
+    expect(lines({ height: 800, weather: off, trash })).not.toContain('12°, cloudy');
+    expect(lines({ height: 800, weather: off, trash })).toContain('Trash day today');
+    expect(lines({ height: 800, weather: off, alerts: STORM })[0]).toMatch(/^Winter Storm Warning · Severe/);
+    expect(lines({ height: 800, weather: false })[0]).toBeUndefined();
   });
 });

@@ -1,0 +1,8 @@
+/* A scene tile's live status (src/pages/window-tiles.js statusValue): a tiny
+   icon and a few words, in place of the big static value, so the tile stays
+   compact. Loaded after window.css, which styles the tile and its value. */
+.hd-win__tile-value.is-status { font-size: calc(1.15em / var(--hd-text-scale, 1)); font-weight: 400; letter-spacing: 0; color: var(--hd-win-fg-a75); }
+.hd-win__tile-status { display: inline-flex; align-items: center; gap: .4em; min-width: 0; }
+.hd-win__tile-status svg { width: 1.4em; height: 1.4em; flex: none; }
+.hd-win__tile-status span { overflow: hidden; text-overflow: ellipsis; }
+.hd-win__tile--status { gap: .2em; }
