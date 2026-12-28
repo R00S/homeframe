@@ -14,6 +14,7 @@ import {
 } from '../core/snapshot.js';
 import { brightnessToPercent, formatTime, isolate } from '../core/format.js';
 import { t as tr } from '../core/i18n.js';
+import { weatherIcon } from '../core/weather.js';
 import { petMeal } from '../core/pets.js';
 import { avatarStyle } from '../core/people.js';
 import { getJson, postJson } from '../runtime/api.js';
@@ -78,6 +79,27 @@ function sensorValue(s, entityId = '') {
     return { value: String(shown), unit: unit ? (unit.startsWith('°') || unit === '%' ? unit : ` ${unit}`) : undefined };
   }
   return { value: isolate(stateWords(s)) };
+}
+
+/**
+ * A scene tile's live status (`status_entity`): a small icon and a few words
+ * from another entity, in place of the static value. A weather entity shows its
+ * condition icon and temperature; any other entity its value, with the tile's
+ * own icon. Compact: the tile still opens what its own entity opens.
+ */
+function statusValue(tile, s, entityId) {
+  const compact = true;
+  const own = tile.icon ?? TILE_ICON[tile.kind] ?? 'sensor';
+  if (!s || s.state === 'unavailable' || s.state === 'unknown') return { value: '—', compact, icon: own };
+  if (String(entityId).startsWith('weather.')) {
+    const temp = s.attributes?.temperature;
+    const value = temp !== undefined && temp !== null && Number.isFinite(Number(temp)) ? `${Math.round(temp)}°` : '';
+    return { value, weather: s.state, compact };
+  }
+  const said = sensorValue(s, entityId);
+  // A compact line keeps the level, not the long aside ("Låg (gräs, gråbo)" -> "Låg").
+  const value = String(said.value ?? '').replace(/\s*\([^)]*\)\s*$/, '');
+  return { value, unit: said.unit, compact, icon: own };
 }
 
 /** How long a speaker tile that was playing waits before it says the music stopped. */
@@ -264,6 +286,7 @@ export function tileValue(tile, states, ctx = {}) {
       // Tunarr's channels (#310), as the face last read them (window-live-tv.js).
       return ctx.liveTv?.tile ?? { value: '—' };
     case 'scene':
+      if (tile.status_entity) return statusValue(tile, states?.[tile.status_entity], tile.status_entity);
       return { value: tile.value ?? tr('window.tile.set') };
     case 'page':
       return { value: tile.value ?? tr('window.tile.openPage') };
@@ -512,11 +535,20 @@ export function installTiles(w) {
       t.node.classList.toggle('is-attention', Boolean(v.attention));
       t.done = Boolean(v.done);
       t.ticking = Boolean(v.ticking);
-      if (t.last !== `${v.value}|${v.unit ?? ''}`) {
-        t.last = `${v.value}|${v.unit ?? ''}`;
-        t.value.replaceChildren(el('span', { text: v.value }), ...(v.unit ? [el('small', { text: v.unit })] : []));
+      const lead = v.compact ? (v.weather !== undefined ? `wx:${v.weather}` : `ic:${v.icon ?? ''}`) : '';
+      if (t.last !== `${lead}|${v.value}|${v.unit ?? ''}`) {
+        t.last = `${lead}|${v.value}|${v.unit ?? ''}`;
+        t.value.classList.toggle('is-status', Boolean(v.compact));
+        if (v.compact) {
+          const iconNode = v.weather !== undefined ? weatherIcon(v.weather, { size: 16 }) : glyph(v.icon ?? 'sensor');
+          const text = `${v.value}${v.unit ?? ''}`;
+          t.value.replaceChildren(el('span', { class: 'hd-win__tile-status', children: [iconNode, ...(text ? [el('span', { text })] : [])] }));
+        } else {
+          t.value.replaceChildren(el('span', { text: v.value }), ...(v.unit ? [el('small', { text: v.unit })] : []));
+        }
       }
       t.node.classList.toggle('is-on', Boolean(v.on));
+      if (t.tile.kind === 'scene' && t.tile.status_entity) t.node.classList.toggle('hd-win__tile--status', Boolean(v.compact));
       if (t.tile.kind === 'pets') paintTileFaces(t.label, v.faces);
       // The Sports tile (#306) words itself, once its part is in (./window-sports.js).
       w.paintSports?.(t);
