@@ -252,3 +252,40 @@ def test_the_settings_say_nothing_pays_until_set(admin_client, on) -> None:
     got = admin_client.get("/api/games/settings").json()
     assert (got["points_per_right"], got["tv_minutes"], got["set_by"]) == (0, 0, None)
     assert json.dumps(got)
+
+
+def test_games_count_as_tv_time_only_when_the_house_picks_it(
+    admin_client, ctx, on, monkeypatch
+) -> None:
+    """The household's choice (#355): off out of the box (games neither counted
+    nor stopped by TV time); on, every TV's config says so at once."""
+    from types import SimpleNamespace
+
+    from homeframe.tv import tv_api, tvs
+
+    monkeypatch.setattr(tv_api, "permissions", SimpleNamespace(ctx=ctx))
+    pushes: list[int] = []
+
+    async def push_all() -> None:
+        pushes.append(1)
+
+    monkeypatch.setattr(tvs, "push_all", push_all)
+    assert admin_client.get("/api/games/settings").json()["counts_as_tv_time"] is False
+    assert tv_api._games_here() == {"games": True}
+
+    put = admin_client.put("/api/games/settings", json={"counts_as_tv_time": True})
+    assert put.status_code == 200, put.text
+    assert put.json()["counts_as_tv_time"] is True
+    assert tv_api._games_here() == {"games": True, "games_tv_time": True}
+    assert pushes == [1]
+    # Saving the same choice again tells the TVs nothing new.
+    admin_client.put("/api/games/settings", json={"counts_as_tv_time": True, "points_per_right": 1})
+    assert pushes == [1]
+
+    admin_client.put("/api/games/settings", json={"counts_as_tv_time": False})
+    assert tv_api._games_here() == {"games": True}
+    assert pushes == [1, 1]
+    # Games off: no Games button, and nothing about TV time either.
+    admin_client.put("/api/games/settings", json={"counts_as_tv_time": True})
+    admin_client.put("/api/features/party_games", json={"enabled": False})
+    assert tv_api._games_here() == {}

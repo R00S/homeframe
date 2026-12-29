@@ -453,7 +453,7 @@ fun HomeScreen(cfg: TvConfig, look: Look, activity: HomeActivity, visible: Boole
                             // games on the TV, phones as controllers (#355): the server's game screen, full screen
                             if (gamesHere) {
                                 Spacer(Modifier.width(12.dp))
-                                MarkButton("games", stringResource(R.string.games_title), look, Modifier.homeFocus("games")) { GamesActivity.open(activity) }
+                                MarkButton("games", stringResource(R.string.games_title), look, Modifier.homeFocus("games")) { if (KidTime.mayOpenGames(activity)) GamesActivity.open(activity) }
                             }
                             Spacer(Modifier.width(12.dp))
                             GearButton(look, Modifier.homeFocus("gear")) { activity.screen.value = "settings" }

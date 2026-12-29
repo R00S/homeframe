@@ -58,6 +58,17 @@ Out of the box the quiz pays nothing. Under Household → Chores → **Games**, 
 
 Only a child of the house earns anything, and only when they play on their own signed-in phone. Guests never earn anything. Every payout shows in the chores ledger as a game, approved by the grown-up who set the amounts.
 
+## Games and TV time
+
+If your kids have [TV time](chores.md#tv-time-for-kids), you pick whether games on the TV count toward it. Under Household → Chores → **Games**, set **Games on the TV and TV time**:
+
+- **Don't count as TV time** (the default): Games opens on the TV whoever is watching, and none of the time spent in it comes off anyone's TV time. Running out of TV time, bedtime and chores first don't stop it.
+- **Count as TV time**: on a TV that asks who's watching, Games works like any other app for a kid with TV time. It opens only if they have time left, it isn't bedtime, and their chores are done (when chores come first). The minutes on the Games screen come off their TV time. The heads-up shows before the end. When the time runs out, or at bedtime, the game closes and the TV goes back to Homeframe's home screen. A grown-up watching, or a kid without a daily limit, plays as before.
+
+Only the TV counts. Games on a wall or tablet is never counted or stopped by TV time, because walls and tablets don't keep TV time. The Kids' quiz can still pay TV minutes either way.
+
+The default is off because that's how Games has always worked, and because a quiz that pays TV minutes would otherwise use them up while it earns them.
+
 ## Privacy and safety
 
 - **A join code only opens that one game.** It doesn't sign a phone in to Homeframe, doesn't reach the house's boards, cameras or controls, and never gives admin access. The QR code's link and the typed code stop working when the game ends.

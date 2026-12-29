@@ -58,6 +58,9 @@ enum class KidVerdict { FREE, COUNTS, BLOCKED, TIME_UP, CHORES_FIRST, WHO }
 object KidTimeLogic {
     /** Homeframe's own Live TV (#310), which plays inside this app, as the server names it. */
     const val LIVE_TV = "homeframe.live_tv"
+    /** Homeframe's own Games screen (#355), also inside this app: an app like any other for TV
+     *  time, but only where the house counts games as TV time (the server's `games_tv_time`). */
+    const val GAMES = "homeframe.games"
     const val ADULT = "adult"
     /** Time counted is sent at most this often (and at once when it runs out). */
     const val REPORT_EVERY_MS = 60_000L
@@ -139,6 +142,18 @@ object KidTimeLogic {
             leftS <= 0 -> KidVerdict.TIME_UP
             else -> KidVerdict.COUNTS
         }
+    }
+
+    /** What the Games screen is for TV time: [GAMES] where the house counts games as TV time
+     *  ([counts]), else Homeframe's own screen ([ownPkg]), never counted or stopped (#355). */
+    fun gamesApp(counts: Boolean, ownPkg: String): String = if (counts) GAMES else ownPkg
+
+    /** The app in front for TV time: Live TV or the Games screen when one is open in this app
+     *  ([liveTv], [games]: Live TV first, it is watched), else what Android says is in front. */
+    fun inFront(liveTv: Boolean, games: Boolean, gamesCount: Boolean, foreground: String, ownPkg: String): String = when {
+        liveTv -> LIVE_TV
+        games -> gamesApp(gamesCount, ownPkg)
+        else -> foreground
     }
 
     /** Whether [app] may be opened now (the launch gate): what the verdict lets be or counts. */

@@ -422,17 +422,33 @@ class SettingsBody(BaseModel):
     tv_minutes: int = Field(default=0, ge=0, le=120)
     pass_percent: int = Field(default=80, ge=50, le=100)
     levels: dict[str, int] = Field(default_factory=dict, max_length=64)
+    counts_as_tv_time: bool = False
 
 
 @router.put("/api/games/settings")
-def put_settings(body: SettingsBody, ctx: AppContext = Depends(get_context),
-                 admin: User = Depends(require_admin)) -> dict[str, Any]:
+async def put_settings(body: SettingsBody, ctx: AppContext = Depends(get_context),
+                       admin: User = Depends(require_admin)) -> dict[str, Any]:
     try:
         value = GameSettings(**body.model_dump(), set_by=admin.id)
     except ValueError as exc:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, str(exc)) from exc
+    before = store.settings(ctx).counts_as_tv_time
     saved = store.save(ctx, value)
     ctx.audit.record(actor=admin.id, action="games.settings", target="games",
                      detail={"points_per_right": saved.points_per_right,
-                             "daily_points": saved.daily_points, "tv_minutes": saved.tv_minutes})
+                             "daily_points": saved.daily_points, "tv_minutes": saved.tv_minutes,
+                             "counts_as_tv_time": saved.counts_as_tv_time})
+    if saved.counts_as_tv_time != before:
+        await _tvs_follow()
     return saved.model_dump(mode="json")
+
+
+async def _tvs_follow() -> None:
+    """Whether games count as TV time is in each TV's config (`games_tv_time`):
+    every TV gets it again now."""
+    try:
+        from homeframe.tv import tvs
+
+        await tvs.push_all()
+    except Exception:  # noqa: BLE001 - a TV gets it on its next connect
+        log.exception("games_tv_push_failed")

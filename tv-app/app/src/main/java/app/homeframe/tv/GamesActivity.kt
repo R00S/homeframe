@@ -40,7 +40,15 @@ class GamesActivity : ComponentActivity() {
     private var web: WebView? = null
     private val failed = mutableStateOf(false)
 
-    override fun onResume() { super.onResume(); window.decorView.post { A11yQuiet.apply(this) } }
+    override fun onResume() {
+        super.onResume(); window.decorView.post { A11yQuiet.apply(this) }
+        // TV time for kids, where the house counts games as TV time (#355): back in front (Recents,
+        // a restart) is opening it again; while it's in front its minutes count
+        if (!KidTime.mayOpenGames(this)) { finish(); return }
+        Games.playing.value = true
+    }
+
+    override fun onPause() { Games.playing.value = false; super.onPause() }
 
     // A game behind another screen is not watched, and its ticket should not linger: it closes;
     // Home's Games button opens it again.
@@ -49,6 +57,8 @@ class GamesActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        // Time up, bedtime or chores first while it counts (#355): the game closes now, not when Home covers it
+        lifecycleScope.launch { KidTime.stopLive.collect { Games.playing.value = false; finish() } }
         setContent {
             val b by Repo.bundle.collectAsState()
             val worn = rememberLook(b.config, b.world)

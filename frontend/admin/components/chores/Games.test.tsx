@@ -1,6 +1,7 @@
 /**
  * Games (#355) in Household → Chores: hidden until the house turns Games on,
- * then what the Kids' quiz pays and each child's level. A made-up family:
+ * then what the Kids' quiz pays, each child's level, and whether games on a
+ * TV count as TV time (the household's pick, off until they pick it). A made-up family:
  * Robin (a kid) and Alex.
  */
 
@@ -21,7 +22,7 @@ const people = [
   { id: 'person_alex', name: 'Alex', kid: false, local: false, photo_url: null, points: 0, sensor: '' },
   { id: 'local_robin', name: 'Robin', kid: true, local: true, photo_url: null, points: 0, sensor: '' },
 ];
-const nothing = { points_per_right: 0, daily_points: 10, tv_minutes: 0, pass_percent: 80, levels: {}, set_by: null };
+const nothing = { points_per_right: 0, daily_points: 10, tv_minutes: 0, pass_percent: 80, levels: {}, counts_as_tv_time: false, set_by: null };
 const on = (enabled: boolean) => _setFeatures({ mode: 'full', features: [{ id: 'party_games', standalone: 'full', enabled }] } as never);
 
 beforeEach(() => {
@@ -50,6 +51,21 @@ describe('games in chores', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(mocks.saveSettings).toHaveBeenCalledWith({ ...nothing, points_per_right: 2, tv_minutes: 15, levels: { local_robin: 3 } }));
     await screen.findByText('2 points a right answer, up to 10 a day · 15 minutes of TV for 80% right, once a day');
+  });
+
+  it('leaves games out of TV time until the household picks it, then saves the pick', async () => {
+    on(true);
+    render(<Games people={people} />);
+    const pick = await screen.findByLabelText(/^Games on the TV and TV time/) as HTMLSelectElement;
+    expect(pick.value).toBe('free');
+    expect((screen.getByRole('button', { name: 'Save' }) as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.change(pick, { target: { value: 'counts' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(mocks.saveSettings).toHaveBeenCalledWith({ ...nothing, counts_as_tv_time: true }));
+    // Back to not counting is the same one choice.
+    fireEvent.change(pick, { target: { value: 'free' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(mocks.saveSettings).toHaveBeenLastCalledWith({ ...nothing, counts_as_tv_time: false, set_by: 'u1' }));
   });
 
   it('holds an amount to its limits', async () => {
