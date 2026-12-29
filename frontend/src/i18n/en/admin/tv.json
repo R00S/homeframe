@@ -360,6 +360,7 @@
   "admin.tv.page.previewHint": "The home screen with your changes. The TV gets them when you save.",
   "admin.tv.notSaved": "Not saved",
   "admin.tv.extras.library_rows": "Jellyfin and Emby rows: New, Continue, Next up, Favorites (opens in their TV app)",
+  "admin.tv.extras.twitch_live": "Twitch: Live now row with the followed channels streaming now, under Live TV (opens in the Twitch app)",
   "admin.tv.preview.sample.cloudy": "Cloudy",
   "admin.tv.preview.sample.highLow": "H {high} · L {low}",
   "admin.tv.preview.sample.event": "{time} {what}",

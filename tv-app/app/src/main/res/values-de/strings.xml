@@ -769,4 +769,11 @@
         <item quantity="one">Noch %1$d Aufgabe vor dem Fernsehen</item>
         <item quantity="other">Noch %1$d Aufgaben vor dem Fernsehen</item>
     </plurals>
+    <string name="twitch_row">Jetzt live auf Twitch</string>
+    <string name="twitch_live_mark">LIVE</string>
+    <plurals name="twitch_watching">
+        <item quantity="one">%1$d schaut zu</item>
+        <item quantity="other">%1$d schauen zu</item>
+    </plurals>
+    <string name="settings_twitch_live">Twitch: Reihe „Jetzt live“</string>
 </resources>

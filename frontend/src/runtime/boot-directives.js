@@ -18,6 +18,7 @@ import { whenFreeToGreet, whenFreeToShow } from '../core/greet.js';
 import { setHaConnected } from '../core/health.js';
 import { setNotes } from '../core/notes.js';
 import { setPackages } from '../core/packages.js';
+import { setGames } from '../core/games.js';
 import { createMessageWake, onMessages, setMessages } from '../core/messages.js';
 import { resolve as resolveWidget } from '../widgets/registry.js';
 import { createAlarmRing } from './alarm-ring.js';
@@ -241,6 +242,11 @@ export function wireDirectives(rt) {
       case 'packages':
         // Today's packages or one at the door changed (backend deliveries/service.py).
         setPackages(directive.packages);
+        break;
+
+      case 'playing':
+        // A console's game started or stopped (backend consoles/playing.py, #342).
+        setGames(directive.playing);
         break;
 
       case 'message_chime':

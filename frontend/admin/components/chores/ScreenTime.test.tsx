@@ -36,6 +36,7 @@ import { registerCatalog } from '../../../src/core/i18n.js';
 import adminWords from '../../../src/i18n/en/admin';
 import { appsOf, bedtimeWords, minutesWords, ScreenTime } from './ScreenTime';
 import { consoleId } from './Consoles';
+import { _setFeatures } from '../features/useFeatures';
 
 registerCatalog('en', adminWords);
 
@@ -193,6 +194,18 @@ describe('consoles (#341)', () => {
     fireEvent.click(save());
     await waitFor(() => expect(mocks.saveConsoles).toHaveBeenCalledWith([{
       ...PS5, entity_id: 'sensor.ps5_plug_power', watts: 35, action: 'turn_off', action_entity: 'switch.ps5_plug' }]));
+  });
+
+  it('asks where a console names its game only with game mode on (#342)', async () => {
+    _setFeatures({ mode: 'ha', features: [{ id: 'game_mode', standalone: 'no', enabled: true }] } as never);
+    try {
+      render(<ScreenTime version={0} />);
+      fireEvent.click(await screen.findByRole('button', { name: 'Add a console' }));
+      expect(screen.getByText('Game name from')).toBeTruthy();
+      expect(screen.getByLabelText("Pick where the game's name is")).toBeTruthy();
+    } finally {
+      _setFeatures(null);
+    }
   });
 
   it('lists a console: on or off, who is playing, its room and what happens at the end', async () => {

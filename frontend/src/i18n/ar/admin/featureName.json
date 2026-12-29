@@ -89,5 +89,7 @@
   "admin.featureName.packages": "الطرود",
   "admin.featureName.sensor_chores": "مهام تنشئها المستشعرات",
   "admin.featureName.energy_screens": "الطاقة على الشاشات",
-  "admin.featureName.library_rows": "صفوف Jellyfin وEmby على أجهزة التلفاز"
+  "admin.featureName.library_rows": "صفوف Jellyfin وEmby على أجهزة التلفاز",
+  "admin.featureName.twitch_live": "صف «مباشر الآن» من Twitch على أجهزة التلفاز",
+  "admin.featureName.game_mode": "وضع الألعاب ومن يلعب الآن"
 }

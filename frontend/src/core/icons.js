@@ -117,6 +117,8 @@ export const ICONS = {
   // A fork and a knife: the week's meals (pages/meals.js).
   food: s('M7 3.8v6.4M5 3.8v4.4a2 2 0 0 0 4 0V3.8M7 10.2v10M16.6 20.2V3.8c-2 .9-3.2 3.3-3.2 6.2v3.4h3.2'),
   // A box with its lid's seam: packages (pages/window-day.js packagesLine, #348).
+  // A game controller: playing now on the consoles (#342, core/playing.js).
+  gamepad: s('M7.5 8h9a4 4 0 0 1 3.9 3.1l.9 4.1a2.3 2.3 0 0 1-4 1.9L15.6 15H8.4l-1.7 2.1a2.3 2.3 0 0 1-4-1.9l.9-4.1A4 4 0 0 1 7.5 8ZM8 10.5v3M6.5 12h3M15.5 11.5h.01M17 13h.01'),
   package: s('M4 7.6 12 3.8l8 3.8v8.8L12 20.2 4 16.4ZM4 7.6l8 3.8 8-3.8M12 11.4v8.8M8 5.7l8 3.8'),
   close: s('M6.2 6.2l11.6 11.6M17.8 6.2 6.2 17.8'),
   alert: s('M12 4.2 3.2 19h17.6ZM12 10v4.2M12 16.6h.01'),

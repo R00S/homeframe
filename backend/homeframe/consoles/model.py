@@ -65,6 +65,18 @@ class Console(BaseModel):
     action: Action = "none"
     action_entity: str = ""
     active: bool = True
+    # Where the game's name is read (game mode and playing now, #342): ""
+    # the console's own entity (a PlayStation or Xbox media player's
+    # `media_title`), or another one, such as Steam's sensor (its `game`).
+    game_entity: str = ""
+
+    @field_validator("game_entity")
+    @classmethod
+    def _game_from(cls, value: str) -> str:
+        value = (value or "").strip()
+        if value and not valid_entity_id(value):
+            raise ValueError("pick the entity that names the game")
+        return value
 
     @field_validator("entity_id")
     @classmethod
@@ -95,6 +107,35 @@ class Console(BaseModel):
             except ValueError:
                 return False
         return value == "on"
+
+
+#: A game's name, in the attributes integrations use for it, first found first:
+#: a media player's (the PlayStation and Xbox ones), Steam's, the PS5 MQTT bridge's.
+GAME_ATTRIBUTES = ("media_title", "game", "title_name")
+#: States that are a console's, not a game's (a sensor whose state is the game).
+NOT_A_GAME = NOT_PLAYING | {"on", "off", "idle", "playing", "paused", "online", "offline",
+                            "away", "busy", "snooze", "home", "none", "rest", "standby"}
+
+
+def game_of(state: dict | None) -> str:
+    """The game an entity's state names, or "": an attribute that names it,
+    else the state itself when it is not a console's own word or a number."""
+    if not isinstance(state, dict):
+        return ""
+    attributes = state.get("attributes") or {}
+    for name in GAME_ATTRIBUTES:
+        value = attributes.get(name)
+        if isinstance(value, str) and value.strip():
+            return value.strip()[:120]
+    entity = str(state.get("entity_id") or "")
+    value = str(state.get("state") or "").strip()
+    if entity.startswith("media_player.") or value.lower() in NOT_A_GAME:
+        return ""
+    try:
+        float(value)
+        return ""
+    except ValueError:
+        return value[:120]
 
 
 class ConsoleSetup(BaseModel):

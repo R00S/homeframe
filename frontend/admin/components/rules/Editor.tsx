@@ -1,10 +1,12 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 
 import { Button, Check, Field, FieldGroup, Id, Input, Note, Segmented, Select } from '../ui/ad';
 import type { ContextRule, DashboardSummary, PanelInfo, RoomInfo, RuleAction, RuleScopeKind } from '../../api';
 import type { FrigateCamera } from '../../types';
 import { isWindowBoard } from '../../lib/boards';
 import { EntityPicker } from '../EntityPicker';
+import { isOn, useFeatures } from '../features/useFeatures';
+import { playingApi, type PlayingConsole } from '../../api/playing';
 import { CameraEditor } from './CameraEditor';
 import { ConditionRows } from './ConditionRows';
 import { RuleHistory } from './RuleHistory';
@@ -15,6 +17,7 @@ import {
   cameraOf,
   emptyCameraWatch,
   isCameraRule,
+  isGameTrigger,
   kindOf,
   scopeChoices,
   triggerChoices,
@@ -80,6 +83,16 @@ export function Editor({
   const badNotify = camera && Boolean(watch.notify_service) && !NOTIFY.test(watch.notify_service ?? '');
   const canSave = Boolean(draft.name.trim()) && !needsBoard && !needsWords && !badNotify && !saving;
   const triggerFires = FIRES.has(draft.trigger.type);
+  // A console's game (#342): offered while the feature is on.
+  const games = isOn(useFeatures(), 'game_mode');
+  const game = isGameTrigger(draft.trigger.type);
+  const [consoles, setConsoles] = useState<PlayingConsole[]>([]);
+  useEffect(() => {
+    if (!games && !game) return undefined;
+    let live = true;
+    playingApi.consoles().then((got) => live && setConsoles(got.consoles)).catch(() => live && setConsoles([]));
+    return () => { live = false; };
+  }, [games, game]);
   const dropsBelow = draft.trigger.below !== undefined && draft.trigger.below !== null;
 
   const save = async () => {
@@ -118,7 +131,7 @@ export function Editor({
           <Segmented
             label={t('admin.ruleEditor.trigger.kind')}
             value={draft.trigger.type}
-            options={triggerChoices()}
+            options={triggerChoices(games || game)}
             onChange={(type) => patchTrigger({ type })}
           />
         ) : (
@@ -126,6 +139,24 @@ export function Editor({
             {sentence('admin.ruleEditor.trigger.notRun', { type: <Id>{draft.trigger.type}</Id> })}
           </Note>
         )}
+        {game ? (
+          <>
+            <Field label={t('admin.ruleEditor.game.console')}>
+              <Select value={draft.trigger.console ?? ''} onChange={(event) => patchTrigger({ console: event.target.value || null })}>
+                <option value="">{t('admin.ruleEditor.game.anyConsole')}</option>
+                {draft.trigger.console && !consoles.some((entry) => entry.id === draft.trigger.console)
+                  ? <option value={draft.trigger.console}>{draft.trigger.console}</option> : null}
+                {consoles.map((entry) => <option key={entry.id} value={entry.id}>{entry.name}</option>)}
+              </Select>
+            </Field>
+            <Field label={t('admin.ruleEditor.game.game')} hint={t('admin.ruleEditor.game.gameHint')}>
+              <Input type="text" value={draft.trigger.game ?? ''} maxLength={120} placeholder={t('admin.ruleEditor.game.gamePlaceholder')}
+                onChange={(event) => patchTrigger({ game: event.target.value || null })} />
+            </Field>
+            <p className="hda-field__hint">{t('admin.ruleEditor.game.words')}</p>
+          </>
+        ) : (
+          <>
         <EntityPicker
           label={t('admin.ruleEditor.watch')}
           value={draft.trigger.entity_id ?? null}
@@ -176,6 +207,8 @@ export function Editor({
               onChange={(event) => patchTrigger({ to: event.target.value || null })}
             />
           </Field>
+        )}
+          </>
         )}
         <ConditionRows
           conditions={draft.conditions}

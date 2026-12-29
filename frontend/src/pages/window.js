@@ -84,6 +84,7 @@ import { onAlerts } from '../core/alerts.js';
 import { onMessages } from '../core/messages.js';
 import { onNotes } from '../core/notes.js';
 import { onPackages, setPackages } from '../core/packages.js';
+import { onGames, setGames } from '../core/games.js';
 import { featureOn } from '../core/features.js';
 import { el } from '../core/dom.js';
 import { friendlyName, isolate } from '../core/format.js';
@@ -433,6 +434,16 @@ function createWindowFace(ctx) {
   });
   // A wall reads them with the trip (window-glance.js refreshTrip); a phone, for its tiles, here.
   if (w.phone) void w.refreshPackages();
+  // Playing now on the consoles (#342): read at mount and with the calendar,
+  // pushed when a game starts or stops; the glance's line repaints from it.
+  w.refreshGames = async () => {
+    if (!featureOn('game_mode') || typeof w.live.api?.playing !== 'function') return;
+    setGames(await w.live.api.playing());
+  };
+  const stopGames = onGames(() => {
+    if (!w.phone) w.paintLines(w.live.states);
+  });
+  void w.refreshGames();
   const stopPeople = onPeopleLoaded(() => w.paintQuiet(w.live.states));
   // Home Assistant away or back: the doors' pill (it must not go on saying "All
   // secure" from before, #180) and whatever registered itself, now.
@@ -538,6 +549,7 @@ function createWindowFace(ctx) {
       stopMessages();
       stopNotes();
       stopPackages();
+      stopGames();
       w.releaseAttention();
       w.releaseGreet();
       w.releaseBedside();

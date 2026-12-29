@@ -89,5 +89,7 @@
   "admin.featureWhere.air_quality": "الإعدادات → التقويمات والطقس → الهواء وحبوب اللقاح والأشعة فوق البنفسجية",
   "admin.featureWhere.sensor_chores": "الأسرة → المهام المنزلية → مهام تنشئها المستشعرات",
   "admin.featureWhere.energy_screens": "الأسرة → الطاقة",
-  "admin.featureWhere.library_rows": "الشاشات → التلفاز → الإضافات → صفوف Jellyfin وEmby (الخادم نفسه: الإعدادات → الاتصالات → Jellyfin أو Emby)"
+  "admin.featureWhere.library_rows": "الشاشات → التلفاز → الشاشة الرئيسية → الإضافات → صفوف Jellyfin وEmby (الخادم نفسه: الإعدادات → الاتصالات → Jellyfin أو Emby)",
+  "admin.featureWhere.twitch_live": "الشاشات → التلفاز → الشاشة الرئيسية → الإضافات → Twitch: مباشر الآن (القنوات: تكامل Twitch في Home Assistant)",
+  "admin.featureWhere.game_mode": "الميزات ← وضع الألعاب ومن يلعب الآن؛ الشاشات ← التلفاز ← الأزرار ← وضع الألعاب"
 }

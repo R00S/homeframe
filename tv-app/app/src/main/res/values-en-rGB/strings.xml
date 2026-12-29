@@ -572,8 +572,8 @@
     </string-array>
     <!-- Live TV (Tunarr, #310) -->
     <string name="settings_live_tv">Live TV row</string>
-    <string name="library_tab_favorites">Favourites</string>
     <string name="library_tab_next_up">Next up</string>
+    <string name="library_tab_favorites">Favourites</string>
     <string name="library_tab_on">%1$s · %2$s</string>
     <string name="library_install_app">Install the %1$s app on this TV to open it</string>
     <string name="library_mark_failed">Couldn\'t reach %1$s</string>
@@ -672,4 +672,11 @@
         <item quantity="one">%1$d chore to go before TV</item>
         <item quantity="other">%1$d chores to go before TV</item>
     </plurals>
+    <string name="twitch_row">Live now on Twitch</string>
+    <string name="twitch_live_mark">LIVE</string>
+    <plurals name="twitch_watching">
+        <item quantity="one">%1$d watching</item>
+        <item quantity="other">%1$d watching</item>
+    </plurals>
+    <string name="settings_twitch_live">Twitch: Live now row</string>
 </resources>

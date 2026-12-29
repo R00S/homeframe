@@ -695,6 +695,17 @@ dependencies:
     detect:
       found: {method: ha_integration, domains: [jellyfin, emby]}
 
+  - id: ha_twitch
+    name: Twitch in Home Assistant
+    kind: ha_integration
+    core: false
+    what_it_is: Home Assistant's Twitch integration, which signs in to your Twitch account and tells whether the channels you follow are live.
+    why_you_might_want_it: A Live now row on the TVs with the channels you follow that are streaming, opening in the Twitch app.
+    setup_link: https://www.home-assistant.io/integrations/twitch/
+    help_article: twitch
+    detect:
+      found: {method: ha_integration, domain: twitch}
+
   - id: overseerr
     name: Seerr / Overseerr / Jellyseerr
     kind: service
@@ -2601,7 +2612,7 @@ features:
     devices: [tv]
     builds_on: [tv_app]
     enable:
-      admin: "Screens → the TV → Extras → Jellyfin and Emby rows (the server itself: Settings → Connections → Jellyfin or Emby)"
+      admin: "Screens → the TV → Home screen → Extras → Jellyfin and Emby rows (the server itself: Settings → Connections → Jellyfin or Emby)"
     help_article: jellyfin-emby
     depends_on:
       - any_of: [jellyfin, emby]
@@ -2613,6 +2624,28 @@ features:
         adds: A Coming soon tab with what was requested and is on its way.
         user_explanation: Connect Jellyseerr or Overseerr to see what is coming.
         when_missing: No Coming soon tab.
+
+  - id: twitch_live
+    name: Twitch Live now row on TVs
+    tier: optional
+    maturity: beta
+    maturity_note: >-
+      Tested with a stand-in for Home Assistant's Twitch sensors; it has not yet been used on a
+      real TV in a real home, and opening a channel straight into the Twitch TV app has not yet
+      been tried on a real TV (without it, the Twitch app opens). Tell us how it went in an
+      issue on GitHub.
+    standalone: "no"
+    summary: The Twitch channels you follow that are live now, in a row on the TV home screen with the game and the stream's picture, opening in the Twitch app.
+    devices: [tv]
+    builds_on: [tv_app]
+    enable:
+      admin: "Screens → the TV → Home screen → Extras → Twitch: Live now (the channels: Home Assistant's Twitch integration)"
+    help_article: twitch
+    depends_on:
+      - id: ha_twitch
+        required: true
+        user_explanation: Needs Home Assistant's Twitch integration, signed in to the Twitch account whose followed channels you want.
+        when_missing: No Live now row. Off by default.
 
   - id: house_guide
     name: House guide
@@ -2775,6 +2808,26 @@ features:
         required: true
         user_explanation: The sensors come from Home Assistant, such as a plant sensor, a litter box, a water filter or a dishwasher.
         when_missing: No chores are made by sensors. A sensor that stops answering changes nothing until it answers again.
+
+  - id: game_mode
+    name: Game mode and playing now
+    tier: optional
+    # Never switched on by an upgrade or the setup guide: a person turns it on.
+    opt_in: true
+    maturity: beta
+    maturity_note: "Built and unit-tested with stand-ins for Home Assistant; not yet run with a real console in a real house. Playing now and game mode read the consoles set up for console time, and a game's name only when the console's integration gives one. If a scene does not come on, is not put back as it was, or an alert waits that should not, tell us on GitHub which console and integration it was."
+    standalone: "no"
+    summary: See who is playing what on the consoles, on the walls, the People sheet and the admin's TV page. Per TV, a game mode dims the lights, sets an HDMI switch and holds alerts that can wait while a console in the room plays, and puts it all back as it was when the game stops. Rules can start on a game starting or stopping. Off until you turn it on.
+    devices: [wall, tablet, phone, tv, admin]
+    builds_on: [chores]
+    enable:
+      admin: "Features → Game mode and playing now; Screens → the TV → Buttons → Game mode"
+    help_article: game-mode
+    depends_on:
+      - id: home_assistant
+        required: true
+        user_explanation: The consoles, the lights and the HDMI switch come from Home Assistant, such as a PlayStation or Xbox integration, or a smart plug a console is plugged into.
+        when_missing: Nothing is shown and nothing changes. A console that stops answering reads as off.
 
   - id: pets_fed
     name: Pets and Pets fed

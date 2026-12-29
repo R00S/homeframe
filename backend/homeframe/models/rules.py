@@ -31,7 +31,11 @@ RULE_SCHEMA_VERSION = 1
 ID_PATTERN = r"^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$"
 
 # `frigate`: an object Frigate is tracking (rules/camera.py), not an entity.
-TriggerType = Literal["entity_state", "event", "time", "presence", "occupancy", "frigate"]
+# `game_started` / `game_stopped`: a console's game (consoles/playing.py, #342),
+# with `console` and `game` to narrow it.
+TriggerType = Literal["entity_state", "event", "time", "presence", "occupancy", "frigate",
+                      "game_started", "game_stopped"]
+GAME_TRIGGERS = ("game_started", "game_stopped")
 ActionType = Literal[
     "switch_dashboard",
     "switch_page",
@@ -68,6 +72,10 @@ class Trigger(BaseModel):
     event_type: str | None = Field(default=None, max_length=128)
     event_data: dict[str, Any] = Field(default_factory=dict)
     at: str | None = Field(default=None, max_length=32)
+    # A game trigger's fields: the console (its id; none: any), and the game
+    # (a part of its name, any case; none: any game, or none known).
+    console: str | None = Field(default=None, max_length=64)
+    game: str | None = Field(default=None, max_length=120)
 
     model_config = {"populate_by_name": True}
 

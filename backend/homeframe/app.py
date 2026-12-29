@@ -205,6 +205,10 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     from homeframe.internet.service import internet_time_of
 
     await internet_time_of(ctx).start()
+    # Game mode and playing now (consoles/playing.py, #342): opt-in; idle while off.
+    from homeframe.consoles.playing import game_play_of
+
+    await game_play_of(ctx).start()
     # The trip countdown (trips/): reads the travel calendars on its own clock.
     from homeframe.trips.service import trips_of
 
@@ -400,6 +404,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         await chores_of(ctx).stop()
         await console_time_of(ctx).stop()
         await internet_time_of(ctx).stop()
+        await game_play_of(ctx).stop()
         await trips_of(ctx).stop()
         await leave_of(ctx).stop()
         await air_of(ctx).stop()

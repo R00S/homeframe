@@ -8,7 +8,7 @@
 - [Remote access](remote-access.md)
 
 ## Connect Home Assistant and the household
-- [Connecting Home Assistant](home-assistant.md) · [Rooms and areas](rooms-and-areas.md) · [Arranging a board](arranging-boards.md) · [A house with many screens](many-screens.md) · [People](people.md) · [Who can do what, one person at a time](who-can-do-what.md) · [Chores the house knows about](chores.md) · [Chores made by sensors](sensor-chores.md) · [Allowance money](allowance-money.md) · [Internet time](internet-time.md) · [Trash day](trash-day.md) · [Pets](pets.md) · [Household records](household-records.md)
+- [Connecting Home Assistant](home-assistant.md) · [Rooms and areas](rooms-and-areas.md) · [Arranging a board](arranging-boards.md) · [A house with many screens](many-screens.md) · [People](people.md) · [Who can do what, one person at a time](who-can-do-what.md) · [Chores the house knows about](chores.md) · [Chores made by sensors](sensor-chores.md) · [Allowance money](allowance-money.md) · [Game mode and playing now](game-mode.md) · [Internet time](internet-time.md) · [Trash day](trash-day.md) · [Pets](pets.md) · [Household records](household-records.md)
 - [The Homeframe integration](homeframe-integration.md) · [Your own scripts](your-own-scripts.md) · [Timers and helpers](home-assistant-helpers.md) · [AI assistants and the automation API](ai-assistants.md)
 - [Alerts on phones](phone-notifications.md) · [MQTT broker](mqtt.md)
 
@@ -28,7 +28,7 @@
 
 ## Play music, films and photos
 - [Music Assistant](music-assistant.md) · [Guest music](guest-music.md) · [Music that follows you](music-follow.md) · [Listen along with a room's TV](music-listen-along.md) · [A screen's sound in other rooms](screen-sound-in-rooms.md) · [Sonos](sonos.md) · [Speakers](speakers.md) · [Universal remotes](universal-remotes.md)
-- [Plex and Seasons](plex.md) · [Jellyfin and Emby](jellyfin-emby.md) · [Watch on a wall screen](watch-on-a-wall-screen.md) · [YouTube on wall screens](youtube-on-wall-screens.md) · [Send to a screen](send-to-a-screen.md) · [Plex rows publisher](plex-rows-publisher.md) · [Overseerr](overseerr.md) · [Immich](immich.md) · [Mealie](mealie.md) · [HDHomeRun antenna TV](hdhomerun.md) · [Tunarr live TV](tunarr.md) · [House guide from Homedocs](homedocs.md) · [Kroger cart](grocery-cart.md)
+- [Plex and Seasons](plex.md) · [Jellyfin and Emby](jellyfin-emby.md) · [Twitch Live now](twitch.md) · [Watch on a wall screen](watch-on-a-wall-screen.md) · [YouTube on wall screens](youtube-on-wall-screens.md) · [Send to a screen](send-to-a-screen.md) · [Plex rows publisher](plex-rows-publisher.md) · [Overseerr](overseerr.md) · [Immich](immich.md) · [Mealie](mealie.md) · [HDHomeRun antenna TV](hdhomerun.md) · [Tunarr live TV](tunarr.md) · [House guide from Homedocs](homedocs.md) · [Kroger cart](grocery-cart.md)
 
 ## Talk to the house
 - [Voice speakers](voice-satellites.md) · [Speech recognition and voice](voice-pipeline.md) · [ESPHome](esphome.md) · [Voice on Kid and Guest tablets](scoped-voice.md) · [Realtime voice and fast conversation](realtime-voice.md)

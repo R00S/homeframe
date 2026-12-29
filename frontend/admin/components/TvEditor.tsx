@@ -24,7 +24,9 @@ import { ArrowLeft } from 'lucide-react';
 import { allowanceApi } from '../api/allowance';
 import { passDraft, useUnsavedGuard } from '../hooks/useUnsavedGuard';
 import { screenOf, screenWord, statusLine, useHouseStatus } from '../lib/houseStatus';
-import { ROW_ORDERS, rowOrderName, rowOrderOf, tvHub, type AdbAction, type HaEntityLite, type TvAlbum, type TvConfig, type TvEntities, type TvInfo, type TvLeaveBy, type NotifyTarget, type OtherInputTry, type TvOtherInput, type TvVehicle } from '../tvhub';
+import { ROW_ORDERS, rowOrderName, rowOrderOf, tvHub, type AdbAction, type HaEntityLite, type TvAlbum, type TvConfig, type TvEntities, type TvGameMode, type TvInfo, type TvLeaveBy, type NotifyTarget, type OtherInputTry, type TvOtherInput, type TvVehicle } from '../tvhub';
+import { playingApi, type PlayingRow, type TvPlaying } from '../api/playing';
+import { isOn, useFeatures } from './features/useFeatures';
 import { confirmDialog } from './ui/confirm';
 import { EntityPicker } from './EntityPicker';
 import { Button, Check, Chip, ChipAction, Empty, Field, Input, Note, Select, Status, StatusWord, Textarea } from './ui/ad';
@@ -508,6 +510,95 @@ export function OtherInputSection({ tvId, value, entities, onChange }: { tvId: s
   );
 }
 
+const GAME_MODE_OFF: TvGameMode = {
+  enabled: false, consoles: [], lights: [], brightness: 20, input: '', input_option: '', hold_alerts: true,
+};
+
+/** "Robin is playing Astro Bot on the PS5" (#342), as the walls say it. */
+export function playingWords(row: PlayingRow): string {
+  const values = { console: isolate(row.name), game: isolate(row.game), person: isolate(row.person_name) };
+  if (row.person_name && row.game) return t('admin.gameMode.playing.line', values);
+  if (row.person_name) return t('admin.gameMode.playing.noGame', values);
+  if (row.game) return t('admin.gameMode.playing.nobody', values);
+  return t('admin.gameMode.playing.on', values);
+}
+
+/**
+ * Playing now and game mode (#342, backend consoles/playing.py): what the consoles this
+ * TV is for are playing, and the scene while one plays: lights dimmed, an HDMI switch
+ * set, alerts that can wait held. Off by default; put back as it was when the game stops.
+ */
+export function GameModeSection({ tvId, value, entities, onChange }: { tvId: string; value: TvGameMode | null | undefined; entities: HaEntityLite[]; onChange: (next: TvGameMode) => void }) {
+  const catalog = useFeatures();
+  const on = isOn(catalog, 'game_mode');
+  const current: TvGameMode = { ...GAME_MODE_OFF, ...(value ?? {}) };
+  const [now, setNow] = useState<TvPlaying | null>(null);
+  useEffect(() => {
+    if (!on) return undefined;
+    let live = true;
+    playingApi.tv(tvId).then((got) => live && setNow(got)).catch(() => live && setNow(null));
+    return () => { live = false; };
+  }, [tvId, on]);
+  const set = <K extends keyof TvGameMode>(key: K, next: TvGameMode[K]) => onChange({ ...current, [key]: next });
+  const ofDomain = (...domains: string[]) => entities.filter((entity) => domains.includes(domainOf(entity.entity_id)));
+  const consoles = now?.consoles ?? [];
+  const pickedConsole = (id: string, picked: boolean) =>
+    set('consoles', picked ? [...current.consoles, id] : current.consoles.filter((entry) => entry !== id));
+  const inputs = ofDomain('select', 'input_select', 'media_player');
+  const inputPicked = entities.find((entity) => entity.entity_id === current.input);
+  const scene = now?.game_mode ?? null;
+  return (
+    <Section title={t('admin.gameMode.title')} hint={t('admin.gameMode.hint')}>
+      {!on ? (
+        <Note>{t('admin.gameMode.featureOff')}</Note>
+      ) : (
+        <>
+          <Field as="div" label={t('admin.gameMode.playing.title')}>
+            {now && now.playing.length > 0 ? (
+              <ul className="hda-stack hda-stack--tight">
+                {now.playing.map((row) => <li key={row.console}>{playingWords(row)}</li>)}
+              </ul>
+            ) : (
+              <p className="hda-field__hint">{consoles.length ? t('admin.gameMode.playing.none') : t('admin.gameMode.noConsoles')}</p>
+            )}
+            {scene ? <Note>{t('admin.gameMode.sceneOn', { lights: scene.lights.length, held: scene.held })}</Note> : null}
+          </Field>
+          <Check label={t('admin.gameMode.enabled')} checked={current.enabled} onChange={(event) => set('enabled', event.target.checked)} />
+          {current.enabled ? (
+            <>
+              <Field as="div" label={t('admin.gameMode.consoles')} hint={t('admin.gameMode.consolesHint')}>
+                {consoles.length ? consoles.map((entry) => (
+                  <Check key={entry.id} label={entry.name} checked={current.consoles.includes(entry.id)} onChange={(event) => pickedConsole(entry.id, event.target.checked)} />
+                )) : <p className="hda-field__hint">{t('admin.gameMode.noConsoles')}</p>}
+              </Field>
+              <Field as="div" label={t('admin.gameMode.lights')} hint={t('admin.gameMode.lightsHint')}>
+                <EntityList label={t('admin.gameMode.lightsAdd')} entities={ofDomain('light')} value={current.lights} onChange={(next) => set('lights', next)} />
+              </Field>
+              <Field label={t('admin.gameMode.brightness')} hint={t('admin.gameMode.brightnessHint')}>
+                <Input type="number" min={0} max={100} className="max-w-32" value={current.brightness} onChange={(event) => set('brightness', Math.min(100, Math.max(0, Math.round(Number(event.target.value) || 0))))} />
+              </Field>
+              <Field label={t('admin.gameMode.input')} hint={t('admin.gameMode.inputHint')}>
+                <Select value={current.input} onChange={(event) => onChange({ ...current, input: event.target.value, input_option: event.target.value ? current.input_option : '' })}>
+                  <option value="">{t('admin.tv.none')}</option>
+                  {current.input && !inputPicked ? <option value={current.input}>{current.input}</option> : null}
+                  {inputs.map((entity) => <option key={entity.entity_id} value={entity.entity_id}>{entity.name}</option>)}
+                </Select>
+              </Field>
+              {current.input ? (
+                <Field label={t('admin.gameMode.inputOption')} hint={t('admin.gameMode.inputOptionHint')} error={current.input_option ? undefined : t('admin.gameMode.inputOptionNeeded')}>
+                  <Input className="max-w-60" value={current.input_option} placeholder={t('admin.gameMode.inputOptionPlaceholder')} onChange={(event) => set('input_option', event.target.value)} />
+                </Field>
+              ) : null}
+              <Check label={t('admin.gameMode.hold')} checked={current.hold_alerts} onChange={(event) => set('hold_alerts', event.target.checked)} />
+              <p className="hda-field__hint">{t('admin.gameMode.holdHint')}</p>
+            </>
+          ) : null}
+        </>
+      )}
+    </Section>
+  );
+}
+
 /**
  * Which of the house's entities the info lines, the morning and night screens and
  * the one-press buttons read. A role left empty hides its line or button on the TV.
@@ -824,6 +915,7 @@ export function TvEditor({ id, onBack, tab }: {
     cfg.library_rows && 'library_rows',
     cfg.coming_soon && 'coming_soon',
     cfg.live_tv !== false && 'live_tv',
+    cfg.twitch_live && 'twitch_live',
     cfg.show_sports !== false && 'sports',
     cfg.resume_prompt !== false && 'resume',
     cfg.bedtime?.enabled && 'bedtime',
@@ -1092,8 +1184,9 @@ export function TvEditor({ id, onBack, tab }: {
 
             <Section title={t('admin.tv.section.extras')}>
               <Checks
-                // The Live TV row (#310) after the Plex, Jellyfin and Emby rows': Tunarr's channels, once Tunarr is connected.
-                options={[...said(EXTRAS.slice(0, 3), 'extras'), ['live_tv', t('admin.tv.liveTvRow')] as [string, string], ['sports', t('admin.tv.sportsLine')] as [string, string], ...said(EXTRAS.slice(3), 'extras')]}
+                // The Live TV row (#310) after the Plex, Jellyfin and Emby rows': Tunarr's channels, once Tunarr is connected;
+                // Twitch's Live now row (#343) under it, in the same place in the row order.
+                options={[...said(EXTRAS.slice(0, 3), 'extras'), ['live_tv', t('admin.tv.liveTvRow')] as [string, string], ...said(['twitch_live'], 'extras'), ['sports', t('admin.tv.sportsLine')] as [string, string], ...said(EXTRAS.slice(3), 'extras')]}
                 value={extras}
                 onChange={(next) => setCfg((current) => (current ? {
                   ...current,
@@ -1101,6 +1194,7 @@ export function TvEditor({ id, onBack, tab }: {
                   library_rows: next.includes('library_rows'),
                   coming_soon: next.includes('coming_soon'),
                   live_tv: next.includes('live_tv'),
+                  twitch_live: next.includes('twitch_live'),
                   show_sports: next.includes('sports'),
                   resume_prompt: next.includes('resume'),
                   bedtime: { ...current.bedtime, enabled: next.includes('bedtime') },
@@ -1319,6 +1413,8 @@ export function TvEditor({ id, onBack, tab }: {
             </Section>
 
             <OtherInputSection tvId={id} value={cfg.other_input} entities={entities} onChange={(next) => set('other_input', next)} />
+
+            <GameModeSection tvId={id} value={cfg.game_mode} entities={entities} onChange={(next) => set('game_mode', next)} />
           </>) : null}
           {tabNow === 'times' ? (<>
             <Section title={t('admin.tv.section.morning')} hint={t('admin.tv.morning.hint')}>

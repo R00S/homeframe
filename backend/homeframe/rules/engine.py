@@ -46,7 +46,7 @@ from homeframe.core.logging import get_logger
 from homeframe.core.said import Said, and_list
 from homeframe.ha.states import StateStore
 from homeframe.models.panel import Panel
-from homeframe.models.rules import Condition, ContextRule, Trigger
+from homeframe.models.rules import GAME_TRIGGERS, Condition, ContextRule, Trigger
 from homeframe.rules.history import RuleHistory
 from homeframe.storage.panels import PanelStore
 
@@ -320,6 +320,31 @@ class RuleEngine:
             return True
 
         return True
+
+    # --- a console's game (#342) ----------------------------------------------
+
+    def game_event(self, kind: str, *, console: str, console_name: str = "", game: str = "",
+                   person: str = "", room: str = "") -> int:
+        """A game started or stopped on a console (consoles/playing.py): each
+        rule with that trigger whose console and game match fires, with the
+        console, the game and the player in its words (`{console}`, `{game}`,
+        `{person}`) and, for a script, in its data. Returns the rules fired."""
+        if kind not in GAME_TRIGGERS:
+            return 0
+        fields = {"console": console_name or console, "console_id": console, "game": game,
+                  "person": person, "room": room}
+        fired = 0
+        for rule in list(self._rules):
+            trigger = rule.trigger
+            if trigger.type != kind:
+                continue
+            if trigger.console and trigger.console != console:
+                continue
+            if trigger.game and trigger.game.strip().casefold() not in (game or "").casefold():
+                continue
+            if self.fire(_with_fields(rule, fields)):
+                fired += 1
+        return fired
 
     # --- firing ------------------------------------------------------------
 
@@ -612,6 +637,25 @@ class RuleEngine:
             # validation. A call HA itself rejected comes back as a result,
             # and the caller has already logged that one.
             log.warning("rule_service_failed", rule=rule_id, error=str(exc))
+
+
+def _with_fields(rule: ContextRule, fields: dict[str, str]) -> ContextRule:
+    """The rule with a game's fields in its words, and in a script's data. A
+    plain replacement, never a template: a game's name is only text."""
+
+    def said(text: str | None) -> str | None:
+        if not text:
+            return text
+        for name in ("console", "game", "person"):
+            text = text.replace("{" + name + "}", fields.get(name) or "")
+        return text
+
+    action = rule.action
+    update: dict[str, Any] = {key: said(getattr(action, key))
+                              for key in ("title", "message", "label")}
+    if action.type == "call_service" and (action.service or "").startswith("script."):
+        update["service_data"] = {**fields, **action.service_data}
+    return rule.model_copy(update={"action": action.model_copy(update=update)})
 
 
 def _number(value: Any) -> float | None:

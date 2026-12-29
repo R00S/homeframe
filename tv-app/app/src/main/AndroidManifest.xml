@@ -37,6 +37,9 @@
         <!-- Jellyfin's and Emby's TV apps (#354, LibraryRows.kt): is it installed, to open a title in it -->
         <package android:name="org.jellyfin.androidtv" />
         <package android:name="tv.emby.embyatv" />
+        <!-- Twitch's TV apps (#343, Twitch.kt): the newer TV app and the older one, to open a live channel -->
+        <package android:name="tv.twitch.android.viewer" />
+        <package android:name="tv.twitch.android.app" />
     </queries>
 
     <!-- supportsRtl: an Arabic or Hebrew TV gets the screens mirrored (Compose follows the

@@ -121,6 +121,7 @@ nav:
       - Allowance money: help/allowance-money.md
       - Chores made by sensors: help/sensor-chores.md
       - Internet time: help/internet-time.md
+      - Game mode and playing now: help/game-mode.md
       - Trash day: help/trash-day.md
       - Pets: help/pets.md
       - Sports scores: help/sports.md
@@ -279,6 +280,7 @@ nav:
           - Speakers: help/speakers.md
           - Plex and Seasons: help/plex.md
           - Jellyfin and Emby: help/jellyfin-emby.md
+          - Twitch Live now: help/twitch.md
           - Watch on a wall screen: help/watch-on-a-wall-screen.md
           - YouTube on wall screens: help/youtube-on-wall-screens.md
           - Send to a screen: help/send-to-a-screen.md

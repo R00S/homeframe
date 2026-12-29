@@ -771,4 +771,11 @@
         <item quantity="one">%1$d chore to go before TV</item>
         <item quantity="other">%1$d chores to go before TV</item>
     </plurals>
+    <string name="twitch_row">Live now on Twitch</string>
+    <string name="twitch_live_mark">LIVE</string>
+    <plurals name="twitch_watching">
+        <item quantity="one">%1$d watching</item>
+        <item quantity="other">%1$d watching</item>
+    </plurals>
+    <string name="settings_twitch_live">Twitch: Live now row</string>
 </resources>

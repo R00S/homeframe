@@ -11,6 +11,7 @@ import { conditionLabel, weatherIcon } from '../core/weather.js';
 import { alertDetails, alertsOf, healthLevelsOf, levelsDetails } from '../core/weather-alerts.js';
 import { faceCircle, hasNumber, row, rowLevel, rowName, rowOpen, rows, section } from './window-parts.js';
 import { formatLocale, t } from '../core/i18n.js';
+import { gameLine } from '../core/games.js';
 import { DAY_MS, midnight } from './window-house.js';
 
 /** "Today", "Tomorrow", "Friday 30 Oct". */
@@ -140,4 +141,26 @@ export function peopleSection(people, nameOf, faceOf, phoneOf = () => null) {
     if (l.face.firstChild !== img) l.face.replaceChildren(img);
   });
   return { node, paint };
+}
+
+/** Playing now (#342, core/games.js): a row a console being played, "Robin
+ *  is playing Astro Bot on the PS5" and since when; nothing at all while
+ *  nothing plays (or the screen may not be told). Repaints itself when a
+ *  game starts or stops; `destroy` stops that. */
+export function playingSection(read, listen) {
+  const list = rows([]);
+  const node = section({ title: t('playing.title'), icon: 'gamepad', children: [list] });
+  const paint = () => {
+    const playing = read() ?? [];
+    node.hidden = playing.length === 0;
+    list.replaceChildren(...playing.map((r) => {
+      const since = r.since ? new Date(r.since) : null;
+      const when = rowLevel();
+      when.textContent = since && !Number.isNaN(since.getTime()) ? t('playing.since', { time: formatTime(since) }) : '';
+      return row([rowName(gameLine(r)), when], ['hd-win__row--solo']);
+    }));
+  };
+  const stop = listen(paint);
+  paint();
+  return { node, paint, destroy: stop };
 }

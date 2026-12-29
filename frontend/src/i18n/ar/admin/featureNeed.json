@@ -163,8 +163,10 @@
   "admin.featureNeed.sensor_chores.home_assistant": "تأتي المستشعرات من Home Assistant، مثل مستشعر نبتة أو صندوق فضلات أو فلتر ماء أو غسالة صحون.",
   "admin.featureNeed.energy_screens.ha_energy": "أعدّ لوحة الطاقة في Home Assistant أولًا، مع الشبكة، والطاقة الشمسية أو البطارية إن كانت لديك.",
   "admin.featureNeed.energy_screens.car_integration": "أضف تكامل سيارتك أو شاحنها في Home Assistant.",
+  "admin.featureNeed.game_mode.home_assistant": "تأتي أجهزة الألعاب والأضواء ومبدّل HDMI من Home Assistant، مثل تكامل PlayStation أو Xbox، أو قابس ذكي موصول به جهاز ألعاب.",
   "admin.featureNeed.library_rows.jellyfin": "يبني Homeframe الصفوف من خادم Jellyfin أو Emby لديك (عنوانه ومفتاح API، يُعيَّنان مرة واحدة في الإعدادات → الاتصالات).",
   "admin.featureNeed.library_rows.overseerr": "اربط Jellyseerr أو Overseerr لترى ما هو قادم.",
+  "admin.featureNeed.twitch_live.ha_twitch": "يحتاج إلى تكامل Twitch في Home Assistant، مسجَّل الدخول إلى حساب Twitch الذي تريد قنواته المتابَعة.",
   "admin.featureNeed.internet_time.home_assistant": "تأتي أجهزة جهاز التوجيه ومفاتيحه عبر Home Assistant.",
   "admin.featureNeed.internet_time.ha_companion_app": "ثبّت تطبيق Home Assistant على هاتف الطفل ليصله التنبيه المسبق."
 }

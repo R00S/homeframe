@@ -74,5 +74,6 @@
   "admin.depName.air_sensors": "Air quality, pollen or UV sensors",
   "admin.depName.jellyfin": "Jellyfin",
   "admin.depName.emby": "Emby",
-  "admin.depName.ha_jellyfin": "Jellyfin or Emby in Home Assistant"
+  "admin.depName.ha_jellyfin": "Jellyfin or Emby in Home Assistant",
+  "admin.depName.ha_twitch": "Twitch in Home Assistant"
 }

@@ -360,6 +360,7 @@
   "admin.tv.page.previewHint": "Der Startbildschirm mit deinen Änderungen. Der Fernseher bekommt sie, wenn du speicherst.",
   "admin.tv.notSaved": "Nicht gespeichert",
   "admin.tv.extras.library_rows": "Jellyfin- und Emby-Reihen: Neu, Weiterschauen, Als Nächstes, Favoriten (öffnet in deren TV-App)",
+  "admin.tv.extras.twitch_live": "Twitch: Reihe „Jetzt live“ mit den gefolgten Kanälen, die gerade streamen, unter Live-TV (öffnet in der Twitch-App)",
   "admin.tv.preview.sample.cloudy": "Bewölkt",
   "admin.tv.preview.sample.highLow": "H {high} · T {low}",
   "admin.tv.preview.sample.event": "{time} {what}",

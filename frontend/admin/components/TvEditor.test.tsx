@@ -451,6 +451,20 @@ describe('the TV editor', () => {
     await waitFor(() => expect(mocks.saveConfig).toHaveBeenLastCalledWith('office', { home_rows: null }));
   });
 
+  it("turns Twitch's Live now row on from Home screen's Extras, off until then (#343)", async () => {
+    render(<TvEditor id="office" tab="home" onBack={() => {}} />);
+    const extras = within(await waitFor(() => sectionTitled('Extras')));
+    const twitch = extras.getByRole('checkbox', { name: /^Twitch: Live now row/ }) as HTMLInputElement;
+    expect(twitch.checked).toBe(false);
+    // It sits under the Live TV row's tick, as the row sits under Live TV on the TV.
+    const ticks = extras.getAllByRole('checkbox').map((box) => box.getAttribute('aria-label') ?? box.closest('label')?.textContent ?? '');
+    expect(ticks.findIndex((words) => /^Twitch/.test(words))).toBe(ticks.findIndex((words) => /^Live TV row/.test(words)) + 1);
+    fireEvent.click(twitch);
+    fireEvent.click(within(savebar()).getByRole('button', { name: 'Save' }));
+    // Every Extras tick is sent with it (one onChange for all of them); this one is on.
+    await waitFor(() => expect(mocks.saveConfig).toHaveBeenCalledWith('office', expect.objectContaining({ twitch_live: true })));
+  });
+
   it('counts a missing key and null as the same, and sends null for one cleared', () => {
     expect(configPatch(CONFIG, { ...CONFIG, home_rows: null })).toEqual({});
     expect(configPatch({ ...CONFIG, home_rows: ['apps', 'plex', 'live_tv'] }, CONFIG)).toEqual({ home_rows: null });

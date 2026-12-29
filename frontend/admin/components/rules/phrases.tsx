@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 
 import { Id } from '../ui/ad';
 import type { ContextRule, DashboardSummary, PanelInfo, RoomInfo } from '../../api';
-import { FIRES, cameraOf, isCameraRule, kindOf, labelInSentence } from './model';
+import { FIRES, cameraOf, isCameraRule, isGameTrigger, kindOf, labelInSentence } from './model';
 import { isolate } from '../../../src/core/format.js';
 import { formatList, t } from '../../../src/core/i18n.js';
 import { sentence } from '../../lib/sentence';
@@ -74,6 +74,14 @@ export function triggerPhrase(rule: ContextRule): ReactNode {
     ) : (
       <span className="hda-dim">{t('admin.ruleWords.when.noCamera')}</span>
     );
+  }
+  if (isGameTrigger(trigger.type)) {
+    // A console's game (#342): "Minecraft starts on ps5", "a game stops on any console".
+    const where = trigger.console ? <Id>{isolate(trigger.console)}</Id> : t('admin.ruleWords.when.anyConsole');
+    const stops = trigger.type === 'game_stopped';
+    return trigger.game
+      ? sentence(stops ? 'admin.ruleWords.when.gameNamedStops' : 'admin.ruleWords.when.gameNamedStarts', { game: <b>{trigger.game}</b>, console: where })
+      : sentence(stops ? 'admin.ruleWords.when.gameStops' : 'admin.ruleWords.when.gameStarts', { console: where });
   }
   if (!FIRES.has(trigger.type)) {
     return <span className="hda-dim">{t('admin.ruleWords.when.notRun', { type: trigger.type })}</span>;

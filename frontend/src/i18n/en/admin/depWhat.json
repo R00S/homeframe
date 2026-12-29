@@ -74,5 +74,6 @@
   "admin.depWhat.air_sensors": "Sensors in Home Assistant for the air outside (AirNow, WAQI, Google Air Quality, PurpleAir), pollen (Google Pollen, Tomorrow.io, Pollen.com), the UV index (OpenUV, OpenWeatherMap), or the air in a room (a PM2.5 or CO2 sensor).",
   "admin.depWhat.jellyfin": "A free, open-source media server for your own films and TV shows.",
   "admin.depWhat.emby": "A media server for your own films and TV shows.",
-  "admin.depWhat.ha_jellyfin": "Home Assistant's Jellyfin or Emby integration, which shows your server's players and lets you browse its library."
+  "admin.depWhat.ha_jellyfin": "Home Assistant's Jellyfin or Emby integration, which shows your server's players and lets you browse its library.",
+  "admin.depWhat.ha_twitch": "Home Assistant's Twitch integration, which signs in to your Twitch account and tells whether the channels you follow are live."
 }

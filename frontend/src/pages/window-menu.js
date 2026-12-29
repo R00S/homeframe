@@ -25,6 +25,8 @@ import { getJson } from '../runtime/api.js';
 import { canOpenAppSettings, openAppSettings } from '../core/app-bridge.js';
 import { callDinner } from './window-dinner.js';
 import { hasWifiCard } from '../core/wifi-card.js';
+import { featureOn } from '../core/features.js';
+import { getGames, onGames } from '../core/games.js';
 import { extras, glyph, idOf, idsOf, snapshotFor } from './window-common.js';
 import { dayWeatherLine } from './window-day.js';
 import { calendarPart, houseSheetsPart } from './window-house.js';
@@ -311,9 +313,9 @@ export function installMenu(w) {
   const copies = new Map();
 
   function openPeople(back = null) {
-    withPart(houseSheetsPart, ({ peopleSection }) => withCar(() => showPeople(peopleSection, back)));
+    withPart(houseSheetsPart, (part) => withCar(() => showPeople(part, back)));
   }
-  function showPeople(peopleSection, back) {
+  function showPeople({ peopleSection, playingSection }, back) {
     const people = housePeople();
     // Their phones' batteries, as the old Away page's gauges had them.
     const phones = new Map((config.people?.phones ?? []).map((p) => [p.person, p.entity]));
@@ -329,7 +331,9 @@ export function installMenu(w) {
     };
     const family = peopleSection(people, personName, copyOf, (id) => phones.get(id));
     // The old map tile was this list again ("Who is home"); the rows say where.
-    const parts = [family, carPart()].filter(Boolean);
+    // Playing now on the consoles (#342), when the house has it on.
+    const playing = featureOn('game_mode') && playingSection ? playingSection(getGames, onGames) : null;
+    const parts = [family, playing, carPart()].filter(Boolean);
     openHosted('People', 'person', parts, back, 'people');
   }
 

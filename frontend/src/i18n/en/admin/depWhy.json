@@ -74,5 +74,6 @@
   "admin.depWhy.air_sensors": "A calm line on the screens when the air is bad, the pollen is high or the sun is strong, and a nudge to open or shut the windows.",
   "admin.depWhy.jellyfin": "The Jellyfin rows on the TVs (New, Continue watching, Next up, Favorites), the seasonal rows (\"For Halloween\"), Jellyfin in the TV's search, and \"Watch on TV\" from a tablet.",
   "admin.depWhy.emby": "The Emby rows on the TVs (New, Continue watching, Next up, Favorites), the seasonal rows (\"For Halloween\"), Emby in the TV's search, and \"Watch on TV\" from a tablet.",
-  "admin.depWhy.ha_jellyfin": "The media center tile's library, browsed through Home Assistant."
+  "admin.depWhy.ha_jellyfin": "The media center tile's library, browsed through Home Assistant.",
+  "admin.depWhy.ha_twitch": "A Live now row on the TVs with the channels you follow that are streaming, opening in the Twitch app."
 }

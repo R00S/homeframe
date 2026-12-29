@@ -65,7 +65,8 @@ RULE_ACTIONS = frozenset({
     "toast", "wake_screen", "switch_dashboard", "switch_page", "dismiss_overlay",
     "set_screensaver", "house_alert", "note", "morning_brief",
 })
-RULE_TRIGGERS = frozenset({"entity_state", "event", "time", "presence", "occupancy"})
+RULE_TRIGGERS = frozenset({"entity_state", "event", "time", "presence", "occupancy",
+                           "game_started", "game_stopped"})
 
 
 # --- who is asking ----------------------------------------------------------------------

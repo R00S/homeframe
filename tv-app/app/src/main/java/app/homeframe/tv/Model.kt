@@ -73,6 +73,8 @@ data class TvConfig(
     val live_tv: Boolean = true,
     /** Jellyfin's and Emby's tabs in the Plex row's place (#354, LibraryRows.kt): off until turned on. */
     val library_rows: Boolean = false,
+    /** Twitch's Live now row under the Live TV row (#343, TwitchUi.kt): off until turned on. */
+    val twitch_live: Boolean = false,
     /** A followed team's game in the home screen's info card (Sports.kt); this TV can hide it. */
     val show_sports: Boolean = true,
     /** Its own screensaver (#312): "" its screensaver's, "photos", or a clock face (ClockFaces). */
@@ -305,6 +307,8 @@ data class Bundle(
     val seerr: SeerrInfo = SeerrInfo(),
     /** The house's Jellyfin and Emby servers (#354): their kind, name and TV app; empty: none. */
     val media_servers: List<MediaServerApp> = emptyList(),
+    /** Home Assistant has Twitch's sensors (#343): the TV's Settings offers the Live now row. */
+    val twitch: Boolean = false,
     /** The music this TV may use (#106, the walls' hello `access`, #67); absent (an older hub): full. */
     val access: MusicAccess = MusicAccess(),
     /** The language this TV says its words in and the units it gives (Language.kt); absent (an older hub): the device's. */

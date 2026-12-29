@@ -48,6 +48,10 @@ class Hub:
         # Each message as this TV may use it (tv/access.py `shape_command`: a Kid
         # or Guest TV's alert chips without the buttons it may not press, #66).
         self.shape: Callable[[str, dict[str, Any]], dict[str, Any]] | None = None
+        # Asked for each TV before a broadcast command reaches it: True keeps it
+        # back (consoles/playing.py: a non-urgent alert chip waits off a TV while
+        # its game mode is on, and is given to it when the game stops).
+        self.hold: Callable[[str, dict[str, Any]], bool] | None = None
 
     async def attach(self, tv_id: str, ws: WebSocket) -> None:
         async with self.lock:
@@ -134,6 +138,12 @@ class Hub:
         for row in db.q("select id, room from tvs"):
             if rooms and "all" not in rooms and row["room"] not in rooms and row["id"] not in rooms:
                 continue
+            if self.hold is not None:
+                try:
+                    if self.hold(row["id"], message):
+                        continue
+                except Exception:  # noqa: BLE001 - the command goes regardless
+                    log.exception("tv_hold_failed", tv=row["id"], action=message.get("action"))
             if self.before_command is not None and message.get("type") == "command":
                 try:
                     await self.before_command(row["id"], message)

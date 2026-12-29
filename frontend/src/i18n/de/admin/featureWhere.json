@@ -89,5 +89,7 @@
   "admin.featureWhere.air_quality": "Einstellungen → Kalender & Wetter → Luft, Pollen und UV",
   "admin.featureWhere.sensor_chores": "Haushalt → Aufgaben → Aufgaben von Sensoren",
   "admin.featureWhere.energy_screens": "Haushalt → Energie",
-  "admin.featureWhere.library_rows": "Bildschirme → der TV → Extras → Jellyfin- und Emby-Reihen (der Server selbst: Einstellungen → Verbindungen → Jellyfin oder Emby)"
+  "admin.featureWhere.library_rows": "Bildschirme → der TV → Startbildschirm → Extras → Jellyfin- und Emby-Reihen (der Server selbst: Einstellungen → Verbindungen → Jellyfin oder Emby)",
+  "admin.featureWhere.twitch_live": "Bildschirme → der TV → Startbildschirm → Extras → Twitch: Jetzt live (die Kanäle: die Twitch-Integration von Home Assistant)",
+  "admin.featureWhere.game_mode": "Funktionen → Spielmodus und „Spielt gerade“; Bildschirme → der Fernseher → Tasten → Spielmodus"
 }

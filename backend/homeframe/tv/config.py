@@ -130,6 +130,10 @@ BASE: dict[str, Any] = {
     # The Live TV row (Tunarr's channels, #310): on, so connecting Tunarr is
     # all it takes; a TV with no Tunarr connected has no row to show.
     "live_tv": True,
+    # Twitch's Live now row (#343): the followed channels streaming now, from Home
+    # Assistant's Twitch integration. Off unless the TV turns it on; it sits with the
+    # Live TV row in the row order (HomeRows.LIVE) and is hidden while nobody is live.
+    "twitch_live": False,
     # A followed team's game in the home screen's info card (#311): on, a TV can hide it.
     "show_sports": True,
     # Its screensaver (#312): "" as its screensaver profile says (photos, or the
@@ -289,6 +293,15 @@ def merge(cfg: dict[str, Any], patch: dict[str, Any]) -> dict[str, Any]:
             out.pop("other_input", None)
         else:
             out["other_input"] = cleaned
+    if "game_mode" in patch:
+        # Game mode (#342): a scene while a console in the room plays; None takes it away.
+        from homeframe.consoles import game_mode
+
+        cleaned = game_mode.clean(patch["game_mode"])
+        if cleaned is None:
+            out.pop("game_mode", None)
+        else:
+            out["game_mode"] = cleaned
     if "locale" in patch:
         try:
             out["locale"] = validate_screen_locale(patch["locale"])

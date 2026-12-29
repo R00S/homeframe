@@ -719,4 +719,15 @@
         <item quantity="many">%1$d مهمة قبل التلفاز</item>
         <item quantity="other">%1$d مهمة قبل التلفاز</item>
     </plurals>
+    <string name="twitch_row">مباشر الآن على Twitch</string>
+    <string name="twitch_live_mark">مباشر</string>
+    <plurals name="twitch_watching">
+        <item quantity="zero">لا أحد يشاهد</item>
+        <item quantity="one">مشاهد واحد</item>
+        <item quantity="two">مشاهدان</item>
+        <item quantity="few">%1$d مشاهدين</item>
+        <item quantity="many">%1$d مشاهدًا</item>
+        <item quantity="other">%1$d مشاهد</item>
+    </plurals>
+    <string name="settings_twitch_live">Twitch: صف «مباشر الآن»</string>
 </resources>

@@ -74,5 +74,6 @@
   "admin.depWhy.air_sensors": "Eine ruhige Zeile auf den Bildschirmen, wenn die Luft schlecht ist, viele Pollen fliegen oder die Sonne stark ist, und ein Hinweis, die Fenster zu öffnen oder zu schließen.",
   "admin.depWhy.jellyfin": "Die Jellyfin-Reihen auf den TVs (Neu, Weiterschauen, Als Nächstes, Favoriten), die saisonalen Reihen („Für Halloween“), Jellyfin in der Suche des TVs und „Auf dem TV ansehen“ von einem Tablet.",
   "admin.depWhy.emby": "Die Emby-Reihen auf den TVs (Neu, Weiterschauen, Als Nächstes, Favoriten), die saisonalen Reihen („Für Halloween“), Emby in der Suche des TVs und „Auf dem TV ansehen“ von einem Tablet.",
-  "admin.depWhy.ha_jellyfin": "Die Bibliothek der Mediencenter-Kachel, durchsucht über Home Assistant."
+  "admin.depWhy.ha_jellyfin": "Die Bibliothek der Mediencenter-Kachel, durchsucht über Home Assistant.",
+  "admin.depWhy.ha_twitch": "Eine Reihe „Jetzt live“ auf den Fernsehern mit den gefolgten Kanälen, die gerade streamen, geöffnet in der Twitch-App."
 }

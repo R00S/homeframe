@@ -61,6 +61,8 @@ export interface Console {
   action: 'none' | 'turn_off' | 'script' | 'limit';
   action_entity: string;
   active: boolean;
+  /** Where the game's name is read (#342): '' the console's own entity. */
+  game_entity?: string;
 }
 
 /** A console now: whether it is on and who is playing it. */

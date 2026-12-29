@@ -16,9 +16,13 @@ export type ScreenStatus = { tone: 'ok' | 'error' | 'busy'; message: string } | 
  * such rather than silently edited into something else.
  */
 const TRIGGERS: RuleTriggerType[] = ['entity_state', 'presence', 'occupancy'];
-export const triggerChoices = (): Choice<RuleTriggerType>[] =>
-  TRIGGERS.map((value) => ({ value, label: t(`admin.ruleWords.trigger.${value}`) }));
-export const FIRES: ReadonlySet<RuleTriggerType> = new Set(TRIGGERS);
+/** A console's game starting or stopping (#342, backend consoles/playing.py): offered
+ *  while Game mode and playing now is on; a rule that has one is still run either way. */
+export const GAME_TRIGGERS: RuleTriggerType[] = ['game_started', 'game_stopped'];
+export const isGameTrigger = (type: RuleTriggerType) => GAME_TRIGGERS.includes(type);
+export const triggerChoices = (games = false): Choice<RuleTriggerType>[] =>
+  [...TRIGGERS, ...(games ? GAME_TRIGGERS : [])].map((value) => ({ value, label: t(`admin.ruleWords.trigger.${value}`) }));
+export const FIRES: ReadonlySet<RuleTriggerType> = new Set([...TRIGGERS, ...GAME_TRIGGERS]);
 
 /**
  * The action, said as a plain verb rather than as its wire type. Two of these

@@ -360,6 +360,7 @@
   "admin.tv.page.previewHint": "الشاشة الرئيسية مع تغييراتك. يحصل عليها التلفاز عند الحفظ.",
   "admin.tv.notSaved": "غير محفوظ",
   "admin.tv.extras.library_rows": "صفوف Jellyfin وEmby: الجديد، ومتابعة المشاهدة، والتالي، والمفضلة (تُفتح في تطبيقهما على التلفاز)",
+  "admin.tv.extras.twitch_live": "Twitch: صف «مباشر الآن» بالقنوات المتابَعة التي تبث الآن، تحت البث المباشر (يُفتح في تطبيق Twitch)",
   "admin.tv.preview.sample.cloudy": "غائم",
   "admin.tv.preview.sample.highLow": "العظمى {high} · الصغرى {low}",
   "admin.tv.preview.sample.event": "{time} {what}",

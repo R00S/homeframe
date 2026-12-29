@@ -486,11 +486,16 @@ fun HomeScreen(cfg: TvConfig, look: Look, activity: HomeActivity, visible: Boole
                 val rows = HomeRows.order(cfg.home_rows)
                 // the Plex row's place also holds Jellyfin's and Emby's tabs (#354)
                 val mediaRow = (cfg.new_in_plex || cfg.library_rows) && !guest
-                SideEffect { HomeFocus.rowAbovePlex = HomeRows.rowAbovePlex(rows, mediaRow, cfg.live_tv && !guest) }
+                SideEffect { HomeFocus.rowAbovePlex = HomeRows.rowAbovePlex(rows, mediaRow, (cfg.live_tv || cfg.twitch_live) && !guest) }
                 for (row in rows) key(row) { when (row) {
                     HomeRows.PLEX -> if (mediaRow) Enter(4) { Box(Modifier.onFocusChanged { rowFocus = it.hasFocus }) { NewInPlex(look, states) } }
                     // Tunarr's live channels (#310, LiveTvUi.kt): nothing shows until it has some
-                    HomeRows.LIVE -> if (cfg.live_tv && !guest) Enter(4) { Box(Modifier.onFocusChanged { if (it.hasFocus) PlexDetails.clear() }) { LiveTvRow(look) } }
+                    HomeRows.LIVE -> {
+                        if (cfg.live_tv && !guest) Enter(4) { Box(Modifier.onFocusChanged { if (it.hasFocus) PlexDetails.clear() }) { LiveTvRow(look) } }
+                        // Twitch's Live now (#343, TwitchUi.kt) under it, in the same place in the row order;
+                        // hidden in guest mode like the rows around it, and while nobody is live
+                        if (TwitchLive.shown(cfg, guest)) Enter(4) { Box(Modifier.onFocusChanged { if (it.hasFocus) PlexDetails.clear() }) { TwitchRow(look) } }
+                    }
                     HomeRows.APPS -> Enter(5) {
                         Box(Modifier.onFocusChanged { if (it.hasFocus) PlexDetails.clear() }) { AppRow(cfg, look, activity, firstApp, arr) }
                     }

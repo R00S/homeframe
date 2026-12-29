@@ -24,7 +24,7 @@ Only if your films and shows are in Jellyfin or Emby. With Plex as well, Homefra
    - **Jellyfin**: Dashboard → API Keys → New API key.
    - **Emby**: Settings → Advanced → API Keys → New API Key.
 3. In Homeframe: Settings → Connections → Jellyfin (or Emby). Paste the address and the key. Optionally, name the user whose Continue watching, Next up and Favorites the TVs show; left empty, it is the server's first administrator.
-4. For each TV: Screens → the TV → Extras → **Jellyfin and Emby rows**.
+4. For each TV: Screens → the TV → Home screen → Extras → **Jellyfin and Emby rows**.
 5. On each TV, install the Jellyfin or Emby app from the Play Store and sign in to your server once.
 
 ## How Homeframe finds it
@@ -43,5 +43,5 @@ Neither app has a documented way to start playing from another app, so Homeframe
 
 - **"Jellyfin refused the API key"**: make a new key on the server and paste it again.
 - **"Jellyfin has no user by that name"**: type the user name as you sign in to the server, or leave it empty.
-- **The rows are empty**: turn on Jellyfin and Emby rows for that TV under Screens → the TV → Extras.
+- **The rows are empty**: turn on Jellyfin and Emby rows for that TV under Screens → the TV → Home screen → Extras.
 - **A title opens the app but not the title**: sign in to the server in the app on the TV first.

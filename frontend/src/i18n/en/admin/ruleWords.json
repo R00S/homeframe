@@ -60,5 +60,12 @@
   "admin.ruleWords.when.is": "{entity} is {value}",
   "admin.ruleWords.when.changes": "{entity} changes",
   "admin.ruleWords.when.held": "{trigger} {held}",
-  "admin.ruleWords.when.forSeconds": "for {seconds}s"
+  "admin.ruleWords.when.forSeconds": "for {seconds}s",
+  "admin.ruleWords.trigger.game_started": "A game starts",
+  "admin.ruleWords.trigger.game_stopped": "A game stops",
+  "admin.ruleWords.when.anyConsole": "any console",
+  "admin.ruleWords.when.gameStarts": "a game starts on {console}",
+  "admin.ruleWords.when.gameStops": "a game stops on {console}",
+  "admin.ruleWords.when.gameNamedStarts": "{game} starts on {console}",
+  "admin.ruleWords.when.gameNamedStops": "{game} stops on {console}"
 }

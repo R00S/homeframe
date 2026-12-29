@@ -325,6 +325,20 @@ export function createApi() {
     },
 
     /**
+     * Playing now on the consoles (#342, backend consoles/playing.py
+     * `view_for`): `{ on, playing: [...] }` as this screen may see it, or null
+     * with the feature off or when it cannot be read.
+     */
+    async playing() {
+      try {
+        const body = await getJson('/api/playing');
+        return body?.playing?.on ? body.playing : null;
+      } catch {
+        return null;
+      }
+    },
+
+    /**
      * Energy on the screens (#347, backend energy/service.py `snapshot`):
      * `{ on, power?, battery?, today?, hint?, car? }`, each key only when it is
      * known; `{ on: false }` with the feature off; null when it cannot be read.

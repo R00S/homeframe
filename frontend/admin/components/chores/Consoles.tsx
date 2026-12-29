@@ -13,6 +13,7 @@ import { useEffect, useState } from 'react';
 import { allowanceApi, type Allowance, type AllowanceSetup, type Console } from '../../api/allowance';
 import { roomsApi, type RoomInfo } from '../../api/household';
 import { EntityPicker } from '../EntityPicker';
+import { featureById, useFeatures } from '../features/useFeatures';
 import { RowMenu } from '../RowMenu';
 import { Button, Field, FIELD_FLOW, Input, Note, RowForm, Select, Table } from '../ui/ad';
 import { bedtimeWords, minutesWords, RuleForm } from './ScreenTime';
@@ -22,6 +23,8 @@ import { t } from '../../../src/core/i18n.js';
 const KIND = 'console';
 const WATCH_DOMAINS = ['media_player', 'switch', 'sensor', 'binary_sensor', 'input_boolean'];
 const OFF_DOMAINS = ['switch', 'media_player', 'remote'];
+/** Where a game's name can be read (#342): a media player's title, Steam's sensor, a select. */
+const GAME_DOMAINS = ['media_player', 'sensor', 'select', 'input_text'];
 const NO_APPS = { blocked: [], free: [] };
 
 type Run = (action: () => Promise<unknown>, message: string) => Promise<boolean>;
@@ -44,6 +47,8 @@ function ConsoleForm({ initial, isNew, kids, rooms, onSave, onCancel }: {
   onSave: (console: Console) => void; onCancel: () => void;
 }) {
   const [draft, setDraft] = useState(initial);
+  // Where the game's name is read (#342): only with game mode and playing now on.
+  const games = featureById(useFeatures(), 'game_mode')?.enabled === true;
   const [watts, setWatts] = useState(initial.watts === null ? '' : String(initial.watts));
   const sensor = draft.entity_id.startsWith('sensor.');
   const wattsValue = watts.trim() === '' ? null : Number(watts);
@@ -80,6 +85,12 @@ function ConsoleForm({ initial, isNew, kids, rooms, onSave, onCancel }: {
         <EntityPicker label={t('admin.chores.consoles.entity.pick')} value={draft.entity_id || null} domains={WATCH_DOMAINS}
           onChange={(id) => setDraft({ ...draft, entity_id: id ?? '' })} />
       </Field>
+      {games && (
+        <Field as="div" label={t('admin.chores.consoles.game')} hint={t('admin.chores.consoles.game.hint')}>
+          <EntityPicker label={t('admin.chores.consoles.game.pick')} value={draft.game_entity || null} domains={GAME_DOMAINS}
+            onChange={(id) => setDraft({ ...draft, game_entity: id ?? '' })} />
+        </Field>
+      )}
       {sensor && (
         <Field label={t('admin.chores.consoles.watts')} hint={t('admin.chores.consoles.watts.hint')}
           error={wattsOk ? undefined : t('admin.chores.consoles.watts.bad')}>

@@ -60,5 +60,12 @@
   "admin.ruleWords.when.is": "{entity} هو {value}",
   "admin.ruleWords.when.changes": "يتغيّر {entity}",
   "admin.ruleWords.when.held": "{trigger} {held}",
-  "admin.ruleWords.when.forSeconds": "لمدة {seconds} ث"
+  "admin.ruleWords.when.forSeconds": "لمدة {seconds} ث",
+  "admin.ruleWords.trigger.game_started": "تبدأ لعبة",
+  "admin.ruleWords.trigger.game_stopped": "تنتهي لعبة",
+  "admin.ruleWords.when.anyConsole": "أي جهاز ألعاب",
+  "admin.ruleWords.when.gameStarts": "تبدأ لعبة على {console}",
+  "admin.ruleWords.when.gameStops": "تنتهي لعبة على {console}",
+  "admin.ruleWords.when.gameNamedStarts": "تبدأ {game} على {console}",
+  "admin.ruleWords.when.gameNamedStops": "تنتهي {game} على {console}"
 }

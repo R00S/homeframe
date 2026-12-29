@@ -15,6 +15,7 @@ import { formatTime, friendlyName, isolate } from '../core/format.js';
 import { t, formatLocale } from '../core/i18n.js';
 import { getNotes } from '../core/notes.js';
 import { getPackages } from '../core/packages.js';
+import { gameLines, getGames } from '../core/games.js';
 import { haAway, needsHouse } from '../core/health.js';
 import { pictureFor } from '../widgets/people.js';
 import { extras, glyph, idOf, idsOf } from './window-common.js';
@@ -164,6 +165,8 @@ export function installGlance(w) {
     const packages = packagesLine(getPackages());
     const packagesEntry = packages ? ['package', packages.text] : null;
     if (packagesEntry) out.push(packagesEntry);
+    // Playing now on the consoles (#342): "Robin is playing Astro Bot on the PS5".
+    for (const text of gameLines(getGames(), w.roomy() ? 2 : 1)) out.push(['gamepad', text]);
     // Energy on the screens (#347): the car done charging and a good time to run
     // the dishwasher or laundry while they hold; in the morning, yesterday's use.
     for (const entry of energyLines(w.energyNow, morning ? w.brief?.energy : null).slice(0, w.roomy() ? 2 : 1)) out.push(entry);
@@ -365,6 +368,7 @@ export function installGlance(w) {
     const got = await w.live.api.leaveBy();
     w.leave = Array.isArray(got) ? got : [];
     await w.refreshPackages?.();
+    await w.refreshGames?.();
     if (typeof w.live.api?.energyNow === 'function') w.energyNow = await w.live.api.energyNow();
     paintLines(w.live.states);
     paintQuiet(w.live.states);

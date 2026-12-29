@@ -397,6 +397,11 @@ fun SettingsScreen(look: Look, activity: HomeActivity) {
                 ChoiceRow(stringResource(R.string.settings_live_tv), stringResource(if (c.live_tv) R.string.settings_on else R.string.settings_off), look,
                     onPrev = { patch { put("live_tv", !c.live_tv) } }, onNext = { patch { put("live_tv", !c.live_tv) } })
             }
+            // Twitch's Live now row (#343): offered once Home Assistant has Twitch's sensors
+            if (Repo.bundle.value.twitch || c.twitch_live) item {
+                ChoiceRow(stringResource(R.string.settings_twitch_live), stringResource(if (c.twitch_live) R.string.settings_on else R.string.settings_off), look,
+                    onPrev = { patch { put("twitch_live", !c.twitch_live) } }, onNext = { patch { put("twitch_live", !c.twitch_live) } })
+            }
             item {
                 ChoiceRow(stringResource(R.string.settings_sports), stringResource(if (c.show_sports) R.string.settings_on else R.string.settings_off), look,
                     onPrev = { patch { put("show_sports", !c.show_sports) } }, onNext = { patch { put("show_sports", !c.show_sports) } })

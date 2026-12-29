@@ -77,7 +77,8 @@ export interface LiveAlert {
 // `from_state`/`to_state` — the server accepts either but round-trips these.
 
 /** `frigate`: an object Frigate is tracking — the camera rule's, with `camera` set. */
-export type RuleTriggerType = 'entity_state' | 'event' | 'time' | 'presence' | 'occupancy' | 'frigate';
+/** `game_started` / `game_stopped`: a console's game (#342), narrowed by `console` and `game`. */
+export type RuleTriggerType = 'entity_state' | 'event' | 'time' | 'presence' | 'occupancy' | 'frigate' | 'game_started' | 'game_stopped';
 
 export type RuleActionType =
   | 'switch_dashboard'
@@ -113,6 +114,10 @@ export interface RuleTrigger {
   event_type?: string | null;
   event_data?: Record<string, unknown>;
   at?: string | null;
+  /** A game trigger's console id (none: any console). */
+  console?: string | null;
+  /** A game trigger's game: a part of its name, any case (none: any game). */
+  game?: string | null;
 }
 
 export interface RuleCondition {

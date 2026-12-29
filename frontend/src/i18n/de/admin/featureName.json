@@ -89,5 +89,7 @@
   "admin.featureName.air_quality": "Luftqualität, Pollen und UV",
   "admin.featureName.sensor_chores": "Aufgaben von Sensoren",
   "admin.featureName.energy_screens": "Energie auf den Bildschirmen",
-  "admin.featureName.library_rows": "Jellyfin- und Emby-Reihen auf TVs"
+  "admin.featureName.library_rows": "Jellyfin- und Emby-Reihen auf TVs",
+  "admin.featureName.twitch_live": "Twitch-Reihe „Jetzt live“ auf Fernsehern",
+  "admin.featureName.game_mode": "Spielmodus und „Spielt gerade“"
 }

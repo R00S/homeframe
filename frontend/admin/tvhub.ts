@@ -182,6 +182,23 @@ export interface TvOtherInput {
   non_urgent: 'hold' | 'phones' | 'popup';
 }
 
+/** Game mode (#342, backend consoles/game_mode.py): a scene while a console in its room plays. */
+export interface TvGameMode {
+  enabled: boolean;
+  /** Console ids; [] any console in this TV's room. */
+  consoles: string[];
+  /** light.* dimmed while a game is on. */
+  lights: string[];
+  /** The percent they are dimmed to; 0 turns them off. */
+  brightness: number;
+  /** An HDMI switch: a select, an input_select or a media player ('' none). */
+  input: string;
+  /** Its option (or source) for the console. */
+  input_option: string;
+  /** Alerts that can wait are held off this TV until the game stops. */
+  hold_alerts: boolean;
+}
+
 export interface TvConfig {
   /** Its screensaver profile (Screensavers); missing is the default. */
   screensaver_id?: string;
@@ -229,6 +246,8 @@ export interface TvConfig {
   wake_for_weather_at_night?: boolean;
   /** Where its alerts go while another input is on (#340, tv/other_input.py); missing or null: nowhere else. */
   other_input?: TvOtherInput | null;
+  /** Game mode while a console plays (#342); missing or null: off. */
+  game_mode?: TvGameMode | null;
   /** The morning brief's rotating notes ("{pets}" names the pets); empty: the app's built-in ones. */
   morning_notes?: string[];
   /** The night board's rotating notes, the same way. */
@@ -256,6 +275,8 @@ export interface TvConfig {
   library_rows?: boolean;
   /** Titles requested in Overseerr/Seerr and not in Plex yet, as a tab in the Plex row. */
   coming_soon?: boolean;
+  /** Twitch's Live now row (#343): followed channels streaming now, from Home Assistant. Off unless turned on. */
+  twitch_live?: boolean;
   /** The Live TV row: Tunarr's channels, now and next (#310). On unless turned off. */
   live_tv?: boolean;
   /** A followed team's game in the home screen's info card. On unless turned off. */

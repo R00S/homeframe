@@ -89,5 +89,7 @@
   "admin.featureName.air_quality": "Air quality, pollen and UV",
   "admin.featureName.sensor_chores": "Chores made by sensors",
   "admin.featureName.energy_screens": "Energy on the screens",
-  "admin.featureName.library_rows": "Jellyfin and Emby rows on TVs"
+  "admin.featureName.library_rows": "Jellyfin and Emby rows on TVs",
+  "admin.featureName.twitch_live": "Twitch Live now row on TVs",
+  "admin.featureName.game_mode": "Game mode and playing now"
 }

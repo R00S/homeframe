@@ -74,5 +74,6 @@
   "admin.depNameInSentence.air_sensors": "مستشعرات جودة الهواء أو حبوب اللقاح أو الأشعة فوق البنفسجية",
   "admin.depNameInSentence.jellyfin": "Jellyfin",
   "admin.depNameInSentence.emby": "Emby",
-  "admin.depNameInSentence.ha_jellyfin": "Jellyfin أو Emby في Home Assistant"
+  "admin.depNameInSentence.ha_jellyfin": "Jellyfin أو Emby في Home Assistant",
+  "admin.depNameInSentence.ha_twitch": "Twitch في Home Assistant"
 }

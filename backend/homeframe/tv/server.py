@@ -162,6 +162,10 @@ def bind(ctx: Any) -> None:
     from homeframe.hdhomerun.service import hdhomerun_of
 
     tv_api.antenna = hdhomerun_of(ctx)
+    # Twitch's Live now row (#343, media/twitch.py): Home Assistant's Twitch sensors.
+    from homeframe.media.twitch import twitch_of
+
+    tv_api.twitch = twitch_of(ctx)
     tv_api.plex_rows = getattr(ctx, "plex_rows", None)
     # Jellyfin and Emby (#354, mediaserver/): the TVs' library rows, search and artwork.
     from homeframe.mediaserver.service import media_servers_of

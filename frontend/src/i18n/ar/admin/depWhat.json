@@ -74,5 +74,6 @@
   "admin.depWhat.air_sensors": "مستشعرات في Home Assistant للهواء في الخارج (AirNow وWAQI وGoogle Air Quality وPurpleAir)، أو حبوب اللقاح (Google Pollen وTomorrow.io وPollen.com)، أو مؤشر الأشعة فوق البنفسجية (OpenUV وOpenWeatherMap)، أو الهواء في غرفة (مستشعر PM2.5 أو CO2).",
   "admin.depWhat.jellyfin": "خادم وسائط مجاني ومفتوح المصدر لأفلامك ومسلسلاتك الخاصة.",
   "admin.depWhat.emby": "خادم وسائط لأفلامك ومسلسلاتك الخاصة.",
-  "admin.depWhat.ha_jellyfin": "تكامل Jellyfin أو Emby في Home Assistant، ويعرض مشغّلات خادمك ويتيح تصفّح مكتبته."
+  "admin.depWhat.ha_jellyfin": "تكامل Jellyfin أو Emby في Home Assistant، ويعرض مشغّلات خادمك ويتيح تصفّح مكتبته.",
+  "admin.depWhat.ha_twitch": "تكامل Twitch في Home Assistant، الذي يسجّل الدخول إلى حسابك على Twitch ويخبر إن كانت القنوات التي تتابعها تبث مباشرة."
 }

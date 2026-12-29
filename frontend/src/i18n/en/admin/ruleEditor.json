@@ -87,5 +87,11 @@
   "admin.ruleEditor.condition.removeLabel": "Remove condition {n}",
   "admin.ruleEditor.condition.remove": "Remove",
   "admin.ruleEditor.condition.add": "Add a condition",
-  "admin.ruleEditor.condition.addWindow": "Add a time window"
+  "admin.ruleEditor.condition.addWindow": "Add a time window",
+  "admin.ruleEditor.game.console": "On",
+  "admin.ruleEditor.game.anyConsole": "Any console",
+  "admin.ruleEditor.game.game": "Game",
+  "admin.ruleEditor.game.gameHint": "A part of its name, in any case. Leave it empty for any game, or a console that does not say which.",
+  "admin.ruleEditor.game.gamePlaceholder": "Minecraft",
+  "admin.ruleEditor.game.words": "An alert, a note or a message can say '{console}', '{game}' and '{person}'; a script is given them too."
 }

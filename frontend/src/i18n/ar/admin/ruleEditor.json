@@ -87,5 +87,11 @@
   "admin.ruleEditor.condition.removeLabel": "إزالة الشرط {n}",
   "admin.ruleEditor.condition.remove": "إزالة",
   "admin.ruleEditor.condition.add": "أضف شرطًا",
-  "admin.ruleEditor.condition.addWindow": "أضف فترة زمنية"
+  "admin.ruleEditor.condition.addWindow": "أضف فترة زمنية",
+  "admin.ruleEditor.game.console": "على",
+  "admin.ruleEditor.game.anyConsole": "أي جهاز ألعاب",
+  "admin.ruleEditor.game.game": "اللعبة",
+  "admin.ruleEditor.game.gameHint": "جزء من اسمها، بأي حالة أحرف. اتركه فارغًا لأي لعبة، أو لجهاز لا يذكر أي لعبة.",
+  "admin.ruleEditor.game.gamePlaceholder": "Minecraft",
+  "admin.ruleEditor.game.words": "يمكن للتنبيه أو الملاحظة أو الرسالة أن تقول '{console}' و'{game}' و'{person}'؛ ويُعطى السكربت هذه القيم أيضًا."
 }

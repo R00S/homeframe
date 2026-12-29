@@ -30,10 +30,16 @@ object Images {
     fun cover(ctx: Context, url: String): ImageRequest = ImageRequest.Builder(ctx).data(url)
         .size(px(ctx, COVER), px(ctx, COVER)).precision(Precision.INEXACT).build()
 
+    /** A Twitch stream's picture (156 x 88 units, asked for at 1.1x: its card zooms 1.06x, #343). */
+    fun stream(ctx: Context, url: String): ImageRequest = ImageRequest.Builder(ctx).data(url)
+        .size(px(ctx, STREAM_W), px(ctx, STREAM_H)).precision(Precision.INEXACT).build()
+
     fun preloadPosters(ctx: Context, urls: Collection<String>) = urls.forEach { ctx.imageLoader.enqueue(poster(ctx, it)) }
     fun preloadCovers(ctx: Context, urls: Collection<String>) = urls.forEach { ctx.imageLoader.enqueue(cover(ctx, it)) }
 
     const val POSTER_W = 124
     const val POSTER_H = 186
     const val COVER = 204
+    const val STREAM_W = 172
+    const val STREAM_H = 97
 }

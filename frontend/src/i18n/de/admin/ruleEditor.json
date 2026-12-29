@@ -87,5 +87,11 @@
   "admin.ruleEditor.condition.removeLabel": "Bedingung {n} entfernen",
   "admin.ruleEditor.condition.remove": "Entfernen",
   "admin.ruleEditor.condition.add": "Bedingung hinzufügen",
-  "admin.ruleEditor.condition.addWindow": "Zeitfenster hinzufügen"
+  "admin.ruleEditor.condition.addWindow": "Zeitfenster hinzufügen",
+  "admin.ruleEditor.game.console": "Auf",
+  "admin.ruleEditor.game.anyConsole": "Jede Konsole",
+  "admin.ruleEditor.game.game": "Spiel",
+  "admin.ruleEditor.game.gameHint": "Ein Teil seines Namens, Groß- und Kleinschreibung egal. Leer lassen für jedes Spiel oder eine Konsole, die nicht sagt, welches.",
+  "admin.ruleEditor.game.gamePlaceholder": "Minecraft",
+  "admin.ruleEditor.game.words": "Ein Hinweis, eine Notiz oder eine Nachricht kann '{console}', '{game}' und '{person}' sagen; ein Skript bekommt sie auch."
 }
