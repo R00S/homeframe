@@ -525,6 +525,77 @@ def test_a_restart_neither_loses_nor_repeats_a_ring(tmp_path) -> None:
     assert ringing(again) == [alarm_id]
 
 
+@pytest.fixture
+def house_zone(monkeypatch):
+    """The process's zone and Home Assistant's last answer, put back afterwards."""
+    import time as _time
+
+    from homeframe.core import timezone as house_tz
+
+    for name in ("_set_by_env", "_ha_zone", "_ha_place", "_country", "_longitude"):
+        monkeypatch.setattr(house_tz, name, getattr(house_tz, name))
+    monkeypatch.setattr(house_tz, "_set_by_env", False)
+    yield monkeypatch
+    monkeypatch.undo()
+    _time.tzset()
+
+
+def _restarted_before_home_assistant(tmp_path, monkeypatch, *, kept: bool):
+    """The server on the house's zone (Home Assistant's, no TZ chosen) with a
+    one-off at 6:30, then a power cut: the screen rings it alone and is dismissed
+    at 6:31, the server is back at 6:33 with Home Assistant not answering yet
+    (#375). The new process starts on UTC, as a container does."""
+    import asyncio
+    import time as _time
+
+    from homeframe.core import timezone as house_tz
+
+    monkeypatch.setenv("TZ", "Etc/UTC")
+    _time.tzset()
+    keep = tmp_path / "timezone.json"
+
+    class HA:
+        async def send_command(self, kind):
+            return {"time_zone": "America/Los_Angeles"}
+
+    asyncio.run(house_tz.follower(HA(), keep if kept else None)())
+    service, ctx, clock, _fx, col = make(tmp_path)
+    once = add(service)
+    clock.to(ms(2026, 11, 2, 6, 33))
+    # The restart: a fresh process's zone, then the one kept, if any.
+    monkeypatch.setenv("TZ", "Etc/UTC")
+    _time.tzset()
+    house_tz.recall(keep)
+    again = AlarmService(ctx, col, clock=clock, zone=schedule.house_zone, effects=Effects())
+    return again, once
+
+
+def test_a_dismiss_pressed_offline_is_taken_by_a_server_back_before_home_assistant(
+        tmp_path, house_zone) -> None:
+    again, once = _restarted_before_home_assistant(tmp_path, house_zone, kept=True)
+    again.dismiss(once, pressed_at=ms(2026, 11, 2, 6, 31))
+    again.tick()
+    assert ringing(again) == []
+    assert again.get(once).enabled is False
+
+
+def test_without_the_kept_zone_that_dismiss_was_refused_and_the_alarm_rang(
+        tmp_path, house_zone) -> None:
+    """What the outage check caught on a slow start (#375): on UTC the 6:30 that
+    came due is a 6:30 hours away, so the Dismiss was "not ringing", and once Home
+    Assistant gave the zone the server rang the alarm the household had dismissed."""
+    import time as _time
+
+    again, once = _restarted_before_home_assistant(tmp_path, house_zone, kept=False)
+    with pytest.raises(AlarmError) as caught:
+        again.dismiss(once, pressed_at=ms(2026, 11, 2, 6, 31))
+    assert caught.value.status == 409
+    house_zone.setenv("TZ", "America/Los_Angeles")
+    _time.tzset()
+    again.tick()
+    assert ringing(again) == [once]
+
+
 def test_an_occurrence_while_the_server_was_off_rings_late_or_is_missed(tmp_path) -> None:
     service, ctx, clock, _fx, col = make(tmp_path)
     late = add(service, days=[0, 1, 2, 3, 4])

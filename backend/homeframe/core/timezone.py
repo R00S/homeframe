@@ -6,13 +6,22 @@ newcomer to know their zone's tz-database name is a setup step that need not
 exist: Home Assistant already has it (Settings → System → General). So when
 `TZ` is unset or still the compose default (UTC), the server adopts HA's on
 every connect. An explicit `TZ` always wins.
+
+The zone Home Assistant gave is kept in the data directory (`timezone.json`)
+and used again from the moment the server starts, before Home Assistant
+answers (#375): after a power cut the server is usually up well before Home
+Assistant, and until then it was on UTC, so an alarm dismissed on a screen while
+both were away was judged against the wrong day's 6:30 and refused, then rung.
+Home Assistant's answer on connect still wins when the house moves.
 """
 
 from __future__ import annotations
 
+import json
 import os
 import time
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 from typing import Any
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
@@ -27,7 +36,7 @@ _set_by_env = os.environ.get("TZ", "") not in UNCHOSEN
 _started_in = os.environ.get("TZ", "").lstrip(":")
 
 
-def adopt(zone: str | None) -> bool:
+def adopt(zone: str | None, *, remembered: bool = False) -> bool:
     """Use `zone` as local time if no time zone was chosen; whether it changed."""
     if _set_by_env or not zone or os.environ.get("TZ") == zone:
         return False
@@ -38,8 +47,38 @@ def adopt(zone: str | None) -> bool:
         return False
     os.environ["TZ"] = zone
     time.tzset()
-    log.info("timezone_from_home_assistant", zone=zone)
+    log.info("timezone_remembered" if remembered else "timezone_from_home_assistant", zone=zone)
     return True
+
+
+def recall(path: Path) -> bool:
+    """At start, the zone Home Assistant last gave (kept at `path` by `follower`),
+    until it answers again; whether it was adopted. Nothing kept, or nonsense: as
+    before, local time waits for Home Assistant."""
+    try:
+        zone = json.loads(path.read_text(encoding="utf-8")).get("time_zone")
+    except (OSError, ValueError, AttributeError):
+        return False
+    return adopt(zone, remembered=True) if isinstance(zone, str) else False
+
+
+def _keep(path: Path, zone: str) -> None:
+    """Keep Home Assistant's zone for the next start (`recall`)."""
+    try:
+        ZoneInfo(zone)
+    except (ZoneInfoNotFoundError, ValueError):
+        return
+    try:
+        if json.loads(path.read_text(encoding="utf-8")).get("time_zone") == zone:
+            return
+    except (OSError, ValueError, AttributeError):
+        pass  # not kept yet, or damaged: written below
+    try:
+        partial = path.with_name(path.name + ".tmp")
+        partial.write_text(json.dumps({"time_zone": zone}), encoding="utf-8")
+        partial.replace(path)
+    except OSError as exc:
+        log.info("timezone_not_kept", error=str(exc)[:200])
 
 
 def settled() -> bool:
@@ -141,8 +180,9 @@ def _number(raw: Any) -> float | None:
     return float(raw) if isinstance(raw, (int, float)) and not isinstance(raw, bool) else None
 
 
-def follower(ha: Any):
-    """An on-connect hook: read HA's configuration and adopt its time zone."""
+def follower(ha: Any, keep: Path | None = None):
+    """An on-connect hook: read HA's configuration and adopt its time zone, kept
+    at `keep` for the next start (`recall`)."""
 
     async def follow() -> None:
         try:
@@ -158,6 +198,8 @@ def follower(ha: Any):
         latitude = _number((config or {}).get("latitude"))
         _ha_place = (latitude, _longitude) if latitude is not None and _longitude is not None \
             else None
+        if keep is not None and _ha_zone:
+            _keep(keep, _ha_zone)
 
     return follow
 

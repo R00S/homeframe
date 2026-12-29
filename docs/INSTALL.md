@@ -37,8 +37,9 @@ curl -fsSL -o compose.yml https://raw.githubusercontent.com/homeframe/homeframe/
 docker compose up -d
 ```
 
-There is nothing to configure here. The time zone comes from Home Assistant,
-and passwords, tokens and network settings are typed into the admin, which
+There is nothing to configure here. The time zone comes from Home Assistant
+(and is remembered, so a server that restarts before Home Assistant is back
+keeps the house's time), and passwords, tokens and network settings are typed into the admin, which
 keeps them encrypted. To pin a version, set
 `HOMEFRAME_IMAGE=ghcr.io/homeframe/homeframe:<version>` in a `.env` file
 next to `compose.yml`. The same file has the optional updater helper for
