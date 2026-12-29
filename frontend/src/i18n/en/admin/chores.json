@@ -364,6 +364,7 @@
   "admin.chores.screen.apps.blocked": "Blocked",
   "admin.chores.screen.tvs": "TVs that ask who's watching",
   "admin.chores.screen.tvs.hint": "On these TVs a kid picks their face before their apps open, and a grown-up uses their PIN.",
+  "admin.chores.screen.tvs.apple": "On an Apple TV ({{names}}), Homeframe asks who's watching and takes PINs, but can't count or stop other apps: tvOS doesn't let one app see another.",
   "admin.chores.screen.tvs.none": "No TVs yet. Add one under Screens, TVs.",
   "admin.chores.screen.tvs.saved": "Saved which TVs ask.",
   "admin.chores.screen.pin": "PIN on the TV (optional)",

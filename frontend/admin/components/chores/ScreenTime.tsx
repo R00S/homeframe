@@ -17,7 +17,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { ApiError } from '../../api';
 import { allowanceApi, type Allowance, type AllowanceSetup, type KidApps, type TvTime } from '../../api/allowance';
-import { tvHub, type TvInfo } from '../../tvhub';
+import { isAppleTv, tvHub, type TvInfo } from '../../tvhub';
 import { RowMenu } from '../RowMenu';
 import { Consoles } from './Consoles';
 import { Internet } from './Internet';
@@ -198,6 +198,8 @@ export function ScreenTime({ version }: { version: number }) {
   const rules = setup.allowances.filter((a) => a.kind === KIND);
   const without = kids.filter((k) => !rules.some((r) => r.person === k.id));
   const tv: TvTime = setup.tv;
+  // Apple TVs in the list: they ask and take PINs, but can't count or stop other apps (#376).
+  const apple = tvs.filter(isAppleTv).map((one) => isolate(one.name || one.room));
 
   async function run(action: () => Promise<unknown>, message: string): Promise<boolean> {
     setStatus({ tone: 'busy', message: t('admin.chores.screen.saving') });
@@ -275,7 +277,9 @@ export function ScreenTime({ version }: { version: number }) {
       {edited && <RuleForm key={editing?.person ?? 'new'} initial={edited} isNew={!editing?.person} kids={kids.filter((k) => k.id === edited.person || without.some((w) => w.id === k.id))}
         apps={apps} kidApps={tv.apps[edited.person] ?? NO_APPS} hasPin={pins.has(edited.person)}
         onCancel={() => setEditing(null)} onSave={(rule, kidApps, pin) => void save(rule, kidApps, pin)} />}
-      <Field as="div" label={t('admin.chores.screen.tvs')} hint={tvs.length ? t('admin.chores.screen.tvs.hint') : t('admin.chores.screen.tvs.none')}>
+      <Field as="div" label={t('admin.chores.screen.tvs')} hint={!tvs.length ? t('admin.chores.screen.tvs.none')
+        : apple.length ? `${t('admin.chores.screen.tvs.hint')} ${t('admin.chores.screen.tvs.apple', { names: apple.join(', ') })}`
+          : t('admin.chores.screen.tvs.hint')}>
         <div className="flex flex-wrap gap-sm">
           {tvs.map((one) => <Check key={one.id} label={one.name || one.room} checked={tv.tvs.includes(one.id)} onChange={(event) => void toggleTv(one.id, event.target.checked)} />)}
         </div>

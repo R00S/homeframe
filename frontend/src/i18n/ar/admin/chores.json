@@ -364,6 +364,7 @@
   "admin.chores.screen.apps.blocked": "محظور",
   "admin.chores.screen.tvs": "أجهزة التلفاز التي تسأل من يشاهد",
   "admin.chores.screen.tvs.hint": "على هذه الأجهزة يختار الطفل وجهه قبل أن تفتح تطبيقاته، ويستخدم الشخص البالغ رمزه.",
+  "admin.chores.screen.tvs.apple": "على جهاز Apple TV ({{names}}) يسأل Homeframe من يشاهد ويقبل رموز PIN، لكنه لا يستطيع احتساب التطبيقات الأخرى أو إيقافها: لا يسمح tvOS لتطبيق برؤية تطبيق آخر.",
   "admin.chores.screen.tvs.none": "لا توجد أجهزة تلفاز بعد. أضف واحدًا في الشاشات، أجهزة التلفاز.",
   "admin.chores.screen.tvs.saved": "حُفظت أجهزة التلفاز التي تسأل.",
   "admin.chores.screen.pin": "رمز PIN على التلفاز (اختياري)",

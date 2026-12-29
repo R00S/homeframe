@@ -118,6 +118,15 @@ describe('screen time', () => {
     await waitFor(() => expect(mocks.saveTv).toHaveBeenCalledWith({ tvs: ['den'], apps: setup().tv.apps }));
   });
 
+  it('says what an Apple TV in the list can and cannot do', async () => {
+    render(<ScreenTime version={0} />);
+    await screen.findByLabelText('Den');
+    expect(screen.queryByText(/Apple TV/)).toBeNull();
+    mocks.listTvs.mockResolvedValue([DEN, { id: 'office', name: 'Office', room: 'office', apps: [], state: { platform: 'tvos' } }]);
+    render(<ScreenTime version={1} />);
+    expect(await screen.findByText(/On an Apple TV \(.*Office.*\), Homeframe asks who's watching/)).toBeTruthy();
+  });
+
   it('says screen time is for kids in a house without one', async () => {
     mocks.setup.mockResolvedValue({ ...setup(false), people: [PEOPLE[0]] });
     render(<ScreenTime version={0} />);

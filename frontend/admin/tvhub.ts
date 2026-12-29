@@ -129,7 +129,14 @@ export interface TvState {
   safe_mode?: boolean;
   /** The app's application id (sent by builds since the id became project-neutral). */
   package?: string;
+  /** `tvos` for an Apple TV, else Android TV (backend tv/platform.py). */
+  platform?: string;
   [key: string]: unknown;
+}
+
+/** An Apple TV (the tvOS app): no ADB, and it can't see or stop other apps. */
+export function isAppleTv(tv: { state?: TvState | null }): boolean {
+  return tv.state?.platform === 'tvos';
 }
 
 /** An app the TV reported as installed. */
