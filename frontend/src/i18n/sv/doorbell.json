@@ -1,0 +1,23 @@
+{
+  "doorbell.ring.someone": "Någon är vid {place}",
+  "doorbell.ring.named": "{name} är vid {place}",
+  "doorbell.ring.namedMany": "{names} är vid {place}",
+  "doorbell.who.package": "Det är ett paket vid dörren",
+  "doorbell.test": "Testa ringklockan",
+  "doorbell.missed.none": "Ingen bild från det ögonblicket",
+  "doorbell.missed.close": "Stäng",
+  "doorbell.missed.photo": "Kameran vid {place}, omkring {time}",
+  "doorbell.answer": "Jag går",
+  "doorbell.dismiss": "Stäng",
+  "doorbell.done": "Klart",
+  "doorbell.answered": "Du går och öppnar",
+  "doorbell.camera": "Kameran vid {place}",
+  "doorbell.ended.elsewhere": "{name} går och öppnar",
+  "doorbell.ended.missed": "Missad dörrklocka vid {place}",
+  "doorbell.missed.entry": "Dörrklocka vid {place} · {time}",
+  "doorbell.missed.quiet": "Dörrklocka vid {place} · {time} · under tysta timmar",
+  "doorbell.reply.label": "Säg vid dörren",
+  "doorbell.reply.said": "Sagt vid dörren: ”{text}”",
+  "doorbell.reply.wait": "Vänta lite med den förra",
+  "doorbell.reply.failed": "Högtalaren vid dörren tog inte emot det"
+}
