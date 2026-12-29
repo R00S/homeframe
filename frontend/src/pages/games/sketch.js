@@ -37,11 +37,11 @@ export function patternText(pattern = []) {
 
 function clock(view) {
   return view.phase === 'reveal' ? null
-    : el('span', { class: 'hd-games__clock', attrs: { role: 'timer' }, text: t('games.trivia.left', { seconds: view.left ?? 0 }) });
+    : hg.clock('span', { attrs: { role: 'timer' }, text: t('games.trivia.left', { seconds: view.left ?? 0 }) });
 }
 
 function head(view) {
-  return el('div', { class: 'hd-games__head', children: [
+  return hg.head('div', { children: [
     hg.sub('span', { text: t('games.sketch.turn', { n: view.n, of: view.of }) }),
     clock(view),
   ] });
@@ -208,8 +208,8 @@ function drawerPhone(view, ctx, part) {
   if (view.phase === 'choose') {
     return [
       hg.big('p', { text: t('games.sketch.yourTurn') }),
-      hg.options('div', { attrs: { role: 'group' }, children: (view.offer ?? []).map((word, i) => el('button', {
-        class: 'hd-games__option', attrs: { type: 'button', dir: 'auto' }, dataset: { word: i }, text: word,
+      hg.options('div', { attrs: { role: 'group' }, children: (view.offer ?? []).map((word, i) => hg.option('button', {
+        attrs: { type: 'button', dir: 'auto' }, dataset: { word: i }, text: word,
         on: { click: () => ctx.send({ word: i }) },
       })) }),
     ];
@@ -232,7 +232,7 @@ function guessBox(ctx) {
     class: ['hd-input', 'hd-games__input'],
     attrs: { type: 'text', autocomplete: 'off', autocapitalize: 'none', spellcheck: 'false', maxlength: '40', enterkeyhint: 'send', 'aria-label': t('games.sketch.guess'), placeholder: t('games.sketch.guess'), dir: 'auto' },
   });
-  const form = el('form', { class: 'hd-games__form', children: [
+  const form = hg.form('form', { children: [
     input,
     hg.btn('button', { class: ['is-primary'], attrs: { type: 'submit' }, text: t('games.sketch.send') }),
   ] });
@@ -267,8 +267,8 @@ function guesserPhone(view, ctx, part) {
   }
   if (view.answers === 'pick') {
     const out_ = view.tried === 'out';
-    out.push(hg.sub('p', { text: t('games.sketch.pickOne') }), hg.options('div', { attrs: { role: 'group' }, children: (view.picks ?? []).map((word, i) => el('button', {
-      class: 'hd-games__option', attrs: { type: 'button', dir: 'auto', disabled: out_ }, dataset: { pick: i }, text: word,
+    out.push(hg.sub('p', { text: t('games.sketch.pickOne') }), hg.options('div', { attrs: { role: 'group' }, children: (view.picks ?? []).map((word, i) => hg.option('button', {
+      attrs: { type: 'button', dir: 'auto', disabled: out_ }, dataset: { pick: i }, text: word,
       on: { click: () => ctx.send({ pick: i }) },
     })) }));
     if (out_) out.push(hg.said('p', { attrs: { role: 'status' }, text: t('games.sketch.out') }));

@@ -41,7 +41,7 @@ function picture(session, q) {
 
 export function shared(view, ctx) {
   const q = view?.q;
-  if (!q) return el('div', { class: 'hd-games__trivia' });
+  if (!q) return hg.trivia('div');
   // Trivia's screen, with the photo in place of nothing and the photo's own question and answers.
   const node = triviaShared(view, ctx);
   const ask = hg.ask('h3', { text: questionText(q) });

@@ -83,7 +83,8 @@ def test_a_guess_is_compared_without_case_accents_articles_or_spaces() -> None:
     assert normal("الأسد", "ar") == normal("اسد", "ar")
     assert normal("سَمَكَة", "ar") == normal("سمكه", "ar")
     assert close("elefant", "elephant") is False
-    assert close("girafe", "giraffe") and close("giraffes", "giraffe") and close("guraffe", "giraffe")
+    assert close("girafe", "giraffe") and close("giraffes", "giraffe")
+    assert close("guraffe", "giraffe")
     assert not close("cat", "car"), "a short word is never close"
 
 
@@ -223,7 +224,8 @@ def test_the_drawer_draws_undoes_and_clears_and_the_screen_sees_it() -> None:
     one = _points((10, 10), (20, 20))
     assert game.play(state, drawer, {"line": {"c": 1, "w": 0, "p": one, "new": True}}, 2.0)
     # The same line goes on: its points are added to it.
-    assert game.play(state, drawer, {"line": {"c": 1, "w": 0, "p": _points((30, 30)), "new": False}}, 2.0)
+    more = {"c": 1, "w": 0, "p": _points((30, 30)), "new": False}
+    assert game.play(state, drawer, {"line": more}, 2.0)
     assert game.play(state, drawer, {"line": {"c": 0, "w": 2, "p": one, "new": True}}, 2.0)
     assert game.shared(state, 2.0)["lines"] == [[1, 0, one + _points((30, 30))], [0, 2, one]]
     assert state["points"] == 5

@@ -132,7 +132,8 @@ class Sketch(Game):
         order = list(players)
         table.rng.shuffle(order)
         state: dict[str, Any] = {
-            "language": language, "words": list(sketch_words.words(language, table.options["words"])),
+            "language": language,
+            "words": list(sketch_words.words(language, table.options["words"])),
             "answers": table.options["answers"], "seconds": float(table.options["seconds"]),
             "queue": order * table.options["rounds"], "rounds_left": table.options["rounds"],
             "turn": 0, "turns": len(order) * table.options["rounds"],
@@ -198,7 +199,8 @@ class Sketch(Game):
 
     def _maybe_done(self, state: dict[str, Any], now: float) -> None:
         guessers = self._guessers(state)
-        if guessers and all(p in state["right"] or state["tried"].get(p) == "out" for p in guessers):
+        if guessers and all(p in state["right"] or state["tried"].get(p) == "out"
+                            for p in guessers):
             self._reveal(state, now)
 
     def play(self, state: dict[str, Any], player: str, move: dict[str, Any],
@@ -211,7 +213,8 @@ class Sketch(Game):
             return False
         if state["answers"] == "pick":
             pick = move.get("pick")
-            if (not isinstance(pick, int) or isinstance(pick, bool) or not 0 <= pick < len(state["picks"])
+            if (not isinstance(pick, int) or isinstance(pick, bool)
+                    or not 0 <= pick < len(state["picks"])
                     or state["tried"].get(player) == "out"):
                 return False
             if state["picks"][pick] == state["word"]:
@@ -237,7 +240,8 @@ class Sketch(Game):
     def _drawer(self, state: dict[str, Any], player: str, move: dict[str, Any], now: float) -> bool:
         if state["phase"] == "choose":
             pick = move.get("word")
-            if not isinstance(pick, int) or isinstance(pick, bool) or not 0 <= pick < len(state["offer"]):
+            if (not isinstance(pick, int) or isinstance(pick, bool)
+                    or not 0 <= pick < len(state["offer"])):
                 return False
             self._draw(state, state["offer"][pick], now)
             return True
@@ -261,7 +265,8 @@ class Sketch(Game):
         if state["points"] + count > DRAWING_MOST:
             return False
         last = state["lines"][-1] if state["lines"] else None
-        if (not line["new"] and last is not None and (last["c"], last["w"]) == (line["c"], line["w"])
+        if (not line["new"] and last is not None
+                and (last["c"], last["w"]) == (line["c"], line["w"])
                 and len(last["p"]) // 4 + count <= LINE_MOST):
             last["p"] += line["p"]
         elif len(state["lines"]) >= LINES_MOST:

@@ -34,7 +34,8 @@ MAX_PLAYERS = 8
 
 @dataclass(frozen=True)
 class Manifest:
-    #: Stable id ("quiz", "trivia", "sketch", "photos"): the screens' `games.<id>.*` words and views.
+    #: Stable id ("quiz", "trivia", "sketch", "photos"): the screens'
+    #: `games.<id>.*` words and views.
     id: str
     min_players: int = 1
     max_players: int = MAX_PLAYERS

@@ -140,7 +140,7 @@ export function createPlayPage({ search = '', storage = globalThis.localStorage,
       attrs: { type: 'text', autocomplete: 'nickname', maxlength: '20', 'aria-label': t('games.phone.name'), placeholder: t('games.phone.name'), dir: 'auto' },
     });
     const go = hg.btn('button', { class: ['is-primary'], attrs: { type: 'submit', disabled: busy }, text: busy ? t('games.phone.joining') : t('games.phone.join') });
-    const form = el('form', { class: 'hd-games__form', children: [secret ? null : code, askName || !secret ? name : null, go] });
+    const form = hg.form('form', { children: [secret ? null : code, askName || !secret ? name : null, go] });
     form.addEventListener('submit', (event) => {
       event.preventDefault();
       const typed = code.value.trim().toUpperCase();

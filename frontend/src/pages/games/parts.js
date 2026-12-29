@@ -34,6 +34,12 @@ export const big = (tag, o = {}) => el(tag, { ...o, class: ['hd-games__big', o.c
 export const btn = (tag, o = {}) => el(tag, { ...o, class: ['hd-games__btn', o.class] });
 export const chip = (tag, o = {}) => el(tag, { ...o, class: ['hd-games__chip', o.class] });
 export const chips = (tag, o = {}) => el(tag, { ...o, class: ['hd-games__chips', o.class] });
+export const head = (tag, o = {}) => el(tag, { ...o, class: ['hd-games__head', o.class] });
+export const clock = (tag, o = {}) => el(tag, { ...o, class: ['hd-games__clock', o.class] });
+export const form = (tag, o = {}) => el(tag, { ...o, class: ['hd-games__form', o.class] });
+export const option = (tag, o = {}) => el(tag, { ...o, class: ['hd-games__option', o.class] });
+/** A question-at-a-time game's shared view: Household trivia's, Photo flashback's. */
+export const trivia = (tag, o = {}) => el(tag, { ...o, class: ['hd-games__trivia', o.class] });
 export const heading = (tag, o = {}) => el(tag, { ...o, class: ['hd-games__heading', o.class] });
 export const label = (tag, o = {}) => el(tag, { ...o, class: ['hd-games__label', o.class] });
 export const mine = (tag, o = {}) => el(tag, { ...o, class: ['hd-games__mine', o.class] });

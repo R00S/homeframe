@@ -19,9 +19,18 @@ const SAM = { id: 'p1', name: 'Sam', guest: true, kid: false, here: true, score:
 const ROBIN = { id: 'p2', name: 'Robin', guest: false, kid: true, here: true, score: 0 };
 const ctx = (extra = {}) => ({ session: { id: 's1', players: [SAM, ROBIN] }, send: vi.fn(), ...extra });
 
+/** jsdom has no canvas: a 2D context that only keeps what it was asked to draw. */
+const drawn = [];
+const fake2d = new Proxy({}, {
+  get: (target, name) => (name in target ? target[name] : (...args) => { drawn.push([name, ...args]); }),
+  set: (target, name, value) => { target[name] = value; return true; },
+});
+HTMLCanvasElement.prototype.getContext = () => fake2d;
+
 beforeEach(() => {
   document.body.replaceChildren();
   localStorage.clear();
+  drawn.length = 0;
 });
 
 describe('the lines', () => {
@@ -41,10 +50,17 @@ describe('the lines', () => {
     const board = createBoard();
     const one = encodePoint(0.1, 0.1) + encodePoint(0.2, 0.2);
     board.show([[1, 0, one]]);
+    const strokes = () => drawn.filter(([name]) => name === 'stroke').length;
+    expect(strokes()).toBe(1);
     board.show([[1, 0, one + encodePoint(0.3, 0.3)], [2, 1, one]]);
     expect(board._drawn()).toEqual([[1, 0, 12], [2, 1, 8]]);
+    // Only what was new: the first line's last piece and the second line.
+    expect(strokes()).toBe(3);
+    expect(drawn.filter(([name]) => name === 'fillRect')).toHaveLength(1);
     board.show([[1, 0, one + encodePoint(0.3, 0.3)]]);
     expect(board._drawn()).toEqual([[1, 0, 12]]);
+    // An undo: the paper again, then the drawing.
+    expect(drawn.filter(([name]) => name === 'fillRect')).toHaveLength(2);
     board.show([]);
     expect(board._drawn()).toEqual([]);
   });

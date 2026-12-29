@@ -108,7 +108,9 @@ def test_a_wall_hosts_and_a_guest_phone_plays_the_quiz(admin_client, on, panel_t
         passed = raw.post("/api/games/screens", json={}, headers=as_panel(raw, panel_token))
         assert passed.status_code == 200, passed.text
         token = passed.json()["token"]
-        assert {g["id"] for g in passed.json()["games"]} == {"quiz", "trivia"}
+        offered = {g["id"]: g["offered"] for g in passed.json()["games"]}
+        # Photo flashback is listed, not offered: this wall has no dated photos.
+        assert offered == {"quiz": True, "trivia": True, "sketch": True, "photos": False}
         with raw.websocket_connect(WS) as screen:
             screen.send_json({"type": "hello", "screen": token})
             assert screen.receive_json()["type"] == "idle"

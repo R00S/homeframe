@@ -49,12 +49,12 @@ export function answers(q, { mine = null, onPick = null, text = answerText } = {
 
 export function shared(view, ctx) {
   const q = view?.q;
-  if (!q) return el('div', { class: 'hd-games__trivia' });
+  if (!q) return hg.trivia('div');
   const total = (ctx.session.players ?? []).length;
-  const head = el('div', { class: 'hd-games__head', children: [
+  const head = hg.head('div', { children: [
     hg.sub('span', { text: t('games.trivia.question', { n: q.n, of: q.of }) }),
     view.phase === 'question'
-      ? el('span', { class: 'hd-games__clock', attrs: { role: 'timer' }, text: t('games.trivia.left', { seconds: q.left }) })
+      ? hg.clock('span', { attrs: { role: 'timer' }, text: t('games.trivia.left', { seconds: q.left }) })
       : null,
   ] });
   const who = view.phase === 'reveal'
@@ -64,7 +64,7 @@ export function shared(view, ctx) {
         view.gained?.[p.id] ? el('b', { text: `+${formatNumber(view.gained[p.id])}` }) : null],
     })) })
     : hg.sub('p', { text: t('games.trivia.answered', { count: view.answered?.length ?? 0, total }) });
-  return el('div', { class: 'hd-games__trivia', children: [
+  return hg.trivia('div', { children: [
     head,
     hg.ask('h3', { text: questionText(q) }),
     answers(q),
