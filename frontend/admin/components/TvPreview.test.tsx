@@ -10,6 +10,7 @@ import type { TvConfig } from '../tvhub';
 import { registerCatalog, setLocale } from '../../src/core/i18n.js';
 import { _resetClockFormat } from '../../src/core/format.js';
 import { _resetLocale, applyHouseLanguage } from '../../src/core/locale.js';
+import adminWords from '../../src/i18n/en/admin';
 import { translatedAdmin } from '../../src/i18n/translated-admin';
 import { TvPreview, previewSample } from './TvPreview';
 
@@ -17,6 +18,7 @@ const AT = new Date(2026, 11, 28, 14, 5);
 const cfg = (layout: string): TvConfig => ({ layout, theme: 'night', accent: '#ff8800' } as TvConfig);
 
 beforeAll(() => {
+  registerCatalog('en', adminWords);
   registerCatalog('de', translatedAdmin('de'));
   registerCatalog('ar', translatedAdmin('ar'));
 });

@@ -31,10 +31,14 @@ function today(hour: number, minute = 0): Date {
   return at;
 }
 
-/** A sample temperature (Celsius) as the house reads it: "54°" in a Fahrenheit house, "12°" elsewhere. */
+/** A sample temperature (Celsius) in the house's unit, as a number: 54 in a Fahrenheit house, 12 elsewhere. */
+function reading(celsius: number): string {
+  return formatNumber(temperatureUnit() === 'F' ? Math.round(celsius * 9 / 5 + 32) : celsius);
+}
+
+/** The same with its degree sign: "54°". */
 function degrees(celsius: number): string {
-  const value = temperatureUnit() === 'F' ? Math.round(celsius * 9 / 5 + 32) : celsius;
-  return `${formatNumber(value)}°`;
+  return `${reading(celsius)}°`;
 }
 
 /**
@@ -53,7 +57,7 @@ export function previewSample(now = new Date()) {
     date,
     temperature: degrees(12),
     sky: t('admin.tv.preview.sample.cloudy'),
-    highLow: t('admin.tv.preview.sample.highLow', { high: degrees(14), low: degrees(9) }),
+    highLow: t('admin.tv.preview.sample.highLow', { high: reading(14), low: reading(9) }),
     events: [
       t('admin.tv.preview.sample.event', { time: at(8), what: t('admin.tv.preview.sample.working', { name: 'Alex' }) }),
       t('admin.tv.preview.sample.event', { time: at(20), what: t('admin.tv.preview.sample.trash') }),
