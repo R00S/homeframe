@@ -1,0 +1,1 @@
+- **Alarms after a power cut (#375):** when the server comes back before Home Assistant, it now uses the house's time zone from the start instead of UTC until Home Assistant answers. An alarm you turned off on a bedside screen during the outage now stays off. Before, the server could refuse that Dismiss and ring the alarm again once Home Assistant was back.

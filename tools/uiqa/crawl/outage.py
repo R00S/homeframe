@@ -20,10 +20,13 @@ server in the house. The checks (each failure printed as `OUT-<n>: ...`):
          never a reload); the clock keeps time across a minute; the alarm rings
          at its time with the server still down (the page's own ring,
          frontend core/alarms.js localRings); Dismiss silences it there.
-  OUT-2  Server back. The server started again (it rings the alarm late on
-         start, alarms/service.py): the page is connected and the pill gone
-         within BACK_S, the Dismiss pressed while it was away reaches the server
-         (the alarm no longer rings there) and the page does not ring it again.
+  OUT-2  Server back, before Home Assistant (as after a power cut). The server
+         started again with Home Assistant still away (it would ring the alarm
+         late on start, alarms/service.py): the page is connected within BACK_S
+         and the server takes the Dismiss pressed while it was away (200, not
+         "not ringing"), with no Home Assistant to tell it the house's zone
+         (#375). Home Assistant back: the pill is gone within BACK_S, and for 8 s
+         the alarm rings neither on the server nor on the page.
   OUT-3  Home Assistant away, the server up: within HA_S the pill says Home
          Assistant isn't answering, the page stays connected to its server (no
          reconnect loop, no reload), and once Home Assistant is back the pill
@@ -304,31 +307,60 @@ def run(server: str, control_url: str, out: str, log=print) -> dict:
                 if not gone:
                     fails.append("OUT-1: Dismiss did not silence the ring with the server away")
 
-            # ---- OUT-2: the server back.
+            # ---- OUT-2: the server back before Home Assistant, as after a power cut (#375).
+            # Home Assistant goes away too and stays away while the server starts:
+            # the Dismiss pressed offline must be taken then, with the server not
+            # able to ask Home Assistant the house's zone, and the alarm must not
+            # ring there once Home Assistant is back. (Left to chance, the Dismiss
+            # landed after the server's own late ring on a quick start and before
+            # it on a slow one, and only the slow start was refused.)
+            control(control_url, "ha/stop")
             started_at = time.time()
             control(control_url, "server/start")
             if not wait_up(server, 90):
                 fails.append("OUT-2: the server did not start again")
+            if not glass.watch(BACK_S + 30, until=lambda s: s["state"] == "connected"):
+                fails.append(f"OUT-2: not connected within {BACK_S:.0f} s of the server, Home Assistant away")
+            else:
+                report["checks"]["connected_after_start_s"] = round(time.time() - started_at, 1)
+
+            def sent() -> list:
+                return [(round(t - started_at, 1), path, status) for t, _m, path, status in glass.answers
+                        if t >= started_at]
+
+            if ring_at:
+                # The page sends what it holds on its next push or tick (5 s).
+                taken = glass.watch(15, until=lambda s: any(status == 200 and path.endswith("/dismiss")
+                                                            for _t, path, status in sent()))
+                if not taken:
+                    fails.append("OUT-2: the server did not take the Dismiss pressed offline while Home "
+                                 f"Assistant was away; the page's alarm requests since the start: {sent()[-6:]}")
+            control(control_url, "ha/start")
+            ha_back = time.time()
             back = glass.watch(BACK_S + 30, until=lambda s: s["state"] == "connected" and not s["pill"])
             if not back:
-                fails.append(f"OUT-2: not connected with the pill gone within {BACK_S:.0f} s of the server")
+                fails.append(f"OUT-2: the pill was not gone within {BACK_S:.0f} s of Home Assistant coming back")
             else:
                 report["checks"]["back_after_start_s"] = round(time.time() - started_at, 1)
+                report["checks"]["back_after_ha_s"] = round(time.time() - ha_back, 1)
                 glass.shot("2-back")
             if ring_at:
-                still = None
+                # Home Assistant back, the server knows the house's zone again and
+                # ticks: the dismissed alarm must not ring there, nor on the page.
                 admin.sign_in()
-                for _ in range(20):
+                rang_server = rang_page = False
+                end = time.time() + 8
+                while time.time() < end:
                     status, state = admin.call("GET", "/api/alarms")
-                    still = [r for r in (state or {}).get("ringing", []) if r.get("alarm_id") == made["id"]]
-                    if status == 200 and not still:
-                        break
+                    if status == 200 and any(r.get("alarm_id") == made["id"]
+                                             for r in (state or {}).get("ringing", [])):
+                        rang_server = True
+                    rang_page = glass.sample()["ring"] or rang_page
                     glass.page.wait_for_timeout(500)
-                if still:
-                    sent = [(round(t - started_at, 1), path, status) for t, _m, path, status in glass.answers]
-                    fails.append("OUT-2: the Dismiss pressed offline never reached the server (it still rings); "
-                                 f"the page's alarm requests since the start: {sent[-6:]}")
-                if glass.watch(6, until=lambda s: s["ring"]):
+                if rang_server:
+                    fails.append("OUT-2: the server rang the alarm dismissed offline once Home Assistant was "
+                                 f"back; the page's alarm requests since the start: {sent()[-6:]}")
+                if rang_page:
                     fails.append("OUT-2: the page rang the dismissed alarm again on reconnect")
             if made:
                 admin.call("DELETE", f"/api/alarms/{made['id']}")
