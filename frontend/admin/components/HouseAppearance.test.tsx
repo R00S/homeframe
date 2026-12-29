@@ -77,11 +77,19 @@ describe('HouseAppearance', () => {
     await screen.findByRole('button', { name: 'Save language and units' });
     const select = screen.getByLabelText('Language') as HTMLSelectElement;
     const values = [...select.options].map((option) => option.value);
-    expect(values).toEqual(['en-US', 'en-GB', 'ar', 'ar-u-nu-arab', 'de', 'ja', 'zh', 'zh-Hant', 'auto']);
+    expect(values).toEqual(['en-US', 'en-GB', 'ar', 'ar-u-nu-arab', 'de', 'ja', 'sv', 'zh', 'zh-Hant', 'auto']);
     // The machine-translated languages say so in the picker.
     for (const tag of ['de', 'ja', 'zh', 'zh-Hant']) {
       expect([...select.options].find((option) => option.value === tag)!.textContent).toMatch(/machine-translated/);
     }
+    // Swedish is native, not machine-translated: its option says how much of
+    // the screens' words it holds, and the coverage table gives every surface.
+    const swedish = [...select.options].find((option) => option.value === 'sv')!;
+    expect(swedish.textContent).toMatch(/svenska/);
+    expect(swedish.textContent).toMatch(/79% translated/);
+    expect(swedish.textContent).not.toMatch(/machine-translated/);
+    const swedishRow = (await screen.findByText('svenska')).closest('tr')!;
+    expect([...swedishRow.querySelectorAll('td')].map((cell) => cell.textContent)).toEqual(['79%', '0%', '100%', '100%', '100%']);
     const arabic = [...select.options].find((option) => option.value === 'ar')!;
     expect(arabic.textContent).toMatch(/العربية/);
     // The option carries a percentage only while the screens' words (the
