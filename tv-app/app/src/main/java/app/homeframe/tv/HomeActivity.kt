@@ -115,7 +115,15 @@ class HomeActivity : ComponentActivity() {
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         if (event.action == KeyEvent.ACTION_DOWN && event.keyCode in KeyEvent.KEYCODE_DPAD_UP..KeyEvent.KEYCODE_DPAD_RIGHT)
             HomeFocus.lastKeyAt = System.currentTimeMillis()
-        return super.dispatchKeyEvent(event)
+        // A focus destination that is on nothing throws from inside Compose's key handling (#377:
+        // "FocusRequester is not initialized", a Shield, 2026-12-19). FocusKit's ifAttached guards the
+        // destinations; one missed still costs only that press, not the home screen. It is written down
+        // for the hub (last_crash), and a debug build still stops on it so it is seen and fixed.
+        return try { super.dispatchKeyEvent(event) } catch (e: IllegalStateException) {
+            if (BuildConfig.DEBUG || !FocusAnchors.isUnattached(e)) throw e
+            Watchdog.noteCaught(this, e)
+            true
+        }
     }
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {

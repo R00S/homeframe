@@ -155,6 +155,8 @@ fun ClipBackdrop(condition: String) {
             }
         }
         DisposableEffect(player) { onDispose { player.release() } }
+        // the brief left up while a channel or an app is in front: its clip stops looping behind it
+        StopWhileHidden(player)
         androidx.compose.ui.viewinterop.AndroidView({ androidx.media3.ui.PlayerView(it).apply {
             useController = false
             resizeMode = androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_ZOOM

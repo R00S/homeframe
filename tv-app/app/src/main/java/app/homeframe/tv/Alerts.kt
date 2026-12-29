@@ -579,7 +579,7 @@ object CameraPip {
                         else -> false
                     }
                 }) {
-                Box(Modifier.fillMaxSize().focusRequester(focus).onFocusChanged { pictureFocused = it.isFocused }
+                Box(Modifier.fillMaxSize().focusAnchor(focus).onFocusChanged { pictureFocused = it.isFocused }
                     .spokenTarget(camName(camera)).focusable()) {
                     key(camera) {
                         var suffix by remember { mutableStateOf("_tv") }
@@ -648,7 +648,7 @@ private fun PipReplies(ring: Alert, rows: List<List<ChipButton>>, first: FocusRe
             Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 row.forEachIndexed { i, b ->
                     var m: Modifier = Modifier.weight(1f, fill = false)
-                    if (r == 0) m = m.focusProperties { up = picture }
+                    if (r == 0) m = m.focusProperties { up = picture.ifAttached() }
                     if (r == 0 && i == 0) m = m.focusRequester(first)
                     HeroButton(b.label, look, m, maxLines = 1) { Alerts.reply(ring, b.index) }
                 }

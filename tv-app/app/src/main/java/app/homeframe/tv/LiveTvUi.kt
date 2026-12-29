@@ -293,6 +293,8 @@ private fun LivePlayer(url: String, modifier: Modifier) {
     // A live stream that drops (Tunarr restarting, the network): back off and start again.
     LaunchedEffect(errors) { if (errors > 0) { delay(2000L * errors.coerceAtMost(5)); player.prepare() } }
     DisposableEffect(player) { onDispose { player.release() } }
+    // the activity finishes once stopped; its buffer goes now, not when it is destroyed
+    StopWhileHidden(player)
     Box(modifier) {
         AndroidView(modifier = Modifier.fillMaxSize(), factory = { PlayerView(it).apply {
             useController = false

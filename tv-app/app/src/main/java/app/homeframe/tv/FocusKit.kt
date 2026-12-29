@@ -12,6 +12,8 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.node.ModifierNodeElement
+import androidx.compose.ui.platform.InspectorInfo
 
 /**
  * Where focus was on the home screen, so Back from Weather / Settings / All apps / Search
@@ -53,7 +55,7 @@ object HomeFocus {
      * lit page where it is shown, else what is on the left.
      */
     fun aboveTabs(): FocusRequester = if (rowAbovePlex) FocusRequester.Default
-        else pagesAt?.let { req("page:$it") } ?: leftTarget(stay = false)
+        else pagesAt?.let { req(BoardPages.tabKey(it)) }?.takeIf { FocusAnchors.attached(it) } ?: leftTarget(stay = false)
 
     /**
      * Down from the top of Home (the room's buttons, the right column, the preview): the tab row's
@@ -63,12 +65,12 @@ object HomeFocus {
     fun belowTop(): FocusRequester = if (rowAbovePlex) FocusRequester.Default else tabTarget()
 
     /** The tab row's active tab (Up from the posters, Down from the preview). */
-    fun tabTarget(): FocusRequester = activeTab?.let { req("tab:$it") } ?: FocusRequester.Default
+    fun tabTarget(): FocusRequester = activeTab?.let { req("tab:$it").ifAttached() } ?: FocusRequester.Default
     /** What is on the left above the tab row: the preview's buttons, else the room's buttons. */
     @OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
     fun leftTarget(stay: Boolean = true): FocusRequester = when {
-        heroShown -> heroReq
-        quickShown -> quickReq
+        heroShown -> heroReq.ifAttached()
+        quickShown -> quickReq.ifAttached()
         leftShown -> FocusRequester.Default
         // nothing to press on the left (the cards there are read-only): stay, rather than drop to
         // the app row far below (garage TV, Left on the weather went to All apps, 2026-11-27)
@@ -115,10 +117,60 @@ object HomeFocus {
     }
 }
 
+/**
+ * Which [FocusRequester]s are on a composed element right now (#377). A requester handed to Compose
+ * as a focus destination (focusProperties' up / down / enter / exit) must be attached: Compose 1.7
+ * throws "FocusRequester is not initialized" from inside the key press otherwise, which no
+ * runCatching around our own requestFocus() can catch (the crash on a Shield, from
+ * HomeActivity.dispatchKeyEvent). Elements that are such a destination use [focusAnchor] instead
+ * of focusRequester, and the destination is given as [ifAttached]. Main thread only, as focus is.
+ */
+object FocusAnchors {
+    private val counts = java.util.IdentityHashMap<Any, Int>()
+    fun attached(r: Any): Boolean = (counts[r] ?: 0) > 0
+    /** One more element holds [r] (a requester may sit on more than one: a tab drawn in two rows). */
+    fun attach(r: Any) { counts[r] = (counts[r] ?: 0) + 1 }
+    fun detach(r: Any) { val n = (counts[r] ?: 0) - 1; if (n > 0) counts[r] = n else counts.remove(r) }
+
+    /**
+     * The message Compose throws for a requester that is on nothing. HomeActivity keeps a key
+     * press that still hits one from killing the app (the press does nothing; it is written down).
+     */
+    fun isUnattached(e: Throwable): Boolean =
+        e is IllegalStateException && e.message.orEmpty().trimStart().startsWith("FocusRequester is not initialized")
+}
+
+/**
+ * This requester if an element holds it now (through [focusAnchor]), else [FocusRequester.Default]
+ * (the nearest element that way, as if no destination were set). Default and Cancel pass through.
+ */
+@OptIn(ExperimentalComposeUiApi::class)
+fun FocusRequester.ifAttached(): FocusRequester =
+    if (this === FocusRequester.Default || this === FocusRequester.Cancel || FocusAnchors.attached(this)) this
+    else FocusRequester.Default
+
+/** focusRequester([r]), counted in [FocusAnchors] while this element is in the tree. */
+fun Modifier.focusAnchor(r: FocusRequester): Modifier = this.then(AnchorElement(r)).focusRequester(r)
+
+private class AnchorNode(var r: FocusRequester) : Modifier.Node() {
+    override fun onAttach() = FocusAnchors.attach(r)
+    override fun onDetach() = FocusAnchors.detach(r)
+}
+
+private data class AnchorElement(val r: FocusRequester) : ModifierNodeElement<AnchorNode>() {
+    override fun create() = AnchorNode(r)
+    override fun update(node: AnchorNode) {
+        if (node.r === r) return
+        if (node.isAttached) { FocusAnchors.detach(node.r); FocusAnchors.attach(r) }
+        node.r = r
+    }
+    override fun InspectorInfo.inspectableProperties() { name = "focusAnchor" }
+}
+
 /** Tag a home-screen element so focus can come back to it. */
 fun Modifier.homeFocus(key: String): Modifier = composed {
     val r = remember(key) { HomeFocus.req(key) }
-    focusRequester(r).onFocusChanged {
+    focusAnchor(r).onFocusChanged {
         if (it.isFocused) HomeFocus.current = key else if (HomeFocus.current == key) HomeFocus.current = null
         if (it.isFocused && HomeFocus.accept(key)) { if (HomeFocus.last != key) Sounds.tick(Repo.appContext); HomeFocus.last = key }
     }
@@ -137,12 +189,12 @@ fun Modifier.rowEdges(up: (() -> FocusRequester)? = null, down: (() -> FocusRequ
                       enter: (() -> FocusRequester)? = null): Modifier = composed {
     val rtl = isRtl()
     focusProperties {
-        if (enter != null) this.enter = { enter() }
+        if (enter != null) this.enter = { enter().ifAttached() }
         exit = { d -> when (Rtl.asLtr(d, rtl)) {
             FocusDirection.Left -> FocusRequester.Cancel
             FocusDirection.Right -> if (right) FocusRequester.Cancel else FocusRequester.Default
-            FocusDirection.Up -> up?.invoke() ?: FocusRequester.Default
-            FocusDirection.Down -> down?.invoke() ?: FocusRequester.Default
+            FocusDirection.Up -> up?.invoke()?.ifAttached() ?: FocusRequester.Default
+            FocusDirection.Down -> down?.invoke()?.ifAttached() ?: FocusRequester.Default
             else -> FocusRequester.Default
         } }
     }.focusGroup()
@@ -163,7 +215,7 @@ class RowMemory(private val state: androidx.compose.foundation.lazy.LazyListStat
     fun enter(): FocusRequester {
         val k = focusKey ?: return FocusRequester.Default
         val ik = itemKey
-        return if (state.layoutInfo.visibleItemsInfo.any { it.key == ik }) HomeFocus.req(k) else FocusRequester.Default
+        return if (state.layoutInfo.visibleItemsInfo.any { it.key == ik }) HomeFocus.req(k).ifAttached() else FocusRequester.Default
     }
 }
 
@@ -175,7 +227,7 @@ class RowMemory(private val state: androidx.compose.foundation.lazy.LazyListStat
  */
 @OptIn(ExperimentalComposeUiApi::class)
 fun Modifier.tabRow(active: FocusRequester, up: (() -> FocusRequester)? = null): Modifier = this
-    .focusProperties { enter = { active } }
+    .focusProperties { enter = { active.ifAttached() } }
     .rowEdges(up = up)
 
 /**

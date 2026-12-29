@@ -27,6 +27,21 @@ object Watchdog {
         }
     }
 
+    /**
+     * An error caught and lived through (HomeActivity's focus guard, #377): its stack goes where the
+     * hub reads the last crash, marked as caught, without counting toward safe mode.
+     */
+    fun noteCaught(ctx: Context, e: Throwable) {
+        android.util.Log.w("Watchdog", "caught", e)
+        runCatching {
+            prefs(ctx.applicationContext).edit().putString("last", caughtNote(e.stackTraceToString()))
+                .putLong("last_at", System.currentTimeMillis()).apply()
+        }
+    }
+
+    /** How a caught error's stack is kept: said to be caught, and as short as a crash's. */
+    fun caughtNote(stack: String): String = ("caught, kept running: " + stack).take(3000)
+
     fun crashTimes(ctx: Context): List<Long> =
         prefs(ctx).getString("times", "").orEmpty().split(',').mapNotNull { it.toLongOrNull() }
 

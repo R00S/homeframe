@@ -241,7 +241,7 @@ private fun CameraGrid(cams: List<String>, favorites: List<String>, base: String
                 // Down goes back to the camera it names, not the tile under it at the right (Up from the
                 // first tile and Down again landed on the last one, and the label changed, 2026-11-27)
                 HeroButton(favoriteLabel(camName(cam), cam in favorites), look,
-                    Modifier.focusProperties { down = if (tiles.any { it.key == cam }) req(cam) else FocusRequester.Default }) { toggle(cam) }
+                    Modifier.focusProperties { down = if (tiles.any { it.key == cam }) req(cam).ifAttached() else FocusRequester.Default }) { toggle(cam) }
                 Spacer(Modifier.width(28.dp))
             }
             if (pages.size > 1) { PageDots(page, pages.size, look); Spacer(Modifier.width(28.dp)) }
@@ -275,7 +275,7 @@ private fun CameraGrid(cams: List<String>, favorites: List<String>, base: String
                         val tile = tiles[r * grid.cols + c]
                         val size = Modifier.size(grid.tileW.dp, grid.tileH.dp)
                         key(tile.key) {
-                            val focus = Modifier.focusRequester(req(tile.key))
+                            val focus = Modifier.focusAnchor(req(tile.key))
                             when (tile) {
                                 is CamTile.Activity -> ActivityTile(snaps, cams, look, size.then(focus)) { onFocusKey(tile.key) }
                                 is CamTile.Camera -> CameraTile(tile.name, tile.name in favorites, base, snaps, look, size.then(focus),
@@ -482,6 +482,8 @@ fun CameraStream(url: String, modifier: Modifier, audio: Boolean = false, fit: B
     // go2rtc drops a consumer now and then: back off and reconnect
     LaunchedEffect(errors) { if (errors > 0) { delay(1500L * errors.coerceAtMost(5)); player.prepare(); sound?.prepare() } }
     DisposableEffect(url) { onDispose { player.release() } }
+    // the camera grid behind Home or a channel: no stream per tile kept running
+    StopWhileHidden(player, sound)
     Box(modifier.background(if (showStatus) Color(0xFF11151C) else Color.Transparent)) {
         // [still]: the camera's latest snapshot until the video's first frame, so opening a camera
         // shows the picture at once instead of an empty box for the 2-4 s RTSP takes (RESP-3;
