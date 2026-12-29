@@ -239,6 +239,7 @@ export function createGameScreen({ pass, socket = gameSocket, origin = globalThi
     else if (games) parts.push(...drawPick());
     root.replaceChildren(...parts);
     root.dataset.phase = session?.phase ?? (picked ? 'setup' : 'pick');
+    root.dataset.game = session?.game ?? picked ?? '';
     const again = focusKey ? root.querySelector(`[data-key="${focusKey}"]`) : null;
     if (again && !again.disabled) again.focus({ preventScroll: true });
   }

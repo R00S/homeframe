@@ -334,6 +334,13 @@ PANEL5_CAMS_TALL = [{"name": "plain", "query": "photo=1", "crawl": False, "seque
 # And on the bigger glasses (#250): the picture's box has the picture's shape (sequences.py `camera-fit`).
 BIG_CAMS = [{"name": name, "query": f"photo=1{theme}", "crawl": False, "sequences": list(SEQ.CAMERA_SEQUENCES)}
             for name, theme in (("plain", ""), ("clear", "&theme=clear"))]
+# Games (#355): the shared screen's states (sequences.py GAME_SEQUENCES) on the
+# tablet, and the new games in Arabic and in larger text on the kitchen's wall.
+GAMES = {"name": "games", "query": "photo=1", "crawl": False, "sequences": list(SEQ.GAME_SEQUENCES)}
+GAMES_RTL = {"name": "games-rtl", "query": "photo=1&locale=ar", "dir": "rtl", "crawl": False,
+             "sequences": SEQ.GAMES_NEW}
+GAMES_LARGER = {"name": "games-larger", "query": "photo=1&text=larger", "crawl": False,
+                "sequences": SEQ.GAMES_NEW}
 PANELS = {"panel5": PANEL5, "panel5-crowd": PANEL5_CROWD, "panel5-tall": PANEL5_TALL, "panel5-bedside": PANEL5_BEDSIDE,
           "panel5-cams": PANEL5_CAMS, "panel5-cams-tall": PANEL5_CAMS_TALL,
           "desk-cams": BIG_CAMS, "kitchen-cams": BIG_CAMS, "tablet-cams-tall": PANEL5_CAMS_TALL}
@@ -349,21 +356,24 @@ MATRIX = [
 ]
 SETS = {
     "fast": {"boards": ["kitchen", "phone", "livingtab", "standalone", "frame", "frame-fit", "pocket", *PANELS], "depth": 2, "steps": 45, "trace": False,
-             "variants": {"*": [BASE], "kitchen": [BASE, COLD, LARGE_TEXT, PSEUDO, RTL, SCREEN_LANGUAGE, KID, GUEST_MUSIC, CHORES_HOUSE, ARRANGED, ARRANGED_RTL],
+             "variants": {"*": [BASE], "kitchen": [BASE, COLD, LARGE_TEXT, PSEUDO, RTL, SCREEN_LANGUAGE, KID, GUEST_MUSIC, CHORES_HOUSE, ARRANGED, ARRANGED_RTL,
+                                                   GAMES_RTL, GAMES_LARGER],
                           "phone": [BASE, LARGE_TEXT, RTL],
-                          "livingtab": [STAGE, REDUCED, RTL], "standalone": [BASE, FAMILY_CALENDAR, FAMILY_MONTH, FAMILY_RTL, FAMILY_LARGE],
-                          "frame": [BASE, ROTATED], "pocket": [BASE, ARRANGED], **PANELS},
-             "sequences": {"kitchen": SEQ.FAST, "phone": SEQ.PHONE_FAST}},
+                          "livingtab": [STAGE, REDUCED, RTL, GAMES], "standalone": [BASE, FAMILY_CALENDAR, FAMILY_MONTH, FAMILY_RTL, FAMILY_LARGE],
+                          "frame": [BASE, ROTATED], "pocket": [BASE, ARRANGED, GAMES], **PANELS},
+             "sequences": {"kitchen": [*SEQ.FAST, *SEQ.GAME_SEQUENCES], "phone": SEQ.PHONE_FAST}},
     # Every board in the day with a photo, the kitchen in every state of the matrix.
     "full": {"boards": list(PROFILES), "depth": 5, "steps": 400, "trace": True,
              # A phone has no media stage (window-playing.js): its board, day and edge.
              "variants": {"*": [BASE, EDGE, STAGE, LARGE_TEXT, LARGE_EDGE, PSEUDO, REDUCED, RTL],
                           "kitchen": [*MATRIX, EDGE, COLD, STAGE, LARGE_TEXT, LARGE_EDGE, REDUCED, RTL,
-                                      SCREEN_LANGUAGE, ROTATED, KID, GUEST_MUSIC, CHORES_HOUSE, ARRANGED, ARRANGED_RTL],
+                                      SCREEN_LANGUAGE, ROTATED, KID, GUEST_MUSIC, CHORES_HOUSE, ARRANGED, ARRANGED_RTL,
+                                      GAMES_RTL, GAMES_LARGER],
+                          "livingtab": [BASE, EDGE, STAGE, LARGE_TEXT, LARGE_EDGE, PSEUDO, REDUCED, RTL, GAMES],
                           "phone": [BASE, EDGE, LARGE_TEXT, LARGE_EDGE, REDUCED, RTL, GUEST_MUSIC],
                           "phone-away": [BASE, EDGE, LARGE_TEXT, LARGE_EDGE, RTL],
                           "frame": [BASE, LARGE_TEXT, REDUCED, RTL, ROTATED],
-                          "pocket": [BASE, EDGE, LARGE_TEXT, LARGE_EDGE, REDUCED, RTL, ARRANGED],
+                          "pocket": [BASE, EDGE, LARGE_TEXT, LARGE_EDGE, REDUCED, RTL, ARRANGED, GAMES],
                           "pocket-land": [BASE, EDGE, LARGE_TEXT, RTL],
                           "pocket-bedside": [BASE, LARGE_TEXT, RTL],
                           "pocket-family": [BASE, FAMILY_CALENDAR, FAMILY_MONTH, LARGE_TEXT, RTL],
@@ -775,6 +785,10 @@ def crawl_board(pw, port: int, board: str, cfg: dict, out: str, log, variant: di
             result = crawl.run()
             retime(crawl, result, log)
         result["sequences"] = SEQ.run(crawl, seqs or [])
+        # The surfaces a sequence recorded (sequences.py `record`: a game's
+        # states), judged with the walk's.
+        for key, surface in crawl.surfaces.items():
+            result["surfaces"].setdefault(key, surface)
         result["axe_missing"] = bool(crawl.a11y and not crawl.axe)
         if variant.get("dir"):
             result["expect_dir"] = variant["dir"]

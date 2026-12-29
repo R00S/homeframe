@@ -247,6 +247,46 @@ NATIVE_SEQUENCES = {
 SEQUENCES.update(NATIVE_SEQUENCES)
 PHONE_FAST = [*PHONE_SEQUENCES, "mm-press-open", "mm-press-scroll", "mm-scroll-then-tap"]
 
+# Games (#355, pages/games/): the shared screen's states live inside one sheet
+# (its title stays "Games"), so the crawl's walk sees only the picker. Each
+# state here is reached by its buttons (the crawl's page plays a made-up game:
+# harness/crawl-games.js) and recorded as a surface of its own (`record`),
+# judged as every surface is: fit, touch, text, the invariants, a picture.
+GAME_STEPS = {
+    "setup": ("game",),
+    "lobby": ("game", "open"),
+    "play": ("game", "open", "start"),
+    "results": ("game", "open", "start", "next"),
+}
+
+
+GAME_PHASE = {"setup": "setup", "lobby": "lobby", "play": "playing", "results": "results"}
+# The game's own screen says where it is (screen.js `data-phase`, `data-game`):
+# a tap that did nothing (a disabled Start) is a state never reached, said so.
+GAME_AT = r"""((want) => {
+  const g = document.querySelector('%s .hd-games[data-phase]');
+  const at = g ? g.dataset.game + ':' + g.dataset.phase : 'no game screen';
+  return at === want ? [] : ['on ' + at + ', not ' + want];
+})(%s)"""
+
+
+def _game(game: str, state: str):
+    keys = {"game": f"game-{game}", "open": "open", "start": "start",
+            "next": "finish" if game == "quiz" else "next"}
+    taps = [(f"{TOP} [data-key='{keys[step]}']", 0.9) for step in GAME_STEPS[state]]
+    # No title to end on: the sheet's says "Games" in the screen's language.
+    probe = GAME_AT % (TOP, json.dumps(f"{game}:{GAME_PHASE[state]}"))
+    return ([(MORE, 1.0), (entry("games"), 1.8), *taps], [], {"where": None, "probe": probe, "record": True})
+
+
+GAME_SEQUENCES = {f"games:{state}:{game}": _game(game, state)
+                  for game, state in (("sketch", "setup"), ("photos", "setup"), ("sketch", "lobby"),
+                                      ("quiz", "play"), ("trivia", "play"), ("sketch", "play"),
+                                      ("photos", "play"), ("sketch", "results"), ("photos", "results"))}
+SEQUENCES.update(GAME_SEQUENCES)
+#: The new games' states, for the other languages and text sizes.
+GAMES_NEW = ["games:setup:sketch", "games:play:sketch", "games:play:photos", "games:results:sketch"]
+
 # Every tile under a finger (#206): on a 5-inch 800 x 480 panel the day's lines
 # pushed the tile row 23 % off the foot of the glass, and the Now Playing card
 # stood over what was above it (the status, the people and the menu on a
@@ -370,8 +410,10 @@ SEQUENCES.update(SMALL_SEQUENCES)
 def run_one(crawl, name: str) -> dict:
     pre, steps, expect = SEQUENCES[name]
     probe = None
+    record = False
     if isinstance(expect, dict):
         probe = expect.get("probe")
+        record = bool(expect.get("record"))
         expect = expect.get("where")
     out = {"name": name, "skipped": None, "where": None, "expect": expect, "inv": [], "probe": []}
     if not crawl.close_all():
@@ -448,6 +490,9 @@ def run_one(crawl, name: str) -> dict:
     out["where"] = _title(crawl.sig())
     if probe and not out["skipped"]:
         out["probe"] = crawl.ev(probe) or []
+    if record and not out["skipped"]:
+        # The state it ends on, as a surface of the crawl's (gate.py judges it).
+        crawl.record(f"{out['where']} / {name}", [{"label": name}])
     crawl.close_all()
     return out
 
