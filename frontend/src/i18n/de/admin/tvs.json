@@ -68,5 +68,13 @@
   "admin.tvs.announce.label": "Ansage",
   "admin.tvs.announce.where": "Wo",
   "admin.tvs.announce.every": "Jeder Bildschirm",
-  "admin.tvs.announce": "Ansagen"
+  "admin.tvs.announce": "Ansagen",
+  "admin.tvs.result.store": "aktualisiert von {store, select, amazon {Amazon Appstore} other {Google Play}}",
+  "admin.tvs.result.apple": "auf dem Apple TV aktualisiert",
+  "admin.tvs.result.moved": "auf die neue TV-App umgezogen",
+  "admin.tvs.result.updated": "aktualisiert",
+  "admin.tvs.result.movedOldToken": "auf die neue TV-App umgezogen (noch nicht mit dem neuen Schlüssel zurück; nutzt noch den alten)",
+  "admin.tvs.result.updatedOldToken": "aktualisiert (noch nicht mit dem neuen Schlüssel zurück; nutzt noch den alten)",
+  "admin.tvs.result.failed": "fehlgeschlagen: {detail}",
+  "admin.tvs.result.line": "{room}: {outcome}"
 }

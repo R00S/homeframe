@@ -231,24 +231,50 @@ def _dequeue(tv_id: str) -> None:
         _save_queue()
 
 
+#: The word ids of each TV's result (admin tvs.json, #332).
+RESULT = "admin.tvs.result."
+
+
+def _result(text: str, id: str, **params: Any) -> tuple[str, dict[str, Any]]:  # noqa: A002
+    """A TV's result in English (`results`) and as its word id and values (`outcomes`)."""
+    return text, {"id": RESULT + id, "params": params} if params else {"id": RESULT + id}
+
+
 async def deploy_all() -> dict[str, Any]:
-    """Install the newest uploaded build on every TV that has been set up, one at a time."""
-    out = {}
+    """Install the newest uploaded build on every TV that has been set up, one at a time.
+
+    `results` says each TV's outcome in English, by room (for an older admin);
+    `outcomes` the same as a word id and its values, which the admin says in
+    its own language (#332). A failure's `detail` is the server's or ADB's
+    own words, as they came."""
+    results: dict[str, str] = {}
+    outcomes: dict[str, dict[str, Any]] = {}
     for tv in db.q("select * from tvs where last_ip is not null and last_ip != ''"):
+        room = tv["room"]
         if from_store(tv):
-            out[tv["room"]] = f"updated by {app_stores.name(_distribution(tv))}"
-            continue
-        if tv_platform.is_apple(tv):
-            out[tv["room"]] = "updated on the Apple TV"
-            continue
-        try:
-            r = await deploy(tv["id"], AdbTarget())
-            out[tv["room"]] = "moved to the new TV app" if r.get("migrated") else "updated"
-            if not (r.get("token_handover") or {}).get("confirmed", True):
-                out[tv["room"]] += " (not back with its new token yet; still on the old one)"
-        except ServiceError as exc:
-            out[tv["room"]] = f"failed: {exc.detail}"[:160]
-    return {"results": out, "apk": (_apks() or ["?"])[-1]}
+            said = _result(f"updated by {app_stores.name(_distribution(tv))}", "store",
+                           store=app_stores.store(_distribution(tv)))
+        elif tv_platform.is_apple(tv):
+            said = _result("updated on the Apple TV", "apple")
+        else:
+            try:
+                r = await deploy(tv["id"], AdbTarget())
+                moved = bool(r.get("migrated"))
+                handed = (r.get("token_handover") or {}).get("confirmed", True)
+                not_back = " (not back with its new token yet; still on the old one)"
+                if moved and handed:
+                    said = _result("moved to the new TV app", "moved")
+                elif moved:
+                    said = _result("moved to the new TV app" + not_back, "movedOldToken")
+                elif handed:
+                    said = _result("updated", "updated")
+                else:
+                    said = _result("updated" + not_back, "updatedOldToken")
+            except ServiceError as exc:
+                detail = str(exc.detail)
+                said = _result(f"failed: {detail}"[:160], "failed", detail=detail[:152])
+        results[room], outcomes[room] = said
+    return {"results": results, "outcomes": outcomes, "apk": (_apks() or ["?"])[-1]}
 
 
 # -- update when idle ----------------------------------------------------------------

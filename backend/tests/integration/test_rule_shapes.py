@@ -18,6 +18,7 @@ from homeframe.models.rules import ContextRule
 from homeframe.rules.engine import RuleEngine
 from homeframe.storage.json_store import JsonStore
 from homeframe.storage.panels import PanelStore
+from tests.doubles.icu_en import says_its_english
 from tests.integration.test_rules import FakeStates, RecordingBus
 
 
@@ -79,7 +80,11 @@ async def test_a_door_open_after_dark_raises_an_alert(panels) -> None:
     assert key == "rule-shape"
     assert (fields["title"], fields["rooms"], fields["seconds"]) == (
         "Left open after dark", ["all"], 900)
-    assert engine.history.recent("shape")[0]["reason"] == "alert raised: every screen"
+    entry = engine.history.recent("shape")[0]
+    assert entry["reason"] == "alert raised: every screen"
+    # Its words for the admin's language say the same (#332).
+    assert entry["reason_id"] == "admin.engine.reason.house"
+    says_its_english("engine", entry["reason"], entry["reason_id"], entry["params"])
     await engine.stop()
 
 

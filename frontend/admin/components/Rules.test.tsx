@@ -72,6 +72,7 @@ import { ApiError } from '../api';
 import { _resetEntityCache } from './EntityPicker';
 import { Rules } from './Rules';
 import { presets } from './rules/presets';
+import { RuleHistory } from './rules/RuleHistory';
 
 const doorbell: ContextRule = {
   id: 'doorbell',
@@ -544,5 +545,59 @@ describe('the rule phrases and the editor in German and Arabic (#332)', () => {
     } finally {
       await setLocale('en-US');
     }
+  });
+});
+
+describe('what a rule decided, in the admin\'s language (#332)', () => {
+  const shown = {
+    at: 1_800_000_000, rule_id: 'visitors', outcome: 'fired' as const,
+    reason: 'shown in Lounge and Kitchen, confirmed by Frigate\'s score (AI unavailable); announced',
+    reason_id: 'admin.engine.reason.camera.shownAnd',
+    params: {
+      where: { id: 'admin.engine.reason.rooms', params: { rooms: ['Lounge', 'Kitchen'] } },
+      how: { id: 'admin.engine.reason.how.scoreBecause', params: { why: { id: 'admin.engine.reason.why.unavailable' } } },
+      extras: [{ id: 'admin.engine.reason.extra.announced' }],
+    },
+  };
+  const held = {
+    at: 1_800_000_100, rule_id: 'visitors', outcome: 'skipped' as const,
+    reason: 'Alex lives here (face recognized)',
+    reason_id: 'admin.engine.reason.camera.knownFace', params: { name: 'Alex' },
+  };
+
+  it('says the server\'s reasons from their word ids, words inside them too', async () => {
+    const { registerCatalog, setLocale } = await import('../../src/core/i18n.js');
+    const { translatedAdmin } = await import('../../src/i18n/translated-admin');
+    registerCatalog('de', translatedAdmin('de'));
+    registerCatalog('ar', translatedAdmin('ar'));
+    try {
+      ruleHistory.mockResolvedValue({ history: [held, shown] });
+      let view = render(<RuleHistory ruleId="visitors" />);
+      // The catalog's English is the server's.
+      expect(await screen.findByText(shown.reason)).toBeTruthy();
+      expect(screen.getByText(held.reason)).toBeTruthy();
+      view.unmount();
+
+      await setLocale('de');
+      view = render(<RuleHistory ruleId="visitors" />);
+      expect(await screen.findByText('Alex wohnt hier (Gesicht erkannt)')).toBeTruthy();
+      expect(screen.getByText('gezeigt in Lounge und Kitchen, bestätigt durch Frigates Wert (KI nicht erreichbar); angesagt')).toBeTruthy();
+      expect(screen.getByTestId('rule-history').textContent).not.toMatch(/lives here|confirmed by|unavailable/);
+      view.unmount();
+
+      await setLocale('ar');
+      render(<RuleHistory ruleId="visitors" />);
+      expect((await screen.findByTestId('rule-history')).textContent).toContain('يسكن هنا');
+    } finally {
+      await setLocale('en-US');
+    }
+  });
+
+  it('says the English of a reason whose id no catalog holds (a newer server)', async () => {
+    ruleHistory.mockResolvedValue({
+      history: [{ ...held, reason: 'something new', reason_id: 'admin.engine.reason.fromTheFuture' }],
+    });
+    render(<RuleHistory ruleId="visitors" />);
+    expect(await screen.findByText('something new')).toBeTruthy();
   });
 });
