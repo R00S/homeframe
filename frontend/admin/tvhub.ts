@@ -134,11 +134,6 @@ export interface TvState {
   [key: string]: unknown;
 }
 
-/** An Apple TV (the tvOS app): no ADB, and it can't see or stop other apps. */
-export function isAppleTv(tv: { state?: TvState | null }): boolean {
-  return tv.state?.platform === 'tvos';
-}
-
 /** An app the TV reported as installed. */
 export interface TvApp {
   package: string;

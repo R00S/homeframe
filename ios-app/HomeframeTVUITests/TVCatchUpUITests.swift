@@ -77,6 +77,7 @@ final class TVCatchUpUITests: XCTestCase {
         press(.select)
         XCTAssertTrue(app.buttons["page-tile-scene.movie"].waitForExistence(timeout: 3))
         XCTAssertFalse(app.buttons["page-tile-light.lamp"].exists)
+        XCTAssertEqual(focused, "page-1", "the focus stays on the page picked")
         shot("catchup-2-page-movie")
         press(.menu)
         XCTAssertTrue(app.buttons["page-tile-light.lamp"].waitForExistence(timeout: 3), "Menu: the first page")

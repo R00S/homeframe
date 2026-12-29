@@ -307,7 +307,6 @@ struct TVPagesRow: View {
                 }
             }
             .padding(.horizontal, 20).padding(.vertical, 18)
-            .id(on)
         }
         .padding(.horizontal, -20).padding(.vertical, -18)
         .scrollClipDisabled()

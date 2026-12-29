@@ -73,6 +73,9 @@ CATCHUP = SCENARIO == "catchup"
 # What the server's catch-up features send (#376), shaped as backend tv/tv_api.py does.
 CATCHUP_CONFIG = {
     "info_panel": ["air"],
+    # The room's own row too, so the home screen is seen with every row it can have.
+    "room_lights": ["light.lamp", "light.desk"],
+    "quick_controls": ["scene.movie"],
     "library_rows": True,
     "twitch_live": True,
     "pages": [

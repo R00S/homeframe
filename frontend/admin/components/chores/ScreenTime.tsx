@@ -17,7 +17,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { ApiError } from '../../api';
 import { allowanceApi, type Allowance, type AllowanceSetup, type KidApps, type TvTime } from '../../api/allowance';
-import { isAppleTv, tvHub, type TvInfo } from '../../tvhub';
+import { tvHub, type TvInfo } from '../../tvhub';
 import { RowMenu } from '../RowMenu';
 import { Consoles } from './Consoles';
 import { Internet } from './Internet';
@@ -165,6 +165,9 @@ export function RuleForm({ initial, isNew, kids, apps, kidApps, onSave, onCancel
     </RowForm>
   );
 }
+
+/** An Apple TV (the tvOS app): it can't see, count or stop other apps. */
+const isAppleTv = (tv: TvInfo) => tv.state?.platform === 'tvos';
 
 export function ScreenTime({ version }: { version: number }) {
   const [setup, setSetup] = useState(null as AllowanceSetup | null);
