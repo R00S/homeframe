@@ -38,6 +38,7 @@ struct TVHouseView: View {
                     case .brief: TVBriefView(house: house)
                     case .lists: TVListsView(house: house)
                     case .settings: TVSettingsView(house: house, app: app)
+                    case .kidTime: TVKidTimeView(house: house)
                     }
                 }
         }

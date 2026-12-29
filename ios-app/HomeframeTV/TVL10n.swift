@@ -986,4 +986,161 @@ enum TVL10n {
     static func listsDetailsOf(_ value: String) -> String {
         String(format: String(localized: "lists.details.of", defaultValue: "Details of %@"), value)
     }
+
+    // MARK: TV time for kids (#344, #364, #367)
+
+    /// TV time: the picker's heading, and the home screen's tile with nobody picked.
+    static var kidWho: String {
+        String(localized: "kidtime.who", defaultValue: "Who's watching?")
+    }
+    /// TV time: under the picker's heading.
+    static var kidWhoBody: String {
+        String(localized: "kidtime.who.body", defaultValue: "Pick your face to start.")
+    }
+    /// TV time: the picker's button for a grown-up (takes their PIN).
+    static var kidGrownUp: String {
+        String(localized: "kidtime.grownUp", defaultValue: "Grown-up")
+    }
+    /// TV time: the home screen's tile while a grown-up is watching.
+    static var kidWatchingAdult: String {
+        String(localized: "kidtime.watchingAdult", defaultValue: "Grown-up watching")
+    }
+    /// TV time: under a kid's name; %lld is the minutes they have left today.
+    static func kidLeft(_ value: Int) -> String {
+        String(format: String(localized: "kidtime.left", defaultValue: "%lld min left"), value)
+    }
+    /// TV time: under a kid's name when today's time is used up.
+    static var kidDone: String {
+        String(localized: "kidtime.done", defaultValue: "Done for today")
+    }
+    /// TV time: under a kid's name while chores come first.
+    static var kidAfterChores: String {
+        String(localized: "kidtime.afterChores", defaultValue: "After chores")
+    }
+    /// TV time: under a kid's name when their TV time has no daily limit.
+    static var kidNoLimit: String {
+        String(localized: "kidtime.noLimit", defaultValue: "No limit")
+    }
+    /// TV time: under a kid's name once their bedtime has come.
+    static var kidBedtime: String {
+        String(localized: "kidtime.bedtime", defaultValue: "Bedtime")
+    }
+    /// TV time: the heads-up's title; %@ is the kid's name.
+    static func kidWarnTitle(_ value: String) -> String {
+        String(format: String(localized: "kidtime.warn.title", defaultValue: "%@, TV time is almost up"), value)
+    }
+    /// TV time: the heads-up with one minute left.
+    static var kidMinutesLeftOne: String {
+        String(localized: "kidtime.minutesLeft.one", defaultValue: "1 minute left")
+    }
+    /// TV time: the heads-up; %lld is the minutes left (2 or more).
+    static func kidMinutesLeftMany(_ value: Int) -> String {
+        String(format: String(localized: "kidtime.minutesLeft.many", defaultValue: "%lld minutes left"), value)
+    }
+    static func kidMinutesLeft(_ value: Int) -> String {
+        value == 1 ? kidMinutesLeftOne : kidMinutesLeftMany(value)
+    }
+    /// TV time: the screen when time is up; %@ is the kid's name.
+    static func kidUpTitle(_ value: String) -> String {
+        String(format: String(localized: "kidtime.up.title", defaultValue: "TV time is up for today, %@"), value)
+    }
+    /// TV time: under the time's-up title.
+    static var kidUpBody: String {
+        String(localized: "kidtime.up.body", defaultValue: "A grown-up can add more time with their PIN.")
+    }
+    /// TV time: the screen at bedtime; %@ is the kid's name.
+    static func kidBedtimeTitle(_ value: String) -> String {
+        String(format: String(localized: "kidtime.bedtime.title", defaultValue: "It's bedtime, %@"), value)
+    }
+    /// TV time: under the bedtime title.
+    static var kidBedtimeBody: String {
+        String(localized: "kidtime.bedtime.body", defaultValue: "TV time is over for tonight. A grown-up can add more with their PIN.")
+    }
+    /// TV time: the screen while chores come first; %@ is the kid's name.
+    static func kidChoresTitle(_ value: String) -> String {
+        String(format: String(localized: "kidtime.chores.title", defaultValue: "Chores first, %@"), value)
+    }
+    /// TV time: under the chores title, with one chore to go.
+    static var kidChoresBodyOne: String {
+        String(localized: "kidtime.chores.body.one", defaultValue: "1 chore to go before TV")
+    }
+    /// TV time: under the chores title; %lld is how many chores are left (2 or more).
+    static func kidChoresBodyMany(_ value: Int) -> String {
+        String(format: String(localized: "kidtime.chores.body.many", defaultValue: "%lld chores to go before TV"), value)
+    }
+    static func kidChoresBody(_ value: Int) -> String {
+        value == 1 ? kidChoresBodyOne : kidChoresBodyMany(value)
+    }
+    /// TV time: the button back to the picker.
+    static var kidSwitch: String {
+        String(localized: "kidtime.switch", defaultValue: "Switch who's watching")
+    }
+    /// TV time: above the buttons that add minutes with a grown-up's PIN.
+    static var kidMore: String {
+        String(localized: "kidtime.more", defaultValue: "More time (grown-up)")
+    }
+    /// TV time: a button that adds minutes; %lld is how many.
+    static func kidMoreMinutes(_ value: Int) -> String {
+        String(format: String(localized: "kidtime.more.minutes", defaultValue: "+%lld min"), value)
+    }
+    /// TV time: the button that lets a kid watch before the chores are done.
+    static var kidLet: String {
+        String(localized: "kidtime.let", defaultValue: "Let them watch (grown-up)")
+    }
+    /// TV time: above the buttons that add console minutes with a grown-up's PIN.
+    static var kidConsole: String {
+        String(localized: "kidtime.console", defaultValue: "More console time (grown-up)")
+    }
+    /// TV time: a console-minutes button; %1$@ is the kid's name, %2$lld the minutes.
+    static func kidConsoleMore(_ name: String, _ minutes: Int) -> String {
+        String(format: String(localized: "kidtime.console.more", defaultValue: "%1$@ · +%2$lld min"), name, minutes)
+    }
+    /// TV time: the PIN pad's heading for a grown-up.
+    static var kidPin: String {
+        String(localized: "kidtime.pin", defaultValue: "A grown-up's PIN")
+    }
+    /// TV time: the PIN pad's heading for picking a kid who has a PIN; %@ is the kid's name.
+    static func kidPinKid(_ value: String) -> String {
+        String(format: String(localized: "kidtime.pin.kid", defaultValue: "%@'s PIN, or a grown-up's"), value)
+    }
+    /// TV time: the PIN pad's heading for console minutes; %1$lld is the minutes, %2$@ the kid's name.
+    static func kidPinConsole(_ minutes: Int, _ name: String) -> String {
+        String(format: String(localized: "kidtime.pin.console", defaultValue: "A grown-up's PIN: %1$lld more min of console time for %2$@"), minutes, name)
+    }
+    /// TV time: the PIN pad's button that sends the PIN.
+    static var kidPinOk: String {
+        String(localized: "kidtime.pin.ok", defaultValue: "OK")
+    }
+    /// TV time: the PIN pad's button that takes the last digit away.
+    static var kidPinDelete: String {
+        String(localized: "kidtime.pin.delete", defaultValue: "Delete")
+    }
+    /// TV time: the PIN pad's dots for VoiceOver; %lld is how many digits are in.
+    static func kidPinDigits(_ value: Int) -> String {
+        String(format: String(localized: "kidtime.pin.digits", defaultValue: "%lld digits entered"), value)
+    }
+    /// TV time: a PIN that isn't a grown-up's.
+    static var kidPinWrong: String {
+        String(localized: "kidtime.pin.wrong", defaultValue: "That PIN isn't a grown-up's")
+    }
+    /// TV time: a kid's or grown-up's PIN that isn't right, when picking a kid who has a PIN.
+    static var kidPinWrongKid: String {
+        String(localized: "kidtime.pin.wrongKid", defaultValue: "That PIN isn't right")
+    }
+    /// TV time: too many wrong PINs.
+    static var kidPinWait: String {
+        String(localized: "kidtime.pin.wait", defaultValue: "Too many tries. Wait a few minutes.")
+    }
+    /// TV time: no grown-up has a PIN, so Grown-up can't be picked.
+    static var kidPinNone: String {
+        String(localized: "kidtime.pin.none", defaultValue: "No grown-up has a PIN yet. Set one in the Homeframe app.")
+    }
+    /// TV time: a request that didn't go through.
+    static var kidFailed: String {
+        String(localized: "kidtime.failed", defaultValue: "That didn't work. Check the connection and try again.")
+    }
+    /// TV time: what an Apple TV does and does not do, under the picker and in Settings.
+    static var kidAppleLimit: String {
+        String(localized: "kidtime.appleLimit", defaultValue: "On Apple TV, Homeframe shows TV time and takes a grown-up's PIN, but it can't count or stop other apps: tvOS doesn't let one app see another.")
+    }
 }

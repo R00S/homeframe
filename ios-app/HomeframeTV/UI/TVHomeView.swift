@@ -142,6 +142,17 @@ struct TVHomeView: View {
                 .focusSection()
             }
             HStack(spacing: 24) {
+                // TV time for kids (#344): who's watching and their time left; opens the picker.
+                if house.kidTime != nil {
+                    TVClock(seconds: 15) { now in
+                        let words = KidTimeTile.words(house, now: now)
+                        TVTile(symbol: "person.crop.circle", title: words.title, detail: words.detail) {
+                            house.show(.kidTime)
+                        }
+                        .focused($focus, equals: .nav("kidtime"))
+                        .accessibilityIdentifier("tile-kidtime")
+                    }
+                }
                 if !house.config.cameras.isEmpty || !house.config.cameraMessage.isEmpty {
                     TVTile(symbol: "video.fill", title: TVL10n.cameras,
                            detail: house.config.cameras.isEmpty ? "" : TVL10n.cameraCount(house.config.cameras.count)) {
@@ -321,5 +332,29 @@ private struct NowPlayingBlock: View {
             .disabled(!house.bundle.access.musicFull)
         }
         .focusSection()
+    }
+}
+
+/// The home screen's who's-watching tile (Android's KidTimeChip): "Robin" and
+/// "35 min left", "Grown-up watching", or "Who's watching?".
+enum KidTimeTile {
+    @MainActor
+    static func words(_ house: TVHouse, now: Date) -> (title: String, detail: String) {
+        guard let info = house.kidTime else { return ("", "") }
+        if info.viewer == KidTimeLogic.adult { return (TVL10n.kidWatchingAdult, "") }
+        guard let kid = KidTimeLogic.viewer(info) else { return (TVL10n.kidWho, "") }
+        return (kid.name, state(kid, house, now: now))
+    }
+
+    /// What a kid's face says beside their name, here and on the picker.
+    @MainActor
+    static func state(_ kid: KidDay, _ house: TVHouse, now: Date) -> String {
+        switch KidTimeLogic.state(kid, nowMs: house.kidServerNow(now)) {
+        case .free: return TVL10n.kidNoLimit
+        case .chores: return TVL10n.kidAfterChores
+        case .bedtime: return TVL10n.kidBedtime
+        case .done: return TVL10n.kidDone
+        case .left: return TVL10n.kidLeft(KidTimeLogic.minutes(house.kidLeft(kid, localNow: now)))
+        }
     }
 }

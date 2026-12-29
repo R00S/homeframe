@@ -31,7 +31,8 @@ struct TVSettingsView: View {
                     TVCard(title: TVL10n.settingsLimitsTitle) {
                         ForEach([TVL10n.limitOpenOnly, TVL10n.limitDoorbell,
                                  house.config.cameraLiveBase.isEmpty ? TVL10n.limitCameras : TVL10n.limitCamerasLive,
-                                 TVL10n.limitAdmin], id: \.self) { words in
+                                 TVL10n.limitAdmin] + (house.kidTime != nil ? [TVL10n.kidAppleLimit] : []),
+                                id: \.self) { words in
                             HStack(alignment: .firstTextBaseline, spacing: 14) {
                                 Circle().fill(TVStyle.sub).frame(width: 8, height: 8)
                                     .alignmentGuide(.firstTextBaseline) { $0[.bottom] + 6 }
