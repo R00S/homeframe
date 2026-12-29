@@ -364,7 +364,7 @@
   "admin.chores.screen.apps.blocked": "Gesperrt",
   "admin.chores.screen.tvs": "Fernseher, die fragen, wer schaut",
   "admin.chores.screen.tvs.hint": "Auf diesen Fernsehern wählt ein Kind sein Gesicht, bevor sich seine Apps öffnen, und ein Erwachsener nimmt seine PIN.",
-  "admin.chores.screen.tvs.apple": "Auf einem Apple TV ({{names}}) fragt Homeframe, wer schaut, und nimmt PINs, kann andere Apps aber weder zählen noch stoppen: tvOS lässt keine App eine andere sehen.",
+  "admin.chores.screen.tvs.apple": "Auf einem Apple TV ({names}) fragt Homeframe, wer schaut, und nimmt PINs, kann andere Apps aber weder zählen noch stoppen: tvOS lässt keine App eine andere sehen.",
   "admin.chores.screen.tvs.none": "Noch keine Fernseher. Füge einen unter Bildschirme, Fernseher hinzu.",
   "admin.chores.screen.tvs.saved": "Gespeichert, welche Fernseher fragen.",
   "admin.chores.screen.pin": "PIN am Fernseher (optional)",
