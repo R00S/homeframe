@@ -34,7 +34,7 @@ MAX_PLAYERS = 8
 
 @dataclass(frozen=True)
 class Manifest:
-    #: Stable id ("quiz", "trivia"): the screens' `games.<id>.*` words and views.
+    #: Stable id ("quiz", "trivia", "sketch", "photos"): the screens' `games.<id>.*` words and views.
     id: str
     min_players: int = 1
     max_players: int = MAX_PLAYERS
@@ -43,6 +43,10 @@ class Manifest:
     #: It is handed the household's facts (trivia.py `gather`). Such a game
     #: takes no guests, whatever `guests` says.
     household_data: bool = False
+    #: It is handed the hosting screen's photos (photos.py), by index: their
+    #: years and places, never the pictures; the framework serves the one
+    #: asked about to the shared screen only.
+    photos: bool = False
     #: It can pay out chore points or TV minutes (payouts.py) to a kid.
     pays: bool = False
     #: The options a screen may choose, with their allowed values; the first
@@ -78,7 +82,8 @@ class Table:
     options: dict[str, Any]
     #: The house's language tag ("en-US", "de", "ar").
     language: str = "en-US"
-    #: Household facts (trivia.py `Facts`), only for a `household_data` game.
+    #: Household facts (trivia.py `Facts`), only for a `household_data` game;
+    #: the photos' `{"year", "place"}`, by index, for a `photos` game.
     facts: Any = None
     rng: random.Random = field(default_factory=random.Random)
 

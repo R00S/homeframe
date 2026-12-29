@@ -46,3 +46,39 @@ export const said = (tag, o = {}) => el(tag, { ...o, class: ['hd-games__said', o
 export const score = (tag, o = {}) => el(tag, { ...o, class: ['hd-games__score', o.class] });
 export const status = (tag, o = {}) => el(tag, { ...o, class: ['hd-games__status', o.class] });
 export const sub = (tag, o = {}) => el(tag, { ...o, class: ['hd-games__sub', o.class] });
+
+/**
+ * `root`'s children become `nodes`, leaving any that are already there where
+ * they are: a drawing pad or a guess being typed (./sketch.js) is kept as it
+ * is through a redraw, never taken out and put back (that would end a finger's
+ * line on the pad and close the phone's keyboard).
+ */
+export function placeChildren(root, nodes) {
+  const wanted = nodes.filter(Boolean);
+  const keep = new Set(wanted);
+  for (const child of [...root.childNodes]) if (!keep.has(child)) child.remove();
+  let at = root.firstChild;
+  for (const node of wanted) {
+    if (node === at) {
+      at = at.nextSibling;
+      continue;
+    }
+    root.insertBefore(node, at);
+  }
+}
+
+/**
+ * A view's parts that live as long as one thing on screen (a turn, a
+ * photo), made once by `make` and handed back for the same `key`. A few at
+ * most are kept: the newest.
+ */
+export function keeper(most = 4) {
+  const kept = new Map();
+  return (key, make) => {
+    if (kept.has(key)) return kept.get(key);
+    const made = make();
+    kept.set(key, made);
+    while (kept.size > most) kept.delete(kept.keys().next().value);
+    return made;
+  };
+}

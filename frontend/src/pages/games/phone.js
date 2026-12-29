@@ -206,7 +206,8 @@ export function createPlayPage({ search = '', storage = globalThis.localStorage,
       parts.push(hg.sub('p', { text: t('games.phone.title') }), joinForm());
     }
     if (said) parts.push(hg.note('p', { class: 'is-error', attrs: { role: 'alert' }, text: said }));
-    root.replaceChildren(...parts);
+    // In place: a drawing pad or a guess being typed stays put (./parts.js).
+    hg.placeChildren(root, parts);
     root.dataset.phase = state?.session?.phase ?? 'join';
   }
 

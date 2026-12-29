@@ -6,7 +6,8 @@
  * - No game: the games to pick, then the picked one's choices and Open.
  * - The lobby: the QR code a phone's camera joins with (`/play?j=…`), the
  *   short code to type instead, who has joined (faces and names), Start.
- * - Playing: the game's own shared view (./quiz.js, ./trivia.js), Next or
+ * - Playing: the game's own shared view (./quiz.js, ./trivia.js,
+ *   ./sketch.js, ./photos.js), Next or
  *   Finish now, End.
  * - Scores: who won, what a kid earned, Play again.
  *
@@ -23,6 +24,8 @@ import { face } from './parts.js';
 import * as hg from './parts.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
+/** Games that go a question or a turn at a time: the screen's Next moves on (the quiz has Finish now). */
+const STEPPED = new Set(['trivia', 'photos', 'sketch']);
 
 /** An SVG of the join code (the `qrcode` package, fetched only here). */
 export async function qrSvg(text, loadQr = () => import('qrcode')) {
@@ -137,7 +140,7 @@ export function createGameScreen({ pass, socket = gameSocket, origin = globalThi
         on: { click: () => { picked = g.id; chosen = {}; failed = null; draw(); } },
         children: [
           hg.name('span', { text: t(`games.${g.id}.name`) }),
-          hg.sub('span', { text: g.offered ? t(`games.${g.id}.about`) : t('games.notHere') }),
+          hg.sub('span', { text: g.offered ? t(`games.${g.id}.about`) : t(g.why === 'no_photos' ? 'games.why.no_photos' : 'games.notHere') }),
         ],
       })) }),
     ];
@@ -193,7 +196,7 @@ export function createGameScreen({ pass, socket = gameSocket, origin = globalThi
     } else if (session.phase === 'playing') {
       const module = VIEWS[session.game];
       parts.push(module.shared(view, { session }), el('div', { class: 'hd-games__actions', children: [
-        session.game === 'trivia'
+        STEPPED.has(session.game)
           ? button('next', t('games.next'), () => send({ type: 'next' }), { primary: true })
           : button('finish', t('games.finish'), () => send({ type: 'next' })),
         button('end', t('games.end'), () => send({ type: 'end' })),

@@ -454,6 +454,24 @@ def named_people() -> dict[str, str]:
     return people_names() if people_names is not None else {}
 
 
+def photo_plan_for(tv: dict[str, Any]) -> tuple[list[str], list[str], PhotoRules]:
+    """(album ids, people left out, photo rules) of a TV's screensaver, its
+    room's photos where the room has some: the photos it shows (`bundle_for`),
+    for a game that asks about them (games/photos.py)."""
+    cfg = json.loads(tv["config"])
+    profile = _screensavers().resolve(cfg.get("screensaver_id"))
+    block = tv_block(profile, cfg.get("screensaver"))
+    albums = list(block.get("albums") or ["bundled"])
+    leave_out = list(block.get("leave_out") or [])
+    rules = getattr(profile, "rules", None) or PhotoRules()
+    room_photos = _room_photos(tv)
+    if room_photos is not None:
+        albums = list(room_photos.albums) or ["bundled"]
+        leave_out = list(room_photos.options.leave_out)
+        rules = room_photos.options.rules
+    return albums, leave_out, rules
+
+
 async def bundle_for(tv: dict[str, Any]) -> dict[str, Any]:
     """Everything a TV needs to draw itself: config + resolved image lists + notes."""
     cfg = json.loads(tv["config"])

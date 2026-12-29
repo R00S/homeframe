@@ -24,7 +24,9 @@ export function answerText(q, option) {
   return typeof option === 'number' ? formatNumber(option) : String(option);
 }
 
-function answers(q, { mine = null, onPick = null } = {}) {
+/** The four answers: a list on the shared screen, buttons on a phone
+ *  (`onPick`); `text` says an answer (photos.js says years its own way). */
+export function answers(q, { mine = null, onPick = null, text = answerText } = {}) {
   return hg.options(onPick ? 'div' : 'ol', {
     attrs: { role: onPick ? 'group' : null },
     children: q.options.map((option, i) => {
@@ -34,7 +36,7 @@ function answers(q, { mine = null, onPick = null } = {}) {
         mine === i ? 'is-mine' : null];
       const children = [
         el('span', { class: 'hd-games__mark', attrs: { 'aria-hidden': 'true' }, text: MARKS[i] }),
-        el('span', { class: 'hd-games__answer', attrs: { dir: 'auto' }, text: answerText(q, option) }),
+        el('span', { class: 'hd-games__answer', attrs: { dir: 'auto' }, text: text(q, option) }),
       ];
       if (!onPick) return el('li', { class: cls, children });
       return el('button', {
