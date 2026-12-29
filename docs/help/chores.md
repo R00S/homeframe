@@ -189,6 +189,17 @@ The time left shows on the chore chart, under each kid's face ("TV · 25 min lef
 
 The TV counts on its own clock between reports, so a TV that loses its connection still stops at zero, even if the app restarts while it's offline. Time counted offline before midnight goes to that day, not the next. [Console time](#console-time) uses the same daily minutes, and internet time will too.
 
+### On an Apple TV
+
+An Apple TV can be one of the TVs that ask who's watching, but it does much less than an Android TV or Google TV. tvOS doesn't let one app see, count or stop another, so **Homeframe on an Apple TV doesn't count TV time and can't lock any app**. Netflix, YouTube or Disney+ on an Apple TV aren't counted and keep playing. What it does, while Homeframe is open:
+
+- **Who's watching?**: the home screen's first tile shows who is watching and their time left ("Robin · 35 min left"). It opens the picker: each kid's photo, their PIN if they have one, and **Grown-up** with a grown-up's PIN. It asks again each day. The pick is the server's, so it shows on the chore chart too.
+- **Time left, chores and bedtime** as the server keeps them, from what the house's Android TVs counted. Bedtime goes by the server's clock.
+- **The heads-up and time's up**: if their time runs out (or bedtime comes) while Homeframe is on screen, it says so a few minutes before, then shows time's up. Homeframe's own screens (cameras, music, lists) never count, as on an Android TV.
+- **A grown-up's PIN** adds 15, 30 or 60 minutes, lets them watch before the chores are done, or adds 15 minutes of [console time](#console-time).
+
+To limit apps on an Apple TV itself, use the Apple TV's own **Restrictions** (Settings → General → Restrictions). They limit apps and content by age rating; they don't count minutes.
+
 ## Console time
 
 A PlayStation, Xbox or any other console can count a kid's console time while it's on. Nothing is installed on the console and nothing is modded: Homeframe reads what Home Assistant already knows about it. Set it up under Household → Chores → **Screen time** → **Consoles**.

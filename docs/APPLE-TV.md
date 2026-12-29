@@ -23,6 +23,11 @@ Android TV, and no later version can change these.
   it. The admin then shows the Apple TV as asleep ("Homeframe isn't open on
   it"), not as a fault, and anything sent to it waits for nothing: it is not
   delivered later.
+- **No TV time limits on other apps.** The Android TV app counts a kid's
+  minutes in any app and locks their apps when time is up. An Apple TV app
+  cannot see which app is on screen or stop one, so on an Apple TV TV time
+  for kids is the picker, the time left and a grown-up's PIN, inside
+  Homeframe only ([how](help/chores.md#on-an-apple-tv)).
 - **It is not the home screen.** The Android TV app replaces the TV's home
   screen and starts your other apps. On an Apple TV, Homeframe is one app
   among the others.
@@ -73,6 +78,8 @@ Android TV, and no later version can change these.
   keep a connection to the house, so it is as old as the last time the app
   was open, and each camera picture carries its time.
 
+- **TV time for kids.** On a TV set to ask who's watching, the home screen shows who is watching and their time left, and opens the picker (photos, a kid's own PIN, Grown-up with a grown-up's PIN). The heads-up and time's up show while Homeframe is open, and a grown-up's PIN adds TV or console minutes or lets a kid watch before the chores. **It counts nothing and locks no app**: tvOS doesn't let one app see another. See [TV time for kids on an Apple TV](help/chores.md#on-an-apple-tv).
+
 Not in this version: changing anything about a camera, the photo screensaver, intercom, voice, and
 the sensors' details beyond people and doors.
 
@@ -108,6 +115,10 @@ changes it), the same one Android TVs use.
   never moved the picture** (the same for a reference HLS server, so it is
   the simulator, not this stream), and the app went back to stills as it
   should. Moving live video is unproven until a real Apple TV.
+- TV time for kids (12-29) was driven with the simulator's remote (tvOS
+  26.2) against a stand-in for the server's TV socket
+  (`ios-app/tools/kid-time-standin.py`): a kid's PIN, a wrong PIN, a grown-up's
+  PIN adding 15 minutes, and the picker in Arabic. Not against a real server.
 - **Nothing is proven on a real Apple TV**, with a real Siri Remote, on a real
   network or against a real house. Signing and the App Store are untried.
 
