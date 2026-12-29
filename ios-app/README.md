@@ -200,8 +200,9 @@ itself, with no account). An unsigned build runs, with an empty shelf.
 
 `HomeframeTVUITests` (its own scheme) drives a paired app with the remote:
 the focus on each screen, a light through the server, the cameras, music, the
-brief and the Top Shelf. Its TV time for kids tests (`TVKidTimeUITests`) pair
-with a stand-in instead, `tools/kid-time-standin.py` (Python, standard library
+brief and the Top Shelf. Its TV time for kids tests (`TVKidTimeUITests`) and the
+Android TV catch-up tests (`TVCatchUpUITests`: guest Wi-Fi, named pages, Watch) pair
+with a stand-in instead, `tools/tv-standin.py` (Python, standard library
 only; how to run it is at its top). Like the iPhone's end-to-end run it needs a server
 and a paired app, and `TEST_RUNNER_HF_SHOTS=<folder>` keeps screenshots.
 

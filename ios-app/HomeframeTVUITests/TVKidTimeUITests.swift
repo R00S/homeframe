@@ -3,7 +3,7 @@ import XCTest
 /// TV time for kids (#364) by the remote: the home screen's who's-watching
 /// tile, the picker, a kid's own PIN on the pad, a grown-up's PIN for more time.
 /// Like TVFlowUITests it expects a paired app: here, paired with the stand-in
-/// server `tools/kid-time-standin.py` (kids Robin, Sam with PIN 4321, Kai; the
+/// server `tools/tv-standin.py` (kids Robin, Sam with PIN 4321, Kai; the
 /// grown-up PIN 1234). `TEST_RUNNER_HF_KID=who` (nobody picked yet) or `up`
 /// (Robin picked, no time left) says which way the stand-in was started.
 final class TVKidTimeUITests: XCTestCase {

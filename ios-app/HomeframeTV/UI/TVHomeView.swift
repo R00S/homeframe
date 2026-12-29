@@ -141,6 +141,11 @@ struct TVHomeView: View {
                 .scrollClipDisabled()
                 .focusSection()
             }
+            // The room board's named pages (#353): a row of their names and the picked page's tiles.
+            if BoardPages.shown(house.config.pages) {
+                TVPagesRow(house: house)
+            }
+            ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 24) {
                 // TV time for kids (#344): who's watching and their time left; opens the picker.
                 if house.kidTime != nil {
@@ -169,6 +174,18 @@ struct TVHomeView: View {
                     .focused($focus, equals: .nav("music"))
                     .accessibilityIdentifier("tile-music")
                 }
+                // Twitch's Live now (#343) and Jellyfin's and Emby's rows (#354).
+                if house.watchShown {
+                    TVTile(symbol: "play.rectangle.on.rectangle.fill", title: TVL10n.watchTitle) { house.show(.watch) }
+                        .focused($focus, equals: .nav("watch"))
+                        .accessibilityIdentifier("tile-watch")
+                }
+                // The guests' Wi-Fi (#370): the code to join with.
+                if house.bundle.wifi {
+                    TVTile(symbol: "wifi", title: TVL10n.wifiTitle) { house.show(.wifi) }
+                        .focused($focus, equals: .nav("wifi"))
+                        .accessibilityIdentifier("tile-wifi")
+                }
                 TVTile(symbol: "sun.horizon.fill", title: TVL10n.brief) { house.show(.brief) }
                     .focused($focus, equals: .nav("brief"))
                     .accessibilityIdentifier("tile-brief")
@@ -179,6 +196,10 @@ struct TVHomeView: View {
                     .focused($focus, equals: .nav("settings"))
                     .accessibilityIdentifier("tile-settings")
             }
+            .padding(.horizontal, 20).padding(.vertical, 18)
+            }
+            .padding(.horizontal, -20).padding(.vertical, -18)
+            .scrollClipDisabled()
             .focusSection()
         }
         .defaultFocus($focus, house.lights.isEmpty ? .nav("brief") : .control("lights"))
@@ -267,7 +288,8 @@ private struct AtHomeCard: View {
 
     var body: some View {
         let lines = HomeLogic.infoLines(house.config, states: house.states,
-                                        hour: Calendar.current.component(.hour, from: now), playing: false)
+                                        hour: Calendar.current.component(.hour, from: now), playing: false,
+                                        air: house.bundle.air)
         if !lines.isEmpty {
             TVCard(title: TVL10n.atHome) {
                 ForEach(lines) { line in
