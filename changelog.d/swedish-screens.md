@@ -1,1 +1,2 @@
-- **Swedish screens:** the screens' words now speak Swedish: the home screens and the files beside them (music, calendar, meals, groceries, doorbell, intercom, live TV, on-demand, speaker, talk, wall watch, YouTube and send). The admin, the TV and tablet apps, and the e-ink and voice words are not translated yet.
+- **Swedish screens:** the screens' words now speak Swedish: the home screens and the files beside them (music, calendar, meals, groceries, doorbell, intercom, live TV, on-demand, speaker, talk, wall watch, YouTube and send). The admin, the TV and tablet apps, and the voice words are not translated yet.
+  The basic view and the e-ink faces now have Swedish words too, with Swedish dates and the 24-hour clock.

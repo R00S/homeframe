@@ -19,6 +19,9 @@ German ("de") is machine-drafted, informal "du", waiting for a native
 speaker's review (docs/TRANSLATING.md). It writes "Samstag", "31. Oktober"
 ("Jänner" in Austria) and the 24-hour clock its houses get from the language.
 
+Swedish ("sv") is native Swedish, written by a Swedish speaker: it writes
+"lördag", "31 oktober" and the 24-hour clock its houses get from the language.
+
 Simplified Chinese ("zh"), Traditional Chinese ("zh-Hant": Taiwan, Hong Kong,
 Macau or the Hant script) and Japanese ("ja") are machine translations,
 shipped so those houses see their own language on the ESP32 screens (#270)
@@ -59,6 +62,11 @@ _DE_MONTHS = ("Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "Aug
               "September", "Oktober", "November", "Dezember")
 # Austria says "Jänner" (CLDR de-AT).
 _DE_MONTHS_AT = ("Jänner",) + _DE_MONTHS[1:]
+
+_SV_DAYS = ("måndag", "tisdag", "onsdag", "torsdag", "fredag", "lördag", "söndag")
+_SV_SHORT = ("mån", "tis", "ons", "tors", "fre", "lör", "sön")
+_SV_MONTHS = ("januari", "februari", "mars", "april", "maj", "juni", "juli", "augusti",
+              "september", "oktober", "november", "december")
 
 _AR_DAYS = ("الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت", "الأحد")
 _AR_MONTHS = ("يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس",
@@ -934,6 +942,147 @@ WORDS: dict[str, dict[str, str]] = {
         "console_bedtime": "{person}: Schlafenszeit, die Konsolenzeit ist um",
         "console_bedtime_say": "Es ist Schlafenszeit. Speichere und hör auf an der {console}.",
     },
+    "sv": {
+        # Swedish, native: informal "du", 24-hour clock, dates "lördag", "31 oktober".
+        "coming_up": "På gång",
+        "home": "Hemma",
+        "updated": "Uppdaterad {time}",
+        "battery": "Batteri {percent} %",
+        "note": "Anteckning",
+        "nothing_on": "Inget i kalendern",
+        "more": "+{count} fler",
+        "high": "H {value}",
+        "low": "L {value}",
+        "today": "I dag",
+        "tomorrow": "I morgon",
+        "now": "Nu",
+        "busy": "Upptagen",
+        "am": "fm",
+        "pm": "em",
+        "lights": "Lampor",
+        "lights_on": "{count} på",
+        "off": "Av",
+        "on": "På",
+        "heating": "Värmer",
+        "blinds": "Persienner",
+        "open": "Öppen",
+        "closed": "Stängd",
+        "fan": "Fläkt",
+        "playing": "Spelar",
+        "sports_vs": "{team} mot {other}",
+        "sports_at": "{team} hos {other}",
+        "unlocked": "Olåst",
+        "doors_locks": "Dörrar & lås",
+        "all_secure": "Allt säkrat",
+        "ha_unreachable": "Home Assistant går inte att nå",
+        "calendar_unread": "Kalendern kunde inte läsas",
+        "clear-night": "Klart",
+        "cloudy": "Mulet",
+        "exceptional": "Ovanligt väder",
+        "fog": "Dimma",
+        "hail": "Hagel",
+        "lightning": "Åska",
+        "lightning-rainy": "Åskväder",
+        "partlycloudy": "Delvis mulet",
+        "pouring": "Kraftigt regn",
+        "rainy": "Regn",
+        "snowy": "Snö",
+        "snowy-rainy": "Snöblandat regn",
+        "sunny": "Soligt",
+        "windy": "Blåsigt",
+        "windy-variant": "Blåsigt",
+        "esp_light": "Lampa {number}",
+        "esp_scene": "Scen {number}",
+        "esp_heat": "Värme",
+        "esp_music": "Musik",
+        "esp_alert": "Varning",
+        "feed_calendar": "Homeframe",
+        "feed_dinner": "Middag: {title}",
+        "feed_chore": "Syssla: {name}",
+        "feed_chore_for": "Syssla för {person}: {name}",
+        "feed_shift_for": "{person}: {label}",
+        "basic_title": "Enkel vy",
+        "basic_reconnecting": "Återansluter…",
+        "basic_unpaired": "Den här skärmen är inte längre parkopplad.",
+        "basic_no_board": (
+            "Den här skärmen har ingen tavla än. Välj en i admin under Skärmar."
+        ),
+        "basic_unavailable": "Inte tillgänglig",
+        "basic_not_allowed": "Inte tillåtet på den här skärmen",
+        "basic_pin_not_set": "Kräver en vuxens PIN-kod: ställ in en under Konto i admin",
+        "basic_failed": "Det gick inte. Försök igen.",
+        "trash_tomorrow": "Soporna går ut i morgon",
+        "trash_tomorrow_recycling": "Sopor och återvinning går ut i morgon",
+        "trash_today": "Sopdag i dag",
+        "trash_today_recycling": "Sopor och återvinning i dag",
+        "trash_moved": "{line}, flyttad för helgdag",
+        "okwake_night": "Fortfarande sovtid · upp {time}",
+        "okwake_almost": "Nästan dags att gå upp · {time}",
+        "okwake_ok": "Dags att gå upp",
+        "basic_pin_title": "Ange PIN-koden",
+        "basic_pin_wrong": "Fel PIN-kod. Försök igen.",
+        "basic_pin_locked": "För många fel PIN-koder. Försök igen senare.",
+        "basic_pin_ok": "OK",
+        "basic_pin_cancel": "Avbryt",
+        "basic_pin_delete": "Radera",
+        "basic_battery_low": "Lågt",
+        "basic_battery_ok": "Normalt",
+        "pair_title": "Parkoppla den här skärmen",
+        "pair_new": "ny skärm",
+        "pair_sub": (
+            "Öppna <strong>Skärmar → Lägg till skärm</strong> i admin och skriv den här "
+            "koden under <strong>Ange koden på skärmen</strong>."
+        ),
+        "pair_asking": "Ber servern om en kod…",
+        "pair_basic": (
+            "Den här webbläsaren är för gammal för de fulla tavlorna, så skärmen visar "
+            "den enkla vyn: tiden, vädret och rummets lampor."
+        ),
+        "pair_waiting": "Väntar på admin… Koden gäller i {time} till.",
+        "pair_refused": "Servern sa nej.",
+        "pair_unreachable": "Kunde inte nå servern.",
+        "pair_retry": "Försöker igen strax…",
+        "pair_paired": "Parkopplad. Öppnar skärmens tavla…",
+        "pair_lost": "Tappade kontakten med servern en stund.",
+        "pair_too_old": (
+            "Den här webbläsaren är för gammal för Homeframe. Tavlorna kräver Safari 15.4 "
+            "eller senare (en iPad Air 2, iPad mini 4 eller nyare kan uppdateras till "
+            "iPadOS 15.8 i Inställningar → Allmänt → Programuppdatering) eller Chrome 93 "
+            "eller senare. Den enkla vyn kräver iOS 12 eller senare."
+        ),
+        "old_title": "Den här webbläsaren är för gammal",
+        "old_this": "den här skärmen",
+        "old_sub": "Den här webbläsaren är för gammal för att visa en Homeframe-tavla.",
+        "old_needs": (
+            "Homeframe kräver <strong>Safari 15.4</strong> eller senare (iOS eller iPadOS "
+            "15.4) eller <strong>Chrome 93</strong> eller senare."
+        ),
+        "old_newer": (
+            "<strong>iPad Air 2, iPad mini 4 och nyare:</strong> uppdatera i Inställningar → "
+            "Allmänt → Programuppdatering (de kan gå till iPadOS 15.8 eller senare) och "
+            "öppna sedan den här sidan igen."
+        ),
+        "old_older": (
+            "<strong>iPad Air (första generationen), iPad mini 2 och 3:</strong> de stannar "
+            "på iOS 12 och kan inte visa de fulla tavlorna. Som skärm visar de den enkla "
+            "vyn (tiden, vädret och rummets lampor): "
+            "<a href=\"../pair\">parkoppla den här iPaden som skärm</a>."
+        ),
+        "old_android": (
+            "<strong>Android:</strong> uppdatera Chrome eller Android System WebView från "
+            "Play Butik."
+        ),
+        "old_after": "Öppna skärmens adress igen efter uppdateringen.",
+        "console_warn": "{person}: {minutes} min speltid kvar",
+        "console_warn_say": "Spara spelet snart. {console} har {minutes} min kvar i dag.",
+        "console_up": "{person}: speltiden är slut",
+        "console_up_say": "Dags att spara och sluta spela på {console}.",
+        "console_up_off": "Spara nu. {console} stängs av om en minut.",
+        "console_chores": "{person}: sysslor först, sedan {console}",
+        "console_chores_say": "Gör klart dagens sysslor först. Sedan är {console} din.",
+        "console_bedtime": "{person}: läggdags, speltiden är slut",
+        "console_bedtime_say": "Det är läggdags. Dags att spara och sluta spela på {console}.",
+    },
 }
 
 
@@ -1052,6 +1201,8 @@ def day_and_date(moment: datetime, tag: str | None) -> tuple[str, str]:
     if language(tag) == "de":
         months = _DE_MONTHS_AT if region == "AT" else _DE_MONTHS
         return _DE_DAYS[moment.weekday()], f"{moment.day}. {months[moment.month - 1]}"
+    if language(tag) == "sv":
+        return _SV_DAYS[moment.weekday()], f"{moment.day} {_SV_MONTHS[moment.month - 1]}"
     if region is not None and region not in _MONTH_FIRST_REGIONS:
         return moment.strftime("%A"), f"{moment.day} {moment.strftime('%B')}"
     return moment.strftime("%A"), f"{moment.strftime('%B')} {moment.day}"
@@ -1070,6 +1221,8 @@ def short_day(moment: datetime, tag: str | None) -> str:
         return _AR_DAYS[moment.weekday()]
     if language(tag) == "de":
         return _DE_SHORT[moment.weekday()]
+    if language(tag) == "sv":
+        return _SV_SHORT[moment.weekday()]
     return moment.strftime("%A")[:3]
 
 
@@ -1081,6 +1234,8 @@ def weekday(moment: datetime, tag: str | None) -> str:
         return _AR_DAYS[moment.weekday()]
     if language(tag) == "de":
         return _DE_SHORT[moment.weekday()]
+    if language(tag) == "sv":
+        return _SV_SHORT[moment.weekday()]
     return moment.strftime("%a")
 
 
