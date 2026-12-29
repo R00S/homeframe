@@ -18,7 +18,8 @@ import type { Issued } from './TokenReveal';
 import { RowMenu } from './RowMenu';
 import { ScreenStatusCell } from './ScreenStatus';
 import { isolate } from '../../src/core/format.js';
-import { t } from '../../src/core/i18n.js';
+import { formatList, t } from '../../src/core/i18n.js';
+import { statusText } from '../lib/statusWords';
 import { sentence } from '../lib/sentence';
 
 /** One TV as a row of the Screens list: the same columns as a wall, its own actions. */
@@ -182,14 +183,18 @@ export function Updates({ tvs, onChanged }: { tvs: TvInfo[]; onChanged: () => vo
     // Now means now: whatever is playing on each one stops while it installs.
     if (!(await confirmDialog({
       title: t('admin.tvs.updateAll.title'),
-      body: t('admin.tvs.updateAll.body', { count: set.length, tvs: set.map(isolate).join(', ') }),
+      body: t('admin.tvs.updateAll.body', { count: set.length, tvs: formatList(set.map(isolate)) }),
       action: t('admin.tvs.updateAll.action'),
       tone: 'default',
     }))) return;
     void run(t('admin.tvs.updateAll.busy'), async () => {
       const result = await tvHub.deployAll();
       onChanged();
-      const lines = Object.entries(result.results ?? {}).map(([room, outcome]) => `${isolate(roomLabel(room))}: ${outcome}`);
+      // Each room's outcome in the admin's language; the server's English for one it has no words for.
+      const lines = Object.entries(result.results ?? {}).map(([room, english]) => {
+        const word = result.outcomes?.[room];
+        return t('admin.tvs.result.line', { room: isolate(roomLabel(room)), outcome: statusText(word?.id, word?.params, english) });
+      });
       return lines.join(' · ') || t('admin.tvs.none');
     });
   };
@@ -199,7 +204,7 @@ export function Updates({ tvs, onChanged }: { tvs: TvInfo[]; onChanged: () => vo
       queueVersion.current += 1;
       setQueued(result.queued ?? []);
       const rooms = (result.queued ?? []).map((room) => isolate(roomLabel(room)));
-      return rooms.length ? t('admin.tvs.queued', { rooms: rooms.join(', ') }) : t('admin.tvs.queuedNone');
+      return rooms.length ? t('admin.tvs.queued', { rooms: formatList(rooms) }) : t('admin.tvs.queuedNone');
     });
   const upload = (file: File | undefined) => {
     if (!file) return;
@@ -215,7 +220,7 @@ export function Updates({ tvs, onChanged }: { tvs: TvInfo[]; onChanged: () => vo
       title={t('admin.tvs.app')}
       hint={[
         t('admin.tvs.app.hint', { versions: versions.join(', ') || '–' }),
-        moving.length ? t('admin.tvs.app.moving', { count: moving.length, tvs: moving.map(isolate).join(', ') }) : '',
+        moving.length ? t('admin.tvs.app.moving', { count: moving.length, tvs: formatList(moving.map(isolate)) }) : '',
       ].filter(Boolean).join(' ')}
       actions={
         <>
@@ -234,7 +239,7 @@ export function Updates({ tvs, onChanged }: { tvs: TvInfo[]; onChanged: () => vo
       }
     >
       {queued.length > 0 && (
-        <p className="hda-dim hda-small">{t('admin.tvs.waitingToUpdate', { rooms: queued.map((room) => isolate(roomLabel(room))).join(', ') })}</p>
+        <p className="hda-dim hda-small">{t('admin.tvs.waitingToUpdate', { rooms: formatList(queued.map((room) => isolate(roomLabel(room)))) })}</p>
       )}
       <Status status={status} />
     </Section>

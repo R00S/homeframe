@@ -14,7 +14,7 @@ import { useState, type ReactNode } from 'react';
 
 import { api, type Diagnosis as Found, type ScreenHealth } from '../../api';
 import { tvHub } from '../../tvhub';
-import { KIND_WORDS } from '../../lib/houseStatus';
+import { KIND_WORDS, screenDetail, screenWord } from '../../lib/houseStatus';
 import {
   batteryWords, errorWords, restartsWords, seenWords, storageWords, tempWords, uptimeWords, versionWords,
   whenWords, wifiWords,
@@ -193,9 +193,9 @@ export function HealthCard({ screen, roomName, onChanged }: {
           <span className="text-xs text-ink-2">{where}</span>
         </div>
         <span className="hda-grow" />
-        <StatusWord tone={screen.status.tone}>{screen.status.word}</StatusWord>
+        <StatusWord tone={screen.status.tone}>{screenWord(screen.status)}</StatusWord>
       </header>
-      <p className="m-0 text-sm text-ink-2">{screen.status.detail}</p>
+      <p className="m-0 text-sm text-ink-2">{screenDetail(screen.status)}</p>
       <dl className="m-0 grid grid-cols-[auto_minmax(0,1fr)] gap-x-sm gap-y-3xs text-sm [&_dd]:m-0 [&_dd]:[overflow-wrap:anywhere] [&_dt]:text-ink-2">
         {facts(screen).map(([key, term, value]) => (
           <div key={key} className="contents" data-fact={key}>

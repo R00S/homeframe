@@ -552,9 +552,17 @@ export const tvHub = {
   saveHomeRows: (rows: string[]) => request<{ home_rows: string[] }>('PUT', `${BASE}/home-rows`, { home_rows: rows }),
 
   // --- updates ------------------------------------------------------------
-  /** Installs the newest APK on every set-up TV, one at a time (slow: ~30 s each). */
+  /**
+   * Installs the newest APK on every set-up TV, one at a time (slow: ~30 s each).
+   * `results`: each room's outcome in English; `outcomes`: the same as a word
+   * id and its values, from a server that sends them (#332).
+   */
   deployAll: () =>
-    request<{ results: Record<string, string>; apk: string }>('POST', `${BASE}/deploy-all`, {}),
+    request<{
+      results: Record<string, string>;
+      outcomes?: Record<string, { id: string; params?: Record<string, unknown> }>;
+      apk: string;
+    }>('POST', `${BASE}/deploy-all`, {}),
   /** Queues set-up TVs (all, or `tvs`); each installs when it is next idle. */
   deployWhenIdle: (tvs?: string[]) =>
     request<{ queued: string[] }>('POST', `${BASE}/deploy-when-idle`, tvs ? { tvs } : {}),

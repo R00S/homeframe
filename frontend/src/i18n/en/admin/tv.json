@@ -359,5 +359,17 @@
   "admin.tv.page.preview": "Preview",
   "admin.tv.page.previewHint": "The home screen with your changes. The TV gets them when you save.",
   "admin.tv.notSaved": "Not saved",
-  "admin.tv.extras.library_rows": "Jellyfin and Emby rows: New, Continue, Next up, Favorites (opens in their TV app)"
+  "admin.tv.extras.library_rows": "Jellyfin and Emby rows: New, Continue, Next up, Favorites (opens in their TV app)",
+  "admin.tv.preview.sample.cloudy": "Cloudy",
+  "admin.tv.preview.sample.highLow": "H {high} · L {low}",
+  "admin.tv.preview.sample.event": "{time} {what}",
+  "admin.tv.preview.sample.working": "{name} working",
+  "admin.tv.preview.sample.trash": "Trash out",
+  "admin.tv.preview.sample.dinner": "Dinner with {name}",
+  "admin.tv.preview.sample.where": "{name} · {room}",
+  "admin.tv.preview.sample.office": "Office",
+  "admin.tv.preview.sample.locked": "Front door locked",
+  "admin.tv.preview.sample.fed": "Dogs fed {time}",
+  "admin.tv.preview.sample.lights": "Lights",
+  "admin.tv.preview.sample.movie": "Movie mode"
 }

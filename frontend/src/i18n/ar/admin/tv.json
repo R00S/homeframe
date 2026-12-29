@@ -359,5 +359,17 @@
   "admin.tv.page.preview": "معاينة",
   "admin.tv.page.previewHint": "الشاشة الرئيسية مع تغييراتك. يحصل عليها التلفاز عند الحفظ.",
   "admin.tv.notSaved": "غير محفوظ",
-  "admin.tv.extras.library_rows": "صفوف Jellyfin وEmby: الجديد، ومتابعة المشاهدة، والتالي، والمفضلة (تُفتح في تطبيقهما على التلفاز)"
+  "admin.tv.extras.library_rows": "صفوف Jellyfin وEmby: الجديد، ومتابعة المشاهدة، والتالي، والمفضلة (تُفتح في تطبيقهما على التلفاز)",
+  "admin.tv.preview.sample.cloudy": "غائم",
+  "admin.tv.preview.sample.highLow": "العظمى {high} · الصغرى {low}",
+  "admin.tv.preview.sample.event": "{time} {what}",
+  "admin.tv.preview.sample.working": "{name} في العمل",
+  "admin.tv.preview.sample.trash": "إخراج القمامة",
+  "admin.tv.preview.sample.dinner": "العشاء مع {name}",
+  "admin.tv.preview.sample.where": "{name} · {room}",
+  "admin.tv.preview.sample.office": "المكتب",
+  "admin.tv.preview.sample.locked": "الباب الأمامي مقفل",
+  "admin.tv.preview.sample.fed": "أُطعمت الكلاب {time}",
+  "admin.tv.preview.sample.lights": "الأضواء",
+  "admin.tv.preview.sample.movie": "وضع الأفلام"
 }

@@ -9,8 +9,9 @@
 
 import { createContext, useContext } from 'react';
 
-import type { HouseStatus, StatusScreen } from '../api';
+import type { HouseStatus, ScreenStatus, StatusScreen } from '../api';
 import { formatLocale, t } from '../../src/core/i18n.js';
+import { statusText } from './statusWords';
 
 export interface HouseStatusValue {
   status: HouseStatus | undefined;
@@ -70,13 +71,32 @@ export function seenAt(iso: string | null | undefined, now = Date.now()): string
   return new Date(at).toLocaleString(formatLocale(), options);
 }
 
+/** "Working", "Needs attention": a screen's state in the admin's language (#332). */
+export function screenWord(status: ScreenStatus): string {
+  return statusText(status.word_id ?? `admin.screenStatus.state.${status.state}`, {}, status.word);
+}
+
+/** A screen's one sentence in the admin's language, from its word id and values; the server's English for one it has no words for (#332). */
+export function screenDetail(status: ScreenStatus): string {
+  return statusText(status.detail_id, status.params ?? undefined, status.detail);
+}
+
+/** "Last seen 9:40.", "Last checked in 9:40.": when it was last heard from. */
+function seenSentence(status: ScreenStatus, at: string): string {
+  const label = status.seen_label;
+  if (!label) return t('admin.screenStatus.seen.lastSeen', { time: at });
+  const id = status.seen_label_id === 'admin.screenStatus.seen.checkedIn' ? 'admin.screenStatus.seen.checkedInAt' : undefined;
+  return statusText(id, { time: at }, `${label} ${at}.`);
+}
+
 /** The status sentence with its time, when there is one worth saying. */
 export function statusLine(screen: StatusScreen, now = Date.now()): string {
-  const { state, detail, seen, seen_label: label } = screen.status;
+  const { state, seen, seen_label: label } = screen.status;
+  const detail = screenDetail(screen.status);
   // Only silence has a time worth saying; a screen that needs attention is talking.
   // Someone's own phone at rest says when it last checked in ("Last checked in 9:40").
   const at = state === 'offline' || label ? seenAt(seen, now) : null;
-  return at ? `${label || 'Last seen'} ${at}. ${detail}` : detail;
+  return at ? `${seenSentence(screen.status, at)} ${detail}` : detail;
 }
 
 /** What kind of screen it is, in the household's words. */

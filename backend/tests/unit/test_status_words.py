@@ -139,8 +139,9 @@ def test_every_id_the_server_names_is_in_the_catalog_and_none_is_left_over() -> 
     assert set(EN) - named == set(), "in status.json, named by no status"
 
 
-@pytest.mark.parametrize("lang", ["de", "ar"])
-def test_german_and_arabic_say_every_status_with_the_same_values(lang: str) -> None:
+# Japanese and Chinese are machine drafts (their folders' MACHINE-TRANSLATED.md).
+@pytest.mark.parametrize("lang", ["de", "ar", "ja", "zh", "zh-Hant"])
+def test_every_language_says_every_status_with_the_same_values(lang: str) -> None:
     words = _catalog(lang)
     assert set(words) == set(EN)
     for key, english in EN.items():

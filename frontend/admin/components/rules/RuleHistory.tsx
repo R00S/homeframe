@@ -3,13 +3,15 @@ import { useEffect, useState } from 'react';
 import { Chip } from '../ui/ad';
 import { api, type RuleDecision } from '../../api';
 import { formatLocale, t } from '../../../src/core/i18n.js';
+import { statusText } from '../../lib/statusWords';
 
 /** "4:05 PM" from the server's Unix seconds, in the browser's local time. */
 export function decisionTime(at: number): string {
   return new Date(at * 1000).toLocaleTimeString(formatLocale(), { hour: 'numeric', minute: '2-digit' });
 }
 
-/** One decision: when, fired or held back, and why — the server's sentence as it is. */
+/** One decision: when, fired or held back, and why: in the admin's language
+ *  from the reason's word id, else the server's English as it is (#332). */
 export function DecisionLine({ decision, name }: { decision: RuleDecision; name?: string }) {
   return (
     <li className="flex flex-wrap items-baseline gap-sm" data-testid="rule-decision">
@@ -18,7 +20,7 @@ export function DecisionLine({ decision, name }: { decision: RuleDecision; name?
         {decision.outcome === 'fired' ? t('admin.engine.didIt') : t('admin.engine.held')}
       </Chip>
       {name ? <b dir="auto">{name}</b> : null}
-      <span>{decision.reason}</span>
+      <span>{statusText(decision.reason_id, decision.params, decision.reason)}</span>
     </li>
   );
 }

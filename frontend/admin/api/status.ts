@@ -18,6 +18,15 @@ export interface ScreenStatus {
   seen: string | null;
   /** The words before `seen`'s time when it is said beyond silence ("Last checked in"). */
   seen_label?: string | null;
+  /**
+   * The same words as ids and values, from a server that sends them (#332,
+   * backend core/screen_status.py): `word`, `detail` and `seen_label` stay
+   * the English for an older admin and for what no catalog says.
+   */
+  word_id?: string;
+  detail_id?: string;
+  params?: Record<string, unknown> | null;
+  seen_label_id?: string | null;
 }
 
 export interface StatusScreen {
