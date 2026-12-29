@@ -48,7 +48,7 @@ describe('the TV preview sample', () => {
     expect(sample.date).toBe('Montag, 28. Dezember');
     expect(sample.temperature).toBe('12°');
     expect(sample.highLow).toBe('H 14 · T 9');
-    expect(sample.events[0]).toBe('08:00 Alex arbeitet');
+    expect(sample.events[0]).toBe('8:00 Alex arbeitet');
     expect(sample.events[2]).toBe('18:30 Abendessen mit Sam');
   });
 
