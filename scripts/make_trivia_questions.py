@@ -2,7 +2,7 @@
 """Make Household trivia's general-knowledge questions (games/general_trivia.json).
 
     python3 scripts/make_trivia_questions.py fetch RAW.json
-    python3 scripts/make_trivia_questions.py build RAW.json [OUT]
+    python3 scripts/make_trivia_questions.py build RAW.json [OUT] [--skip-words FILE]
 
 The questions come from the Open Trivia Database (https://opentdb.com), whose
 data is under the Creative Commons Attribution-ShareAlike 4.0 International
@@ -21,6 +21,9 @@ is NOT" puzzles, no question asked twice in other words; decodes the HTML
 entities; corrects the set's few typos (FIXES); puts British spellings into
 US English (scripts/us_spelling.py); and sorts it, so the same input makes
 the same file. "easy" questions are the kids' level, "medium" the family's.
+`--skip-words FILE` also leaves out any question that names a word in FILE
+(one a line, # for comments): the repository's private-words check
+(scripts/check-private.sh) reads the same kind of list.
 Run by hand, never at runtime: the server reads only the file.
 """
 
@@ -137,7 +140,19 @@ def _same(a: dict, q: str, right: str) -> bool:
     return bool(x and y) and len(x & y) / len(x | y) >= 0.4
 
 
-def build(raw: Path, out: Path) -> None:
+def _skip_rx(path: Path | None) -> re.Pattern[str] | None:
+    if path is None:
+        return None
+    words = [w.strip() for w in path.read_text(encoding="utf-8").splitlines()
+             if w.strip() and not w.strip().startswith("#")]
+    if not words:
+        return None
+    alt = "|".join(re.escape(w) for w in words)
+    return re.compile(rf"(?<![A-Za-z0-9])({alt})(?![A-Za-z0-9])", re.I)
+
+
+def build(raw: Path, out: Path, skip: Path | None = None) -> None:
+    skip_rx = _skip_rx(skip)
     picked: dict[tuple[int, str], list[dict]] = {}
     every: list[dict] = []
     for item in json.loads(raw.read_text()):
@@ -147,6 +162,8 @@ def build(raw: Path, out: Path) -> None:
         right = _clean(item["correct_answer"])
         wrong = [_clean(w) for w in item["incorrect_answers"]]
         if len(wrong) != 3 or not _keep(q, [right, *wrong]):
+            continue
+        if skip_rx and skip_rx.search(" ".join([q, right, *wrong])):
             continue
         if len({right.lower(), *(w.lower() for w in wrong)}) != 4:
             continue
@@ -185,7 +202,12 @@ def main(argv: list[str]) -> int:
         fetch(Path(argv[1]))
         return 0
     if len(argv) >= 2 and argv[0] == "build":
-        build(Path(argv[1]), Path(argv[2]) if len(argv) > 2 else OUT)
+        skip = None
+        if "--skip-words" in argv:
+            at = argv.index("--skip-words")
+            skip = Path(argv[at + 1])
+            argv = argv[:at] + argv[at + 2:]
+        build(Path(argv[1]), Path(argv[2]) if len(argv) > 2 else OUT, skip)
         return 0
     print(__doc__)
     return 2

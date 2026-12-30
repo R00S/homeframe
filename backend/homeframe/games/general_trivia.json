@@ -1270,17 +1270,6 @@
    "level": "kids"
   },
   {
-   "q": "Which city is the capital of the United States of America?",
-   "a": "Washington D.C",
-   "wrong": [
-    "Seattle",
-    "Albany",
-    "Los Angeles"
-   ],
-   "topic": "geography",
-   "level": "kids"
-  },
-  {
    "q": "Which country is the home of the largest Japanese population outside of Japan?",
    "a": "Brazil",
    "wrong": [
@@ -1309,6 +1298,17 @@
     "Galician",
     "Maltese",
     "Hungarian"
+   ],
+   "topic": "geography",
+   "level": "kids"
+  },
+  {
+   "q": "Which of the following Japanese islands is the biggest?",
+   "a": "Honshu",
+   "wrong": [
+    "Hokkaido",
+    "Shikoku",
+    "Kyushu"
    ],
    "topic": "geography",
    "level": "kids"
@@ -1985,17 +1985,6 @@
    "level": "kids"
   },
   {
-   "q": "The Los Angeles Dodgers were originally from what U.S. city?",
-   "a": "Brooklyn",
-   "wrong": [
-    "Las Vegas",
-    "Boston",
-    "Seattle"
-   ],
-   "topic": "sports",
-   "level": "kids"
-  },
-  {
    "q": "The Rio 2016 Summer Olympics held its closing ceremony on what date?",
    "a": "August 21",
    "wrong": [
@@ -2068,17 +2057,6 @@
     "Cricket",
     "Basketball",
     "Curling"
-   ],
-   "topic": "sports",
-   "level": "kids"
-  },
-  {
-   "q": "What team won the 2016 MLS Cup?",
-   "a": "Seattle Sounders",
-   "wrong": [
-    "Colorado Rapids",
-    "Toronto FC",
-    "Montreal Impact"
    ],
    "topic": "sports",
    "level": "kids"
@@ -3261,17 +3239,6 @@
    "level": "family"
   },
   {
-   "q": "What is the capital of the State of Washington, United States?",
-   "a": "Olympia",
-   "wrong": [
-    "Washington D.C.",
-    "Seattle",
-    "Yukon"
-   ],
-   "topic": "geography",
-   "level": "family"
-  },
-  {
    "q": "What is the capital of the U.S. state Texas?",
    "a": "Austin",
    "wrong": [
@@ -3355,6 +3322,17 @@
     "Liechtenstein",
     "Monaco",
     "San Marino"
+   ],
+   "topic": "geography",
+   "level": "family"
+  },
+  {
+   "q": "What was the African nation of Zimbabwe formerly known as?",
+   "a": "Rhodesia",
+   "wrong": [
+    "Zambia",
+    "Mozambique",
+    "Bulawayo"
    ],
    "topic": "geography",
    "level": "family"
