@@ -15,7 +15,7 @@ import { getMusicMode, musicModeLabel } from '../core/music-mode.js';
 import { decodeWithin, isDecoded, noteDecoded } from '../core/picture-bg.js';
 import { isResting } from '../core/rest.js';
 import { musicModePress, openMusicMode } from './music-mode/open.js';
-import { avatarStyle, personFor } from '../core/people.js';
+import { avatarStyle, personFor, sizedPicture } from '../core/people.js';
 import { pictureFor } from '../widgets/people.js';
 import { todoListFace } from '../widgets/tier2.js';
 import { kitchen, mealsWidget, recipesWidget } from './kitchen.js';
@@ -115,6 +115,8 @@ export function installMenu(w) {
     }, { back, route, page: true, house });
   }
 
+  /** A face's circle across, in CSS pixels (window.css `.hd-win__facecircle`: 2.8em). */
+  const FACE_PX = 72;
   // The faces drawn so far, by person and picture (faceImage).
   const faceImages = new Map();
   const personName = (id, s) => personFor(id)?.name || friendlyName(s, {}, id);
@@ -132,7 +134,8 @@ export function installMenu(w) {
     const kept = faceImages.get(key);
     if (kept) return kept;
     const img = el('img', {
-      attrs: { alt: '', decoding: 'async', src: picture },
+      // At the size the circle draws (core/people.js sizedPicture), not as uploaded.
+      attrs: { alt: '', decoding: 'async', ...sizedPicture(picture, FACE_PX, stored) },
       style: stored?.photo_url ? avatarStyle(stored) : {},
       on: { error: (event) => event.target.replaceWith(initial()) },
     });

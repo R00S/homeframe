@@ -288,17 +288,26 @@ async def upload_photo(
 @router.get("/{person_id}/photo")
 def get_photo(
     person_id: str,
+    w: int | None = Query(default=None, ge=1, le=4096),
     ctx: AppContext = Depends(get_context),
     _user: User = Depends(require_viewer),
 ) -> Response:
+    """The photograph; with `?w=`, at the width a screen draws it (rounded up
+    to a kept width, storage/people.py `AVATAR_WIDTHS`), made once and kept."""
     _validate_id(person_id)
     person = ctx.people.get(person_id)
-    data = ctx.people.read_photo(person) if person else None
-    if person is None or person.photo is None or data is None:
+    if person is None or person.photo is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "No photo for that person")
+    if w is not None:
+        sized = ctx.people.read_photo_at(person, w)
+        data, media_type = sized if sized is not None else (None, None)
+    else:
+        data, media_type = ctx.people.read_photo(person), person.photo.content_type
+    if data is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "No photo for that person")
     return Response(
         content=data,
-        media_type=person.photo.content_type,
+        media_type=media_type,
         headers={
             # Safe to cache hard because the URL carries the revision: a new
             # upload is a new URL, and an unchanged one never re-downloads to

@@ -70,6 +70,19 @@ export function safeUrl(value) {
   return parsed.href;
 }
 
+/** A `srcset` whose every URL is safe (`safeUrl`), or null. */
+function safeSrcset(value) {
+  const out = [];
+  for (const candidate of value.split(',')) {
+    const [url, ...descriptor] = candidate.trim().split(/\s+/);
+    if (!url) continue;
+    const safe = safeUrl(url);
+    if (safe === null) return null;
+    out.push([safe, ...descriptor].join(' '));
+  }
+  return out.length ? out.join(', ') : null;
+}
+
 /**
  * An `entity_picture` the panel can actually load.
  *
@@ -153,6 +166,10 @@ export function el(tag, options = {}) {
         const url = safeUrl(String(value));
         if (url === null) continue; // drop it; never render an unsafe URL
         node.setAttribute(name, url);
+      } else if (name.toLowerCase() === 'srcset') {
+        // Each candidate's URL, as `src`'s; one unsafe drops the whole set.
+        const set = safeSrcset(String(value));
+        if (set) node.setAttribute(name, set);
       } else {
         node.setAttribute(name, String(value));
       }

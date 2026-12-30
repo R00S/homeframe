@@ -101,7 +101,7 @@ describe('a screen’s page', () => {
     const preview = screen.getByRole('complementary', { name: 'Preview' });
     // It wears the theme the screen wears: here its room's.
     await waitFor(() => expect(within(preview).getByTitle('Kitchen, showing Kitchen board').getAttribute('src'))
-      .toBe('/dashboards/kitchen?phase=day&theme=linen&device=wall'));
+      .toBe('/dashboards/kitchen?phase=day&theme=linen&device=wall&preview=1'));
     expect(within(preview).getByRole('button', { name: 'Resting' })).toBeTruthy();
   });
 

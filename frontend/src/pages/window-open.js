@@ -28,6 +28,8 @@ import { section as partSection, sheetFrame } from './window-parts.js';
 import { cameraSheet } from './window-camera-sheet.js';
 import { lazyPart } from '../core/lazy.js';
 import { createIntent, holdPictures, whenShown } from './window-intent.js';
+import { previewPins } from '../runtime/preview-pins.js';
+import { readsAside, readsNow } from '../runtime/api.js';
 
 /* One thing's sheet (window-sheets.js: a light, the climate, a fan, a timer, a
  * TV, the locks, a blind, any entity) and the room sheets (window-room-sheets.js:
@@ -324,6 +326,8 @@ export function installOpen(w) {
    * unrendered (`is-ahead`) until then, its pictures not fetched and its
    * tiles not rastered. In somebody's hand only an open counts (inHand below). */
   const intent = createIntent(globalThis.document, { counts: () => !inHand() });
+  // Somebody is here: the reads the pages built ahead set aside go now.
+  intent.whenOn(readsNow);
   intent.whenOn(() => {
     for (const key of keep.keys()) {
       const page = keep.peek(key);
@@ -541,7 +545,16 @@ export function installOpen(w) {
    *  sheet is laid out and parked now too (window-park.js). */
   function warm(spec) {
     if (keep.has(spec.key)) return keep.take(spec.key);
-    const page = keep.put(spec.key, adopt(spec.build(), spec));
+    // Built for nobody yet: its reads wait for the next page's and go with
+    // them (runtime/api.js readsAside), until somebody touches the screen.
+    const aside = intent.on ? null : readsAside();
+    let built;
+    try {
+      built = spec.build();
+    } finally {
+      aside?.();
+    }
+    const page = keep.put(spec.key, adopt(built, spec));
     page.paint?.(w.live.states);
     if (parked.parks()) {
       frameFor(spec, page);
@@ -590,8 +603,9 @@ export function installOpen(w) {
   function warmNext() {
     if (!settled || warmDone || stopWarm || warmWait) return;
     const activity = w.live.activity;
-    // The admin's preview and the tests have no activity clock: nothing is built ahead.
-    if (!activity?.whenIdle) return;
+    // The tests have no activity clock, and nobody opens a page in the admin's
+    // picture of the board (runtime/preview-quiet.js): nothing is built ahead.
+    if (!activity?.whenIdle || previewPins().preview) return;
     // In somebody's hand nothing is built before a page has been asked for
     // (window-intent.js): a phone's first seconds are its own board's.
     if (inHand() && !intent.on) {

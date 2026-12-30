@@ -132,11 +132,20 @@ const BATCH_MAX_URL = 6000;
 /** The server's wait for one read (core/batch.py ITEM_TIMEOUT_S). */
 const BATCH_LONGEST_MS = 30_000;
 
-const batch = { on: false, broken: false, queue: [], quiet: null, deadline: null };
+const batch = {
+  on: false, broken: false, held: false, aside: null, queue: [], quiet: null, deadline: null,
+  quietMs: BATCH_QUIET_MS, maxWaitMs: BATCH_MAX_WAIT_MS,
+};
 
-/** Reads made together go in one request (above); `false` turns it off. */
-export function readsTogether(on = true) {
+/** Reads made together go in one request (above); `false` turns it off.
+ *  `quietMs`/`maxWaitMs`: a longer gathering, for the admin's preview
+ *  (runtime/preview-quiet.js PREVIEW_READS). */
+export function readsTogether(on = true, { quietMs = BATCH_QUIET_MS, maxWaitMs = BATCH_MAX_WAIT_MS } = {}) {
   batch.on = Boolean(on) && typeof fetch === 'function' && typeof TextDecoder === 'function';
+  batch.held = false;
+  batch.aside = null;
+  batch.quietMs = quietMs;
+  batch.maxWaitMs = Math.max(quietMs, maxWaitMs);
   // Asked afresh: a server found without the batch is asked again (a test, a new page).
   batch.broken = false;
   setReader(batch.on ? readTogether : null);
@@ -162,16 +171,74 @@ function readTogether(input, init = {}) {
   );
 }
 
+/**
+ * Reads nobody is waiting for: the pages a wall builds ahead before anyone has
+ * touched it (pages/window-open.js `warm`), one every second or so after the
+ * board settles, each with a read or two (the meal plan, the recipe book, the
+ * music library, Watch's rows: four requests 0.9-2.1 s apart on the kitchen
+ * wall, 2026-12-30). What is asked until the returned `end()` waits up to
+ * `quietMs` for more, and at most `maxMs`: the next page's join it, and they
+ * go as one. A read anyone waits for, asked meanwhile, takes them along at
+ * once; so does `readsNow` (the first touch).
+ */
+export function readsAside({ quietMs = 2500, maxMs = 8000 } = {}) {
+  const aside = { quietMs, maxMs };
+  batch.aside = aside;
+  return () => {
+    if (batch.aside === aside) batch.aside = null;
+  };
+}
+
+/** Somebody is here: what waits (`readsAside`) goes now, and reads go at the usual pace. */
+export function readsNow() {
+  batch.aside = null;
+  if (batch.queue.length && !batch.held) flush();
+}
+
+/** The longest reads are held for `holdReadsUntil`: a socket that never says hello still reads. */
+export const READS_HELD_MAX_MS = 3000;
+
+/**
+ * Reads asked before `until` settles wait for it and then go together with
+ * what is asked just after (the admin's preview: the boot's own reads and the
+ * board's, which come once the hello has, runtime/preview-quiet.js). At most
+ * READS_HELD_MAX_MS.
+ */
+export function holdReadsUntil(until) {
+  const release = () => {
+    if (!batch.held) return;
+    batch.held = false;
+    clearTimeout(cap);
+    if (batch.queue.length) {
+      clearTimeout(batch.quiet);
+      batch.quiet = setTimeout(flush, batch.quietMs);
+    }
+  };
+  batch.held = true;
+  const cap = setTimeout(release, READS_HELD_MAX_MS);
+  Promise.resolve(until).then(release, release);
+}
+
 function batched(item, url, timeoutMs) {
   if (batch.broken) return fetchJson(url, timeoutMs);
+  // The same read asked twice in one wave (a tile and its board both want
+  // what is playing) is asked once; each caller gets its own copy.
+  const twin = batch.queue.find((entry) => entry.item === item && entry.timeoutMs === timeoutMs);
+  if (twin) {
+    return new Promise((resolve, reject) => {
+      twin.twins.push({ resolve: (value) => resolve(copyOf(value)), reject });
+    });
+  }
   return new Promise((resolve, reject) => {
-    const entry = { item, url, timeoutMs, settled: false, resolve, reject };
+    const entry = { item, url, timeoutMs, settled: false, resolve, reject, twins: [] };
     // The caller's own clock, as a read on its own has.
     entry.timer = setTimeout(() => settle(entry, null, timeoutError()), timeoutMs);
     batch.queue.push(entry);
+    if (batch.held) return;
+    const aside = batch.aside;
     clearTimeout(batch.quiet);
-    batch.quiet = setTimeout(flush, BATCH_QUIET_MS);
-    batch.deadline ??= setTimeout(flush, BATCH_MAX_WAIT_MS);
+    batch.quiet = setTimeout(flush, Math.max(batch.quietMs, aside?.quietMs ?? 0));
+    batch.deadline ??= setTimeout(flush, Math.max(batch.maxWaitMs, aside?.maxMs ?? 0));
   });
 }
 
@@ -179,8 +246,20 @@ function settle(entry, value, error) {
   if (entry.settled) return;
   entry.settled = true;
   clearTimeout(entry.timer);
-  if (error) entry.reject(error);
-  else entry.resolve(value);
+  for (const waiter of [entry, ...entry.twins]) {
+    if (error) waiter.reject(error);
+    else waiter.resolve(value);
+  }
+}
+
+/** A read's answer for a second caller: its own, so neither changes the other's. */
+function copyOf(value) {
+  if (value === null || typeof value !== 'object') return value;
+  try {
+    return typeof structuredClone === 'function' ? structuredClone(value) : JSON.parse(JSON.stringify(value));
+  } catch {
+    return value;
+  }
 }
 
 /** One read on its own, settling its waiting caller. */

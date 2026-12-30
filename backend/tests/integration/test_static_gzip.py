@@ -112,6 +112,10 @@ def test_the_tab_icons_are_kept_a_day_and_the_pages_scripts_are_not(app) -> None
         assert icon.status_code == 200
         assert icon.headers["cache-control"] == "public, max-age=86400"
         assert client.get("/pages/wall-boot.js").headers.get("cache-control") is None
+        # The wall's boot script as its page names it, with its version: kept for good.
+        named = client.get("/pages/wall-boot.js?v=0123456789abcdef")
+        assert named.headers["cache-control"] == "public, max-age=31536000, immutable"
+        assert client.get("/pages/offline.js?v=1").headers.get("cache-control") is None
 
 
 def test_the_admins_big_reads_go_compressed(admin_client) -> None:

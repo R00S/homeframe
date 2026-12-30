@@ -26,9 +26,9 @@ from urllib.parse import quote
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from fastapi.responses import HTMLResponse, RedirectResponse, Response
 
-from homeframe.api.pages import icon_links, page_html
+from homeframe.api.pages import PAGES_DIR, icon_links, page_html
 from homeframe.api.panels import PANEL_TOKEN_COOKIE, _authenticate_panel
-from homeframe.api.service_worker import mediapipe_key, service_worker_source
+from homeframe.api.service_worker import build_assets, mediapipe_key, service_worker_source
 from homeframe.auth.csrf import CSRF_COOKIE_NAME, generate_token
 from homeframe.auth.deps import current_user, get_context
 from homeframe.auth.ingress import ingress_path
@@ -73,6 +73,28 @@ def build_id(settings: Settings) -> str:
         return ""
 
 
+def wall_boot_version(settings: Settings) -> str:
+    """The wall's boot script's version on its URL: the bundle's and its own
+    content's, so a deploy that changes either is a new URL, and the same one
+    is kept for good (api/pages.py `versioned`). The bundle's alone let a
+    server-only change to the script be served stale from a browser's cache."""
+    path = PAGES_DIR / "wall-boot.js"
+    try:
+        stamp = path.stat().st_mtime_ns
+    except OSError:
+        return build_id(settings)
+    return _wall_boot_digest(build_id(settings), str(path), stamp)
+
+
+@lru_cache(maxsize=8)
+def _wall_boot_digest(build: str, path: str, _stamp: int) -> str:
+    try:
+        body = Path(path).read_bytes()
+    except OSError:
+        return build
+    return hashlib.sha256(build.encode() + body).hexdigest()[:16]
+
+
 _EMPTY_ICON = re.compile(r'<link rel="?icon"? href="?data:,"?\s*/?>')
 
 
@@ -101,44 +123,100 @@ def _font_files(manifest: Path, mtime: float) -> dict[str, str]:
     }
 
 
-def font_preloads(ctx: AppContext, panel) -> str:
+def font_preloads(ctx: AppContext, panel, theme: dict | None = None) -> str:
     """`<link rel="preload">` for the faces of the theme this screen wears
     (themes/derive.py `fonts`), from the build's `fonts.json`
-    (frontend/tools/runtime-chunks.js `fontManifest`). Left to the stylesheet,
-    a face is asked for only once text set in it is laid out: after the
+    (frontend/tools/runtime-chunks.js `fontManifest`), and those faces as the
+    page's own from its first paint (`boot_faces`). Left to the stylesheet, a
+    face is asked for only once text set in it is laid out: after the
     script, the hello and the first mount (Geist at ~1.7 s on the kitchen
-    wall, 2026-12-30). Nothing where the theme cannot be read or the build
-    has no manifest: the faces load as before."""
-    manifest = ctx.settings.resolved_runtime_dir / "fonts.json"
+    wall, 2026-12-30). Nothing where the theme cannot be read: the faces load
+    as before. `theme`: the compiled theme the page wears instead (an admin's
+    preview of one, `preview_theme`)."""
     try:
-        files = _font_files(manifest, manifest.stat().st_mtime)
-    except OSError:
-        return ""
-    try:
-        permissions = getattr(ctx, "permissions", None)
-        policies = (
-            permissions.policies_for(f"panel:{panel.id}")
-            if panel is not None and permissions is not None
-            else []
-        )
-        if any(policy.profile == "simple" for policy in policies):
-            # A Simple screen wears high contrast (api/panel_ws/hello.py `_theme`).
-            theme = ctx.themes.compiled("clear")
-        else:
-            theme = ctx.themes.for_panel(
-                panel_id=panel.id if panel is not None else None,
-                room_id=getattr(panel, "room_id", None) if panel is not None else None,
-            )
+        if theme is None:
+            theme = _worn_theme(ctx, panel)
         faces = theme.get("fonts") or []
     except Exception:  # noqa: BLE001 - a theme that cannot be read preloads nothing
         log.debug("font_preloads_unavailable", panel=getattr(panel, "id", None))
         return ""
+    manifest = ctx.settings.resolved_runtime_dir / "fonts.json"
+    try:
+        files = _font_files(manifest, manifest.stat().st_mtime)
+    except OSError:
+        files = {}
+    return _preload_links(files, faces) + boot_faces(theme)
+
+
+def _worn_theme(ctx: AppContext, panel) -> dict:
+    permissions = getattr(ctx, "permissions", None)
+    policies = (
+        permissions.policies_for(f"panel:{panel.id}")
+        if panel is not None and permissions is not None
+        else []
+    )
+    if any(policy.profile == "simple" for policy in policies):
+        # A Simple screen wears high contrast (api/panel_ws/hello.py `_theme`).
+        return ctx.themes.compiled("clear")
+    return ctx.themes.for_panel(
+        panel_id=panel.id if panel is not None else None,
+        room_id=getattr(panel, "room_id", None) if panel is not None else None,
+    )
+
+
+#: A font stack as themes/derive.py `FONT_STACKS` writes one: names, quotes, commas.
+_FONT_STACK = re.compile(r"^[A-Za-z0-9 ,'-]{1,240}$")
+
+
+def boot_faces(theme: dict) -> str:
+    """The theme's faces (`--hd-font-family`, `--hd-font-display`) as the page's
+    own until the runtime wears the theme (core/world.js, after the hello).
+    Before, the boot screen and a board drawn from the boot cache were set in
+    the stylesheet's default face, Plus Jakarta Sans, which the kitchen wall
+    fetched at ~1.1 s for those few frames only and then swapped away from
+    (2026-12-30). A plain `:root` rule after the stylesheet's: the theme's own,
+    more particular rules (`data-th-world`, high contrast) win once worn."""
+    base = theme.get("base") or {}
+    decls = [
+        f"{name}:{base[name]}"
+        for name in ("--hd-font-family", "--hd-font-display")
+        if isinstance(base.get(name), str) and _FONT_STACK.match(base[name])
+    ]
+    if not decls:
+        return ""
+    return f'<style id="hd-boot-faces">:root{{{";".join(decls)}}}</style>\n  '
+def _preload_links(files: dict[str, str], faces) -> str:
     links = [
         f'<link rel="preload" as="font" type="font/woff2" crossorigin href="./{files[face]}">'
         for face in dict.fromkeys(faces)
         if face in files
     ]
     return "".join(f"{link}\n  " for link in links)
+
+
+#: A theme id on a preview's URL (frontend runtime/preview-pins.js THEME_ID).
+_THEME_ID = re.compile(r"^[a-z0-9][a-z0-9-]{0,47}$")
+
+
+def preview_theme(request: Request, ctx: AppContext, panel, user: User | None) -> dict | None:
+    """The theme an admin's preview wears (`?theme=<id>`, the theme gallery and
+    editor), compiled into the page so the frame neither reads it again
+    (`GET /api/themes/<id>`, once a frame, every visit) nor paints the house's
+    theme first. A viewer's session, as that read asks; never a screen's load."""
+    theme_id = request.query_params.get("theme") or ""
+    if panel is not None or user is None or request.query_params.get("token"):
+        return None
+    if theme_id == "draft" or not _THEME_ID.match(theme_id):
+        return None
+    try:
+        return {"id": theme_id, "compiled": ctx.themes.compiled(theme_id)}
+    except Exception:  # noqa: BLE001 - no such theme: the frame reads it itself, as before
+        return None
+
+
+def _inline_json(value) -> str:
+    """JSON that cannot end the `<script>` it sits in (a theme's name is a person's text)."""
+    return json.dumps(value).replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
 
 
 def runtime_available(settings: Settings | None = None) -> bool:
@@ -186,7 +264,8 @@ def service_worker(ctx: AppContext = Depends(get_context)) -> Response:
     the build id and never cached, so a deploy is a new worker."""
     return Response(
         service_worker_source(build_id(ctx.settings),
-                              mediapipe_key(ctx.settings.resolved_runtime_dir)),
+                              mediapipe_key(ctx.settings.resolved_runtime_dir),
+                              build_assets(ctx.settings.resolved_runtime_dir)),
         media_type="application/javascript",
         headers={"Cache-Control": "no-cache", "Service-Worker-Allowed": "/"},
     )
@@ -423,9 +502,12 @@ def serve_runtime(
         # their tiles are not drawn (frontend/src/core/features.js).
         "features_off": _features_off(request, ctx),
     }
+    previewing = preview_theme(request, ctx, panel, user)
+    if previewing is not None:
+        config["preview_theme"] = previewing
     blob = (
         f'<script type="application/json" id="hd-config">'
-        f"{json.dumps(config)}</script>\n    "
+        f"{_inline_json(config)}</script>\n    "
     )
     html = html.replace(CONFIG_PLACEHOLDER, blob + CONFIG_PLACEHOLDER, 1)
     # The board's last photo as the page's own ground, before the stylesheet
@@ -437,9 +519,10 @@ def serve_runtime(
     # so a deploy is never served a stale copy; the service worker keeps it for
     # a cold boot without the server.
     prefix = ingress_path(request.scope)
-    boot_src = f"{prefix}/pages/wall-boot.js?v={build_id(ctx.settings)}"
+    boot_src = f"{prefix}/pages/wall-boot.js?v={wall_boot_version(ctx.settings)}"
     boot = f'<script src="{boot_src}"></script>\n  </head>'
-    html = html.replace("</head>", font_preloads(ctx, panel) + boot, 1)
+    worn = previewing["compiled"] if previewing is not None else None
+    html = html.replace("</head>", font_preloads(ctx, panel, worn) + boot, 1)
     html = root_assets(html, prefix)
 
     response = HTMLResponse(html)

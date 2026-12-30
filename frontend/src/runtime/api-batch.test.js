@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { BATCH_MAX_WAIT_MS, getJson, readsTogether } from './api.js';
+import { BATCH_MAX_WAIT_MS, READS_HELD_MAX_MS, getJson, holdReadsUntil, readsAside, readsNow, readsTogether } from './api.js';
 import { readFetch } from '../core/reads.js';
 
 /* Reads made together go as one `GET /api/batch` (runtime/api.js, backend
@@ -113,5 +113,105 @@ describe('reads together', () => {
     await Promise.all([getJson('/api/a'), getJson('/api/b')]);
     await wait();
     expect(calls.map((c) => new URL(c).pathname)).toEqual(['/api/a', '/api/b']);
+  });
+});
+
+describe('reads together, held and set aside', () => {
+  const batchOf = (url) => url.searchParams.getAll('p');
+  const answerAll = async (url) => {
+    if (url.pathname !== '/api/batch') return json({ alone: url.pathname });
+    return { ok: true, status: 200, body: streamed([lines(...batchOf(url).map((p, i) => ({ i, s: 200, b: { p } })))]) };
+  };
+
+  it('the same read asked twice in one wave is asked once, each caller with its own copy', async () => {
+    stubFetch(answerAll);
+    const a = getJson('/api/playing');
+    const b = getJson('/api/playing');
+    const c = getJson('/api/trips/next');
+    const [first, second] = [await a, await b];
+    expect(first).toEqual({ p: '/api/playing' });
+    expect(second).toEqual(first);
+    expect(second).not.toBe(first);
+    await c;
+    expect(calls).toHaveLength(1);
+    expect(batchOf(new URL(calls[0]))).toEqual(['/api/playing', '/api/trips/next']);
+  });
+
+  it("a preview's reads wait for its hello and go with the board's (holdReadsUntil)", async () => {
+    stubFetch(answerAll);
+    readsTogether(true, { quietMs: 5, maxWaitMs: 20 });
+    let hello;
+    holdReadsUntil(new Promise((resolve) => { hello = resolve; }));
+    const early = getJson('/api/ignored');
+    await wait(60);
+    expect(calls).toHaveLength(0);
+    hello();
+    const board = getJson('/api/people');
+    await Promise.all([early, board]);
+    expect(calls).toHaveLength(1);
+    expect(batchOf(new URL(calls[0]))).toEqual(['/api/ignored', '/api/people']);
+  });
+
+  it('a hello that never comes holds reads no longer than READS_HELD_MAX_MS', async () => {
+    vi.useFakeTimers();
+    try {
+      stubFetch(answerAll);
+      holdReadsUntil(new Promise(() => {}));
+      const read = getJson('/api/ignored');
+      await vi.advanceTimersByTimeAsync(READS_HELD_MAX_MS - 1);
+      expect(calls).toHaveLength(0);
+      await vi.advanceTimersByTimeAsync(BATCH_MAX_WAIT_MS + 2);
+      expect(calls).toHaveLength(1);
+      await read;
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('reads set aside wait for the next ones and go together; a touch sends them at once', async () => {
+    vi.useFakeTimers();
+    try {
+      stubFetch(answerAll);
+      let end = readsAside({ quietMs: 2500, maxMs: 8000 });
+      const meals = getJson('/api/mealie/mealplan');
+      end();
+      await vi.advanceTimersByTimeAsync(1500);
+      expect(calls).toHaveLength(0);
+      end = readsAside({ quietMs: 2500, maxMs: 8000 });
+      const recipes = getJson('/api/mealie/recipes');
+      end();
+      await vi.advanceTimersByTimeAsync(2600);
+      expect(calls).toHaveLength(1);
+      expect(batchOf(new URL(calls[0]))).toEqual(['/api/mealie/mealplan', '/api/mealie/recipes']);
+      await Promise.all([meals, recipes]);
+      // Somebody touches the screen: what waits goes now.
+      end = readsAside();
+      const music = getJson('/api/music/library');
+      end();
+      await vi.advanceTimersByTimeAsync(50);
+      expect(calls).toHaveLength(1);
+      readsNow();
+      await vi.advanceTimersByTimeAsync(0);
+      expect(calls).toHaveLength(2);
+      await music;
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('a read anybody waits for takes what was set aside along, at the usual pace', async () => {
+    vi.useFakeTimers();
+    try {
+      stubFetch(answerAll);
+      const end = readsAside();
+      const kept = getJson('/api/mealie/mealplan');
+      end();
+      const now = getJson('/api/ha/weather/forecast');
+      await vi.advanceTimersByTimeAsync(BATCH_MAX_WAIT_MS + 1);
+      expect(calls).toHaveLength(1);
+      await Promise.all([kept, now]);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

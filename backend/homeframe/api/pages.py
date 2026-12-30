@@ -140,10 +140,13 @@ def mount_pages(app: FastAPI) -> None:
 
     # The icons a browser asks for on every page of the admin (#383): kept a
     # day. The pages' scripts keep their names across versions and are asked
-    # again each time, as before.
+    # again each time, as before, but for the wall's boot script, which the
+    # wall's page names with its version (api/runtime.py `wall_boot_version`).
     app.mount(
         "/pages",
-        PrecompressedFiles(directory=PAGES_DIR, cache_control=icon_cache),
+        PrecompressedFiles(
+            directory=PAGES_DIR, cache_control=icon_cache, versioned=frozenset({"wall-boot.js"})
+        ),
         name="pages",
     )
 

@@ -74,3 +74,53 @@ def test_without_a_manifest_nothing_is_preloaded(
     page = admin_client.get("/dashboards/kitchen-window")
     assert page.status_code == 200
     assert _preloaded(page.text) == []
+
+
+def _config(html: str) -> dict:
+    blob = re.search(r'<script type="application/json" id="hd-config">(.*?)</script>', html, re.S)
+    assert blob, html
+    return json.loads(blob.group(1))
+
+
+def test_the_page_is_set_in_the_theme_s_faces_from_its_first_paint(
+    admin_client: AdminClient,
+) -> None:
+    """Not the stylesheet's default (Plus Jakarta Sans) until the hello: the boot
+    screen fetched a face nothing else on the board used."""
+    _published(admin_client)
+    theme = admin_client.raw.app.state.ctx.themes.for_panel(panel_id=None, room_id=None)
+    page = admin_client.get("/dashboards/kitchen-window")
+    rule = re.search(r'<style id="hd-boot-faces">:root\{(.*?)\}</style>', page.text)
+    assert rule, page.text
+    assert f"--hd-font-family:{theme['base']['--hd-font-family']}" in rule.group(1)
+    # After the stylesheet, so its `:root` default gives way.
+    assert page.text.index('id="hd-boot-faces"') < page.text.index("</head>")
+
+
+def test_an_admin_preview_carries_the_theme_it_wears(admin_client: AdminClient) -> None:
+    """The gallery's frame (`?theme=`): compiled into the page, its faces
+    preloaded, so the frame reads no `/api/themes/<id>` of its own."""
+    _published(admin_client)
+    ctx = admin_client.raw.app.state.ctx
+    worn = ctx.themes.compiled("paper")
+    page = admin_client.get("/dashboards/kitchen-window?phase=day&theme=paper&device=wall&preview=1")
+    assert page.status_code == 200, page.text
+    config = _config(page.text)
+    assert config["preview_theme"]["id"] == "paper"
+    assert config["preview_theme"]["compiled"]["fonts"] == worn["fonts"]
+    assert _preloaded(page.text) == [FILES[face] for face in dict.fromkeys(worn["fonts"])]
+    assert f"--hd-font-family:{worn['base']['--hd-font-family']}" in page.text
+    # A draft, an unknown id or a malformed one: the frame reads it itself, as before.
+    for query in ("theme=draft", "theme=no-such-theme", "theme=%3C%2Fscript%3E"):
+        other = admin_client.get(f"/dashboards/kitchen-window?{query}")
+        assert other.status_code == 200
+        assert "preview_theme" not in _config(other.text)
+
+
+def test_the_page_s_config_cannot_end_its_script() -> None:
+    """What the page carries is JSON that no value can close its `<script>` in."""
+    from homeframe.api.runtime import _inline_json
+
+    text = _inline_json({"name": "</script><b>x & y"})
+    assert "<" not in text and ">" not in text and "&" not in text
+    assert json.loads(text) == {"name": "</script><b>x & y"}

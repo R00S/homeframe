@@ -15,7 +15,7 @@ import { mediapipeKey } from '../../scripts/mediapipe-files.mjs';
 
 const SOURCE = readFileSync(resolve(import.meta.dirname, '../../../backend/homeframe/pages/sw.js'), 'utf8');
 
-function worker({ build = 'b1', key = '1.5.0-aaa', stores = new Map() } = {}) {
+function worker({ build = 'b1', key = '1.5.0-aaa', stores = new Map(), assets = [] } = {}) {
   const fetched = [];
   const open = async (name) => {
     if (!stores.has(name)) stores.set(name, new Map());
@@ -24,6 +24,8 @@ function worker({ build = 'b1', key = '1.5.0-aaa', stores = new Map() } = {}) {
       match: async (req) => store.get(typeof req === 'string' ? req : req.url)?.clone(),
       put: async (req, res) => { store.set(typeof req === 'string' ? req : req.url, res); },
       addAll: async () => {},
+      keys: async () => [...store.keys()].map((url) => new Request(url)),
+      delete: async (req) => store.delete(typeof req === 'string' ? req : req.url),
     };
   };
   const caches = {
@@ -36,7 +38,8 @@ function worker({ build = 'b1', key = '1.5.0-aaa', stores = new Map() } = {}) {
     skipWaiting: async () => {}, clients: { claim: async () => {} },
   };
   const fetchImpl = async (req) => { fetched.push({ url: req.url, cache: req.cache }); return new Response('bytes'); };
-  const source = SOURCE.replace("'__BUILD__'", `'${build}'`).replace("'__MEDIAPIPE__'", `'${key}'`);
+  const source = SOURCE.replace("'__BUILD__'", `'${build}'`).replace("'__MEDIAPIPE__'", `'${key}'`)
+    .replace('__ASSETS__', JSON.stringify(assets));
   // eslint-disable-next-line no-new-func
   new Function('self', 'caches', 'fetch', source)(self, caches, fetchImpl);
   const get = async (path) => {
@@ -87,6 +90,35 @@ describe("the service worker's cache for the hand gestures recognizer", () => {
     await next.get(WASM);
     expect(next.fetched).toHaveLength(1);
     expect(next.stores.get('hd-mediapipe-1.6.0-bbb').size).toBe(1);
+  });
+});
+
+describe("the service worker's assets cache across deploys", () => {
+  it('keeps this build\'s files and the one before\'s, and drops older ones', async () => {
+    const first = worker({ build: 'b1', assets: ['/assets/runtime-old11111.js'] });
+    await first.activate();
+    await first.get('/assets/runtime-old11111.js');
+    const second = worker({ build: 'b2', stores: first.stores, assets: ['/assets/runtime-mid22222.js'] });
+    await second.activate();
+    await second.get('/assets/runtime-mid22222.js');
+    await second.get(WASM);
+    // The build before's file stays: a page still on it may yet ask for it.
+    expect([...first.stores.get('hd-assets').keys()]).toEqual([
+      'https://h/assets/runtime-old11111.js', 'https://h/assets/runtime-mid22222.js',
+    ]);
+    const third = worker({ build: 'b3', stores: first.stores, assets: ['/assets/runtime-new33333.js'] });
+    await third.activate();
+    expect([...first.stores.get('hd-assets').keys()]).toEqual(['https://h/assets/runtime-mid22222.js']);
+    // The recognizer is not the bundle's to drop.
+    expect(first.stores.get('hd-mediapipe-1.5.0-aaa').size).toBe(1);
+  });
+
+  it('drops nothing when the server could not list its build', async () => {
+    const first = worker({ build: 'b1' });
+    await first.get('/assets/runtime-old11111.js');
+    const next = worker({ build: 'b2', stores: first.stores, assets: [] });
+    await next.activate();
+    expect(first.stores.get('hd-assets').size).toBe(1);
   });
 });
 

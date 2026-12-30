@@ -353,3 +353,12 @@ describe('pageText(): English on a right-to-left page', () => {
     expect(node.textContent).toBe('3 rooms');
   });
 });
+
+
+describe('a srcset', () => {
+  it('is set when every URL in it is safe, and dropped whole when one is not', () => {
+    const img = el('img', { attrs: { srcset: '/a.jpg?w=48 1x, /a.jpg?w=96 2x' } });
+    expect(img.getAttribute('srcset')).toBe(`${window.location.origin}/a.jpg?w=48 1x, ${window.location.origin}/a.jpg?w=96 2x`);
+    expect(el('img', { attrs: { srcset: '/a.jpg 1x, javascript:alert(1) 2x' } }).hasAttribute('srcset')).toBe(false);
+  });
+});

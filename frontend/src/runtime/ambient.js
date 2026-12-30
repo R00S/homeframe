@@ -38,7 +38,7 @@ import { settleRepaint } from '../core/motion.js';
 import { ICONS, iconForEntity } from '../core/icons.js';
 import { conditionLabel, isNightNow } from '../core/weather.js';
 import { alertBanner, alertsIn } from '../core/weather-alerts.js';
-import { avatarStyle, loadPeople, onPeopleLoaded, personFor } from '../core/people.js';
+import { avatarStyle, loadPeople, onPeopleLoaded, personFor, sizedPicture } from '../core/people.js';
 import { formatLocale } from '../core/i18n.js';
 import { onNowPlayingShown } from '../core/now-playing-pref.js';
 import { restPlaying } from './rest-playing.js';
@@ -597,7 +597,8 @@ function faceFor(entityId, states) {
 
   // A picture that does not load gives way to the initials, never an empty circle.
   const inner = url
-    ? el('img', { attrs: { src: url, alt: '', decoding: 'async' }, on: { error: (event) => event.target.replaceWith(el('i', { text: initialsOf(name), attrs: { ...NAME } })) } })
+    // At the size the circle draws (alerts.css: 2.4vw), not as uploaded.
+    ? el('img', { attrs: { ...sizedPicture(url, 48, stored), alt: '', decoding: 'async' }, on: { error: (event) => event.target.replaceWith(el('i', { text: initialsOf(name), attrs: { ...NAME } })) } })
     : el('i', { text: initialsOf(name), attrs: { ...NAME } });
   if (url && stored?.photo_url) Object.assign(inner.style, avatarStyle(stored));
 

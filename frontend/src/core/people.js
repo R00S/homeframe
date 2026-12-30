@@ -113,3 +113,29 @@ export function avatarStyle(person) {
     transform: `scale(${crop.zoom ?? 1})`,
   };
 }
+
+/** The widths the server keeps a person's photograph at (backend api/people.py
+ *  `AVATAR_WIDTHS`): a request for any other is rounded up to one of these. */
+export const AVATAR_WIDTHS = [48, 64, 96, 128, 192, 256, 384, 512];
+/** Our own photograph's URL (a household photo, revisioned): the only kind the server sizes. */
+const OWN_PHOTO = /^(?:https?:\/\/[^/?#\s]+)?(?:\/[^?#\s]*)?\/api\/people\/[^/?#\s]+\/photo\?v=\d+$/;
+
+/**
+ * The attributes for a person's photograph drawn `cssPx` across: the smallest
+ * stored width that fills it (zoomed by its framing), and the wider ones for a
+ * 2x and 3x screen. The originals are what was uploaded, 56-67 KB JPEGs on the
+ * kitchen wall for circles 64 px across (2026-12-30). Any other picture (Home
+ * Assistant's avatar through the proxy) is left as it is.
+ */
+export function sizedPicture(url, cssPx, person = null) {
+  if (!url || !OWN_PHOTO.test(url) || !(cssPx > 0)) return { src: url };
+  const zoom = Math.min(3, Math.max(1, Number(person?.crop?.zoom) || 1));
+  const widest = AVATAR_WIDTHS[AVATAR_WIDTHS.length - 1];
+  const at = (dpr) => AVATAR_WIDTHS.find((w) => w >= cssPx * zoom * dpr) ?? widest;
+  const set = [];
+  for (const dpr of [1, 2, 3]) {
+    const w = at(dpr);
+    if (!set.some((entry) => entry.w === w)) set.push({ w, dpr });
+  }
+  return { src: `${url}&w=${at(1)}`, srcset: set.map(({ w, dpr }) => `${url}&w=${w} ${dpr}x`).join(', ') };
+}

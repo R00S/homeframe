@@ -80,10 +80,10 @@ describe('the board editor frame', () => {
   it('shows the screens’ board, or the saved draft for this tab only', async () => {
     render(<BoardEditor initial={BOARD} profiles={[]} onClose={() => undefined} />);
     const live = screen.getByTitle('Kitchen board, as the screens show it now');
-    expect(live.getAttribute('src')).toBe('/dashboards/kitchen?phase=day');
+    expect(live.getAttribute('src')).toBe('/dashboards/kitchen?phase=day&preview=1');
     fireEvent.click(screen.getByRole('button', { name: 'Your draft' }));
     const draft = screen.getByTitle('Kitchen board, your saved draft');
-    expect(draft.getAttribute('src')).toBe('/dashboards/kitchen?phase=day&draft=1');
+    expect(draft.getAttribute('src')).toBe('/dashboards/kitchen?phase=day&draft=1&preview=1');
     expect(screen.getByText('Your draft, here only. No screen shows it until you publish.')).toBeTruthy();
   });
 

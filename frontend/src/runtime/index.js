@@ -9,6 +9,7 @@
  */
 
 import { previewPins } from './preview-pins.js';
+import { quietForPreview } from './preview-quiet.js';
 import { startThemePreview } from './preview-theme.js';
 import { confirmDialog, withPinRetry } from '../core/actions.js';
 /* The bar's height, in the one place the runtime and the builder can both
@@ -41,7 +42,7 @@ import { tier1Widgets } from '../widgets/tier1.js';
 import { systemWidgets } from '../widgets/system.js';
 import { PanelConnection } from '../core/connection.js';
 import { setSelfPanel } from '../core/alerts.js';
-import { createApi } from './api.js';
+import { createApi, holdReadsUntil } from './api.js';
 import { createFrigateApi } from './frigate.js';
 import { StreamManager } from '../core/streams.js';
 import { createSurface } from './boot-surface.js';
@@ -89,8 +90,10 @@ export function registerBuiltinWidgets() {
 
 export function bootRuntime({
   mountPoint, dashboardId, pageId = null, allowedEmbedHosts = [], panelId = null, build = null,
+  previewTheme = null,
 }) {
-  const api = createApi();
+  // The admin's picture of a board reads the board, not what a screen shows its people.
+  const api = previewPins().preview ? quietForPreview(createApi()) : createApi();
   const frigate = createFrigateApi();
   // One manager per panel: the concurrent-stream cap is a panel-wide budget
   // (NFR-3), which no individual widget can enforce.
@@ -131,6 +134,8 @@ export function bootRuntime({
   // behavior without either feature.
   loadIgnored();
   loadCoverLimits();
+  // A preview's reads wait for its hello and go with the board's (runtime/preview-quiet.js).
+  if (previewPins().preview) holdReadsUntil(new Promise((resolve) => connection.on('hello', resolve)));
   /* Which panel this is, so no wall announces its own death (core/alerts.js).
    *
    * Here and not beside `setAlertScope`: that runs inside the connection
@@ -251,7 +256,8 @@ export function bootRuntime({
 
   const { renderer, notify, overlays, backgrounds, theme, screensaver, tier, reroute } = rt;
   // The admin's theme gallery and editor (never on a wall: no pin with a token).
-  startThemePreview({ pins: previewPins(), theme, screensaver });
+  // The theme it wears comes in the page (api/runtime.py `preview_theme`).
+  startThemePreview({ pins: previewPins(), theme, screensaver, known: previewTheme });
   // Arrange mode's live preview (never on a wall: a draft pin needs an admin's session).
   // Loaded on demand: only the board editor's frame runs it, and start-up has no room for it.
   if (previewPins().arrange) {
