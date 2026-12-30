@@ -206,7 +206,6 @@
   "admin.screen.list.none": "No screens yet",
   "admin.screen.list.add": "Add a screen",
   "admin.screen.list.noneBody": "Any tablet, TV, phone or spare monitor can be one.",
-  "admin.screen.list.retired": "A retired board",
   "admin.screen.list.roomBoard": "{name} (the room's)",
   "admin.screen.list.nothing": "Nothing yet",
   "admin.screen.list.einkShows": "Its e-ink page",

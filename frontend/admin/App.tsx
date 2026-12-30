@@ -8,7 +8,7 @@
 
 import { ChangePassword } from './components/ChangePassword';
 import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
-import { api, ApiError, SIGNED_OUT_EVENT, type AdminUser, type DashboardSummary, type HouseStatus, type PanelInfo } from './api';
+import { api, ApiError, BOARDS_CHANGED_EVENT, SIGNED_OUT_EVENT, type AdminUser, type DashboardSummary, type HouseStatus, type PanelInfo } from './api';
 import { ConfirmHost } from './components/ui/confirm';
 import { Skeleton } from './components/ui/ad';
 import { RESTORED_EVENT, UndoHost } from './components/ui/UndoToast';
@@ -245,6 +245,25 @@ export function App() {
     window.addEventListener(RESTORED_EVENT, restored);
     return () => window.removeEventListener(RESTORED_EVENT, restored);
   });
+  // A board made, published or deleted anywhere in the admin (Rooms, the setup
+  // guide, a pairing's starter board; api/http.ts): the list reads again (#386),
+  // where it was read once at start and Design said "No boards yet".
+  useEffect(() => {
+    const changed = () => { void refreshBoards(); };
+    window.addEventListener(BOARDS_CHANGED_EVENT, changed);
+    return () => window.removeEventListener(BOARDS_CHANGED_EVENT, changed);
+  });
+  // And on opening Design or Screens, the two pages that list boards: answered
+  // from the read cache while nothing has been written (api/http.ts KEEP_MS).
+  const opened = useRef(section);
+  useEffect(() => {
+    const was = opened.current;
+    opened.current = section;
+    if (!ready || was === section || (section !== 'design' && section !== 'screens')) return;
+    void refreshBoards();
+    // refreshBoards is a fresh closure every render; the section is what matters.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [section, ready]);
   /** Profiles are edited under Screens; the board editor and the Boards list read them. */
   const refreshProfiles = async () => {
     try {
