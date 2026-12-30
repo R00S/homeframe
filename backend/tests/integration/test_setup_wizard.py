@@ -146,6 +146,31 @@ def test_entity_search_filters(client: TestClient, ha: MockHA) -> None:
     assert bedroom["total"] == 2
 
 
+def test_entity_search_pages_with_offset(client: TestClient, ha: MockHA) -> None:
+    """#383: the picker reads a big house in pages (`offset`), not once per domain.
+    A request without `offset` is answered as before."""
+    csrf = complete_admin_setup(client)
+    client.post(
+        "/api/setup/ha",
+        json={"base_url": ha.http_url, "token": VALID_TOKEN},
+        headers={CSRF_HEADER_NAME: csrf},
+    )
+    everything = client.get("/api/ha/entities", params={"limit": 500}).json()
+    ids = [e["entity_id"] for e in everything["entities"]]
+    assert everything["offset"] == 0
+    assert len(ids) == everything["total"] >= 3
+    paged: list[str] = []
+    for start in range(0, everything["total"], 2):
+        page = client.get("/api/ha/entities", params={"limit": 2, "offset": start}).json()
+        assert page["total"] == everything["total"]
+        assert page["offset"] == start
+        paged += [e["entity_id"] for e in page["entities"]]
+    assert paged == ids
+    past = client.get("/api/ha/entities", params={"offset": 10_000}).json()
+    assert past["entities"] == []
+    assert client.get("/api/ha/entities", params={"offset": -1}).status_code == 422
+
+
 def test_invalid_token_is_refused_and_not_stored(client: TestClient, ha: MockHA) -> None:
     """FR-HA-1: invalid token → clear error, no crash. And nothing persisted."""
     csrf = complete_admin_setup(client)
