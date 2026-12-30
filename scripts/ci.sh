@@ -1089,7 +1089,7 @@ spelling() {
   [ "${#files[@]}" -eq 0 ] || python3 scripts/us_spelling.py check "${files[@]}"
   # And the directions in those words name the admin's real menu (scripts/menu_paths.py):
   # a changed doc or English catalog is checked; a changed nav checks them all.
-  [ "${#files[@]}" -eq 0 ] || python3 scripts/menu_paths.py check "${files[@]}"
+  [ "${#files[@]}" -eq 0 ] || [ ! -f scripts/menu_paths.py ] || python3 scripts/menu_paths.py check "${files[@]}"
 }
 
 # The backend's venv, kept in a volume and rebuilt when the lockfile changes.

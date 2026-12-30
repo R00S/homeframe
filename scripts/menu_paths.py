@@ -194,6 +194,8 @@ def run(paths: Iterable[str], root: Path = ROOT) -> list[str]:
     whole = not given or any(p in (SHELL, "scripts/menu_paths.py") or p.startswith(f"{CATALOGS}/admin/nav")
                              for p in given)
     files = every_file(root) if whole else [root / p for p in given if checked(p) and (root / p).is_file()]
+    if not files or not (root / SHELL).is_file():
+        return []  # nothing that gives directions, or no admin to check them against
     sections = nav(root)
     out: list[str] = []
     for path in files:
