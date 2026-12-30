@@ -5,12 +5,12 @@ from __future__ import annotations
 from typing import Any
 
 from homeframe.api.panel_ws._package import package
-from homeframe.auth.pin_guard import guard_of
 from homeframe.api.panel_ws.scope import (
     HOMEASSISTANT_VERBS,
     MEDIA_VERBS,
     MUSIC_ASSISTANT_VERBS,
 )
+from homeframe.auth.pin_guard import guard_of
 from homeframe.ha.service import PinRequired, ServiceCallError, entity_refs, pin_refusal
 from homeframe.system import household_report
 

@@ -310,7 +310,8 @@ def _pin_locked_sentence(ctx: AppContext, entry: dict[str, Any]) -> str:
     if detail.get("scope") == "house":
         return (f"Every screen stopped taking PINs for {wait}: too many wrong PINs "
                 f"across the house, the last from {where}.")
-    return f"{where[0].upper()}{where[1:]} stopped taking PINs for {wait} after too many wrong ones."
+    return (f"{where[0].upper()}{where[1:]} stopped taking PINs for {wait} "
+            "after too many wrong ones.")
 
 
 def _sentence(ctx: AppContext, entry: dict[str, Any]) -> str | None:
