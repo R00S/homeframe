@@ -69,11 +69,11 @@ def test_a_proxy_nobody_trusts_is_not_the_home_network(app: FastAPI) -> None:
     assert app.state.ctx.is_first_run
 
 
-def test_from_the_home_network_no_code_is_asked(app: FastAPI) -> None:
-    for host in (HOME, "127.0.0.1", "10.0.0.5", "fd00::5"):
-        with at(app, host) as client:
-            assert client.get("/api/setup/status").json()["code_needed"] is False
-    with at(app, HOME) as client:
+@pytest.mark.parametrize("host", [HOME, "127.0.0.1", "10.0.0.5", "fd00::5"])
+def test_from_the_home_network_no_code_is_asked(app: FastAPI, host: str) -> None:
+    # One client per app: a second would meet the first one's event loop.
+    with at(app, host) as client:
+        assert client.get("/api/setup/status").json()["code_needed"] is False
         assert client.post("/api/setup/admin", json=ACCOUNT).status_code == 201
 
 

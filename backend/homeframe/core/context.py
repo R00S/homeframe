@@ -572,6 +572,11 @@ class AppContext:
         services.witness = context.permissions.note_guarded
         # A screen or the house locked out after too many wrong PINs: Activity.
         services.pin_tries.audit = context.pin_locked_out
+        # The names an admin or a paired screen reached this server by (core/hosts.py).
+        from homeframe.core.hosts import HostsSeen
+
+        context.hosts_seen = HostsSeen(
+            store.collection(CONFIG_COLLECTION, current_version=HA_SCHEMA_VERSION))
         # Each approved scene and script is checked as Home Assistant connects
         # and whenever its registries change (#65, permissions/scenes.py).
         ha.on_connect(context.permissions.scenes.schedule)

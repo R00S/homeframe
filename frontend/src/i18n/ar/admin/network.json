@@ -1,4 +1,6 @@
 {
   "admin.network.haAddress": "Home Assistant: {url}.",
-  "admin.network.haNotConnected": "غير موصول بعد (الاتصالات)"
+  "admin.network.haNotConnected": "غير موصول بعد (الاتصالات)",
+  "admin.network.hosts.used": "المستخدمة حتى الآن: {names}",
+  "admin.network.hosts.use": "استخدم هذه"
 }

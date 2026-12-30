@@ -49,6 +49,18 @@ describe('what needs attention', () => {
     expect(list[1]!.href).toBe('#/screens/tv/office');
   });
 
+  it('lists the names this server answers to as still to finish while there are none', () => {
+    const setup = { current_step: 'done' as const, steps: {}, started_at: 'x', updated_at: 'y', finished_at: 'y' };
+    const open = concerns({ ...BASE, setup: { ...setup, hosts: [] } }, NOW);
+    expect(open.map((c) => [c.key, c.title, c.href])).toEqual([
+      ['hosts', 'Finish: names this server answers to', '#/settings/network'],
+    ]);
+    expect(open[0]!.tone).toBe('idle');
+    expect(concerns({ ...BASE, setup: { ...setup, hosts: ['screens.lan'] } }, NOW)).toEqual([]);
+    // A server from before says nothing about them: nothing is asked.
+    expect(concerns({ ...BASE, setup }, NOW)).toEqual([]);
+  });
+
   it('says who raised an alert: one of its rules, or Home Assistant', () => {
     const list = concerns({
       ...BASE,

@@ -524,7 +524,9 @@ def _progress_out(ctx: AppContext) -> dict:
     # Said only when asked for (#296): every other install's answer is as before.
     if not out.get("open_on_arrival"):
         out.pop("open_on_arrival", None)
-    return {**out, "step_ids": list(STEP_IDS)}
+    # The names this server answers to (core/hosts.py): Home says the list is
+    # still to finish while it is empty, and the guide's Done shows it.
+    return {**out, "step_ids": list(STEP_IDS), "hosts": ctx.settings.allowed_hosts_list}
 
 
 def _known_step(step: str) -> None:
@@ -546,11 +548,14 @@ def get_progress(
 @router.put("/progress")
 def put_progress(
     body: ProgressRequest,
+    request: Request,
     ctx: AppContext = Depends(get_context),
-    _admin: User = Depends(require_admin),
+    admin: User = Depends(require_admin),
 ) -> dict:
     """Merge: only the fields sent change, so two tabs marking different
-    steps do not undo each other."""
+    steps do not undo each other. Finishing fills the names this server
+    answers to, while there are none, with the ones used so far
+    (core/hosts.py): Done shows them, with a way to change them."""
     if body.current_step is not None:
         _known_step(body.current_step)
     for step in body.steps:
@@ -562,6 +567,13 @@ def put_progress(
         room=body.room,
         screen=body.screen,
     )
+    if body.finished:
+        from homeframe.core import hosts
+
+        try:
+            hosts.fill(ctx, request, actor=admin.id)
+        except Exception:  # noqa: BLE001 - finishing setup never fails on it
+            log.exception("allowed_hosts_fill_failed")
     return _progress_out(ctx)
 
 
@@ -658,20 +670,25 @@ def put_room_import(
 # --- network and sign-in ----------------------------------------------------
 
 
-def _network_out(ctx: AppContext) -> dict:
+def _network_out(ctx: AppContext, request: Request | None = None) -> dict:
+    from homeframe.core import hosts
+
     return {
         **ctx.network.current().model_dump(),
         "needs_restart": ctx.network.needs_restart(),
         "revision": ctx.network.revision(),
+        # The names used so far (core/hosts.py): what the list can be filled with.
+        "suggested_hosts": hosts.suggested(ctx, request),
     }
 
 
 @router.get("/network")
 def get_network(
+    request: Request,
     ctx: AppContext = Depends(get_context),
     _admin: User = Depends(require_admin),
 ) -> dict:
-    return _network_out(ctx)
+    return _network_out(ctx, request)
 
 
 def _list(raw: str) -> list[str]:
@@ -715,7 +732,7 @@ def put_network(
             f"Add {here!r} to the names: it is the one you are using, and the list would refuse it",
         )
     ctx.network.save(body, edit=edit)
-    return _network_out(ctx)
+    return _network_out(ctx, request)
 
 
 # --- starter boards -----------------------------------------------------------

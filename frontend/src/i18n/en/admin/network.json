@@ -1,4 +1,6 @@
 {
   "admin.network.haAddress": "Home Assistant: {url}.",
-  "admin.network.haNotConnected": "not connected yet (Connections)"
+  "admin.network.haNotConnected": "not connected yet (Connections)",
+  "admin.network.hosts.used": "Used so far: {names}",
+  "admin.network.hosts.use": "Use these"
 }

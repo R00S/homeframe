@@ -1,7 +1,7 @@
 """Network and sign-in settings live in Setup, not the environment (Phase 5, 2026-10-30).
 
 The environment gives the starting value; a value saved in Setup replaces it.
-Home networks, embed hosts and secure cookies are live at once; the Host list,
+Home networks, embed hosts, secure cookies and the Host list are live at once;
 the proxy and the session length wait for a restart, and the page is told so.
 A value that would lock out the admin saving it is refused.
 """
@@ -29,13 +29,16 @@ def test_the_home_network_is_live_once_saved(admin_client, app) -> None:
     assert out.json()["needs_restart"] == []
 
 
-def test_the_host_list_waits_for_a_restart_and_says_so(admin_client, app) -> None:
+def test_the_host_list_is_live_once_saved(admin_client, app) -> None:
     out = _save(admin_client, allowed_hosts="testserver,screens.local")
 
     assert out.status_code == 200, out.text
     assert out.json()["allowed_hosts"] == "testserver,screens.local"
-    assert out.json()["needs_restart"] == ["allowed_hosts"]
-    assert app.state.ctx.settings.allowed_hosts == ""
+    assert out.json()["needs_restart"] == []
+    assert app.state.ctx.settings.allowed_hosts_list == ["testserver", "screens.local"]
+    # In force at once: another name is refused.
+    assert admin_client.raw.get("/api/setup/status", headers={"host": "evil.example"}
+                                ).status_code == 400
 
 
 def test_a_host_list_without_the_address_in_use_is_refused(admin_client) -> None:

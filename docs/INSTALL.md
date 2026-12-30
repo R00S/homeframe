@@ -176,7 +176,11 @@ Then, in the admin, open **Settings → Network & sign-in** and set:
 - **Secure cookies** — tick it once the admin is reached over https.
 - **Names this server answers to** — every name and address the screens and
   the proxy use, including the one you are on now (the page refuses a list that
-  would lock you out). Empty accepts any name.
+  would lock you out). Finishing the guided setup fills it with the names
+  you and your paired screens have used so far, and shows them; add the proxy's
+  name here. Empty accepts any name, and Home lists it as still to finish.
+  Loopback (`127.0.0.1`, `localhost`) and the Home Assistant add-on's own page
+  always work, so the container's health check is never refused.
 - **Home networks** — your home's address ranges, for example
   `192.168.1.0/24`. Phones on these see the guest board, and "at home" presence
   rules work.

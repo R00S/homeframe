@@ -558,7 +558,14 @@ def _authenticate_panel(request: Request | WebSocket, ctx: AppContext) -> Panel 
         request.cookies.get(PANEL_TOKEN_COOKIE),
         request.query_params.get("token"),
     )
-    return auth.authenticate(ctx, presented, _client_ip(request))
+    panel = auth.authenticate(ctx, presented, _client_ip(request))
+    if panel is not None:
+        # The name this paired screen reaches the server by (core/hosts.py):
+        # kept, so the list filled at the end of setup includes it.
+        from homeframe.core import hosts
+
+        hosts.note(ctx, request)
+    return panel
 
 
 async def authenticate_panel_async(request: Request | WebSocket, ctx: AppContext) -> Panel | None:

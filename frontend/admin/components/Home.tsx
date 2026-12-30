@@ -237,6 +237,14 @@ export function concerns(state: HouseState, now = Date.now()): Concern[] {
       href: '#/screens/health',
     });
   }
+  // The names this server answers to, still empty (core/hosts.py): a to-do,
+  // never a problem. Only a server that says so is asked about.
+  if (Array.isArray(state.setup?.hosts) && state.setup.hosts.length === 0) {
+    list.push({
+      key: 'hosts', tone: 'idle', title: t('admin.home.hosts.title'),
+      detail: t('admin.home.hosts.detail'), href: '#/settings/network',
+    });
+  }
   // The guided setup, lightly: one to-do row at most, never a problem. A guide
   // never started is an install that predates it, and says nothing.
   const setup = state.setup;

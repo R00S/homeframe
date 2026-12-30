@@ -161,6 +161,10 @@ def current_user(
         # Revoked: password change or explicit sign-out-everywhere.
         log.info("session_revoked", user_id=user.id)
         return None
+    # The name this signed-in browser reached the server by (core/hosts.py).
+    from homeframe.core import hosts
+
+    hosts.note(ctx, request)
     return user
 
 

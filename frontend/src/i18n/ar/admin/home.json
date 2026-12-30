@@ -76,5 +76,7 @@
   "admin.home.suggestion.notNow": "ليس الآن",
   "admin.home.suggestion.stop": "أوقف الاقتراحات",
   "admin.home.suggestion.stopped": "لا مزيد من الاقتراحات هنا. في «الميزات» كل ما يستطيعه Homeframe.",
-  "admin.home.goneDevice.tileReplace": "البلاطة «{tile}» تستخدم {device}، ولم يعد موجودًا في Home Assistant. افتحها لتستبدل الجهاز."
+  "admin.home.goneDevice.tileReplace": "البلاطة «{tile}» تستخدم {device}، ولم يعد موجودًا في Home Assistant. افتحها لتستبدل الجهاز.",
+  "admin.home.hosts.title": "أكمل: الأسماء التي يستجيب لها هذا الخادم",
+  "admin.home.hosts.detail": "إلى أن تُضبط، قد تصل صفحة ويب تفتحها إلى هذا الخادم باسم خاص بها. تحقق من الأسماء التي تستخدمها شاشاتك واحفظها."
 }
