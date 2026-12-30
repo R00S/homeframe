@@ -882,8 +882,9 @@ def firstrun_gates(page: Page) -> list[str]:
 
 def solo_gates(page: Page) -> list[str]:
     """A newcomer with no Home Assistant, walked: the guide asks, No says what
-    is lost and needs no connection, Rooms and People (Home Assistant's) are
-    passed over for Calendars & weather, the admin hides what needs Home
+    is lost and needs no connection, Next goes on to the first room, "Connect
+    my systems now" there leads to "What do you have?" and on to Calendars &
+    weather (not Rooms and People, Home Assistant's), the admin hides what needs Home
     Assistant behind one card, and a screen paired with no room comes up on the
     house board built from Homeframe's own weather, calendars and list."""
     failures: list[str] = []
@@ -893,7 +894,7 @@ def solo_gates(page: Page) -> list[str]:
     next_button = page.get_by_role("button", name="Next")
     if next_button.is_enabled():
         failures.append("firstrun-solo: Next was open at Home Assistant before anything was answered")
-    page.get_by_role("button", name="No, not yet").click()
+    page.get_by_role("button", name="I don't use it").click()
     page.wait_for_timeout(800)
     body = page.inner_text("main") if page.locator("main").count() else page.inner_text("body")
     if "does a lot less" not in body:
@@ -905,8 +906,14 @@ def solo_gates(page: Page) -> list[str]:
     next_button.click()
     page.wait_for_timeout(1000)
     step = page.inner_text("h3[tabindex]")
+    if "Your first room" not in step:
+        failures.append(f"firstrun-solo: Next after No went to {step!r}, not 'Your first room'")
+    page.screenshot(path=str(out / "firstrun-solo-room-1440-light.png"), full_page=True)
+    page.get_by_role("button", name="Connect my systems now").click()
+    page.wait_for_timeout(1000)
+    step = page.inner_text("h3[tabindex]")
     if "What do you have" not in step:
-        failures.append(f"firstrun-solo: Next after No went to {step!r}, not 'What do you have?'")
+        failures.append(f"firstrun-solo: 'Connect my systems now' went to {step!r}, not 'What do you have?'")
     page.get_by_role("button", name="Next").click()
     page.wait_for_timeout(1500)
     step = page.inner_text("h3[tabindex]")

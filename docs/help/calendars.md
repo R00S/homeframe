@@ -1,3 +1,7 @@
+---
+keywords: [calendar on the kitchen screen, family calendar, calendar, kitchen, screen, wall, events, appointments, schedule]
+---
+
 # Calendars
 
 Today's and the week's events on screens and phones, each person's first events in their morning brief, trip countdowns, and adding events from a screen.

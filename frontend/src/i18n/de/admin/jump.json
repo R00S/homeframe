@@ -113,5 +113,9 @@
   "admin.jump.uses.where.screen.brightness": "bestimmt seine Helligkeit",
   "admin.jump.uses.where.screen.wake": "weckt ihn",
   "admin.jump.keys.ctrl": "Strg",
-  "admin.jump.keys.shift": "Umschalt"
+  "admin.jump.keys.shift": "Umschalt",
+  "admin.jump.doorbell.label": "Die Türklingel",
+  "admin.jump.doorbell.where": "Automationen → Fertig eingebaut",
+  "admin.jump.doorbell.words": "türklingel, klingel, tür, jemand an der tür, jemand, besuch, klingeln, klopfen, haustür",
+  "admin.jump.stopWords": "am, an, auf, aus, bei, das, dem, den, der, des, die, du, ein, eine, einen, er, es, für, hat, ich, im, in, ist, mein, meine, mit, nicht, oder, sie, und, von, warum, was, wie, wir, wo, zu, zum, zur"
 }

@@ -13,11 +13,14 @@ That is the whole minimal install. Everything else (cameras, music, photos, pres
 ## The steps
 
 1. **Install Homeframe.** In Home Assistant: Settings → Apps → Install app → ⋮ → Repositories, add the Homeframe repository (older versions: Settings → Add-ons → Add-on store), install **Homeframe** and open its web UI. With Docker: `docker compose up -d` in the Homeframe folder, then open `http://<server>:8080/admin`.
-2. **Create your account.** The first account is the admin.
-3. **Connect Home Assistant.** The add-on is connected already. Otherwise give its address and a long-lived token (see [Connecting Home Assistant](home-assistant.md)).
-4. **Check your rooms.** Homeframe makes a room for each Home Assistant area. Untick any you do not want.
-5. **Say what you have.** A short checklist: cameras, Plex, Music Assistant, calendars, photos, TVs, tablets, wall screens, recipes. What Home Assistant already shows is ticked. Homeframe turns on what goes with your answers and asks only about those; everything else stays under Features.
-6. **Add a screen.** Screens → Add a screen, and pick what it is. Each way of adding one asks for its room first and names the screen from it ("Kitchen screen", "Den TV"); type another name if you like. When you choose its room, Homeframe shows the room's starter board, made from what Home Assistant has in that area: **Use this board**, or **Start blank**. A screen in no room gets the house board.
+2. **Create your account.** The first account is the admin. Its password needs 12 or more characters.
+3. **Connect Home Assistant.** The add-on is connected already. Otherwise type its address and press **Sign in with Home Assistant** (see [Connecting Home Assistant](home-assistant.md)). No Home Assistant? Answer **I don't use it**.
+4. **Pick your first room.** The room your first screen is in. Have everything ready? **Connect my systems now** does the connections first.
+5. **Add the screen.** Open `/pair` in its browser: it shows a code and appears in the guide, with **Set it up**. The screen is named for its room ("Kitchen screen").
+6. **Its board.** The room's starter board, made from what Home Assistant has in that area: keep it, or **Start blank**.
+7. **Try it.** **Ring a test doorbell** and look at the screen. Without Home Assistant, **Dinner's ready** puts a message on it.
+
+After Done, the rest is there when you want it: other rooms, people, what you have (cameras, Plex, Music Assistant, calendars, photos, recipes) and pictures. A screen in no room gets the house board.
 
 ![Adding a screen in the admin: the new screen shows a code, and typing it under Add a screen pairs it](../images/add-screen-pairing.png)
 

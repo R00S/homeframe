@@ -20,6 +20,7 @@ export const JUMP_PLACES: JumpPlace[] = [
   { id: 'language', hash: '#/settings/language' },
   { id: 'clock', hash: '#/settings/language/clock' },
   { id: 'guestWifi', hash: '#/automations/moments/guest-wifi' },
+  { id: 'doorbell', hash: '#/automations/moments' },
   { id: 'network', hash: '#/settings/network' },
   { id: 'night', hash: '#/design/night' },
   { id: 'password', hash: '#/account' },

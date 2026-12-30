@@ -28,7 +28,7 @@
 import { useEffect, useMemo, useState } from 'react';
 
 import { api } from '../api';
-import type { AccountInfo, DashboardSummary, PairWaiting, PanelInfo, RoomInfo, StarterChoice } from '../api';
+import type { AccountInfo, DashboardSummary, PairClaimed, PairWaiting, PanelInfo, RoomInfo, StarterChoice } from '../api';
 import { tvHub, type TvInfo } from '../tvhub';
 import { isWindowBoard } from '../lib/boards';
 import { slugify } from '../lib/ids';
@@ -86,11 +86,16 @@ export function personalName(person: string, form?: PairWaiting['form']): string
   return t(form === 'tablet' ? 'admin.personal.tabletName' : 'admin.personal.phoneName', { name: person });
 }
 
-export function PairByCode({ focus = false, onPaired, adopting, handed }: {
+export function PairByCode({ focus = false, onPaired, adopting, handed, room: inRoom, boardLater = false }: {
   focus?: boolean;
-  onPaired?: () => void;
+  /** Paired: what it became (the guide keeps its id for the steps after). */
+  onPaired?: (paired: PairClaimed) => void;
   adopting?: Adopting;
   handed?: Handed;
+  /** The room a new screen goes in, chosen already (the guided setup's room step). */
+  room?: string;
+  /** Its board is the next step (the guided setup): no starter board here. */
+  boardLater?: boolean;
 }) {
   const origin = useServerOrigin();
   useEffect(() => {
@@ -104,7 +109,7 @@ export function PairByCode({ focus = false, onPaired, adopting, handed }: {
   const [waiting, setWaiting] = useState<PairWaiting | null>(null);
   const [mode, setMode] = useState<Mode>('new');
   const [name, setName] = useState('');
-  const [room, setRoom] = useState('');
+  const [room, setRoom] = useState(inRoom ?? '');
   const [board, setBoard] = useState('');
   const [shows, setShows] = useState<Shows>('board');
   const [starter, setStarter] = useState<StarterChoice>('starter');
@@ -140,8 +145,8 @@ export function PairByCode({ focus = false, onPaired, adopting, handed }: {
   // screen in no room and with no board of its own: the house board.
   // A Frame shows photos, never a board: it needs neither.
   const frame = !tv && !personal && mode === 'new' && shows === 'frame';
-  const needsBoard = !tv && !frame && !personal && mode === 'new' && Boolean(room) && !board && !chosenRoom?.board_id;
-  const needsHouse = !tv && !frame && !personal && mode === 'new' && !room && !board;
+  const needsBoard = !boardLater && !tv && !frame && !personal && mode === 'new' && Boolean(room) && !board && !chosenRoom?.board_id;
+  const needsHouse = !boardLater && !tv && !frame && !personal && mode === 'new' && !room && !board;
 
   const taken = useMemo(() => (tv ? tvs.map((entry) => entry.id) : panels.map((entry) => entry.id)), [tv, tvs, panels]);
   const id = newId(name, taken, tv ? 'tv' : 'screen');
@@ -170,13 +175,19 @@ export function PairByCode({ focus = false, onPaired, adopting, handed }: {
     suggestName(room, next);
   };
 
+  // A room chosen already names the screen as soon as the screen is found.
+  useEffect(() => {
+    if (waiting && inRoom && rooms.length && !name.trim()) suggestName(inRoom);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once the screen and the rooms are in
+  }, [waiting, rooms]);
+
   const reset = () => {
     setWaiting(null);
     setCode('');
     setSetupKey('');
     setAddressOk(false);
     setName('');
-    setRoom('');
+    setRoom(inRoom ?? '');
     setBoard('');
     setShows('board');
     setExisting('');
@@ -247,7 +258,7 @@ export function PairByCode({ focus = false, onPaired, adopting, handed }: {
       }
       setPaired(result.name);
       reset();
-      onPaired?.();
+      onPaired?.(result);
       return result.kind === 'tv'
         ? `${result.name} is paired. The TV app picks up its settings now.`
         : personal

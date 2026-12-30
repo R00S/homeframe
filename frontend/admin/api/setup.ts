@@ -11,6 +11,9 @@ export const setupGuideApi = {
     current_step?: SetupStepId;
     steps?: Partial<Record<SetupStepId, SetupStepState | null>>;
     finished?: boolean;
+    /** The first screen's room and the screen (ids); '' forgets the one kept. */
+    room?: string;
+    screen?: string;
   }) => request<SetupProgress>('PUT', '/api/setup/progress', patch),
   /** Start over: progress only — every saved connection stays. */
   resetSetupProgress: () => request<SetupProgress>('DELETE', '/api/setup/progress'),
@@ -55,9 +58,10 @@ export const setupGuideApi = {
 };
 
 export type SetupStepId =
-  | 'welcome' | 'ha' | 'rooms' | 'people' | 'have' | 'sources'
+  | 'welcome' | 'ha' | 'room' | 'screen' | 'board' | 'try' | 'done'
+  | 'rooms' | 'people' | 'have' | 'sources'
   | 'frigate' | 'immich' | 'media' | 'media_server' | 'music' | 'mqtt' | 'mealie'
-  | 'pictures' | 'screen' | 'done';
+  | 'pictures';
 
 export type SetupStepState = 'done' | 'skipped';
 
@@ -67,6 +71,9 @@ export interface SetupProgress {
   started_at: string | null;
   updated_at: string | null;
   finished_at: string | null;
+  /** The first screen's room and the screen the guide set up (ids); a server from before sends neither. */
+  room?: string | null;
+  screen?: string | null;
   /** Open the guide on arrival, once: the first account made through Home Assistant (#296). */
   open_on_arrival?: boolean;
   step_ids?: SetupStepId[];

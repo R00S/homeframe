@@ -65,7 +65,7 @@ describe('what needs attention', () => {
   });
 
   it('says nothing of Home Assistant to a house that answered No to it', () => {
-    // As /api/status says it after "No, not yet" in the guided setup.
+    // As /api/status says it after "I don't use it" in the guided setup.
     const list = concerns({ ...BASE, haConnected: false, haConfigured: false, haStandalone: true }, NOW);
     expect(list.filter((c) => c.key === 'ha')).toEqual([]);
   });
