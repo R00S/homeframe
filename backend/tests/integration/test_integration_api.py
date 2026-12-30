@@ -288,12 +288,41 @@ def test_display_can_name_one_screen_and_switch_its_page(admin_client, app, tv_s
     kitchen = _wall(admin_client, app, "kitchen", "kitchen")
     other = _wall(admin_client, app, "kitchen-2", "kitchen")
     _, token = _token(admin_client)
+    # By its name, as a person says it: the wall is sent the page's id.
     out = admin_client.raw.post("/api/integration/v1/display", headers=_bearer(token), json={
-        "what": "page", "page": "cameras", "screens": ["kitchen"],
+        "what": "page", "page": "Home", "screens": ["kitchen"],
     })
     assert out.json()["walls"] == ["kitchen"]
-    assert [d for d in kitchen if d.get("type") == "switch_page"][-1]["page_id"] == "cameras"
+    assert [d for d in kitchen if d.get("type") == "switch_page"][-1]["page_id"] == "home"
     assert not [d for d in other if d.get("type") == "switch_page"]
+
+
+def test_a_page_no_board_has_is_refused_with_the_pages_there(admin_client, app, tv_sent) -> None:
+    """#384: answered ok, and the wall was left on "This board isn't published"."""
+    kitchen = _wall(admin_client, app, "kitchen", "kitchen")
+    _, token = _token(admin_client)
+    out = admin_client.raw.post("/api/integration/v1/display", headers=_bearer(token), json={
+        "what": "page", "page": "garden", "rooms": ["kitchen"],
+    })
+    assert out.status_code == 404, out.text
+    said = out.json()["detail"]
+    assert "'garden'" in said and "Home" in said and "weather" in said
+    assert not [d for d in kitchen if d.get("type") == "switch_page"]
+    assert not tv_sent
+
+
+def test_a_tv_page_goes_to_the_tv_and_not_the_wall_beside_it(admin_client, app, tv_sent) -> None:
+    """#384: "weather" sent to a room with a TV and a wall: the TV only."""
+    kitchen = _wall(admin_client, app, "kitchen", "kitchen")
+    _, token = _token(admin_client)
+    out = admin_client.raw.post("/api/integration/v1/display", headers=_bearer(token), json={
+        "what": "page", "page": "weather", "rooms": ["kitchen"],
+    })
+    assert out.status_code == 200, out.text
+    assert out.json()["walls"] == []
+    assert not [d for d in kitchen if d.get("type") == "switch_page"]
+    message, rooms = tv_sent[-1]
+    assert message["action"] == "show_weather" and rooms == ["kitchen"]
     # A wall's id named no TV: the TVs were not told anything.
     assert tv_sent == []
 
