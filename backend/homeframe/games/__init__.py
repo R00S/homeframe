@@ -11,9 +11,12 @@ The pieces:
   plain data, one for the shared screen and one for each phone. The screens
   draw them with their own words (frontend/src/pages/games/), so a game says
   nothing in English on the server. This is the shape a submitted game will
-  take later; for now the two built-in games are the only ones.
-- `quiz.py` (Kids' quiz: spelling and math at a level) and `trivia.py`
-  (Household trivia, from the house's own data), the two games.
+  take later; for now the built-in games are the only ones.
+- The games: `quiz.py` (Kids' quiz: spelling and math at a level),
+  `trivia.py` (Household trivia, from the house's own data), `sketch.py`
+  (Draw it, guess it: one phone draws, the others guess; words in
+  `sketch_words.py`) and `photos.py` (Photo flashback: the year and the
+  place of the screen's own photos).
 - `sessions.py`: the live games, in memory: who hosts, who joined, the
   tokens, the sockets, the clock. A server restart ends every game.
 - `payouts.py`: the Kids' quiz's points and TV minutes, through the chores

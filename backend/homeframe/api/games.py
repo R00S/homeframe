@@ -16,6 +16,8 @@ joins and the game socket.
   "hello", "screen": <pass>}` or `{"type": "hello", "player": <token>}`.
 - `GET /api/games/faces/...`: a member player's face, for the screens of
   that game only.
+- `GET /api/games/photos/...`: a photos game's picture, for the screens of
+  that game only (never a phone).
 - `GET|PUT /api/games/settings`: what the Kids' quiz pays, each kid's level
   (the admin).
 
@@ -170,7 +172,9 @@ async def screen_pass(body: ScreenBody, request: Request,
         else:
             raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Authentication required")
     token = games.screen_pass(host)
-    return {"token": token, "games": games.catalog(games.screen(token))}
+    passed = games.screen(token)
+    await games.warm(passed)
+    return {"token": token, "games": games.catalog(passed)}
 
 
 def _csrf(request: Request) -> None:
@@ -288,6 +292,7 @@ async def _as_screen(websocket: WebSocket, games: Games, token: str) -> None:
         if session is not None and session.id in games.sessions:
             await games.push(session)
         else:
+            await games.warm(passed)
             await websocket.send_json({"type": "idle", "games": games.catalog(passed)})
 
     if session is not None:
@@ -316,6 +321,7 @@ async def _as_screen(websocket: WebSocket, games: Games, token: str) -> None:
                 elif kind == "start":
                     if session.phase == "results":
                         games.again(session)
+                    await games.prepare(session)
                     games.start(session)
                 elif kind == "next":
                     games.advance(session)
@@ -364,11 +370,15 @@ async def _as_player(websocket: WebSocket, games: Games, token: str) -> None:
                 return
             kind = msg.get("type")
             if kind == "move" and isinstance(msg.get("move"), dict):
-                games.move(session, player, msg["move"])
+                # A move the rules refused (a drawing past its limits, too
+                # fast) changes nothing, and nobody is sent anything for it.
+                if not games.move(session, player, msg["move"]):
+                    continue
             elif kind == "start" and games.may_start(session, player):
                 try:
                     if session.phase == "results":
                         games.again(session)
+                    await games.prepare(session)
                     games.start(session)
                 except GameError as error:
                     session.error = error.code
@@ -408,6 +418,30 @@ def face(session_id: str, player_id: str, k: str = Query("", max_length=64),
         "Content-Security-Policy": "default-src 'none'; sandbox",
         "X-Content-Type-Options": "nosniff",
     })
+
+
+@router.get("/api/games/photos/{session_id}/{n}")
+async def photo(session_id: str, n: int, k: str = Query("", max_length=64),
+                ctx: AppContext = Depends(get_context)) -> Response:
+    """A photos game's picture (games/photos.py), for that game's screens:
+    they hold its key. The phones never get it."""
+    _need_on(ctx)
+    import hmac
+
+    from fastapi.responses import FileResponse
+
+    from homeframe.pictures import library
+
+    session: Session | None = games_of(ctx).sessions.get(session_id)
+    if (session is None or not 0 <= n < len(session.photo_refs)
+            or not hmac.compare_digest(session.face_key, k)):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Not found")
+    kind, _, ref = session.photo_refs[n].partition("/")
+    path = await library.image_path(kind, ref, "hd")
+    if not path:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Not found")
+    return FileResponse(path, headers={"Cache-Control": "private, no-store",
+                                       "X-Content-Type-Options": "nosniff"})
 
 
 @router.get("/api/games/settings")

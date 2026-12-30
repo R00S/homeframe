@@ -108,7 +108,9 @@ def test_a_wall_hosts_and_a_guest_phone_plays_the_quiz(admin_client, on, panel_t
         passed = raw.post("/api/games/screens", json={}, headers=as_panel(raw, panel_token))
         assert passed.status_code == 200, passed.text
         token = passed.json()["token"]
-        assert {g["id"] for g in passed.json()["games"]} == {"quiz", "trivia"}
+        offered = {g["id"]: g["offered"] for g in passed.json()["games"]}
+        # Photo flashback is listed, not offered: this wall has no dated photos.
+        assert offered == {"quiz": True, "trivia": True, "sketch": True, "photos": False}
         with raw.websocket_connect(WS) as screen:
             screen.send_json({"type": "hello", "screen": token})
             assert screen.receive_json()["type"] == "idle"
@@ -289,3 +291,46 @@ def test_games_count_as_tv_time_only_when_the_house_picks_it(
     admin_client.put("/api/games/settings", json={"counts_as_tv_time": True})
     admin_client.put("/api/features/party_games", json={"enabled": False})
     assert tv_api._games_here() == {}
+
+
+def test_a_photo_game_serves_its_picture_to_its_screens_only(
+    admin_client, ctx, on, monkeypatch, tmp_path
+) -> None:
+    """Photo flashback (#355): the picture asked about comes from the game's
+    own address with the screens' key; a wrong key, another index or a game
+    that ended get nothing."""
+    import asyncio
+
+    from homeframe.games import photos
+    from homeframe.games.sessions import games_of
+    from homeframe.pictures import library
+
+    pool = [photos.Photo(f"i/asset-{i}", 2015 + i) for i in range(4)]
+
+    async def find(ctx, host, rng=None):
+        return pool
+
+    picture = tmp_path / "asset.webp"
+    picture.write_bytes(b"RIFF....WEBPVP8 ")
+
+    async def image_path(kind, ref, size):
+        return str(picture) if (kind, ref) == ("i", "asset-2") else None
+
+    monkeypatch.setattr(photos, "find", find)
+    monkeypatch.setattr(library, "image_path", image_path)
+    games = games_of(ctx)
+    passed = games.screen(games.screen_pass("panel:kitchen"))
+    asyncio.run(games.warm(passed))
+    session = games.open(passed, "photos", None)
+    games.join(session, Who(), "Sam")
+    games.start(session)
+    base = f"/api/games/photos/{session.id}"
+    with without_session(admin_client) as raw:
+        got = raw.get(f"{base}/2?k={session.face_key}")
+        assert got.status_code == 200 and got.content == picture.read_bytes()
+        assert "no-store" in got.headers["cache-control"]
+        assert raw.get(f"{base}/2?k=nope").status_code == 404
+        assert raw.get(f"{base}/9?k={session.face_key}").status_code == 404
+        assert raw.get(f"{base}/0?k={session.face_key}").status_code == 404
+        games.end(session)
+        assert raw.get(f"{base}/2?k={session.face_key}").status_code == 404

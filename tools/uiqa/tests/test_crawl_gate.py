@@ -296,12 +296,66 @@ class Invariants(unittest.TestCase):
         self.assertEqual(gate.ARRANGED_RTL["dir"], "rtl")
         self.assertIn("arrange=1", gate.ARRANGED["query"])
 
+    def test_every_games_screen_is_reached_recorded_and_judged(self):
+        # #355: the games' states live inside one sheet, so sequences reach
+        # each by its buttons and record it as a surface (judged as any is):
+        # on the kitchen's wall, the tablet and a phone-sized glass; the new
+        # games in Arabic and in larger text too.
+        fast = gate.SETS["fast"]
+        games = set(sequences.GAME_SEQUENCES)
+        self.assertTrue(games <= set(fast["sequences"]["kitchen"]))
+        self.assertIn(gate.GAMES, fast["variants"]["livingtab"])
+        self.assertIn(gate.GAMES, fast["variants"]["pocket"])
+        self.assertIn(gate.GAMES_RTL, fast["variants"]["kitchen"])
+        self.assertIn(gate.GAMES_LARGER, fast["variants"]["kitchen"])
+        self.assertEqual(gate.GAMES_RTL["dir"], "rtl")
+        for name in ("games:play:sketch", "games:play:photos", "games:setup:photos", "games:results:sketch"):
+            self.assertIn(name, games)
+        self.assertTrue(set(sequences.GAMES_NEW) <= games)
+        for name in games:
+            _pre, steps, expect = sequences.SEQUENCES[name]
+            self.assertTrue(expect["record"] and expect["probe"], name)
+            self.assertEqual(steps, [])
+
+    def test_a_sequence_records_the_state_it_ends_on(self):
+        recorded = []
+
+        class FakeCrawl:
+            surfaces = {}
+
+            def close_all(self):
+                return True
+
+            def check(self):
+                return []
+
+            def ev(self, js):
+                return [100, 100] if js.startswith("((sel)") else []
+
+            def tap(self, *a, **k):
+                pass
+
+            def wait_still(self, *a):
+                pass
+
+            def sig(self):
+                return "House / Games#2"
+
+            def record(self, key, path):
+                recorded.append((key, path))
+
+        with mock.patch("time.sleep"):
+            out = sequences.run_one(FakeCrawl(), "games:play:sketch")
+        self.assertIsNone(out["skipped"])
+        self.assertEqual(recorded, [("Games / games:play:sketch", [{"label": "games:play:sketch"}])])
+
     def test_a_rooms_board_on_a_phone_is_crawled_and_judged(self):
         # #89: the tablet app on a phone (412 x 915 CSS px), one board upright in the
         # fast set; upright and on its side, Larger text and Arabic in the full one,
         # with the bedside clock and the family calendar.
         self.assertIn("pocket", gate.SETS["fast"]["boards"])
-        self.assertEqual(gate.SETS["fast"]["variants"].get("pocket", gate.SETS["fast"]["variants"]["*"]), [gate.BASE, gate.ARRANGED])
+        self.assertEqual(gate.SETS["fast"]["variants"].get("pocket", gate.SETS["fast"]["variants"]["*"]),
+                         [gate.BASE, gate.ARRANGED, gate.GAMES])
         full = gate.SETS["full"]["variants"]
         for board in ("pocket", "pocket-land", "pocket-bedside", "pocket-family"):
             self.assertIn(board, gate.SETS["full"]["boards"])

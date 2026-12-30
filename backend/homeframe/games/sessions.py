@@ -33,14 +33,18 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from homeframe.core.logging import get_logger
+from homeframe.games import photos as photo_pool
 from homeframe.games.contract import Game, Seat, Table
+from homeframe.games.photos import PhotoTrivia, photo_questions
 from homeframe.games.quiz import KidsQuiz
+from homeframe.games.sketch import Sketch
 from homeframe.games.trivia import Facts, HouseholdTrivia, gather, questions
 
 log = get_logger(__name__)
 
 #: The built-in games, by id: the catalog the screens offer.
-CATALOG: dict[str, Game] = {"quiz": KidsQuiz(), "trivia": HouseholdTrivia()}
+CATALOG: dict[str, Game] = {"quiz": KidsQuiz(), "trivia": HouseholdTrivia(),
+                            "sketch": Sketch(), "photos": PhotoTrivia()}
 
 #: A screen pass lasts this long (a wall reconnects with it after a reload).
 PASS_S = 12 * 3600
@@ -132,6 +136,9 @@ class Session:
     scores: dict[str, int] = field(default_factory=dict)
     paid: dict[str, dict[str, int]] = field(default_factory=dict)
     error: str | None = None
+    #: A photos game's pictures (library refs), by the index its questions use:
+    #: served to this game's screens only (api/games.py), never sent as refs.
+    photo_refs: list[str] = field(default_factory=list)
     last_seen: float = 0.0
     clock: asyncio.Task | None = None
     wake: asyncio.Event = field(default_factory=asyncio.Event)
@@ -151,6 +158,7 @@ class Games:
         self.tickets: dict[str, tuple[str, float]] = {}
         self.sessions: dict[str, Session] = {}
         self._tokens: dict[str, tuple[str, str]] = {}  # player token hash -> (session, player)
+        self.pools = photo_pool.Pools(clock)
 
     # --- screens ------------------------------------------------------------------
 
@@ -197,11 +205,34 @@ class Games:
                 return session
         return None
 
+    async def warm(self, passed: ScreenPass | None) -> None:
+        """Before the catalog: the screen's photos, for a photos game (looked
+        up at most every few minutes, photos.py `Pools`)."""
+        if passed is None or not any(g.manifest.photos for g in CATALOG.values()):
+            return
+        await self.pools.of(self._ctx, passed.host)
+
+    async def prepare(self, session: Session) -> None:
+        """Before a start, what the game is handed that takes a while to find."""
+        if session.rules.manifest.photos:
+            await self.pools.of(self._ctx, session.host)
+
+    def _why_not(self, game: Game, passed: ScreenPass) -> str | None:
+        """Why `game` isn't offered on this screen; None when it is."""
+        if game.manifest.household_data and passed.guest:
+            return "not_here"
+        if game.manifest.photos and not photo_pool.usable(self.pools.known(passed.host) or []):
+            return "no_photos"
+        return None
+
     def catalog(self, passed: ScreenPass) -> list[dict[str, Any]]:
         out = []
         for game in CATALOG.values():
             item = game.manifest.public()
-            item["offered"] = not (game.manifest.household_data and passed.guest)
+            why = self._why_not(game, passed)
+            item["offered"] = why is None
+            if why is not None:
+                item["why"] = why
             out.append(item)
         return out
 
@@ -210,8 +241,9 @@ class Games:
         rules = CATALOG.get(game)
         if rules is None:
             raise GameError("unknown_game", 404)
-        if rules.manifest.household_data and passed.guest:
-            raise GameError("not_here", 403)
+        why = self._why_not(rules, passed)
+        if why is not None:
+            raise GameError(why, 403 if why == "not_here" else 409)
         try:
             chosen = rules.options(options)
         except ValueError as exc:
@@ -323,18 +355,29 @@ class Games:
         if session.phase == "playing":
             return
         if len(session.players) < session.rules.manifest.min_players:
-            raise GameError("no_players")
+            raise GameError("no_players" if not session.players else "too_few")
         facts = None
+        refs: list[str] = []
         if session.rules.manifest.household_data:
             if any(p.guest for p in session.players.values()) or session.guest_screen:
                 raise GameError("members_only", 403)
             facts = self.facts(session)
             if not questions(facts, 1, random.Random(0)):  # noqa: S311
                 raise GameError("no_questions")
+        if session.rules.manifest.photos:
+            pool = self.pools.known(session.host) or []
+            if not photo_pool.usable(pool):
+                raise GameError("no_photos")
+            refs = [p.ref for p in pool]
+            facts = [{"year": p.year, "place": p.place} for p in pool]
+            if not photo_questions(facts, 1, str(session.options.get("ask", "both")),
+                                   random.Random(0)):  # noqa: S311
+                raise GameError("no_places")
         table = Table(players=[self._seat(p) for p in session.players.values()],
                       options=dict(session.options), language=self._language(),
                       facts=facts, rng=random.Random(secrets.randbits(32)))  # noqa: S311
         session.state = session.rules.start(table, self._now())
+        session.photo_refs = refs
         session.phase = "playing"
         session.paid = {}
         session.error = None
@@ -411,6 +454,7 @@ class Games:
         """Back to the lobby with the same players, for another round."""
         session.phase = "lobby"
         session.state = None
+        session.photo_refs = []
         session.scores = {}
         session.paid = {}
 
@@ -486,7 +530,10 @@ class Games:
             "options": session.options, "code": session.code, "join": session.secret,
             "manifest": session.rules.manifest.public(),
             "players": self._players(session, faces=True),
-            "paid": session.paid, "error": session.error}, "view": game}
+            "paid": session.paid, "error": session.error,
+            # A photos game's picture by its index ({n}): this game's, with the screens' key.
+            **({"photos": f"/api/games/photos/{session.id}/{{n}}?k={session.face_key}"}
+               if session.photo_refs else {})}, "view": game}
 
     def player_view(self, session: Session, player: Player) -> dict[str, Any]:
         now = self._now()

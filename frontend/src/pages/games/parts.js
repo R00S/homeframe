@@ -34,6 +34,12 @@ export const big = (tag, o = {}) => el(tag, { ...o, class: ['hd-games__big', o.c
 export const btn = (tag, o = {}) => el(tag, { ...o, class: ['hd-games__btn', o.class] });
 export const chip = (tag, o = {}) => el(tag, { ...o, class: ['hd-games__chip', o.class] });
 export const chips = (tag, o = {}) => el(tag, { ...o, class: ['hd-games__chips', o.class] });
+export const head = (tag, o = {}) => el(tag, { ...o, class: ['hd-games__head', o.class] });
+export const clock = (tag, o = {}) => el(tag, { ...o, class: ['hd-games__clock', o.class] });
+export const form = (tag, o = {}) => el(tag, { ...o, class: ['hd-games__form', o.class] });
+export const option = (tag, o = {}) => el(tag, { ...o, class: ['hd-games__option', o.class] });
+/** A question-at-a-time game's shared view: Household trivia's, Photo flashback's. */
+export const trivia = (tag, o = {}) => el(tag, { ...o, class: ['hd-games__trivia', o.class] });
 export const heading = (tag, o = {}) => el(tag, { ...o, class: ['hd-games__heading', o.class] });
 export const label = (tag, o = {}) => el(tag, { ...o, class: ['hd-games__label', o.class] });
 export const mine = (tag, o = {}) => el(tag, { ...o, class: ['hd-games__mine', o.class] });
@@ -46,3 +52,39 @@ export const said = (tag, o = {}) => el(tag, { ...o, class: ['hd-games__said', o
 export const score = (tag, o = {}) => el(tag, { ...o, class: ['hd-games__score', o.class] });
 export const status = (tag, o = {}) => el(tag, { ...o, class: ['hd-games__status', o.class] });
 export const sub = (tag, o = {}) => el(tag, { ...o, class: ['hd-games__sub', o.class] });
+
+/**
+ * `root`'s children become `nodes`, leaving any that are already there where
+ * they are: a drawing pad or a guess being typed (./sketch.js) is kept as it
+ * is through a redraw, never taken out and put back (that would end a finger's
+ * line on the pad and close the phone's keyboard).
+ */
+export function placeChildren(root, nodes) {
+  const wanted = nodes.filter(Boolean);
+  const keep = new Set(wanted);
+  for (const child of [...root.childNodes]) if (!keep.has(child)) child.remove();
+  let at = root.firstChild;
+  for (const node of wanted) {
+    if (node === at) {
+      at = at.nextSibling;
+      continue;
+    }
+    root.insertBefore(node, at);
+  }
+}
+
+/**
+ * A view's parts that live as long as one thing on screen (a turn, a
+ * photo), made once by `make` and handed back for the same `key`. A few at
+ * most are kept: the newest.
+ */
+export function keeper(most = 4) {
+  const kept = new Map();
+  return (key, make) => {
+    if (kept.has(key)) return kept.get(key);
+    const made = make();
+    kept.set(key, made);
+    while (kept.size > most) kept.delete(kept.keys().next().value);
+    return made;
+  };
+}
