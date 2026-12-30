@@ -73,6 +73,13 @@ function fakeActivity() {
   };
 }
 
+/** A tap somewhere on the glass: down and up (a finger left down holds the
+ *  sheets' and cards' arrivals, core/activity.js). */
+const touch = () => {
+  document.dispatchEvent(new Event('pointerdown'));
+  document.dispatchEvent(new Event('pointerup'));
+};
+
 const flush = async () => {
   for (let i = 0; i < 5; i += 1) await Promise.resolve();
 };
@@ -384,7 +391,7 @@ describe('heavy sheets stay parked in the window while closed (window-park.js)',
     const b = await board({ activity });
     vi.advanceTimersByTime(5000);
     for (let i = 0; i < 5; i += 1) { activity.idle(); await flush(); }
-    document.dispatchEvent(new Event('pointerdown'));
+    touch();
     return { ...b, activity };
   }
   const parked = (root) => [...root.querySelectorAll('.hd-win__overlay.is-parked')];
@@ -717,7 +724,7 @@ describe('pages built ahead wait for somebody at the screen (window-intent.js)',
     // Nor rastered ahead while it waits (window-park.js).
     expect(recipes.classList.contains('is-priming')).toBe(false);
 
-    document.dispatchEvent(new Event('pointerdown'));
+    touch();
     expect(recipes.classList.contains('is-ahead')).toBe(false);
     expect(img.getAttribute('src')).toContain('/img/chili.jpg');
     expect(root.querySelector('.is-ahead, [data-hd-held-src]')).toBeNull();
@@ -733,7 +740,7 @@ describe('pages built ahead wait for somebody at the screen (window-intent.js)',
       const { root, api, open } = await board({ activity });
       vi.advanceTimersByTime(10_000);
       // A touch on a phone is not intent: only a page asked for is.
-      document.dispatchEvent(new Event('pointerdown'));
+      touch();
       vi.advanceTimersByTime(10_000);
       expect(activity.whenIdle).not.toHaveBeenCalledWith('window-prebuild', expect.anything(), expect.anything());
       expect(api.recipeSearch).not.toHaveBeenCalled();

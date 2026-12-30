@@ -20,6 +20,16 @@ function streamed(pieces) {
   };
 }
 
+// What fetch hands back, where the test's window has no Response of its own.
+class FakeResponse {
+  constructor(text, { status = 200 } = {}) {
+    this.status = status;
+    this.ok = status >= 200 && status < 300;
+    this.text = async () => text;
+    this.json = async () => JSON.parse(text);
+  }
+}
+
 let calls;
 function stubFetch(handler) {
   calls = [];
@@ -30,10 +40,14 @@ function stubFetch(handler) {
 }
 const json = (body, status = 200) => ({ ok: status < 400, status, json: async () => body });
 
-beforeEach(() => readsTogether(true));
+beforeEach(() => {
+  if (typeof globalThis.Response !== 'function') vi.stubGlobal('Response', FakeResponse);
+  readsTogether(true);
+});
 afterEach(() => {
   readsTogether(false);
   vi.restoreAllMocks();
+  vi.unstubAllGlobals();
 });
 
 describe('reads together', () => {

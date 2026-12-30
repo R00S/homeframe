@@ -137,6 +137,8 @@ const batch = { on: false, broken: false, queue: [], quiet: null, deadline: null
 /** Reads made together go in one request (above); `false` turns it off. */
 export function readsTogether(on = true) {
   batch.on = Boolean(on) && typeof fetch === 'function' && typeof TextDecoder === 'function';
+  // Asked afresh: a server found without the batch is asked again (a test, a new page).
+  batch.broken = false;
   setReader(batch.on ? readTogether : null);
 }
 
