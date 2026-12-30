@@ -16,6 +16,7 @@ from __future__ import annotations
 
 from dataclasses import replace
 from functools import partial
+from typing import Literal
 from urllib.parse import quote
 
 from anyio import to_thread
@@ -48,6 +49,10 @@ class CreateViewerRequest(BaseModel):
     dashboard_id: str | None = Field(default=None, pattern=ID_PATTERN)
     # Served instead of `dashboard_id` while their person entity says away.
     away_dashboard_id: str | None = Field(default=None, pattern=ID_PATTERN)
+    # What they may do (docs/PERMISSIONS.md). Linked to nobody, the account
+    # gets it as its own; linked to a person who has no profile yet, the
+    # person does. Left out: Adult, said on the record.
+    profile: Literal["adult", "kid", "guest"] | None = None
 
 
 class UpdateUserRequest(BaseModel):
@@ -112,12 +117,23 @@ async def create_viewer(
         )
     except ValueError as exc:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
+    try:
+        profile = ctx.permissions.set_account_profile(user, body.profile)
+    except Exception:
+        # An account with no profile on the record must not be left behind.
+        log.exception("user_profile_failed", user_id=user.id)
+        ctx.users.delete(user.id)
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Could not save what they may do. Nothing was created; try again.",
+        ) from None
     # An account is a presence subject: its person entity is consulted by the
     # viewer axis, so the live switch re-derives what it watches (like the
     # alert watcher re-resolving when its rules change).
     await ctx.presence_switch.refresh()
-    ctx.audit.record(actor=admin.id, action="user.create", target=user.id, request=request)
-    return {"user": user.public()}
+    ctx.audit.record(actor=admin.id, action="user.create", target=user.id,
+                     detail={"profile": profile}, request=request)
+    return {"user": user.public(), "profile": profile}
 
 
 @router.patch("/{user_id}")
@@ -139,6 +155,8 @@ async def update_user(
 
     updated = replace(user, **patch)
     ctx.users.save(updated)
+    # Linked or unlinked, the account keeps what it may do (permissions/service.py).
+    ctx.permissions.relink_account(user, updated)
     # The patch may have re-pointed the person entity or the entry board;
     # either changes what the live switch has to watch.
     await ctx.presence_switch.refresh()
@@ -212,6 +230,7 @@ async def delete_user(
         )
     ctx.users.delete(user_id)
     ctx.presence.forget_viewer(user_id)
+    ctx.permissions.forget_account(user_id)
     # Their personal apps (#90) were theirs: each is removed (kept in the
     # trash for a week, so it can come back), and its key stops working.
     from homeframe.panels import registry

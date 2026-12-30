@@ -68,6 +68,19 @@ def test_names_the_board_the_tile_or_setting_and_the_device() -> None:
     ]
 
 
+def test_the_boards_own_light_sensor_is_named_when_it_is_gone() -> None:
+    """The light sensor under the board's Settings is on the board, not in a
+    widget: it was skipped, and a gone one was never said."""
+    board = Dashboard.model_validate({
+        **window_board("hall", name="Hall"), "ambient_light_entity": "sensor.hall_lux"})
+    assert board.ambient_light_entity == "sensor.hall_lux"
+    assert find(_ctx(set(), board)) == [
+        {"board_id": "hall", "board_name": "Hall", "place": "setting", "label": "ambient_light",
+         "entity_id": "sensor.hall_lux"},
+    ]
+    assert find(_ctx({"sensor.hall_lux"}, board)) == []
+
+
 def test_a_device_home_assistant_has_a_state_for_is_there() -> None:
     """A YAML entity without a unique id is in no registry, and still there."""
     ctx = _ctx({"light.kitchen", "lock.back_door"}, KITCHEN)

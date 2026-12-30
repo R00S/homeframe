@@ -73,10 +73,11 @@ const isDefault = (a: Assignment) => a.profile === 'adult' && (!a.music || a.mus
   && !a.rooms?.length && !a.unknown_voice;
 
 /** A config the server and this page can compare: no stored Adult, except the
- *  visitors', whose default is Guest, so their Adult is a choice (#331). */
+ *  visitors', whose default is Guest, so their Adult is a choice (#331), and
+ *  an account linked to nobody's, whose profile is always said. */
 function clean(config: PermissionsConfig): PermissionsConfig {
   const keep = (rows: PermissionsConfig['screens']) => Object.fromEntries(
-    Object.entries(rows).filter(([key, a]) => key === 'visitors' || !isDefault(a)).map(([key, a]) => [key, tidy(a)]),
+    Object.entries(rows).filter(([key, a]) => key === 'visitors' || key.startsWith('account_') || !isDefault(a)).map(([key, a]) => [key, tidy(a)]),
   );
   // A person with no override left is not stored (#150); a server before
   // overrides is sent none.
@@ -259,7 +260,9 @@ function People({ view, draft, setDraft }: {
                   <td dir="auto">
                     {person.name}
                     <span className="block text-sm text-ink-2">
-                      {person.accounts.length
+                      {person.account
+                        ? t('admin.permissions.accountOnly', { id: isolate(person.account) })
+                        : person.accounts.length
                         ? t('admin.permissions.signsInAs', { accounts: person.accounts.map(isolate).join(', ') })
                         : person.kid ? t('admin.permissions.kidNoSignIn') : t('admin.permissions.noAccount')}
                     </span>
@@ -304,7 +307,9 @@ function RowSettings({ view, draft, setDraft, row, profile, onPreview }: {
       <div className="grid gap-xs" data-row-settings={row.key}>
         {person ? (
           <p className="m-0 text-sm text-ink-2">
-            {person.accounts.length
+            {person.account
+              ? t('admin.permissions.accountOnly', { id: isolate(person.account) })
+              : person.accounts.length
               ? t('admin.permissions.signsInAs', { accounts: person.accounts.map(isolate).join(', ') })
               : person.kid ? t('admin.permissions.kidNoSignIn') : t('admin.permissions.noAccount')}
           </p>

@@ -76,6 +76,19 @@ describe('the board editor bar (#149)', () => {
   });
 });
 
+describe('Save and Publish on a long board', () => {
+  it('are in the bar that stays in view, as the TV page’s Save is, with the unsaved mark beside them', () => {
+    render(<BoardEditor initial={BOARD} profiles={[]} onClose={() => undefined} />);
+    const bar = document.querySelector<HTMLElement>('[data-board-save]')!;
+    // The TV page's sticky bar (styles/screen.css .hda-savebar, pinned in styles.page.test.js).
+    expect(bar.classList.contains('hda-savebar')).toBe(true);
+    expect(within(bar).getByRole('button', { name: 'Save' })).toBeTruthy();
+    expect(within(bar).getByRole('button', { name: 'Publish' })).toBeTruthy();
+    fireEvent.change(screen.getByLabelText('Board name'), { target: { value: 'Kitchen, renamed' } });
+    expect(within(bar).getByText('Not saved')).toBeTruthy();
+  });
+});
+
 describe('the board editor frame', () => {
   it('shows the screens’ board, or the saved draft for this tab only', async () => {
     render(<BoardEditor initial={BOARD} profiles={[]} onClose={() => undefined} />);

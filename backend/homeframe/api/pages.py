@@ -58,6 +58,7 @@ PAGE_WORDS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
         ("pair_waiting", "pair_refused", "pair_unreachable", "pair_retry", "pair_paired",
          "pair_lost", "pair_too_old"),
     ),
+    "login.html": (("login_wall",), ()),
     "unsupported.html": (
         ("old_title", "old_this", "old_sub", "old_needs", "old_newer", "old_older",
          "old_android", "old_after"),

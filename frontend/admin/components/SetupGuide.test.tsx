@@ -79,6 +79,8 @@ import { registerCatalog } from '../../src/core/i18n.js';
 import adminWords from '../../src/i18n/en/admin';
 import { haProblem } from './Connections';
 import { plainError, SetupGuide } from './SetupGuide';
+import { tvHub } from '../tvhub';
+import type { PanelInfo } from '../api';
 
 const mocked = api as unknown as Record<keyof typeof api, ReturnType<typeof vi.fn>>;
 registerCatalog('en', adminWords);
@@ -103,6 +105,21 @@ function SOLO(mode: 'unset' | 'standalone' | 'full') {
     calendars: [], weather: null, countdowns: [],
     lists: [{ id: 'shopping', name: 'Shopping', kind: 'shopping', entity_id: 'todo.homeframe_shopping', open: 0 }],
   };
+}
+
+/**
+ * A screen added by code in a browser, as `Panel.public()` sends it a few
+ * seconds after the board opened there: the page's own hello and nothing
+ * from an agent, because a browser has none.
+ */
+function BROWSER_SCREEN(patch: Partial<PanelInfo> = {}): PanelInfo {
+  return {
+    id: 'hall', name: 'Hall', room_id: null, dashboard_id: null, has_token: true,
+    token_created_at: '2026-12-29T18:00:00+00:00',
+    online: false, last_seen: null, agent_last_seen: null,
+    browser_last_seen: '2026-12-29T18:00:04+00:00', personal_last_seen: null,
+    ...patch,
+  } as PanelInfo;
 }
 
 function progress(patch: Partial<SetupProgress> = {}): SetupProgress {
@@ -402,8 +419,8 @@ describe('the summary', () => {
     const row = (label: string) => within(summary).getByText(label).closest('li')!;
     expect(row('Home Assistant').textContent).toMatch(/Connected/);
     expect(row('MQTT').textContent).toMatch(/Connected/);
-    // Passed over, it is still one to do: optional, never "skipped" (#332).
-    expect(row('Frigate').textContent).toMatch(/Optional/);
+    // Passed over: the summary says so, and where to set it up later.
+    expect(row('Frigate').textContent).toMatch(/Skipped/);
     expect(within(row('Frigate')).getByRole('link', { name: 'Set up later' }).getAttribute('href')).toBe('#/settings');
     // Marked done but never connected: passed over, so not "Connected".
     expect(row('Immich').textContent).toMatch(/Not set up/);
@@ -417,9 +434,34 @@ describe('the summary', () => {
     expect((await row()).textContent).toMatch(/Not set up/);
     expect(within(await row()).getByRole('link', { name: 'Add a screen' }).getAttribute('href')).toBe('#/screens/add');
     first.unmount();
-    mocked.listPanels.mockResolvedValue({ panels: [{ id: 'hall', name: 'Hall' }] });
+    // Added but never connected: still not set up, as Home says.
+    mocked.listPanels.mockResolvedValue({ panels: [BROWSER_SCREEN({ browser_last_seen: null })] });
+    const second = render(<SetupGuide />);
+    expect((await row()).textContent).toMatch(/Not set up/);
+    second.unmount();
+    mocked.listPanels.mockResolvedValue({ panels: [BROWSER_SCREEN()] });
     render(<SetupGuide />);
     expect((await row()).textContent).toMatch(/Done/);
+  });
+
+  it('Pictures and People passed with nothing entered say Skipped, and Done once there is something', async () => {
+    mocked.getSetupProgress.mockResolvedValue(progress({
+      current_step: 'done', steps: { pictures: { state: 'done', at: 'x' }, people: { state: 'done', at: 'x' } },
+    }));
+    // The sample pictures and the first account alone are what a new house has.
+    vi.mocked(tvHub.listAlbums).mockResolvedValue([{ id: 'samples', name: 'Samples', kind: 'bundled', count: 12, images: [] }]);
+    mocked.listUsers.mockResolvedValue({ users: [{ id: 'alex', name: 'Alex', role: 'admin', person_entity_id: null }] });
+    const first = render(<SetupGuide />);
+    const row = async (label: string) => within(await screen.findByRole('list', { name: 'Setup summary' })).getByText(label).closest('li')!;
+    expect((await row('Pictures')).textContent).toMatch(/Skipped/);
+    expect((await row('People and accounts')).textContent).toMatch(/Skipped/);
+    first.unmount();
+    vi.mocked(tvHub.listAlbums).mockResolvedValue([{ id: 'beach', name: 'Beach', kind: 'upload', count: 3, images: [] }]);
+    mocked.listUsers.mockResolvedValue({ users: [{ id: 'alex', name: 'Alex', role: 'admin', person_entity_id: 'person.alex' }] });
+    render(<SetupGuide />);
+    await waitFor(async () => expect((await row('Pictures')).textContent).toMatch(/Done/));
+    expect((await row('People and accounts')).textContent).toMatch(/Done/);
+    vi.mocked(tvHub.listAlbums).mockResolvedValue([]);
   });
 
   it('without Home Assistant it lists the steps that house was asked, not rooms and people', async () => {
@@ -528,7 +570,10 @@ describe('first-time review (#332)', () => {
       expect(window.sessionStorage.getItem('homeframe.guide.return')).toBe('1');
       expect(mocked.saveSetupProgress).not.toHaveBeenCalledWith(expect.objectContaining({ current_step: 'done' }));
 
-      mocked.listPanels.mockResolvedValue({ panels: [{ id: 'hall', name: 'Hall', online: true, last_seen: 'x' }] });
+      // What a screen added by code in a browser really reports: only the
+      // page says hello (`browser_last_seen`); there is no agent, so
+      // `online` and `last_seen` stay empty.
+      mocked.listPanels.mockResolvedValue({ panels: [BROWSER_SCREEN()] });
       await vi.advanceTimersByTimeAsync(5500);
       expect(await screen.findByText('Hall is connected.')).toBeTruthy();
       await waitFor(() => expect(button('Next').disabled).toBe(false));

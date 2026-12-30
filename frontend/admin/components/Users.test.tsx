@@ -225,6 +225,24 @@ describe('creating a viewer', () => {
     expect(await screen.findByRole('dialog')).toBeTruthy();
   });
 
+  it('asks Adult, Kid or Guest, with Adult chosen, and sends the choice', async () => {
+    seedList([alex]);
+    mocked.createViewer?.mockResolvedValue({ user: { ...sam, must_change_password: true } });
+    mocked.mintInvite?.mockResolvedValue({ url: 'https://homeframe.example/enroll?code=x', expires_at: '2026-08-04T12:00:00+00:00' });
+    render(<Users dashboards={boards} />);
+    await screen.findAllByText('Alex');
+    fireEvent.click(screen.getByRole('button', { name: 'Add a person' }));
+    const profile = within(screen.getByRole('group', { name: 'What they may do' }));
+    expect(profile.getAllByRole('button').map((b) => b.textContent)).toEqual(['Adult', 'Kid', 'Guest']);
+    expect(profile.getByRole('button', { name: 'Adult' }).getAttribute('aria-pressed')).toBe('true');
+    fireEvent.change(screen.getByPlaceholderText('sam'), { target: { value: 'mia' } });
+    fireEvent.change(screen.getByPlaceholderText('Sam'), { target: { value: 'Mia' } });
+    fireEvent.click(profile.getByRole('button', { name: 'Kid' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Create and invite' }));
+    await waitFor(() => expect(mocked.createViewer).toHaveBeenCalled());
+    expect(mocked.createViewer?.mock.calls[0]?.[0]).toMatchObject({ id: 'mia', profile: 'kid' });
+  });
+
   it('offers only published boards as the entry board', async () => {
     seedList([alex]);
     render(<Users dashboards={boards} />);

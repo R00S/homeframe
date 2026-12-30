@@ -144,6 +144,10 @@ describe('ApiAndAssistants', () => {
     render(<ApiAndAssistants />);
     expect(await screen.findByText(`${window.location.origin}/api/mcp`)).toBeTruthy();
     expect(screen.getByText(/never reach locks, garage doors or alarms/)).toBeTruthy();
+    // The steps are numbered, as Help's are: an <ol> the reset would leave bare.
+    const steps = document.querySelector('#automation-assistants ol')!;
+    expect(steps.classList.contains('list-decimal')).toBe(true);
+    expect(steps.querySelectorAll('li')).toHaveLength(3);
   });
 
   it('lists an assistant that signed in by itself and disconnects it only after the confirm', async () => {

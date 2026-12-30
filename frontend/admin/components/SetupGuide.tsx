@@ -31,6 +31,7 @@ import {
   ApiError,
   type AccountInfo,
   type AreaChoice,
+  type PanelInfo,
   type PersonInfo,
   type SetupProgress,
   type SetupStepId,
@@ -336,6 +337,15 @@ function PicturesStep() {
 }
 
 /**
+ * Whether a screen has ever reached the server: a Pi's or a tablet's agent
+ * (`last_seen`, `agent_last_seen`), or the board's page in a browser, which is
+ * all a screen added by code in a browser ever sends (`browser_last_seen`).
+ */
+export function screenHasConnected(panel: Pick<PanelInfo, 'online' | 'last_seen' | 'agent_last_seen' | 'browser_last_seen'>): boolean {
+  return Boolean(panel.online || panel.last_seen || panel.agent_last_seen || panel.browser_last_seen);
+}
+
+/**
  * The first screen the house has that has connected, by name: a wall or a
  * tablet that has reached the server, or a TV whose app is up. Asked again
  * every few seconds while the step is open, so the step finishes on its own
@@ -351,7 +361,7 @@ function useConnectedScreen(active: boolean): string | null | undefined {
         Promise.resolve().then(api.listPanels).then((r) => r.panels).catch(() => []),
         Promise.resolve().then(tvHub.listTvs).catch(() => []),
       ]);
-      const panel = panels.find((entry) => entry.online || entry.last_seen);
+      const panel = panels.find(screenHasConnected);
       const tv = tvs.find((entry) => entry.online);
       if (live) setFound(panel?.name ?? tv?.name ?? null);
     };
@@ -425,17 +435,24 @@ function DoneStep({ marks, have, standalone }: { marks: Marks; have: Set<string>
       ask(api.getMusic, (s) => s.configured),
       ask(api.getMqtt, (s) => s.configured),
       ask(api.getMealie, (s) => s.configured),
-      ask(api.listPanels, (s) => s.panels.length > 0),
+      ask(api.listPanels, (s) => s.panels.some(screenHasConnected)),
       ask(tvHub.listTvs, (tvs) => tvs.length > 0),
       ask(api.getMediaServers, (s) => s.servers.some((server) => server.configured)),
-    ]).then(([ha, rooms, frigate, immich, media, music, mqtt, mealie, panels, tvs, mediaServer]) =>
-      setLive({ ha, rooms, frigate, immich, media, music, mqtt, mealie, media_server: mediaServer, screen: panels || tvs }));
+      // Pictures: an album of the household's own, not the sample pictures.
+      ask(tvHub.listAlbums, (albums) => albums.some((album) => album.kind !== 'bundled' && (album.kind !== 'upload' || album.count > 0))),
+      // People: anybody given a sign-in, or the first account said who it is.
+      ask(api.listUsers, (s) => s.users.length > 1 || s.users.some((user) => Boolean(user.person_entity_id))),
+    ]).then(([ha, rooms, frigate, immich, media, music, mqtt, mealie, panels, tvs, mediaServer, pictures, people]) =>
+      setLive({ ha, rooms, frigate, immich, media, music, mqtt, mealie, media_server: mediaServer, screen: panels || tvs, pictures, people }));
   }, []);
 
   const outcome = (step: SetupStep): Outcome => {
     if (live?.[step.id]) return step.group === 'connections' || step.id === 'ha' ? 'connected' : 'done';
     const mark = marks[step.id]?.state;
     if (mark === 'skipped') return 'skipped';
+    // Next pressed on Pictures or People with nothing entered: passed over,
+    // so it says Skipped, not Done.
+    if (mark === 'done' && (step.id === 'pictures' || step.id === 'people')) return 'skipped';
     // A connection marked done but not configured was passed over, not done; so
     // is First screen in a house with no screen yet.
     if (mark === 'done' && step.group !== 'connections' && step.id !== 'ha' && step.id !== 'screen') return 'done';
@@ -443,7 +460,7 @@ function DoneStep({ marks, have, standalone }: { marks: Marks; have: Set<string>
   };
   const words: Record<Outcome, string> = {
     connected: t('admin.guide.done.connected'), done: t('admin.guide.done.done'),
-    skipped: t('admin.guide.done.optional'), todo: t('admin.guide.done.todo'),
+    skipped: t('admin.guide.done.skipped'), todo: t('admin.guide.done.todo'),
   };
   const tone: Record<Outcome, 'live' | 'ok' | 'idle'> = { connected: 'live', done: 'ok', skipped: 'idle', todo: 'idle' };
   const rows = SETUP_STEPS.filter((step) => !['welcome', 'done'].includes(step.id) && asked(step, have, standalone));

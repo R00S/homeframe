@@ -50,5 +50,7 @@
   "admin.engine.reason.why.unavailable": "KI nicht erreichbar",
   "admin.engine.reason.why.noAnswer": "KI hat nicht geantwortet",
   "admin.engine.reason.extra.announced": "angesagt",
-  "admin.engine.reason.extra.pushed": "aufs Handy geschickt"
+  "admin.engine.reason.extra.pushed": "aufs Handy geschickt",
+  "admin.engine.reason.boardUnpublished": "sein Board ist nicht veröffentlicht",
+  "admin.engine.reason.pageMissing": "sein Board hat diese Seite nicht"
 }

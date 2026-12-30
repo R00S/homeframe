@@ -285,5 +285,6 @@
   "admin.permissions.voice.minScore": "أدنى درجة تطابق تُحتسب",
   "admin.permissions.voice.minScoreHint": "لمعرّف صوتي يكتب مدى ثقته. الصوت المطابق بأقل من هذا يُحتسب كأنه لا أحد. استخدم مقياس معرّفك الصوتي نفسه (مثلًا 0.75 من 1). القيمة 0 تحتسب كل تطابق.",
   "admin.permissions.unsavedWhat": "من يمكنه فعل ماذا",
-  "admin.permissions.grants.unsavedWhat": "الوصول الذي كنت تمنحه"
+  "admin.permissions.grants.unsavedWhat": "الوصول الذي كنت تمنحه",
+  "admin.permissions.accountOnly": "يسجّل الدخول باسم {id}، وغير مرتبط بأي شخص في Home Assistant"
 }

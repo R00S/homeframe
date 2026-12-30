@@ -100,6 +100,14 @@ afterEach(() => {
 });
 
 describe('live now', () => {
+  it('heads its list as the alerts it is, not "Rules" beside the Rules tab', async () => {
+    seed([doorUnlocked]);
+    render(<Alerts />);
+    await screen.findByText('Door unlocked');
+    expect(screen.getByRole('heading', { name: 'Your alerts' })).toBeTruthy();
+    expect(screen.queryByRole('heading', { name: 'Rules' })).toBeNull();
+  });
+
   it('says nothing is wrong when nothing is', async () => {
     seed([doorUnlocked], []);
     render(<Alerts />);
