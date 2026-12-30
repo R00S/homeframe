@@ -59,6 +59,22 @@ describe('one Add a screen flow', () => {
     expect(text.indexOf('found on the network')).toBeLessThan(text.indexOf('the QR code'));
   });
 
+  it('has the kinds right under the code, not last on the page (#387)', () => {
+    const { container } = render(<AddScreen />);
+    const text = container.textContent ?? '';
+    expect(text.indexOf('type the code')).toBeLessThan(text.indexOf('Or choose the device'));
+    expect(text.indexOf('Or choose the device')).toBeLessThan(text.indexOf('found on the network'));
+    expect(text.indexOf('Or choose the device')).toBeLessThan(text.indexOf('download the app'));
+  });
+
+  it('says how a browser stays on, the iPad’s steps too (#387)', () => {
+    render(<AddScreen arg="browser" />);
+    const awake = screen.getByRole('region', { name: 'Keep it on' });
+    expect(within(awake).getByText(/Auto-Lock: Never/)).toBeTruthy();
+    expect(within(awake).getByText(/Guided Access: on/)).toBeTruthy();
+    expect(within(awake).getByText(/HTTPS/)).toBeTruthy();
+  });
+
   it('names the by-hand screen apart from the pairing form', () => {
     render(<AddScreen arg="browser" />);
     expect(screen.getByRole('textbox', { name: 'Name for the new screen' })).toBeTruthy();

@@ -2,14 +2,13 @@
  * One "Add a screen" flow (ADMIN-UX-PLAN §7.2, the approved comp 04a).
  *
  * #/screens/add is the chooser: "Enter the code on the screen" first (#296),
- * then what is waiting on the network (the Homeframe app, the TV app or a browser
+ * "Or choose the device" right under it (#387), then what is waiting on the network (the Homeframe app, the TV app or a browser
  * showing a code, with it: "Set it up" goes to #/screens/add/code with the code
  * filled in, #108; the network's own list folded under it), Raspberry Pis
  * waiting to be set up (showing a pairing code; Adopt goes to
  * #/screens/add/adopt, which asks for that code), the QR code the Homeframe app scans, "Download the app"
- * (its first install, #111), then "Or
- * choose the device" (Raspberry Pi, mini PC, tablet, TV, then phone, e-ink,
- * any browser). #/screens/add/<kind> is that kind's own
+ * (its first install, #111). The kinds: Raspberry Pi, mini PC, tablet, TV,
+ * then phone, e-ink, any browser. #/screens/add/<kind> is that kind's own
  * steps, from the guides that already exist (the Pi, the mini PC, the tablet app, Fully,
  * the TV, a kiosk app already running, a device somebody already owns (#148), pairing by code); a device picked from the network list arrives
  * with its address filled in. There is no Id field anywhere: an id is made
@@ -93,16 +92,8 @@ export function AddScreen({ arg }: { arg?: string }) {
         {/* The code first: the quickest way for any screen (#296). Then what
             shows one now, the network's list folded under it. */}
         <PairByCode />
-        <FoundOnNetwork waiting={waiting} onSetUp={setUp} />
-        <WaitingToBeSetUp
-          waiting={waiting}
-          onAdopt={(entry) => {
-            setAdopting({ label: entry.label, address: entry.address });
-            window.location.hash = '#/screens/add/adopt';
-          }}
-        />
-        <PairQr waiting={waiting} onSetUp={setUp} />
-        <GetTheApp />
+        {/* The kinds next (#387): they were the last thing on the page, under
+            the QR code and the app's download. */}
         <Section id="add-kinds" title="Or choose the device" hint={<ServerAddress />}>
           <ul className="hda-kinds">
             {KINDS.map((entry) => (
@@ -118,6 +109,16 @@ export function AddScreen({ arg }: { arg?: string }) {
             ))}
           </ul>
         </Section>
+        <FoundOnNetwork waiting={waiting} onSetUp={setUp} />
+        <WaitingToBeSetUp
+          waiting={waiting}
+          onAdopt={(entry) => {
+            setAdopting({ label: entry.label, address: entry.address });
+            window.location.hash = '#/screens/add/adopt';
+          }}
+        />
+        <PairQr waiting={waiting} onSetUp={setUp} />
+        <GetTheApp />
       </>
     );
   }
@@ -149,6 +150,7 @@ export function AddScreen({ arg }: { arg?: string }) {
             focus={arg === 'code'}
             handed={codePrefill?.code ? { code: codePrefill.code, label: codePrefill.name } : undefined}
           />
+          <KeepItOn />
           <BrowserByHand />
         </>
       ) : null}
@@ -163,6 +165,29 @@ function FullyTablet() {
       {issued ? <TokenReveal issued={issued} onDone={() => setIssued(null)} /> : null}
       <AddFully onCreated={setIssued} />
     </>
+  );
+}
+
+/**
+ * Keeping a wall in a plain browser on (#387): over HTTPS the board asks for
+ * the browser's wake lock itself (runtime/wake-lock.js); over plain HTTP
+ * nothing can, so the device's own settings, the iPad's first: Auto-Lock and
+ * Guided Access, which were only in docs/BASIC-FACE.md.
+ */
+function KeepItOn() {
+  return (
+    <Section id="add-awake" title={t('admin.pair.awake.title')} hint={t('admin.pair.awake.hint')}>
+      <div className="hda-stack min-w-0 max-w-(--measure)">
+        <p className="m-0">{t('admin.pair.awake.https')}</p>
+        <p className="m-0 font-semibold">{t('admin.pair.awake.ipadTitle')}</p>
+        <ol className="m-0 grid gap-2xs ps-lg">
+          <li>{t('admin.pair.awake.ipadLock')}</li>
+          <li>{t('admin.pair.awake.ipadGuided')}</li>
+          <li>{t('admin.pair.awake.ipadHome')}</li>
+        </ol>
+        <p className="m-0">{t('admin.pair.awake.android')}</p>
+      </div>
+    </Section>
   );
 }
 

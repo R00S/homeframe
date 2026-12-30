@@ -64,6 +64,7 @@ import { StarterBoard } from './StarterBoard';
 import { InviteDialog, throwawayPassword } from './Users';
 import { WaitingCard, waitingWithCode } from './FoundOnNetwork';
 import { useWaiting } from './screen/Waiting';
+import { LoopbackNote } from './screen/ServerAddress';
 import { Button, Check, Chip, ChipButton, EmptyState, Field, Input, Note, Status, Skeleton } from './ui/ad';
 import { confirmDialog } from './ui/confirm';
 import { isolate } from '../../src/core/format.js';
@@ -511,6 +512,7 @@ function ScreenStep({ room, roomName, connected, onPaired }: {
           room: <bdi>{roomName}</bdi>,
         })}
       </p>
+      <LoopbackNote origin={origin} />
       {codes.length ? (
         <ul className="m-0 grid list-none gap-xs p-0" aria-label={t('admin.guide.screen.showing')}>
           {codes.map((entry) => (
