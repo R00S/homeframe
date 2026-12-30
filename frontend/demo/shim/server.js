@@ -22,6 +22,7 @@ import { deviceLocales, t } from '../../src/core/i18n.js';
 import { createMeals } from './meals.js';
 import { liveChannels, liveTvChannels, liveWatch, withLiveTile } from './live.js';
 import { forecastInUs, imperial, metricSetPoints, statesInUs } from './units.js';
+import { searchHelp } from './help.js';
 
 export const READ_ONLY = 'This demo runs in your browser, so changes like this one are switched off. '
   + 'Run the demo on your own computer to try them (docs/DEMO.md).';
@@ -799,6 +800,8 @@ export function createServer({ capture, base = '', device = 'wall', clock = () =
 
   const ROUTES = [
     ...meals.routes,
+    // Help's search (#396): the captured articles, searched here as the server would.
+    ['GET', /^\/api\/help\/search$/, (u) => json(searchHelp(http, u.searchParams.get('q') ?? ''))],
     // Live TV (live.js): the demo house's made-up channels, on the visitor's clock.
     ['GET', /^\/api\/tunarr\/channels$/, () => json(liveChannels(clock()))],
     ['POST', /^\/api\/tunarr\/watch$/, (u, b) => liveWatch(b, clock())],

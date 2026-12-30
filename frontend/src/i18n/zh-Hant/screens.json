@@ -3,6 +3,7 @@
   "window.note.notAllowed": "這個螢幕無法控制該項目",
   "window.note.thingPinNotSet": "{what}需要成人的 PIN：請在管理後台的 Account 中設定",
   "window.note.pinNotSet": "這需要成人的 PIN：請在管理後台的 Account 中設定",
+  "window.note.lightHold": "長按燈可調整亮度",
   "window.custom.notHere": "不顯示在這個螢幕上",
   "window.custom.stopped": "這個圖塊已停止運作",
   "window.custom.missing": "這個圖塊尚未安裝",

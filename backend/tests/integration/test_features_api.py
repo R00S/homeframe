@@ -79,6 +79,8 @@ def test_help_articles_are_listed_read_and_searched(admin_client: AdminClient) -
     article = admin_client.get("/api/help/music-assistant").json()
     assert article["title"].startswith("What Music Assistant adds")
     assert article["markdown"].startswith("# ")
+    # The in-browser demo searches by them too (frontend/demo/shim/help.js, #396).
+    assert isinstance(article["keywords"], list)
     results = admin_client.get("/api/help/search", params={"q": "music assistant token"}).json()[
         "results"
     ]

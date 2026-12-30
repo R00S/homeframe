@@ -9,8 +9,10 @@
  * board's line is the board editor's own summary (Appearance.tsx
  * `nightSummary`), so the two always say the same thing.
  *
- * Past `MANY` screens (#359) each has a tick box, and the ticked ones take the
- * same night hours at once (screen/BulkScreens.tsx).
+ * With two screens or more each has a tick box, and the ticked ones take the
+ * same night hours at once (screen/BulkScreens.tsx): one bedtime for the whole
+ * house is Tick all and one set of hours (the Dec 27 review; the Screens list
+ * keeps its tick boxes for past `MANY`, lib/listTools.ts).
  */
 
 import { useEffect, useState } from 'react';
@@ -23,7 +25,6 @@ import { t } from '../../src/core/i18n.js';
 import { nightSummary } from '../lib/night';
 import { EntityName } from './EntityPicker';
 import { BulkScreens, TickScreen } from './screen/BulkScreens';
-import { MANY } from '../lib/listTools';
 
 /** "22:00" in the house's clock: 10:00 PM, or 22:00. */
 function clock(value: string): string {
@@ -73,7 +74,7 @@ export function NightOverview() {
     return () => { live = false; };
   }, []);
   const [ticked, setTicked] = useState<Set<string>>(() => new Set());
-  const ticking = (panels?.length ?? 0) > MANY;
+  const ticking = (panels?.length ?? 0) > 1;
 
   return (
     <div className="grid gap-md" data-night-overview="">

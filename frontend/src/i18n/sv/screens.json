@@ -3,6 +3,7 @@
   "window.note.notAllowed": "Den här skärmen kan inte styra det",
   "window.note.thingPinNotSet": "{what} kräver en vuxens PIN-kod: ställ in en under Konto i admin",
   "window.note.pinNotSet": "Det kräver en vuxens PIN-kod: ställ in en under Konto i admin",
+  "window.note.lightHold": "Håll in en lampa för att ställa in ljusstyrkan",
   "window.custom.notHere": "Visas inte på den här skärmen",
   "window.custom.stopped": "Den här rutan slutade fungera",
   "window.custom.missing": "Den här rutan är inte installerad",

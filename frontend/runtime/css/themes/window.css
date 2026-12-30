@@ -235,6 +235,10 @@
 :root[data-th-world]:not([data-th-sheets='window']):is(:not(.hd-win-night), [data-phase='night']) .hd-win__sheet .hd-win__switch::after,
 :root[data-th-window='theme']:is(:not(.hd-win-night), [data-phase='night']) .hd-win .hd-win__switch::after { background: var(--hd-surface); }
 :root[data-th-world]:not([data-th-sheets='window']):is(:not(.hd-win-night), [data-phase='night']) .hd-win__sheet .hd-win__chip.is-solid { color: var(--hd-surface); }
+/* At night a solid chip is the night face's glow (pages/window.css), not the
+   accent: its words the night's strong ink. The surface's ink on the glow was
+   1.9:1 (the bedside's alarm form: Save, the days picked, AM). */
+:root[data-th-world]:not([data-th-sheets='window']) .hd-win.is-night .hd-win__sheet .hd-win__chip.is-solid { color: var(--hd-win-night-ink-strong-a90); }
 /* A camera's name over its picture keeps the picture's ink; its type is the theme's. */
 :root[data-th-world]:not([data-th-sheets='window']) :is(.hd-win__camcell, .hd-detail--musicmode > .hd-detail__close, .hd-detail--link > .hd-detail__close) { font-family: inherit; }
 /* The stage is the theme's ground, not a blurred album: its art stays as a
@@ -808,8 +812,24 @@
 }
 :root[data-th-window='theme']:is([data-th-layout='grid'], [data-th-layout='dense'], [data-th-layout='roomy']) .hd-win:not(.hd-win--phone, .is-pocket) .hd-win__time { font-size: calc(3.1em / var(--hd-text-scale, 1)); line-height: 1; letter-spacing: var(--hd-display-tracking); }
 :root[data-th-window='theme']:is([data-th-layout='grid'], [data-th-layout='dense'], [data-th-layout='roomy']) .hd-win:not(.hd-win--phone, .is-pocket) .hd-win__date { margin: 0; font-size: 1em; }
-:root[data-th-window='theme']:is([data-th-layout='grid'], [data-th-layout='dense'], [data-th-layout='roomy']) .hd-win:not(.hd-win--phone, .is-pocket) .hd-win__lines { margin: 0; display: flex; gap: 1.2em; font-size: 1em; min-width: 0; overflow: hidden; }
+/* The day's lines in the strip: whole lines or none (Clear and Mono in larger
+   text cut the weather to "54°, p" and the next line to its icon). The lines
+   wrap, and only the first row shows: a line that does not fit goes, rather
+   than being cut. The first line alone may end in an ellipsis. */
+:root[data-th-window='theme']:is([data-th-layout='grid'], [data-th-layout='dense'], [data-th-layout='roomy']) .hd-win:not(.hd-win--phone, .is-pocket) .hd-win__lines {
+  margin: 0; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 3em 1.2em; font-size: 1em; min-width: 0; overflow: hidden;
+  max-height: 1.6em; max-height: 1lh; flex: 0 1000 auto;
+}
+/* The date gives way only when the lines are gone, and then with an ellipsis
+   (1024 x 600 in larger text: "Wednesday, December 3" cut mid-glyph). */
+:root[data-th-window='theme']:is([data-th-layout='grid'], [data-th-layout='dense'], [data-th-layout='roomy']) .hd-win:not(.hd-win--phone, .hd-win--bedside, .is-pocket) .hd-win__glance > .hd-win__date {
+  flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis;
+}
 :root[data-th-window='theme']:is([data-th-layout='grid'], [data-th-layout='dense'], [data-th-layout='roomy']) .hd-win:not(.hd-win--phone, .is-pocket) .hd-win__line { flex: none; }
+:root[data-th-window='theme']:is([data-th-layout='grid'], [data-th-layout='dense'], [data-th-layout='roomy']) .hd-win:not(.hd-win--phone, .is-pocket) .hd-win__line:first-child { flex: 0 1 auto; min-width: 0; }
+:root[data-th-window='theme']:is([data-th-layout='grid'], [data-th-layout='dense'], [data-th-layout='roomy']) .hd-win:not(.hd-win--phone, .is-pocket) .hd-win__line:first-child > span {
+  display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
 :root[data-th-window='theme']:is([data-th-layout='grid'], [data-th-layout='dense'], [data-th-layout='roomy']) .hd-win:not(.hd-win--phone, .is-pocket) .hd-win__line:nth-child(n+3),
 :root[data-th-window='theme']:is([data-th-layout='grid'], [data-th-layout='dense'], [data-th-layout='roomy']) .hd-win:not(.hd-win--phone, .is-pocket) .hd-win__hours { display: none; }
 :root[data-th-window='theme']:is([data-th-layout='grid'], [data-th-layout='dense'], [data-th-layout='roomy']) .hd-win:not(.hd-win--phone, .is-pocket) .hd-win__dial { width: 2.9em; height: 2.9em; }
@@ -828,6 +848,18 @@
 :root[data-th-window='theme'][data-th-layout='roomy'] .hd-win:not(.hd-win--phone, .is-pocket) > .hd-win__tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.1em; }
 :root[data-th-window='theme'][data-th-layout='roomy'] .hd-win:not(.hd-win--phone, .is-pocket) .hd-win__tile { padding: 1.2em 1.4em; }
 :root[data-th-window='theme'][data-th-layout='roomy'] .hd-win:not(.hd-win--phone, .is-pocket) .hd-win__tile-value { font-size: 2.6em; }
+/* Roomy (Clear) in larger text with three rows of tiles (five or more): the
+   name's line and a 2.6em value scaled 1.4x did not fit a row, and every value
+   showed its top half ("Off", "59%", "70°" at 1280 x 800, 1920 x 992 and
+   1920 x 1080, #388). The tile is one row there, as on a short glass below: the
+   name on the left (it gives way, with an ellipsis), the value whole on the right. */
+:root[data-th-window='theme'][data-text-size='larger'][data-th-layout='roomy'] .hd-win:not(.hd-win--phone, .is-pocket) > .hd-win__tiles:has(> .hd-win__tile:nth-child(5)) > .hd-win__tile:not(.hd-win__tile--camera) {
+  flex-direction: row; align-items: center; justify-content: space-between; gap: .6em; padding: .55em 1em;
+}
+:root[data-th-window='theme'][data-text-size='larger'][data-th-layout='roomy'] .hd-win:not(.hd-win--phone, .is-pocket) > .hd-win__tiles:has(> .hd-win__tile:nth-child(5)) > .hd-win__tile:not(.hd-win__tile--camera) .hd-win__tile-label { flex: 1 1 auto; }
+:root[data-th-window='theme'][data-text-size='larger'][data-th-layout='roomy'] .hd-win:not(.hd-win--phone, .is-pocket) > .hd-win__tiles:has(> .hd-win__tile:nth-child(5)) > .hd-win__tile:not(.hd-win__tile--camera) .hd-win__tile-value {
+  flex: 0 1 auto; max-width: 55%; font-size: calc(2em / var(--hd-text-scale, 1));
+}
 /* Roomy on a short glass (#250): an 800 x 480 panel with five tiles has three rows of 97 px; the
    1.2em padding, the label's disc and a 2.6em value did not fit one, and the value was cut at the
    tile's foot. Tighter padding and a value in the plain look's size (pages/window.css) there.

@@ -12,7 +12,7 @@
  * not a change to anybody's script.
  */
 
-import { Fragment, useEffect, useState } from 'react';
+import { Fragment, useEffect, useState, type MutableRefObject } from 'react';
 
 import { api, ApiError, type BoardTemplate, type RoomWindowPlan, type RoomWindowPreview, type WindowCandidate } from '../api';
 import { Button, Check, ChipButton, Empty, EmptyState, Input, Note, Select, Status, Table } from './ui/ad';
@@ -74,12 +74,15 @@ function describe(candidate: WindowCandidate | undefined): string {
     .filter(Boolean).join(' · ');
 }
 
-export function RoomWindow({ roomId, onDirty, onPublished }: {
+export function RoomWindow({ roomId, onDirty, onPublished, publishRef }: {
   roomId: string;
   /** Inside the board's editor (#356): told when the tiles are published, and no button over to it. */
   onPublished?: () => void;
   /** Whether there are picks not yet published, so closing can ask first. */
   onDirty?: (dirty: boolean) => void;
+  /** Inside the board's editor: its own Publish publishes the picks not yet published
+   *  (a tile added here and the header's Publish pressed left the screens without it). */
+  publishRef?: MutableRefObject<(() => Promise<void>) | null>;
 }) {
   const [plan, setPlan] = useState<RoomWindowPlan | null>(null);
   const [picks, setPicks] = useState<Pick[]>([]);
@@ -188,6 +191,8 @@ export function RoomWindow({ roomId, onDirty, onPublished }: {
       setSaving(false);
     }
   }
+
+  if (publishRef) publishRef.current = dirty && picks.length > 0 ? publish : null;
 
   return (
     <div className="grid items-start gap-lg min-[1100px]:grid-cols-[minmax(0,1fr)_minmax(18rem,26rem)]">

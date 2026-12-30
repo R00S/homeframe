@@ -3,6 +3,7 @@
   "window.note.notAllowed": "この画面ではその操作はできません",
   "window.note.thingPinNotSet": "{what}には大人のPINが必要です。管理画面の Account で設定してください",
   "window.note.pinNotSet": "大人のPINが必要です。管理画面の Account で設定してください",
+  "window.note.lightHold": "ライトを長押しすると明るさを調整できます",
   "window.custom.notHere": "この画面では表示されません",
   "window.custom.stopped": "このタイルは動作を停止しました",
   "window.custom.missing": "このタイルはインストールされていません",

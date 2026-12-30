@@ -533,6 +533,52 @@ def gates(page: Page, state: str) -> list[str]:
             failures += more_menu_gates(page)
         except Exception as error:  # noqa: BLE001 - a step that could not be done is a failure
             failures.append(f"more-menu: the walk stopped: {str(error).splitlines()[0][:200]}")
+        try:
+            failures += rail_name_gates(page)
+        except Exception as error:  # noqa: BLE001 - a step that could not be done is a failure
+            failures.append(f"rail-names: the walk stopped: {str(error).splitlines()[0][:200]}")
+    return failures
+
+
+#: The icon rail's widths (768 to 1099, styles/shell.css): a tablet's, held
+#: either way, and the widest before the rail has its full words.
+RAIL_WIDTHS = ((768, 1024), (1024, 768), (1099, 800))
+
+# Each place in the rail says its name where it is seen: on a touch tablet there
+# is no hover for a title, and icons alone left people guessing (#393). The name
+# is shown, inside the item, whole (not cut, not ellipsized) and on at most two lines.
+RAIL_NAMES_JS = r"""
+() => {
+  const out = [];
+  for (const item of document.querySelectorAll('.hda-rail .hda-rail__item')) {
+    const name = item.querySelector(':scope > span');
+    const said = (item.getAttribute('title') || item.textContent || '').trim();
+    if (!name) { out.push(`"${said}" has no name`); continue; }
+    const r = name.getBoundingClientRect(), box = item.getBoundingClientRect();
+    const cs = getComputedStyle(name);
+    if (r.width < 4 || r.height < 4 || cs.clip !== 'auto' && cs.clip !== '') { out.push(`"${said}" shows no name`); continue; }
+    if (r.left < box.left - 0.5 || r.right > box.right + 0.5) out.push(`"${said}" runs out of its item`);
+    if (name.scrollWidth > name.clientWidth + 1) out.push(`"${said}" is cut off`);
+    if (r.height > parseFloat(cs.lineHeight) * 2 + 1) out.push(`"${said}" takes more than two lines`);
+  }
+  return out;
+}
+"""
+
+
+def rail_name_gates(page: Page) -> list[str]:
+    """The icon rail (768 to 1099 wide) names each place under its icon (#393)."""
+    failures: list[str] = []
+    before = page.viewport_size
+    open_route(page, "/home")
+    for width, height in RAIL_WIDTHS:
+        page.set_viewport_size({"width": width, "height": height})
+        page.wait_for_timeout(300)
+        for said in page.evaluate(RAIL_NAMES_JS):
+            failures.append(f"rail-names: at {width} wide, {said}")
+        page.screenshot(path=str(OUT_DIR[0] / f"seeded-rail-{width}-light.png"))
+    if before:
+        page.set_viewport_size(before)
     return failures
 
 

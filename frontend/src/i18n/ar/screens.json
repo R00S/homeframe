@@ -3,6 +3,7 @@
   "window.note.notAllowed": "لا يمكن لهذه الشاشة التحكم في ذلك",
   "window.note.thingPinNotSet": "يحتاج {what} إلى رمز PIN لشخص بالغ: عيّنه من الحساب في لوحة الإدارة",
   "window.note.pinNotSet": "يحتاج هذا إلى رمز PIN لشخص بالغ: عيّنه من الحساب في لوحة الإدارة",
+  "window.note.lightHold": "اضغط مطولاً على الضوء لضبط سطوعه",
   "window.note.thingSlow": "{what} لم يستجب: حاول مرة أخرى",
   "window.note.thingFailed": "{what} لم يتغيّر: حاول مرة أخرى",
   "window.note.houseSlow": "المنزل لم يردّ: حاول مرة أخرى",

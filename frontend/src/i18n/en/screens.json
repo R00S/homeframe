@@ -3,6 +3,7 @@
   "window.note.notAllowed": "This screen cannot control that",
   "window.note.thingPinNotSet": "{what} needs an adult’s PIN: set one under Account in the admin",
   "window.note.pinNotSet": "That needs an adult’s PIN: set one under Account in the admin",
+  "window.note.lightHold": "Press and hold a light for its brightness",
   "window.custom.notHere": "Not shown on this screen",
   "window.custom.stopped": "This tile stopped working",
   "window.custom.missing": "This tile is not installed",
