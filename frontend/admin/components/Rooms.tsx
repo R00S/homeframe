@@ -539,11 +539,9 @@ export function Rooms({ focus, drawer }: {
   }
 
   return (
-    <Section
-      id="rooms"
-      title={t('admin.nav.rooms.label')}
-      hint={t('admin.nav.rooms.hint')}
-    >
+    // The page's own heading already says "Rooms" and what they are for: the
+    // list is headed as itself, not with the same words again.
+    <Section id="rooms" title={t('admin.rooms.list.title')}>
       {rooms === null && <Skeleton label={t('admin.rooms.loading')} />}
       {rooms !== null && rooms.length === 0 && (
         <EmptyState

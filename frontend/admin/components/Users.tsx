@@ -30,7 +30,7 @@ import { api, ApiError, type AccessConfig, type AccountInfo, type DashboardSumma
 import { isWindowBoard } from '../lib/boards';
 import { copyText } from '../lib/utils';
 import { confirmDialog } from './ui/confirm';
-import { Button, Chip, Field, Input, Note, Select, Status, Table, useReveal } from './ui/ad';
+import { Button, Chip, Field, Input, Note, Segmented, Select, Status, Table, useReveal } from './ui/ad';
 import { useUnsaved } from '../hooks/useUnsavedGuard';
 import { Section } from './Shell';
 import { EntityName, EntityPicker } from './EntityPicker';
@@ -329,6 +329,8 @@ function CreateViewer({
   const [person, setPerson] = useState<string | null>(null);
   const [board, setBoard] = useState('');
   const [away, setAway] = useState('');
+  // What they may do (docs/PERMISSIONS.md): asked here, Adult already chosen.
+  const [profile, setProfile] = useState<'adult' | 'kid' | 'guest'>('adult');
   const [busy, setBusy] = useState(false);
   // Opened by Add: where somebody is looking, the sign-in name focused; leaving with typing asks (#356).
   const box = useRef<HTMLDivElement>(null);
@@ -359,6 +361,18 @@ function CreateViewer({
           />
         </Field>
       </div>
+      <Field label={t('admin.accounts.field.profile')} hint={t('admin.accounts.field.profileHint')} as="div">
+        <Segmented
+          label={t('admin.accounts.field.profile')}
+          value={profile}
+          onChange={setProfile}
+          options={[
+            { value: 'adult', label: t('admin.accounts.profile.adult') },
+            { value: 'kid', label: t('admin.accounts.profile.kid') },
+            { value: 'guest', label: t('admin.accounts.profile.guest') },
+          ]}
+        />
+      </Field>
       <div className="hda-fields hda-fields--pair">
         <EntityPicker
           label={t('admin.accounts.field.person')}
@@ -406,6 +420,7 @@ function CreateViewer({
                 person_entity_id: person ?? undefined,
                 dashboard_id: board || undefined,
                 away_dashboard_id: away || undefined,
+                profile,
               });
               await onCreated(user);
               onStatus({ tone: 'ok', message: t('admin.accounts.created', { name: isolate(user.name) }) });

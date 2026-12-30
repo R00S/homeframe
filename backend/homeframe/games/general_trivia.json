@@ -1,0 +1,4232 @@
+{
+ "source": "Open Trivia Database, https://opentdb.com",
+ "license": "CC-BY-SA-4.0",
+ "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+ "changes": "A filtered selection of the database's easy and medium multiple-choice questions: HTML entities decoded, a few typos corrected, British spellings in US English, made by scripts/make_trivia_questions.py.",
+ "questions": [
+  {
+   "q": "By definition, where does an abyssopelagic animal live?",
+   "a": "At the bottom of the ocean",
+   "wrong": [
+    "In the desert",
+    "On top of a mountain",
+    "Inside a tree"
+   ],
+   "topic": "animals",
+   "level": "kids"
+  },
+  {
+   "q": "Hippocampus is the Latin name for which marine creature?",
+   "a": "Seahorse",
+   "wrong": [
+    "Dolphin",
+    "Whale",
+    "Octopus"
+   ],
+   "topic": "animals",
+   "level": "kids"
+  },
+  {
+   "q": "How many legs do butterflies have?",
+   "a": "6",
+   "wrong": [
+    "2",
+    "4",
+    "0"
+   ],
+   "topic": "animals",
+   "level": "kids"
+  },
+  {
+   "q": "How many teeth does an adult rabbit have?",
+   "a": "28",
+   "wrong": [
+    "30",
+    "26",
+    "24"
+   ],
+   "topic": "animals",
+   "level": "kids"
+  },
+  {
+   "q": "Snakes and lizards are known to flick their tongue, this behavior is to?",
+   "a": "Capture scent particles",
+   "wrong": [
+    "Taste the sweet air",
+    "Threaten other species",
+    "Attract female mates"
+   ],
+   "topic": "animals",
+   "level": "kids"
+  },
+  {
+   "q": "The Kākāpō is a large, flightless, nocturnal parrot native to which country?",
+   "a": "New Zealand",
+   "wrong": [
+    "South Africa",
+    "Australia",
+    "Madagascar"
+   ],
+   "topic": "animals",
+   "level": "kids"
+  },
+  {
+   "q": "What color is a Steller's Jay?",
+   "a": "blue and black",
+   "wrong": [
+    "blue and grey",
+    "blue and white",
+    "grey and black"
+   ],
+   "topic": "animals",
+   "level": "kids"
+  },
+  {
+   "q": "What color is the female blackbird?",
+   "a": "Brown",
+   "wrong": [
+    "Black",
+    "White",
+    "Yellow"
+   ],
+   "topic": "animals",
+   "level": "kids"
+  },
+  {
+   "q": "What do you call a baby bat?",
+   "a": "Pup",
+   "wrong": [
+    "Cub",
+    "Chick",
+    "Kid"
+   ],
+   "topic": "animals",
+   "level": "kids"
+  },
+  {
+   "q": "What is the fastest land animal?",
+   "a": "Cheetah",
+   "wrong": [
+    "Lion",
+    "Thomson’s Gazelle",
+    "Pronghorn Antelope"
+   ],
+   "topic": "animals",
+   "level": "kids"
+  },
+  {
+   "q": "What is the name of a rabbit's abode?",
+   "a": "Burrow",
+   "wrong": [
+    "Nest",
+    "Den",
+    "Dray"
+   ],
+   "topic": "animals",
+   "level": "kids"
+  },
+  {
+   "q": "What is the scientific name for modern day humans?",
+   "a": "Homo Sapiens",
+   "wrong": [
+    "Homo Ergaster",
+    "Homo Erectus",
+    "Homo Neanderthalensis"
+   ],
+   "topic": "animals",
+   "level": "kids"
+  },
+  {
+   "q": "Which breed of dog is traditionally associated with firefighters?",
+   "a": "Dalmatians",
+   "wrong": [
+    "German Shepard",
+    "Great Dane",
+    "Mastiff"
+   ],
+   "topic": "animals",
+   "level": "kids"
+  },
+  {
+   "q": "Which class of animals are newts members of?",
+   "a": "Amphibian",
+   "wrong": [
+    "Fish",
+    "Reptiles",
+    "Mammals"
+   ],
+   "topic": "animals",
+   "level": "kids"
+  },
+  {
+   "q": "Which is the national animal of India?",
+   "a": "Tiger",
+   "wrong": [
+    "Lion",
+    "Horse",
+    "Camel"
+   ],
+   "topic": "animals",
+   "level": "kids"
+  },
+  {
+   "q": "Wombats are native to which Country?",
+   "a": "Australia",
+   "wrong": [
+    "New Zealand",
+    "Papua New Guinea",
+    "Palau"
+   ],
+   "topic": "animals",
+   "level": "kids"
+  },
+  {
+   "q": "What color is produced by mixing black and white?",
+   "a": "Gray",
+   "wrong": [
+    "Black",
+    "Brown",
+    "White"
+   ],
+   "topic": "art",
+   "level": "kids"
+  },
+  {
+   "q": "What is a fundamental element of the Gothic style of architecture?",
+   "a": "pointed arch",
+   "wrong": [
+    "coffered ceilings",
+    "façades surmounted by a pediment",
+    "internal frescoes"
+   ],
+   "topic": "art",
+   "level": "kids"
+  },
+  {
+   "q": "Who painted \"Swans Reflecting Elephants\", \"Sleep\", and \"The Persistence of Memory\"?",
+   "a": "Salvador Dali",
+   "wrong": [
+    "Jackson Pollock",
+    "Vincent van Gogh",
+    "Edgar Degas"
+   ],
+   "topic": "art",
+   "level": "kids"
+  },
+  {
+   "q": "Who painted The Starry Night?",
+   "a": "Vincent van Gogh",
+   "wrong": [
+    "Pablo Picasso",
+    "Leonardo da Vinci",
+    "Michelangelo"
+   ],
+   "topic": "art",
+   "level": "kids"
+  },
+  {
+   "q": "Who painted the Mona Lisa?",
+   "a": "Leonardo da Vinci",
+   "wrong": [
+    "Pablo Picasso",
+    "Vincent van Gogh",
+    "Michelangelo"
+   ],
+   "topic": "art",
+   "level": "kids"
+  },
+  {
+   "q": "Who painted the biblical fresco The Creation of Adam?",
+   "a": "Michelangelo",
+   "wrong": [
+    "Leonardo da Vinci",
+    "Caravaggio",
+    "Rembrandt"
+   ],
+   "topic": "art",
+   "level": "kids"
+  },
+  {
+   "q": "Who sculpted the statue of David?",
+   "a": "Michelangelo",
+   "wrong": [
+    "Gian Lorenzo Bernini",
+    "Auguste Rodin",
+    "Donatello"
+   ],
+   "topic": "art",
+   "level": "kids"
+  },
+  {
+   "q": "In My Little Pony, what is the name of Applejack's younger sister?",
+   "a": "Apple Bloom",
+   "wrong": [
+    "Red Delicious",
+    "Apple Sweets",
+    "Apple Fritter"
+   ],
+   "topic": "cartoons",
+   "level": "kids"
+  },
+  {
+   "q": "In the 1993 Disney animated series \"Bonkers\", what is the name of Bonker's second partner?",
+   "a": "Miranda Wright",
+   "wrong": [
+    "Dick Tracy",
+    "Eddie Valiant",
+    "Dr. Ludwig von Drake"
+   ],
+   "topic": "cartoons",
+   "level": "kids"
+  },
+  {
+   "q": "In the show \"Steven Universe\", who are the main two employees of The Big Donut?",
+   "a": "Sadie and Lars",
+   "wrong": [
+    "Steven and James",
+    "Erik and Julie",
+    "Bob and May"
+   ],
+   "topic": "cartoons",
+   "level": "kids"
+  },
+  {
+   "q": "Wendy O. Koopa appeared in the Super Mario DIC Cartoons, but what was she known as?",
+   "a": "Kootie Pie",
+   "wrong": [
+    "Sweetie Pie",
+    "Wendy Pie",
+    "Honey Pie"
+   ],
+   "topic": "cartoons",
+   "level": "kids"
+  },
+  {
+   "q": "What is Everest's favorite food in the Nickelodeon/Nick Jr. series \"PAW Patrol\"?",
+   "a": "Liver",
+   "wrong": [
+    "Chicken",
+    "Steak",
+    "Caribou"
+   ],
+   "topic": "cartoons",
+   "level": "kids"
+  },
+  {
+   "q": "What is the name of the city that The Flintstones is based in?",
+   "a": "Bedrock",
+   "wrong": [
+    "Stoneville",
+    "Rockhampton",
+    "Boulder City"
+   ],
+   "topic": "cartoons",
+   "level": "kids"
+  },
+  {
+   "q": "What is the surname of one of the male teachers in the BBC series Postman Pat?",
+   "a": "Pringle",
+   "wrong": [
+    "Walker",
+    "Dorito",
+    "Lays"
+   ],
+   "topic": "cartoons",
+   "level": "kids"
+  },
+  {
+   "q": "What type of animal is Disney's Bambi?",
+   "a": "Deer",
+   "wrong": [
+    "Elephant",
+    "Wolf",
+    "Mouse"
+   ],
+   "topic": "cartoons",
+   "level": "kids"
+  },
+  {
+   "q": "What was the name of the sea witch in the 1989 Disney film \"The Little Mermaid\"?",
+   "a": "Ursula",
+   "wrong": [
+    "Madam Mim",
+    "Maleficent",
+    "Lady Tremaine"
+   ],
+   "topic": "cartoons",
+   "level": "kids"
+  },
+  {
+   "q": "Which cartoon family lives in 742 Evergreen Terrace, Springfield USA?",
+   "a": "The Simpsons",
+   "wrong": [
+    "The Hills",
+    "The Flintstones",
+    "The Griffins"
+   ],
+   "topic": "cartoons",
+   "level": "kids"
+  },
+  {
+   "q": "Which of these cartoons had a character named Heinz Doofenshmirtz?",
+   "a": "Phineas & Ferb",
+   "wrong": [
+    "Ren & Stimpy",
+    "Ben 10",
+    "Batman: The Animated Series"
+   ],
+   "topic": "cartoons",
+   "level": "kids"
+  },
+  {
+   "q": "Which of these characters live in a pineapple under the sea in the cartoon \"SpongeBob SquarePants\".",
+   "a": "SpongeBob SquarePants",
+   "wrong": [
+    "Patrick Star",
+    "Squidward Tentacles",
+    "Mr. Krabs"
+   ],
+   "topic": "cartoons",
+   "level": "kids"
+  },
+  {
+   "q": "Who created the Cartoon Network series \"Adventure Time\"?",
+   "a": "Pendleton Ward",
+   "wrong": [
+    "J. G. Quintel",
+    "Ben Bocquelet",
+    "Rebecca Sugar"
+   ],
+   "topic": "cartoons",
+   "level": "kids"
+  },
+  {
+   "q": "Who created the Cartoon Network series \"Regular Show\"?",
+   "a": "J. G. Quintel",
+   "wrong": [
+    "Ben Bocquelet",
+    "Pendleton Ward",
+    "Rebecca Sugar"
+   ],
+   "topic": "cartoons",
+   "level": "kids"
+  },
+  {
+   "q": "Who is the only voice actor to have a speaking part in all of the Disney Pixar feature films?",
+   "a": "John Ratzenberger",
+   "wrong": [
+    "Tom Hanks",
+    "Dave Foley",
+    "Geoffrey Rush"
+   ],
+   "topic": "cartoons",
+   "level": "kids"
+  },
+  {
+   "q": "Who voiced the Genie in Disney's \"Aladdin\"?",
+   "a": "Robin Williams",
+   "wrong": [
+    "Billy Crystal",
+    "Adam Sandler",
+    "Jim Carrey"
+   ],
+   "topic": "cartoons",
+   "level": "kids"
+  },
+  {
+   "q": "Who was the villain of ''The Lion King''?",
+   "a": "Scar",
+   "wrong": [
+    "Fred",
+    "Jafar",
+    "Vada"
+   ],
+   "topic": "cartoons",
+   "level": "kids"
+  },
+  {
+   "q": "How many colors are there in a rainbow?",
+   "a": "7",
+   "wrong": [
+    "8",
+    "9",
+    "10"
+   ],
+   "topic": "general",
+   "level": "kids"
+  },
+  {
+   "q": "How many letters are in the English alphabet?",
+   "a": "26",
+   "wrong": [
+    "30",
+    "17",
+    "5"
+   ],
+   "topic": "general",
+   "level": "kids"
+  },
+  {
+   "q": "How tall is the Burj Khalifa?",
+   "a": "2,722 ft",
+   "wrong": [
+    "2,717 ft",
+    "2,546 ft",
+    "3,024 ft"
+   ],
+   "topic": "general",
+   "level": "kids"
+  },
+  {
+   "q": "How would one say goodbye in Spanish?",
+   "a": "Adiós",
+   "wrong": [
+    "Hola",
+    "Au Revoir",
+    "Salir"
+   ],
+   "topic": "general",
+   "level": "kids"
+  },
+  {
+   "q": "In aerodynamics, which force pushes an object upwards?",
+   "a": "Lift",
+   "wrong": [
+    "Drag",
+    "Weight",
+    "Thrust"
+   ],
+   "topic": "general",
+   "level": "kids"
+  },
+  {
+   "q": "The Flag of the European Union has how many stars on it?",
+   "a": "12",
+   "wrong": [
+    "10",
+    "14",
+    "16"
+   ],
+   "topic": "general",
+   "level": "kids"
+  },
+  {
+   "q": "The file hosting service, \"Google Drive\" was launched on what day?",
+   "a": "April 24, 2012",
+   "wrong": [
+    "January 12, 2014",
+    "November 14, 2008",
+    "January 20, 2010"
+   ],
+   "topic": "general",
+   "level": "kids"
+  },
+  {
+   "q": "The tale of Robin Hood originates from which country?",
+   "a": "England",
+   "wrong": [
+    "France",
+    "Portugal",
+    "Scotland"
+   ],
+   "topic": "general",
+   "level": "kids"
+  },
+  {
+   "q": "Waluigi's first appearance was in what game?",
+   "a": "Mario Tennis 64 (N64)",
+   "wrong": [
+    "Wario Land: Super Mario Land 3",
+    "Mario Party (N64)",
+    "Super Smash Bros. Ultimate"
+   ],
+   "topic": "general",
+   "level": "kids"
+  },
+  {
+   "q": "What are Panama hats made out of?",
+   "a": "Straw",
+   "wrong": [
+    "Silk",
+    "Hemp",
+    "Flax"
+   ],
+   "topic": "general",
+   "level": "kids"
+  },
+  {
+   "q": "What country has had prime ministers named Eden, Major, Peel, Law, Brown and Heath?",
+   "a": "United Kingdom",
+   "wrong": [
+    "Australia",
+    "New Zealand",
+    "Canada"
+   ],
+   "topic": "general",
+   "level": "kids"
+  },
+  {
+   "q": "What do sailors call the left side of a boat?",
+   "a": "Port",
+   "wrong": [
+    "Starboard",
+    "Bow",
+    "Stern"
+   ],
+   "topic": "general",
+   "level": "kids"
+  },
+  {
+   "q": "What do sailors call the right side of a boat?",
+   "a": "Starboard",
+   "wrong": [
+    "Port",
+    "Stern",
+    "Bow"
+   ],
+   "topic": "general",
+   "level": "kids"
+  },
+  {
+   "q": "What does VR stand for?",
+   "a": "Virtual Reality",
+   "wrong": [
+    "Very Real",
+    "Visual Recognition",
+    "Voice Recognition"
+   ],
+   "topic": "general",
+   "level": "kids"
+  },
+  {
+   "q": "What does a funambulist walk on?",
+   "a": "A Tight Rope",
+   "wrong": [
+    "Broken Glass",
+    "Balls",
+    "The Moon"
+   ],
+   "topic": "general",
+   "level": "kids"
+  },
+  {
+   "q": "What geometric shape is generally used for stop signs?",
+   "a": "Octagon",
+   "wrong": [
+    "Hexagon",
+    "Circle",
+    "Triangle"
+   ],
+   "topic": "general",
+   "level": "kids"
+  },
+  {
+   "q": "What is \"dabbing\"?",
+   "a": "A dance",
+   "wrong": [
+    "A medical procedure",
+    "A sport",
+    "A language"
+   ],
+   "topic": "general",
+   "level": "kids"
+  },
+  {
+   "q": "What is on display in the Madame Tussaud's museum in London?",
+   "a": "Wax sculptures",
+   "wrong": [
+    "Designer clothing",
+    "Unreleased film reels",
+    "Vintage cars"
+   ],
+   "topic": "general",
+   "level": "kids"
+  },
+  {
+   "q": "What is the French word for \"fish\"?",
+   "a": "poisson",
+   "wrong": [
+    "fiche",
+    "escargot",
+    "mer"
+   ],
+   "topic": "general",
+   "level": "kids"
+  },
+  {
+   "q": "What is the full meaning of RAM?",
+   "a": "Random Access Memory",
+   "wrong": [
+    "Random Assist Memory",
+    "Rand Assist Mandate",
+    "Ram"
+   ],
+   "topic": "general",
+   "level": "kids"
+  },
+  {
+   "q": "What is the name of the Jewish New Year?",
+   "a": "Rosh Hashanah",
+   "wrong": [
+    "Elul",
+    "New Year",
+    "Succoss"
+   ],
+   "topic": "general",
+   "level": "kids"
+  },
+  {
+   "q": "What is the nickname of the US state of California?",
+   "a": "Golden State",
+   "wrong": [
+    "Sunshine State",
+    "Bay State",
+    "Treasure State"
+   ],
+   "topic": "general",
+   "level": "kids"
+  },
+  {
+   "q": "What is the official language of Brazil?",
+   "a": "Portuguese",
+   "wrong": [
+    "Brazilian",
+    "Spanish",
+    "English"
+   ],
+   "topic": "general",
+   "level": "kids"
+  },
+  {
+   "q": "What is the profession of Elon Musk's mom, Maye Musk?",
+   "a": "Model",
+   "wrong": [
+    "Professor",
+    "Biologist",
+    "Musician"
+   ],
+   "topic": "general",
+   "level": "kids"
+  },
+  {
+   "q": "What is the shortest month of the year?",
+   "a": "February",
+   "wrong": [
+    "December",
+    "April",
+    "September"
+   ],
+   "topic": "general",
+   "level": "kids"
+  },
+  {
+   "q": "What kind of aircraft was developed by Igor Sikorsky in the United States in 1942?",
+   "a": "Helicopter",
+   "wrong": [
+    "Stealth Blimp",
+    "Jet",
+    "Space Capsule"
+   ],
+   "topic": "general",
+   "level": "kids"
+  },
+  {
+   "q": "What nuts are used in the production of marzipan?",
+   "a": "Almonds",
+   "wrong": [
+    "Peanuts",
+    "Walnuts",
+    "Pistachios"
+   ],
+   "topic": "general",
+   "level": "kids"
+  },
+  {
+   "q": "What organ of the body produces bile?",
+   "a": "Liver",
+   "wrong": [
+    "Gallbladder",
+    "Pancreas",
+    "Stomach"
+   ],
+   "topic": "general",
+   "level": "kids"
+  },
+  {
+   "q": "What was the first ever London Underground line to be built?",
+   "a": "Metropolitan Line",
+   "wrong": [
+    "Circle Line",
+    "Bakerloo Line",
+    "Victoria Line"
+   ],
+   "topic": "general",
+   "level": "kids"
+  },
+  {
+   "q": "When someone is cowardly, they are said to have what color belly?",
+   "a": "Yellow",
+   "wrong": [
+    "Green",
+    "Red",
+    "Blue"
+   ],
+   "topic": "general",
+   "level": "kids"
+  },
+  {
+   "q": "Where is the train station \"Llanfairpwllgwyngyllgogerychwyrndrobwllllantysiliogogogoch\"?",
+   "a": "Wales",
+   "wrong": [
+    "Moldova",
+    "Czech Republic",
+    "Denmark"
+   ],
+   "topic": "general",
+   "level": "kids"
+  },
+  {
+   "q": "Which chemical element, number 11 in the Periodic table, has the symbol Na?",
+   "a": "Sodium",
+   "wrong": [
+    "Carbon",
+    "Lead",
+    "Nitrogen"
+   ],
+   "topic": "general",
+   "level": "kids"
+  },
+  {
+   "q": "Which is the capital of Spain?",
+   "a": "Madrid",
+   "wrong": [
+    "Paris",
+    "Barcelona",
+    "Lisboa"
+   ],
+   "topic": "general",
+   "level": "kids"
+  },
+  {
+   "q": "Which is the second largest native language spoken in Spain by numbers of speakers?",
+   "a": "Catalan",
+   "wrong": [
+    "Portuguese",
+    "Spanish",
+    "French"
+   ],
+   "topic": "general",
+   "level": "kids"
+  },
+  {
+   "q": "Which of the following is the IATA code for Manchester Airport?",
+   "a": "MAN",
+   "wrong": [
+    "EGLL",
+    "LHR",
+    "EGCC"
+   ],
+   "topic": "general",
+   "level": "kids"
+  },
+  {
+   "q": "Which one of the following rhythm games was made by Harmonix?",
+   "a": "Rock Band",
+   "wrong": [
+    "Meat Beat Mania",
+    "Guitar Hero Live",
+    "Dance Dance Revolution"
+   ],
+   "topic": "general",
+   "level": "kids"
+  },
+  {
+   "q": "Which sign of the zodiac comes between Virgo and Scorpio?",
+   "a": "Libra",
+   "wrong": [
+    "Gemini",
+    "Taurus",
+    "Capricorn"
+   ],
+   "topic": "general",
+   "level": "kids"
+  },
+  {
+   "q": "Who invented the first ever chocolate bar, in 1847?",
+   "a": "Joseph Fry",
+   "wrong": [
+    "Andrew Johnson",
+    "John Cadbury",
+    "John Tyler"
+   ],
+   "topic": "general",
+   "level": "kids"
+  },
+  {
+   "q": "Who is considered the \"Father of Modern Philosophy\"?",
+   "a": "René Descartes",
+   "wrong": [
+    "Plato",
+    "Albert Einstein",
+    "Antoine Lavoiser"
+   ],
+   "topic": "general",
+   "level": "kids"
+  },
+  {
+   "q": "How many countries does Mexico border?",
+   "a": "3",
+   "wrong": [
+    "2",
+    "4",
+    "1"
+   ],
+   "topic": "geography",
+   "level": "kids"
+  },
+  {
+   "q": "How many federal states does Germany have?",
+   "a": "16",
+   "wrong": [
+    "13",
+    "32",
+    "25"
+   ],
+   "topic": "geography",
+   "level": "kids"
+  },
+  {
+   "q": "How many stars are featured on New Zealand's flag?",
+   "a": "4",
+   "wrong": [
+    "5",
+    "2",
+    "0"
+   ],
+   "topic": "geography",
+   "level": "kids"
+  },
+  {
+   "q": "If soccer is called football in England, what is American football called in England?",
+   "a": "American football",
+   "wrong": [
+    "Combball",
+    "Handball",
+    "Touchdown"
+   ],
+   "topic": "geography",
+   "level": "kids"
+  },
+  {
+   "q": "In which country is the city of Rio de Janeiro?",
+   "a": "Brazil",
+   "wrong": [
+    "Peru",
+    "Chile",
+    "Venezuela"
+   ],
+   "topic": "geography",
+   "level": "kids"
+  },
+  {
+   "q": "On which continent does the Andes mountain range lie?",
+   "a": "South America",
+   "wrong": [
+    "Europe",
+    "Asia",
+    "Africa"
+   ],
+   "topic": "geography",
+   "level": "kids"
+  },
+  {
+   "q": "The Alps are a mountain range on which continent?",
+   "a": "Europe",
+   "wrong": [
+    "North America",
+    "Asia",
+    "Africa"
+   ],
+   "topic": "geography",
+   "level": "kids"
+  },
+  {
+   "q": "The body of the Egyptian Sphinx was based on which animal?",
+   "a": "Lion",
+   "wrong": [
+    "Bull",
+    "Horse",
+    "Dog"
+   ],
+   "topic": "geography",
+   "level": "kids"
+  },
+  {
+   "q": "The longest shared border in the world can be found between which two nations?",
+   "a": "Canada and the United States",
+   "wrong": [
+    "Chile and Argentina",
+    "Russia and China",
+    "India and Pakistan"
+   ],
+   "topic": "geography",
+   "level": "kids"
+  },
+  {
+   "q": "Vatican City, the smallest country in the world, is fully enclosed by which country?",
+   "a": "Italy",
+   "wrong": [
+    "France",
+    "Spain",
+    "Germany"
+   ],
+   "topic": "geography",
+   "level": "kids"
+  },
+  {
+   "q": "What color is the circle on the Japanese flag?",
+   "a": "Red",
+   "wrong": [
+    "White",
+    "Yellow",
+    "Black"
+   ],
+   "topic": "geography",
+   "level": "kids"
+  },
+  {
+   "q": "What country is the second largest in the world by area?",
+   "a": "Canada",
+   "wrong": [
+    "Russia",
+    "China",
+    "United States of America"
+   ],
+   "topic": "geography",
+   "level": "kids"
+  },
+  {
+   "q": "What is Canada's smallest province?",
+   "a": "Prince Edward Island",
+   "wrong": [
+    "New Brunswick",
+    "Nova Scotia",
+    "Yukon"
+   ],
+   "topic": "geography",
+   "level": "kids"
+  },
+  {
+   "q": "What is Laos?",
+   "a": "Country",
+   "wrong": [
+    "Region",
+    "River",
+    "City"
+   ],
+   "topic": "geography",
+   "level": "kids"
+  },
+  {
+   "q": "What is Russia's second-largest city?",
+   "a": "Saint Petersburg",
+   "wrong": [
+    "Minsk",
+    "Nizhny Novgorod",
+    "Vladivostok"
+   ],
+   "topic": "geography",
+   "level": "kids"
+  },
+  {
+   "q": "What is the 15th letter of the Greek alphabet?",
+   "a": "Omicron (Ο)",
+   "wrong": [
+    "Sigma (Σ)",
+    "Pi (Π)",
+    "Nu (Ν)"
+   ],
+   "topic": "geography",
+   "level": "kids"
+  },
+  {
+   "q": "What is the Capital of the United States?",
+   "a": "Washington, D.C.",
+   "wrong": [
+    "Los Angeles, CA",
+    "New York City, NY",
+    "Houston, TX"
+   ],
+   "topic": "geography",
+   "level": "kids"
+  },
+  {
+   "q": "What is the Polish city known to Germans as Danzig?",
+   "a": "Gdańsk",
+   "wrong": [
+    "Warsaw",
+    "Zakopane",
+    "Poznań"
+   ],
+   "topic": "geography",
+   "level": "kids"
+  },
+  {
+   "q": "What is the capital of Bangladesh?",
+   "a": "Dhaka",
+   "wrong": [
+    "Khulna",
+    "London",
+    "Lahore"
+   ],
+   "topic": "geography",
+   "level": "kids"
+  },
+  {
+   "q": "What is the capital of Denmark?",
+   "a": "Copenhagen",
+   "wrong": [
+    "Aarhus",
+    "Odense",
+    "Aalborg"
+   ],
+   "topic": "geography",
+   "level": "kids"
+  },
+  {
+   "q": "What is the capital of India?",
+   "a": "New Delhi",
+   "wrong": [
+    "Beijing",
+    "Montreal",
+    "Tithi"
+   ],
+   "topic": "geography",
+   "level": "kids"
+  },
+  {
+   "q": "What is the capital of Indonesia?",
+   "a": "Jakarta",
+   "wrong": [
+    "Bandung",
+    "Medan",
+    "Palembang"
+   ],
+   "topic": "geography",
+   "level": "kids"
+  },
+  {
+   "q": "What is the capital of Jamaica?",
+   "a": "Kingston",
+   "wrong": [
+    "San Juan",
+    "Port-au-Prince",
+    "Bridgetown"
+   ],
+   "topic": "geography",
+   "level": "kids"
+  },
+  {
+   "q": "What is the capital of Scotland?",
+   "a": "Edinburgh",
+   "wrong": [
+    "Glasgow",
+    "Dundee",
+    "London"
+   ],
+   "topic": "geography",
+   "level": "kids"
+  },
+  {
+   "q": "What is the capital of South Korea?",
+   "a": "Seoul",
+   "wrong": [
+    "Pyongyang",
+    "Taegu",
+    "Kitakyushu"
+   ],
+   "topic": "geography",
+   "level": "kids"
+  },
+  {
+   "q": "What is the capital of the American state of Arizona?",
+   "a": "Phoenix",
+   "wrong": [
+    "Montgomery",
+    "Tallahassee",
+    "Raleigh"
+   ],
+   "topic": "geography",
+   "level": "kids"
+  },
+  {
+   "q": "What is the capital of the US State of New York?",
+   "a": "Albany",
+   "wrong": [
+    "Buffalo",
+    "New York",
+    "Rochester"
+   ],
+   "topic": "geography",
+   "level": "kids"
+  },
+  {
+   "q": "What is the largest country in the world ?",
+   "a": "Russian Federation",
+   "wrong": [
+    "China",
+    "Canada",
+    "Brazil"
+   ],
+   "topic": "geography",
+   "level": "kids"
+  },
+  {
+   "q": "What name was historically used for the Turkish city currently known as Istanbul?",
+   "a": "Constantinople",
+   "wrong": [
+    "Hüdavendigar",
+    "Söğüt",
+    "Adrianople"
+   ],
+   "topic": "geography",
+   "level": "kids"
+  },
+  {
+   "q": "What state is the largest state of the United States of America?",
+   "a": "Alaska",
+   "wrong": [
+    "California",
+    "Texas",
+    "Washington"
+   ],
+   "topic": "geography",
+   "level": "kids"
+  },
+  {
+   "q": "Where was the ancient city of Pompeii?",
+   "a": "Italy",
+   "wrong": [
+    "East Africa",
+    "South America",
+    "Pompilanus"
+   ],
+   "topic": "geography",
+   "level": "kids"
+  },
+  {
+   "q": "Where would you find the \"Spanish Steps\"?",
+   "a": "Rome, Italy",
+   "wrong": [
+    "Barcelona, Spain",
+    "Berlin, Germany",
+    "London, England"
+   ],
+   "topic": "geography",
+   "level": "kids"
+  },
+  {
+   "q": "Which Russian oblast forms a border with Poland?",
+   "a": "Kaliningrad",
+   "wrong": [
+    "Samara",
+    "Nizhny Novgorod",
+    "Omsk"
+   ],
+   "topic": "geography",
+   "level": "kids"
+  },
+  {
+   "q": "Which US state has the highest population?",
+   "a": "California",
+   "wrong": [
+    "New York",
+    "Texas",
+    "Florida"
+   ],
+   "topic": "geography",
+   "level": "kids"
+  },
+  {
+   "q": "Which US state is furthest north east?",
+   "a": "Maine",
+   "wrong": [
+    "New York",
+    "Georgia",
+    "Florida"
+   ],
+   "topic": "geography",
+   "level": "kids"
+  },
+  {
+   "q": "Which city is the biggest in Canada?",
+   "a": "Toronto",
+   "wrong": [
+    "Montreal",
+    "Vancouver",
+    "Ottawa"
+   ],
+   "topic": "geography",
+   "level": "kids"
+  },
+  {
+   "q": "Which country is the home of the largest Japanese population outside of Japan?",
+   "a": "Brazil",
+   "wrong": [
+    "China",
+    "Russia",
+    "The United States"
+   ],
+   "topic": "geography",
+   "level": "kids"
+  },
+  {
+   "q": "Which nation claims ownership of Antarctica?",
+   "a": "No one, but there are claims.",
+   "wrong": [
+    "United States of America",
+    "United Nations",
+    "Australia"
+   ],
+   "topic": "geography",
+   "level": "kids"
+  },
+  {
+   "q": "Which of the following European languages is classified as a \"language isolate?\"",
+   "a": "Basque",
+   "wrong": [
+    "Galician",
+    "Maltese",
+    "Hungarian"
+   ],
+   "topic": "geography",
+   "level": "kids"
+  },
+  {
+   "q": "Which of the following Japanese islands is the biggest?",
+   "a": "Honshu",
+   "wrong": [
+    "Hokkaido",
+    "Shikoku",
+    "Kyushu"
+   ],
+   "topic": "geography",
+   "level": "kids"
+  },
+  {
+   "q": "How many degrees make a full circle?",
+   "a": "360",
+   "wrong": [
+    "180",
+    "90",
+    "720"
+   ],
+   "topic": "math",
+   "level": "kids"
+  },
+  {
+   "q": "How many sides does a Möbius strip have?",
+   "a": "1",
+   "wrong": [
+    "2",
+    "3",
+    "4"
+   ],
+   "topic": "math",
+   "level": "kids"
+  },
+  {
+   "q": "How many sides does a heptagon have?",
+   "a": "7",
+   "wrong": [
+    "5",
+    "4",
+    "9"
+   ],
+   "topic": "math",
+   "level": "kids"
+  },
+  {
+   "q": "How many sides does a trapezium have?",
+   "a": "4",
+   "wrong": [
+    "3",
+    "5",
+    "6"
+   ],
+   "topic": "math",
+   "level": "kids"
+  },
+  {
+   "q": "How many square faces does a cube have?",
+   "a": "6",
+   "wrong": [
+    "4",
+    "8",
+    "10"
+   ],
+   "topic": "math",
+   "level": "kids"
+  },
+  {
+   "q": "The metric prefix \"atto-\" makes a measurement how much smaller than the base unit?",
+   "a": "One Quintillionth",
+   "wrong": [
+    "One Billionth",
+    "One Quadrillionth",
+    "One Septillionth"
+   ],
+   "topic": "math",
+   "level": "kids"
+  },
+  {
+   "q": "What comes after a Million, a Billion, and a Trillion?",
+   "a": "Quadrillion",
+   "wrong": [
+    "Sextillion",
+    "Quintillion",
+    "Septillion"
+   ],
+   "topic": "math",
+   "level": "kids"
+  },
+  {
+   "q": "What is a polygon with eight sides called?",
+   "a": "Octagon",
+   "wrong": [
+    "Hexagon",
+    "Nanagon",
+    "Heptagon"
+   ],
+   "topic": "math",
+   "level": "kids"
+  },
+  {
+   "q": "What is the equation for the area of a sphere?",
+   "a": "(4/3)πr^3",
+   "wrong": [
+    "4πr^2",
+    "(1/3)πhr^2",
+    "πr^4"
+   ],
+   "topic": "math",
+   "level": "kids"
+  },
+  {
+   "q": "What is the mathematician Euler's first name?",
+   "a": "Leonhard",
+   "wrong": [
+    "Lionel",
+    "Andrin",
+    "Ajan"
+   ],
+   "topic": "math",
+   "level": "kids"
+  },
+  {
+   "q": "What is the symbol for Displacement?",
+   "a": "Δr",
+   "wrong": [
+    "dr",
+    "Dp",
+    "r"
+   ],
+   "topic": "math",
+   "level": "kids"
+  },
+  {
+   "q": "What type of angle is greater than 90°?",
+   "a": "Obtuse",
+   "wrong": [
+    "Acute",
+    "Right",
+    "Straight"
+   ],
+   "topic": "math",
+   "level": "kids"
+  },
+  {
+   "q": "What's the square root of 49?",
+   "a": "7",
+   "wrong": [
+    "4",
+    "12",
+    "9"
+   ],
+   "topic": "math",
+   "level": "kids"
+  },
+  {
+   "q": "Which two men are credited with independently discovering differential calculus?",
+   "a": "Newton and Leibniz",
+   "wrong": [
+    "Plato and Aristotle",
+    "Asimov and Rutherford",
+    "Dvorak and Smith"
+   ],
+   "topic": "math",
+   "level": "kids"
+  },
+  {
+   "q": "Who proved Fermat's Last Theorem?",
+   "a": "Andrew Wiles",
+   "wrong": [
+    "Leonhard Euler",
+    "Carl Friedrich Gauss",
+    "Srinivasa Ramanujan"
+   ],
+   "topic": "math",
+   "level": "kids"
+  },
+  {
+   "q": "About what percentage of the Earth's surface is water?",
+   "a": "70%",
+   "wrong": [
+    "30%",
+    "50%",
+    "90%"
+   ],
+   "topic": "science",
+   "level": "kids"
+  },
+  {
+   "q": "Dry ice is the solid form of what substance?",
+   "a": "Carbon dioxide",
+   "wrong": [
+    "Nitrogen",
+    "Ammonia",
+    "Oxygen"
+   ],
+   "topic": "science",
+   "level": "kids"
+  },
+  {
+   "q": "How many bones are in the human body?",
+   "a": "206",
+   "wrong": [
+    "203",
+    "209",
+    "200"
+   ],
+   "topic": "science",
+   "level": "kids"
+  },
+  {
+   "q": "How many laws of thermodynamics are there?",
+   "a": "Four",
+   "wrong": [
+    "Three",
+    "Two",
+    "Five"
+   ],
+   "topic": "science",
+   "level": "kids"
+  },
+  {
+   "q": "How many moons does Pluto have?",
+   "a": "Five",
+   "wrong": [
+    "Two",
+    "Three",
+    "One"
+   ],
+   "topic": "science",
+   "level": "kids"
+  },
+  {
+   "q": "How many moons does the Earth have?",
+   "a": "1",
+   "wrong": [
+    "0",
+    "2",
+    "3"
+   ],
+   "topic": "science",
+   "level": "kids"
+  },
+  {
+   "q": "How many planets are in our Solar System?",
+   "a": "Eight",
+   "wrong": [
+    "Nine",
+    "Seven",
+    "Ten"
+   ],
+   "topic": "science",
+   "level": "kids"
+  },
+  {
+   "q": "How many planets are there in the Solar System?",
+   "a": "8",
+   "wrong": [
+    "9",
+    "11",
+    "10"
+   ],
+   "topic": "science",
+   "level": "kids"
+  },
+  {
+   "q": "Rhinoplasty is a surgical procedure on what part of the human body?",
+   "a": "Nose",
+   "wrong": [
+    "Ears",
+    "Chin",
+    "Neck"
+   ],
+   "topic": "science",
+   "level": "kids"
+  },
+  {
+   "q": "Stars consist mainly of hydrogen and which other gas?",
+   "a": "Helium",
+   "wrong": [
+    "Oxygen",
+    "Argon",
+    "Nitrogen"
+   ],
+   "topic": "science",
+   "level": "kids"
+  },
+  {
+   "q": "The human heart has how many chambers?",
+   "a": "4",
+   "wrong": [
+    "2",
+    "6",
+    "3"
+   ],
+   "topic": "science",
+   "level": "kids"
+  },
+  {
+   "q": "The medical term for the belly button is which of the following?",
+   "a": "Umbilicus",
+   "wrong": [
+    "Nevus",
+    "Nares",
+    "Paxillus"
+   ],
+   "topic": "science",
+   "level": "kids"
+  },
+  {
+   "q": "What did Gregory Mendel use to test genetic crossovers?",
+   "a": "Peas",
+   "wrong": [
+    "Cats",
+    "Flowers",
+    "Parrots"
+   ],
+   "topic": "science",
+   "level": "kids"
+  },
+  {
+   "q": "What does DNA stand for?",
+   "a": "Deoxyribonucleic Acid",
+   "wrong": [
+    "Deoxyribogenetic Acid",
+    "Deoxyribogenetic Atoms",
+    "Detoxic Acid"
+   ],
+   "topic": "science",
+   "level": "kids"
+  },
+  {
+   "q": "What does the letter 'S' stand for in 'NASA'?",
+   "a": "Space",
+   "wrong": [
+    "Science",
+    "Society",
+    "Star"
+   ],
+   "topic": "science",
+   "level": "kids"
+  },
+  {
+   "q": "What is the atomic mass of Carbon?",
+   "a": "12",
+   "wrong": [
+    "14",
+    "16",
+    "10"
+   ],
+   "topic": "science",
+   "level": "kids"
+  },
+  {
+   "q": "What is the chemical makeup of water?",
+   "a": "H2O",
+   "wrong": [
+    "C12H6O2",
+    "CO2",
+    "H"
+   ],
+   "topic": "science",
+   "level": "kids"
+  },
+  {
+   "q": "What is the chemical symbol for Helium?",
+   "a": "He",
+   "wrong": [
+    "H",
+    "Hg",
+    "Hs"
+   ],
+   "topic": "science",
+   "level": "kids"
+  },
+  {
+   "q": "What is the common name of the chemical compound \"dihydrogen monoxide\"?",
+   "a": "Water",
+   "wrong": [
+    "Methane",
+    "Ammonia",
+    "Laughing Gas"
+   ],
+   "topic": "science",
+   "level": "kids"
+  },
+  {
+   "q": "What is the elemental symbol for mercury?",
+   "a": "Hg",
+   "wrong": [
+    "Me",
+    "Mc",
+    "Hy"
+   ],
+   "topic": "science",
+   "level": "kids"
+  },
+  {
+   "q": "What is the first element on the periodic table?",
+   "a": "Hydrogen",
+   "wrong": [
+    "Helium",
+    "Oxygen",
+    "Lithium"
+   ],
+   "topic": "science",
+   "level": "kids"
+  },
+  {
+   "q": "What is the hottest planet in the solar system",
+   "a": "Venus",
+   "wrong": [
+    "Jupiter",
+    "Mercury",
+    "Mars"
+   ],
+   "topic": "science",
+   "level": "kids"
+  },
+  {
+   "q": "What is the largest planet in the Solar System?",
+   "a": "Jupiter",
+   "wrong": [
+    "Saturn",
+    "Earth",
+    "Mars"
+   ],
+   "topic": "science",
+   "level": "kids"
+  },
+  {
+   "q": "What is the official name of the star located closest to the North Celestial Pole?",
+   "a": "Polaris",
+   "wrong": [
+    "Eridanus",
+    "Gamma Cephei",
+    "Iota Cephei"
+   ],
+   "topic": "science",
+   "level": "kids"
+  },
+  {
+   "q": "What is the powerhouse of the cell?",
+   "a": "Mitochondria",
+   "wrong": [
+    "Ribosome",
+    "Redbull",
+    "Nucleus"
+   ],
+   "topic": "science",
+   "level": "kids"
+  },
+  {
+   "q": "What is the speed of light in a vacuum?",
+   "a": "299,792,458 m/s",
+   "wrong": [
+    "50,461 m/s",
+    "308,215,043 m/s",
+    "751,665,014,151 m/s"
+   ],
+   "topic": "science",
+   "level": "kids"
+  },
+  {
+   "q": "What is the standard SI unit for distance?",
+   "a": "Meter",
+   "wrong": [
+    "Angstrom",
+    "Foot",
+    "Fathom"
+   ],
+   "topic": "science",
+   "level": "kids"
+  },
+  {
+   "q": "What is the standard SI unit for mass?",
+   "a": "Kilogram",
+   "wrong": [
+    "Tonne",
+    "Pound",
+    "Gram"
+   ],
+   "topic": "science",
+   "level": "kids"
+  },
+  {
+   "q": "What is the standard SI unit for temperature?",
+   "a": "Kelvin",
+   "wrong": [
+    "Fahrenheit",
+    "Celsius",
+    "Rankine"
+   ],
+   "topic": "science",
+   "level": "kids"
+  },
+  {
+   "q": "What is the thin, outermost layer of the Earth?",
+   "a": "Crust",
+   "wrong": [
+    "Exosphere",
+    "Mantle",
+    "Outer Core"
+   ],
+   "topic": "science",
+   "level": "kids"
+  },
+  {
+   "q": "What name is given to all baby marsupials?",
+   "a": "Joey",
+   "wrong": [
+    "Calf",
+    "Pup",
+    "Cub"
+   ],
+   "topic": "science",
+   "level": "kids"
+  },
+  {
+   "q": "What produces the green color of most plant leaves?",
+   "a": "Chlorophyll",
+   "wrong": [
+    "Light refraction",
+    "Natural pigments",
+    "UV radiation"
+   ],
+   "topic": "science",
+   "level": "kids"
+  },
+  {
+   "q": "Which Apollo mission was the first one to land on the Moon?",
+   "a": "Apollo 11",
+   "wrong": [
+    "Apollo 10",
+    "Apollo 9",
+    "Apollo 13"
+   ],
+   "topic": "science",
+   "level": "kids"
+  },
+  {
+   "q": "Which element has the highest melting point?",
+   "a": "Carbon",
+   "wrong": [
+    "Tungsten",
+    "Platinum",
+    "Osmium"
+   ],
+   "topic": "science",
+   "level": "kids"
+  },
+  {
+   "q": "Which gas forms about 78% of the Earth’s atmosphere?",
+   "a": "Nitrogen",
+   "wrong": [
+    "Oxygen",
+    "Argon",
+    "Carbon Dioxide"
+   ],
+   "topic": "science",
+   "level": "kids"
+  },
+  {
+   "q": "Which is the longest bone in the human body?",
+   "a": "Femur",
+   "wrong": [
+    "Scapula",
+    "Fibula",
+    "Ulna"
+   ],
+   "topic": "science",
+   "level": "kids"
+  },
+  {
+   "q": "Which is the most abundant element in the universe?",
+   "a": "Hydrogen",
+   "wrong": [
+    "Helium",
+    "Lithium",
+    "Oxygen"
+   ],
+   "topic": "science",
+   "level": "kids"
+  },
+  {
+   "q": "Which noble gas has the lowest atomic number?",
+   "a": "Helium",
+   "wrong": [
+    "Neon",
+    "Argon",
+    "Krypton"
+   ],
+   "topic": "science",
+   "level": "kids"
+  },
+  {
+   "q": "Which of these Elements is a metalloid?",
+   "a": "Antimony",
+   "wrong": [
+    "Tin",
+    "Bromine",
+    "Rubidium"
+   ],
+   "topic": "science",
+   "level": "kids"
+  },
+  {
+   "q": "Which type of rock is created by intense heat AND pressure?",
+   "a": "Metamorphic",
+   "wrong": [
+    "Sedimentary",
+    "Igneous",
+    "Diamond"
+   ],
+   "topic": "science",
+   "level": "kids"
+  },
+  {
+   "q": "How many points did LeBron James score in his first NBA game?",
+   "a": "25",
+   "wrong": [
+    "19",
+    "69",
+    "41"
+   ],
+   "topic": "sports",
+   "level": "kids"
+  },
+  {
+   "q": "How many soccer players should be on the field at the same time?",
+   "a": "22",
+   "wrong": [
+    "20",
+    "24",
+    "26"
+   ],
+   "topic": "sports",
+   "level": "kids"
+  },
+  {
+   "q": "In Baseball, how many times does the ball have to be pitched outside of the strike zone before the batter is walked?",
+   "a": "4",
+   "wrong": [
+    "1",
+    "2",
+    "3"
+   ],
+   "topic": "sports",
+   "level": "kids"
+  },
+  {
+   "q": "In baseball, how many fouls are an out?",
+   "a": "0",
+   "wrong": [
+    "5",
+    "3",
+    "2"
+   ],
+   "topic": "sports",
+   "level": "kids"
+  },
+  {
+   "q": "In the 2014 FIFA World Cup, what was the final score in the match Brazil - Germany?",
+   "a": "1-7",
+   "wrong": [
+    "1-5",
+    "1-6",
+    "2-6"
+   ],
+   "topic": "sports",
+   "level": "kids"
+  },
+  {
+   "q": "In what sport is a \"shuttlecock\" used?",
+   "a": "Badminton",
+   "wrong": [
+    "Table Tennis",
+    "Rugby",
+    "Cricket"
+   ],
+   "topic": "sports",
+   "level": "kids"
+  },
+  {
+   "q": "The Rio 2016 Summer Olympics held its closing ceremony on what date?",
+   "a": "August 21",
+   "wrong": [
+    "August 23",
+    "August 19",
+    "August 17"
+   ],
+   "topic": "sports",
+   "level": "kids"
+  },
+  {
+   "q": "The UEFA Champions League is an annual club football competition featuring clubs from which continent?",
+   "a": "Europe",
+   "wrong": [
+    "South America",
+    "Africa",
+    "Asia"
+   ],
+   "topic": "sports",
+   "level": "kids"
+  },
+  {
+   "q": "This Canadian television sportscaster is known for his \"Hockey Night in Canada\" role, a commentary show during hockey games.",
+   "a": "Don Cherry",
+   "wrong": [
+    "Don McKellar",
+    "Don Taylor",
+    "Donald Sutherland"
+   ],
+   "topic": "sports",
+   "level": "kids"
+  },
+  {
+   "q": "What is the most common type of pitch thrown by pitchers in baseball?",
+   "a": "Fastball",
+   "wrong": [
+    "Slowball",
+    "Screwball",
+    "Palmball"
+   ],
+   "topic": "sports",
+   "level": "kids"
+  },
+  {
+   "q": "What is the name of the \"tool\" used to hit the white ball in snooker or billiards?",
+   "a": "Cue",
+   "wrong": [
+    "Racquet",
+    "Bat",
+    "Mallet"
+   ],
+   "topic": "sports",
+   "level": "kids"
+  },
+  {
+   "q": "What national team won the first UEFA Nations League?",
+   "a": "Portugal",
+   "wrong": [
+    "Netherlands",
+    "England",
+    "Switzerland"
+   ],
+   "topic": "sports",
+   "level": "kids"
+  },
+  {
+   "q": "What sport features the terms love, deuce, match and volley?",
+   "a": "Tennis",
+   "wrong": [
+    "Cricket",
+    "Basketball",
+    "Curling"
+   ],
+   "topic": "sports",
+   "level": "kids"
+  },
+  {
+   "q": "What was the final score of the Germany vs. Brazil 2014 FIFA World Cup match?",
+   "a": "7 - 1",
+   "wrong": [
+    "0 - 1",
+    "3 - 4",
+    "16 - 0"
+   ],
+   "topic": "sports",
+   "level": "kids"
+  },
+  {
+   "q": "What was the year of establishment of the Bari Italian Football Club?",
+   "a": "1908",
+   "wrong": [
+    "1945",
+    "2014",
+    "1895"
+   ],
+   "topic": "sports",
+   "level": "kids"
+  },
+  {
+   "q": "When was the first official international game played?",
+   "a": "1872",
+   "wrong": [
+    "1880",
+    "1863",
+    "1865"
+   ],
+   "topic": "sports",
+   "level": "kids"
+  },
+  {
+   "q": "Which NFL team plays for New England?",
+   "a": "Patriots",
+   "wrong": [
+    "Chiefs",
+    "Dolphins",
+    "49ers"
+   ],
+   "topic": "sports",
+   "level": "kids"
+  },
+  {
+   "q": "Which city did the former NHL team \"The Nordiques\" originate from?",
+   "a": "Quebec City",
+   "wrong": [
+    "Houston",
+    "Montreal",
+    "New York"
+   ],
+   "topic": "sports",
+   "level": "kids"
+  },
+  {
+   "q": "Which country hosted the 2018 FIFA World Cup?",
+   "a": "Russia",
+   "wrong": [
+    "Germany",
+    "United States",
+    "Saudi Arabia"
+   ],
+   "topic": "sports",
+   "level": "kids"
+  },
+  {
+   "q": "Which country hosted the 2022 FIFA World Cup?",
+   "a": "Qatar",
+   "wrong": [
+    "USA",
+    "Japan",
+    "Switzerland"
+   ],
+   "topic": "sports",
+   "level": "kids"
+  },
+  {
+   "q": "Which country won the 2018 FIFA World Cup hosted in Russia?",
+   "a": "France",
+   "wrong": [
+    "Croatia",
+    "Belgium",
+    "England"
+   ],
+   "topic": "sports",
+   "level": "kids"
+  },
+  {
+   "q": "Which driver has been the Formula 1 world champion for a record 7 times?",
+   "a": "Michael Schumacher",
+   "wrong": [
+    "Ayrton Senna",
+    "Fernando Alonso",
+    "Jim Clark"
+   ],
+   "topic": "sports",
+   "level": "kids"
+  },
+  {
+   "q": "Which of these NHL teams originally played in Atlanta?",
+   "a": "Calgary Flames",
+   "wrong": [
+    "St. Louis Blues",
+    "Minnesota Wild",
+    "Vancouver Canucks"
+   ],
+   "topic": "sports",
+   "level": "kids"
+  },
+  {
+   "q": "Which player holds the NHL record of 2,857 points?",
+   "a": "Wayne Gretzky",
+   "wrong": [
+    "Mario Lemieux",
+    "Sidney Crosby",
+    "Gordie Howe"
+   ],
+   "topic": "sports",
+   "level": "kids"
+  },
+  {
+   "q": "Which team has won the most Stanley Cups in the NHL?",
+   "a": "Montreal Canadiens",
+   "wrong": [
+    "Chicago Blackhawks",
+    "Toronto Maple Leafs",
+    "Detroit Red Wings"
+   ],
+   "topic": "sports",
+   "level": "kids"
+  },
+  {
+   "q": "Which team won 2014 FIFA World Cup in Brazil?",
+   "a": "Germany",
+   "wrong": [
+    "Argentina",
+    "Brazil",
+    "Netherlands"
+   ],
+   "topic": "sports",
+   "level": "kids"
+  },
+  {
+   "q": "Which year did Jenson Button won his first ever Formula One World Drivers' Championship?",
+   "a": "2009",
+   "wrong": [
+    "2010",
+    "2007",
+    "2006"
+   ],
+   "topic": "sports",
+   "level": "kids"
+  },
+  {
+   "q": "Who did Steven Gerrard win the Champions League with?",
+   "a": "Liverpool",
+   "wrong": [
+    "Real Madrid",
+    "Chelsea",
+    "Man City"
+   ],
+   "topic": "sports",
+   "level": "kids"
+  },
+  {
+   "q": "Who won the 2017 Formula One World Drivers' Championship?",
+   "a": "Lewis Hamilton",
+   "wrong": [
+    "Sebastian Vettel",
+    "Nico Rosberg",
+    "Max Verstappen"
+   ],
+   "topic": "sports",
+   "level": "kids"
+  },
+  {
+   "q": "Who won the UEFA Champions League in 2017?",
+   "a": "Real Madrid C.F.",
+   "wrong": [
+    "Atletico Madrid",
+    "AS Monaco FC",
+    "Juventus F.C."
+   ],
+   "topic": "sports",
+   "level": "kids"
+  },
+  {
+   "q": "The Italian automaker Lamborghini uses what animal as its logo?",
+   "a": "Bull",
+   "wrong": [
+    "Bat",
+    "Horse",
+    "Snake"
+   ],
+   "topic": "vehicles",
+   "level": "kids"
+  },
+  {
+   "q": "The LS1 engine is how many cubic inches?",
+   "a": "346",
+   "wrong": [
+    "350",
+    "355",
+    "360"
+   ],
+   "topic": "vehicles",
+   "level": "kids"
+  },
+  {
+   "q": "The LS2 engine is how many cubic inches?",
+   "a": "364",
+   "wrong": [
+    "346",
+    "376",
+    "402"
+   ],
+   "topic": "vehicles",
+   "level": "kids"
+  },
+  {
+   "q": "The LS3 engine is how many cubic inches?",
+   "a": "376",
+   "wrong": [
+    "346",
+    "364",
+    "427"
+   ],
+   "topic": "vehicles",
+   "level": "kids"
+  },
+  {
+   "q": "The LS7 engine is how many cubic inches?",
+   "a": "427",
+   "wrong": [
+    "346",
+    "364",
+    "376"
+   ],
+   "topic": "vehicles",
+   "level": "kids"
+  },
+  {
+   "q": "What animal is pictured on the logo of the automobile manufacturer Porsche?",
+   "a": "Horse",
+   "wrong": [
+    "Bull",
+    "Lion",
+    "Cheetah"
+   ],
+   "topic": "vehicles",
+   "level": "kids"
+  },
+  {
+   "q": "Where are the cars of the brand \"Ferrari\" manufactured?",
+   "a": "Italy",
+   "wrong": [
+    "Romania",
+    "Germany",
+    "Russia"
+   ],
+   "topic": "vehicles",
+   "level": "kids"
+  },
+  {
+   "q": "Which car tire manufacturer is famous for its \"Eagle\" brand of tires, and is the official tire supplier of NASCAR?",
+   "a": "Goodyear",
+   "wrong": [
+    "Pirelli",
+    "Bridgestone",
+    "Michelin"
+   ],
+   "topic": "vehicles",
+   "level": "kids"
+  },
+  {
+   "q": "Which car tire manufacturer is famous for its \"P Zero\" line?",
+   "a": "Pirelli",
+   "wrong": [
+    "Goodyear",
+    "Bridgestone",
+    "Michelin"
+   ],
+   "topic": "vehicles",
+   "level": "kids"
+  },
+  {
+   "q": "Which of these automotive brands originated in Sweden?",
+   "a": "Volvo",
+   "wrong": [
+    "Mercedes",
+    "Acura",
+    "Lincoln"
+   ],
+   "topic": "vehicles",
+   "level": "kids"
+  },
+  {
+   "q": "About how much of their body weight in food do sea otters eat every day?",
+   "a": "25%",
+   "wrong": [
+    "10%",
+    "80%",
+    "45%"
+   ],
+   "topic": "animals",
+   "level": "family"
+  },
+  {
+   "q": "Cashmere is the wool from which kind of animal?",
+   "a": "Goat",
+   "wrong": [
+    "Sheep",
+    "Camel",
+    "Llama"
+   ],
+   "topic": "animals",
+   "level": "family"
+  },
+  {
+   "q": "For what reason would a spotted hyena \"laugh\"?",
+   "a": "Nervousness",
+   "wrong": [
+    "Excitement",
+    "Aggression",
+    "Exhaustion"
+   ],
+   "topic": "animals",
+   "level": "family"
+  },
+  {
+   "q": "The dish Fugu, is made from what family of fish?",
+   "a": "Pufferfish",
+   "wrong": [
+    "Bass",
+    "Salmon",
+    "Mackerel"
+   ],
+   "topic": "animals",
+   "level": "family"
+  },
+  {
+   "q": "What are rhino's horn made of?",
+   "a": "Keratin",
+   "wrong": [
+    "Bone",
+    "Ivory",
+    "Skin"
+   ],
+   "topic": "animals",
+   "level": "family"
+  },
+  {
+   "q": "What are the scales on all snakes and most lizards are made of?",
+   "a": "Keratin",
+   "wrong": [
+    "Ecdysis",
+    "Epidermis",
+    "Ankyloglossia"
+   ],
+   "topic": "animals",
+   "level": "family"
+  },
+  {
+   "q": "What color/colour is a polar bear's skin?",
+   "a": "Black",
+   "wrong": [
+    "White",
+    "Pink",
+    "Green"
+   ],
+   "topic": "animals",
+   "level": "family"
+  },
+  {
+   "q": "What is the average lifespan of a domestic rabbit?",
+   "a": "8-12 years",
+   "wrong": [
+    "1-2 years",
+    "4-7 years",
+    "14-20 years"
+   ],
+   "topic": "animals",
+   "level": "family"
+  },
+  {
+   "q": "What is the collective noun for bears?",
+   "a": "Sloth",
+   "wrong": [
+    "Drove",
+    "Tribe",
+    "Husk"
+   ],
+   "topic": "animals",
+   "level": "family"
+  },
+  {
+   "q": "What is the collective noun for rats?",
+   "a": "Mischief",
+   "wrong": [
+    "Pack",
+    "Race",
+    "Drift"
+   ],
+   "topic": "animals",
+   "level": "family"
+  },
+  {
+   "q": "What is the name for a male bee that comes from an unfertilized egg?",
+   "a": "Drone",
+   "wrong": [
+    "Soldier",
+    "Worker",
+    "Male"
+   ],
+   "topic": "animals",
+   "level": "family"
+  },
+  {
+   "q": "What is the name of the family that the domestic cat is a member of?",
+   "a": "Felidae",
+   "wrong": [
+    "Felinae",
+    "Felis",
+    "Cat"
+   ],
+   "topic": "animals",
+   "level": "family"
+  },
+  {
+   "q": "What is the national bird of Bahrain?",
+   "a": "Bulbul",
+   "wrong": [
+    "Hummingbird",
+    "Falcon",
+    "Sparrow"
+   ],
+   "topic": "animals",
+   "level": "family"
+  },
+  {
+   "q": "What is the scientific name for the \"Polar Bear\"?",
+   "a": "Ursus Maritimus",
+   "wrong": [
+    "Polar Bear",
+    "Ursus Spelaeus",
+    "Ursus Arctos"
+   ],
+   "topic": "animals",
+   "level": "family"
+  },
+  {
+   "q": "What is the scientific name of the Common Chimpanzee?",
+   "a": "Pan troglodytes",
+   "wrong": [
+    "Gorilla gorilla",
+    "Pan paniscus",
+    "Panthera leo"
+   ],
+   "topic": "animals",
+   "level": "family"
+  },
+  {
+   "q": "What type of animal is a natterjack?",
+   "a": "Toad",
+   "wrong": [
+    "Bird",
+    "Fish",
+    "Insect"
+   ],
+   "topic": "animals",
+   "level": "family"
+  },
+  {
+   "q": "Which animal was part of an Russian domestication experiment in 1959?",
+   "a": "Foxes",
+   "wrong": [
+    "Pigeons",
+    "Bears",
+    "Alligators"
+   ],
+   "topic": "animals",
+   "level": "family"
+  },
+  {
+   "q": "Which dog breed is named after a region in Croatia",
+   "a": "Dalmatian",
+   "wrong": [
+    "Pekingnese",
+    "Chihuahua",
+    "Pomeranian"
+   ],
+   "topic": "animals",
+   "level": "family"
+  },
+  {
+   "q": "Which Greek sculptor designed the Athena Parthenos statue inside the Parthenon?",
+   "a": "Phidias",
+   "wrong": [
+    "Scopas",
+    "Hesiod",
+    "Praxiteles"
+   ],
+   "topic": "art",
+   "level": "family"
+  },
+  {
+   "q": "Which artist's style was to use small different colored dots to create a picture?",
+   "a": "Georges Seurat",
+   "wrong": [
+    "Paul Cézanne",
+    "Vincent Van Gogh",
+    "Henri Rousseau"
+   ],
+   "topic": "art",
+   "level": "family"
+  },
+  {
+   "q": "Which artist’s studio was known as 'The Factory'?",
+   "a": "Andy Warhol",
+   "wrong": [
+    "Roy Lichtenstein",
+    "David Hockney",
+    "Peter Blake"
+   ],
+   "topic": "art",
+   "level": "family"
+  },
+  {
+   "q": "Which of these are the name of a famous marker brand?",
+   "a": "Copic",
+   "wrong": [
+    "Dopix",
+    "Cofix",
+    "Marx"
+   ],
+   "topic": "art",
+   "level": "family"
+  },
+  {
+   "q": "Who designed the Chupa Chups logo?",
+   "a": "Salvador Dali",
+   "wrong": [
+    "Pablo Picasso",
+    "Andy Warhol",
+    "Vincent van Gogh"
+   ],
+   "topic": "art",
+   "level": "family"
+  },
+  {
+   "q": "How many episodes were in season five of Samurai Jack?",
+   "a": "10",
+   "wrong": [
+    "12",
+    "11",
+    "13"
+   ],
+   "topic": "cartoons",
+   "level": "family"
+  },
+  {
+   "q": "In \"SpongeBob SquarePants\", what is the name of Sandy Cheek's place of residence?",
+   "a": "Sandy's Treedome",
+   "wrong": [
+    "\"The Dome\"",
+    "Sandy's Bubble",
+    "Auquatic Reseach Centre"
+   ],
+   "topic": "cartoons",
+   "level": "family"
+  },
+  {
+   "q": "In \"The Amazing World of Gumball\", who is the principal of Elmore Junior High?",
+   "a": "Principal Brown",
+   "wrong": [
+    "Principal Small",
+    "Principal Brawn",
+    "Principal Simeon"
+   ],
+   "topic": "cartoons",
+   "level": "family"
+  },
+  {
+   "q": "In \"The Simpsons\", where did Homer and Marge first meet?",
+   "a": "At Summer Camp",
+   "wrong": [
+    "At High School",
+    "At Church",
+    "At 742 Evergreen Terrace"
+   ],
+   "topic": "cartoons",
+   "level": "family"
+  },
+  {
+   "q": "In what year did the anime adaptation of \"March Comes In Like A Lion\" air?",
+   "a": "2016",
+   "wrong": [
+    "2017",
+    "2018",
+    "2015"
+   ],
+   "topic": "cartoons",
+   "level": "family"
+  },
+  {
+   "q": "The character White Diamond from Steven Universe, is voiced by who?",
+   "a": "Christine Ebersole",
+   "wrong": [
+    "Ellen McLain",
+    "Aly Michalka",
+    "Rihanna"
+   ],
+   "topic": "cartoons",
+   "level": "family"
+  },
+  {
+   "q": "What ability does Princess Sofia the First have from her amulet that allows her to breathe underwater?",
+   "a": "Mermaid Transformation",
+   "wrong": [
+    "Artificial Gills",
+    "Bubble Head",
+    "Bubble Shield"
+   ],
+   "topic": "cartoons",
+   "level": "family"
+  },
+  {
+   "q": "What is Scooby-Doo's real name?",
+   "a": "Scoobert",
+   "wrong": [
+    "Scooter",
+    "Scrappy",
+    "Shooby"
+   ],
+   "topic": "cartoons",
+   "level": "family"
+  },
+  {
+   "q": "What is the standard frame rate for animation?",
+   "a": "24 FPS",
+   "wrong": [
+    "12 FPS",
+    "30 FPS",
+    "60 FPS"
+   ],
+   "topic": "cartoons",
+   "level": "family"
+  },
+  {
+   "q": "Which \"Toy Story\" character was voiced by Don Rickles?",
+   "a": "Mr. Potato Head",
+   "wrong": [
+    "Slinky Dog",
+    "Hamm",
+    "Rex"
+   ],
+   "topic": "cartoons",
+   "level": "family"
+  },
+  {
+   "q": "Which Hanna-Barbera cartoon character traveled with a canine companion named Beegle Beagle?",
+   "a": "Grape Ape",
+   "wrong": [
+    "Boss Gator",
+    "Wally Gator",
+    "Yogi Bear"
+   ],
+   "topic": "cartoons",
+   "level": "family"
+  },
+  {
+   "q": "Which Sanrio character was introduced in 1996?",
+   "a": "Pompompurin",
+   "wrong": [
+    "My Melody",
+    "Badtz-Maru",
+    "Kerropi"
+   ],
+   "topic": "cartoons",
+   "level": "family"
+  },
+  {
+   "q": "Which city did Anger berate for ruining pizza in \"Inside Out\"?",
+   "a": "San Francisco",
+   "wrong": [
+    "Minnesota",
+    "Washington",
+    "California"
+   ],
+   "topic": "cartoons",
+   "level": "family"
+  },
+  {
+   "q": "Which episode from The Amazing World Of Gumball won the Childrens Choice Award at the British Animation Awards in 2016?",
+   "a": "The Shell",
+   "wrong": [
+    "The Limit",
+    "The Kids",
+    "The Gripes"
+   ],
+   "topic": "cartoons",
+   "level": "family"
+  },
+  {
+   "q": "Which singer provided the voice of Metroid's Mother Brain in the animated series \"Captain N: The Game Master\"?",
+   "a": "Levi Stubbs",
+   "wrong": [
+    "Freddie Mercury",
+    "Janet Jackson",
+    "Joan Jett"
+   ],
+   "topic": "cartoons",
+   "level": "family"
+  },
+  {
+   "q": "Who voiced Finn in Adventure Time?",
+   "a": "Jeremy Shada",
+   "wrong": [
+    "Nolan North",
+    "John DiMaggio",
+    "Tom Kenny"
+   ],
+   "topic": "cartoons",
+   "level": "family"
+  },
+  {
+   "q": "Amsterdam Centraal station is twinned with what station?",
+   "a": "London Liverpool Street",
+   "wrong": [
+    "Frankfurt (Main) Hauptbahnhof",
+    "Paris Gare du Nord",
+    "Brussels Midi"
+   ],
+   "topic": "general",
+   "level": "family"
+  },
+  {
+   "q": "If a person's hair is described as 'Titian', what color is it?",
+   "a": "Red",
+   "wrong": [
+    "Blonde",
+    "Brunette",
+    "Black"
+   ],
+   "topic": "general",
+   "level": "family"
+  },
+  {
+   "q": "In ancient Greece, if your job were a \"hippeus\" which of these would you own?",
+   "a": "Horse",
+   "wrong": [
+    "Weave",
+    "Guitar",
+    "Boat"
+   ],
+   "topic": "general",
+   "level": "family"
+  },
+  {
+   "q": "In what year was McDonald's founded?",
+   "a": "1955",
+   "wrong": [
+    "1964",
+    "1951",
+    "1947"
+   ],
+   "topic": "general",
+   "level": "family"
+  },
+  {
+   "q": "In which country was the Michelin tire company founded in 1889?",
+   "a": "France",
+   "wrong": [
+    "United Kingdom",
+    "Italy",
+    "Germany"
+   ],
+   "topic": "general",
+   "level": "family"
+  },
+  {
+   "q": "Linus Pauling, one of the only winners of multiple Nobel Prizes, earned his Nobel Prizes in Chemistry and what?",
+   "a": "Peace",
+   "wrong": [
+    "Physics",
+    "Economics",
+    "Physiology/Medicine"
+   ],
+   "topic": "general",
+   "level": "family"
+  },
+  {
+   "q": "Only 9% of US Households owned a television in",
+   "a": "1950",
+   "wrong": [
+    "1965",
+    "1913",
+    "1969"
+   ],
+   "topic": "general",
+   "level": "family"
+  },
+  {
+   "q": "Out of these four buildings, which one is the tallest, with a height of 1,776 ft (541.3 m)?",
+   "a": "One World Trade Center, United States",
+   "wrong": [
+    "Taipei 101, Taiwan",
+    "Willis Tower, United States",
+    "Jin Mao Tower, China"
+   ],
+   "topic": "general",
+   "level": "family"
+  },
+  {
+   "q": "The Fields Medal, one of the most sought after awards in mathematics, is awarded every how many years?",
+   "a": "4",
+   "wrong": [
+    "3",
+    "5",
+    "6"
+   ],
+   "topic": "general",
+   "level": "family"
+  },
+  {
+   "q": "The phrase \"accident waiting to happen\" is an example of what type of figure of speech?",
+   "a": "Idiom",
+   "wrong": [
+    "Simile",
+    "Metaphor",
+    "Analogy"
+   ],
+   "topic": "general",
+   "level": "family"
+  },
+  {
+   "q": "The term \"scientist\" was coined in which year?",
+   "a": "1833",
+   "wrong": [
+    "1933",
+    "1942",
+    "1796"
+   ],
+   "topic": "general",
+   "level": "family"
+  },
+  {
+   "q": "What does the \"G\" mean in \"G-Man\"?",
+   "a": "Government",
+   "wrong": [
+    "Going",
+    "Ghost",
+    "Geronimo"
+   ],
+   "topic": "general",
+   "level": "family"
+  },
+  {
+   "q": "What fast food chain has the most locations globally?",
+   "a": "Subway",
+   "wrong": [
+    "Starbucks",
+    "McDonalds",
+    "KFC"
+   ],
+   "topic": "general",
+   "level": "family"
+  },
+  {
+   "q": "What is the Italian word for \"tomato\"?",
+   "a": "Pomodoro",
+   "wrong": [
+    "Aglio",
+    "Cipolla",
+    "Peperoncino"
+   ],
+   "topic": "general",
+   "level": "family"
+  },
+  {
+   "q": "What is the Portuguese word for \"Brazil\"?",
+   "a": "Brasil",
+   "wrong": [
+    "Brazil",
+    "Brasilia",
+    "Brasíl"
+   ],
+   "topic": "general",
+   "level": "family"
+  },
+  {
+   "q": "What is the full title of the Prime Minister of the UK?",
+   "a": "First Lord of the Treasury",
+   "wrong": [
+    "Duke of Cambridge",
+    "Her Majesty's Loyal Opposition",
+    "Manager of the Crown Estate"
+   ],
+   "topic": "general",
+   "level": "family"
+  },
+  {
+   "q": "What is the name given to Indian food cooked over charcoal in a clay oven?",
+   "a": "Tandoori",
+   "wrong": [
+    "Biryani",
+    "Pani puri",
+    "Tiki masala"
+   ],
+   "topic": "general",
+   "level": "family"
+  },
+  {
+   "q": "What is the name of the popular animatronic singing fish prop, singing such hits such as \"Don't Worry, Be Happy\"?",
+   "a": "Big Mouth Billy Bass",
+   "wrong": [
+    "Big Billy Bass",
+    "Singing Fish",
+    "Sardeen"
+   ],
+   "topic": "general",
+   "level": "family"
+  },
+  {
+   "q": "What is the real name of viral internet meme Grumpy Cat?",
+   "a": "Tardar Sauce",
+   "wrong": [
+    "Lil Bub",
+    "Maru",
+    "Colonel Meow"
+   ],
+   "topic": "general",
+   "level": "family"
+  },
+  {
+   "q": "What is the world's most expensive spice by weight?",
+   "a": "Saffron",
+   "wrong": [
+    "Cinnamon",
+    "Cardamom",
+    "Vanilla"
+   ],
+   "topic": "general",
+   "level": "family"
+  },
+  {
+   "q": "What nation produces roughly 40% of the world’s vanilla?",
+   "a": "Madagascar",
+   "wrong": [
+    "Indonesia",
+    "China",
+    "Mexico"
+   ],
+   "topic": "general",
+   "level": "family"
+  },
+  {
+   "q": "What was the destination of the missing flight MH370?",
+   "a": "Beijing",
+   "wrong": [
+    "Kuala Lumpur",
+    "Singapore",
+    "Tokyo"
+   ],
+   "topic": "general",
+   "level": "family"
+  },
+  {
+   "q": "What was the soft drink Pepsi originally introduced as?",
+   "a": "Brad's Drink",
+   "wrong": [
+    "Pepsin Pop",
+    "Carolina Cola",
+    "Pepsin Syrup"
+   ],
+   "topic": "general",
+   "level": "family"
+  },
+  {
+   "q": "What year was Walt Disney born?",
+   "a": "1901",
+   "wrong": [
+    "1902",
+    "1903",
+    "1900"
+   ],
+   "topic": "general",
+   "level": "family"
+  },
+  {
+   "q": "What year was the first Apple iPod introduced?",
+   "a": "2001",
+   "wrong": [
+    "2000",
+    "1999",
+    "1998"
+   ],
+   "topic": "general",
+   "level": "family"
+  },
+  {
+   "q": "Gibraltar, located just south of the Iberian peninsula, is a territory of which West Europe country?",
+   "a": "United Kingdom",
+   "wrong": [
+    "Spain",
+    "Portugal",
+    "France"
+   ],
+   "topic": "geography",
+   "level": "family"
+  },
+  {
+   "q": "How many countries are inside the United Kingdom?",
+   "a": "Four",
+   "wrong": [
+    "Two",
+    "Three",
+    "One"
+   ],
+   "topic": "geography",
+   "level": "family"
+  },
+  {
+   "q": "How many countries are larger than Australia?",
+   "a": "5",
+   "wrong": [
+    "4",
+    "3",
+    "6"
+   ],
+   "topic": "geography",
+   "level": "family"
+  },
+  {
+   "q": "In which English county is the city of Portsmouth?",
+   "a": "Hampshire",
+   "wrong": [
+    "Oxfordshire",
+    "Buckinghamshire",
+    "Surrey"
+   ],
+   "topic": "geography",
+   "level": "family"
+  },
+  {
+   "q": "In which country is located the municipality of Arteijo?",
+   "a": "Spain",
+   "wrong": [
+    "Morocco",
+    "France",
+    "Belgium"
+   ],
+   "topic": "geography",
+   "level": "family"
+  },
+  {
+   "q": "On which continent is the country of Angola located?",
+   "a": "Africa",
+   "wrong": [
+    "South America",
+    "Europe",
+    "Asia"
+   ],
+   "topic": "geography",
+   "level": "family"
+  },
+  {
+   "q": "The Principality of Sealand is an unrecognized micronation off the coast of what country?",
+   "a": "The United Kingdom",
+   "wrong": [
+    "Japan",
+    "Australia",
+    "Argentina"
+   ],
+   "topic": "geography",
+   "level": "family"
+  },
+  {
+   "q": "The US state of New York has about as many inhabitants as?",
+   "a": "Romania",
+   "wrong": [
+    "Poland",
+    "Germany",
+    "Hungary"
+   ],
+   "topic": "geography",
+   "level": "family"
+  },
+  {
+   "q": "The formerly East-Prussian city of Königsberg is known as which Russian City today?",
+   "a": "Kaliningrad",
+   "wrong": [
+    "Kazan",
+    "Kursk",
+    "Krasnodar"
+   ],
+   "topic": "geography",
+   "level": "family"
+  },
+  {
+   "q": "The land mass of modern day Turkey is called what?",
+   "a": "Anatolia",
+   "wrong": [
+    "Ismuth of Ottoma",
+    "Ottoma",
+    "Ismuth of Anatolia"
+   ],
+   "topic": "geography",
+   "level": "family"
+  },
+  {
+   "q": "The land of Gotland is located in which European country?",
+   "a": "Sweden",
+   "wrong": [
+    "Denmark",
+    "Norway",
+    "Germany"
+   ],
+   "topic": "geography",
+   "level": "family"
+  },
+  {
+   "q": "What African country has Portuguese as its official language?",
+   "a": "Mozambique",
+   "wrong": [
+    "Botswana",
+    "Gabon",
+    "Togo"
+   ],
+   "topic": "geography",
+   "level": "family"
+  },
+  {
+   "q": "What Texas city is nicknamed \"The Yellow Rose of Texas\"?",
+   "a": "Amarillo",
+   "wrong": [
+    "Corpus Christi",
+    "Frisco",
+    "Houston"
+   ],
+   "topic": "geography",
+   "level": "family"
+  },
+  {
+   "q": "What is the capital city of Slovenia?",
+   "a": "Ljubljana",
+   "wrong": [
+    "Maribor",
+    "Velenje",
+    "Trbovlje"
+   ],
+   "topic": "geography",
+   "level": "family"
+  },
+  {
+   "q": "What is the capital of Ecuador?",
+   "a": "Quito",
+   "wrong": [
+    "Bogota",
+    "Santiago",
+    "Santa Fé"
+   ],
+   "topic": "geography",
+   "level": "family"
+  },
+  {
+   "q": "What is the capital of Seychelles?",
+   "a": "Victoria",
+   "wrong": [
+    "Luanda",
+    "N'Djamena",
+    "Tripoli"
+   ],
+   "topic": "geography",
+   "level": "family"
+  },
+  {
+   "q": "What is the capital of the U.S. state Texas?",
+   "a": "Austin",
+   "wrong": [
+    "Dallas",
+    "Santa Fe",
+    "Houston"
+   ],
+   "topic": "geography",
+   "level": "family"
+  },
+  {
+   "q": "What is the highest mountain in the world?",
+   "a": "Mt. Everest",
+   "wrong": [
+    "Mount Godwin Austen",
+    "Kangchenjunga",
+    "Annapurna"
+   ],
+   "topic": "geography",
+   "level": "family"
+  },
+  {
+   "q": "What is the largest lake in the African continent?",
+   "a": "Lake Victoria",
+   "wrong": [
+    "Lake Tanganyika",
+    "Lake Malawi",
+    "Lake Turkana"
+   ],
+   "topic": "geography",
+   "level": "family"
+  },
+  {
+   "q": "What is the largest non-continental island in the world?",
+   "a": "Greenland",
+   "wrong": [
+    "New Guinea",
+    "Borneo",
+    "Madagascar"
+   ],
+   "topic": "geography",
+   "level": "family"
+  },
+  {
+   "q": "What is the official language of Bhutan?",
+   "a": "Dzongkha",
+   "wrong": [
+    "Ladakhi",
+    "Karen",
+    "Groma"
+   ],
+   "topic": "geography",
+   "level": "family"
+  },
+  {
+   "q": "What is the official national language of Pakistan?",
+   "a": "Urdu",
+   "wrong": [
+    "Indian",
+    "Punjabi",
+    "Pashto"
+   ],
+   "topic": "geography",
+   "level": "family"
+  },
+  {
+   "q": "What is the only country in the world with a flag that doesn't have four right angles?",
+   "a": "Nepal",
+   "wrong": [
+    "Panama",
+    "Angola",
+    "Egypt"
+   ],
+   "topic": "geography",
+   "level": "family"
+  },
+  {
+   "q": "What tiny principality lies between Spain and France?",
+   "a": "Andorra",
+   "wrong": [
+    "Liechtenstein",
+    "Monaco",
+    "San Marino"
+   ],
+   "topic": "geography",
+   "level": "family"
+  },
+  {
+   "q": "What was the African nation of Zimbabwe formerly known as?",
+   "a": "Rhodesia",
+   "wrong": [
+    "Zambia",
+    "Mozambique",
+    "Bulawayo"
+   ],
+   "topic": "geography",
+   "level": "family"
+  },
+  {
+   "q": "A mathematical constant, known as \"The Golden Ratio\", is most commonly represented by which greek letter?",
+   "a": "Φ (phi)",
+   "wrong": [
+    "π (pi)",
+    "Ψ (psi)",
+    "Τ (tau)"
+   ],
+   "topic": "math",
+   "level": "family"
+  },
+  {
+   "q": "At what temperature does temp in °C equal temp in °F?",
+   "a": "-40",
+   "wrong": [
+    "+40",
+    "0",
+    "+100"
+   ],
+   "topic": "math",
+   "level": "family"
+  },
+  {
+   "q": "How many books are in Euclid's Elements of Geometry?",
+   "a": "13",
+   "wrong": [
+    "8",
+    "10",
+    "17"
+   ],
+   "topic": "math",
+   "level": "family"
+  },
+  {
+   "q": "In a normal distribution, 95% of the data lies within how many standard deviations of the mean?",
+   "a": "2",
+   "wrong": [
+    "1",
+    "3",
+    "4"
+   ],
+   "topic": "math",
+   "level": "family"
+  },
+  {
+   "q": "In the hexadecimal system, what number comes after 9?",
+   "a": "The Letter A",
+   "wrong": [
+    "10",
+    "The Number 0",
+    "16"
+   ],
+   "topic": "math",
+   "level": "family"
+  },
+  {
+   "q": "To the nearest whole number, how many radians are in a whole circle?",
+   "a": "6",
+   "wrong": [
+    "3",
+    "4",
+    "5"
+   ],
+   "topic": "math",
+   "level": "family"
+  },
+  {
+   "q": "What Greek letter is used to signify summation?",
+   "a": "Sigma",
+   "wrong": [
+    "Delta",
+    "Alpha",
+    "Omega"
+   ],
+   "topic": "math",
+   "level": "family"
+  },
+  {
+   "q": "What are the first 6 digits of the number \"Pi\"?",
+   "a": "3.14159",
+   "wrong": [
+    "3.14169",
+    "3.12423",
+    "3.25812"
+   ],
+   "topic": "math",
+   "level": "family"
+  },
+  {
+   "q": "What is the alphanumeric representation of the imaginary number?",
+   "a": "i",
+   "wrong": [
+    "e",
+    "n",
+    "x"
+   ],
+   "topic": "math",
+   "level": "family"
+  },
+  {
+   "q": "What is the derivative of sin(x)",
+   "a": "cos(x)",
+   "wrong": [
+    "csc(x)",
+    "-cos(x)",
+    "-sin(x)"
+   ],
+   "topic": "math",
+   "level": "family"
+  },
+  {
+   "q": "What is the first Mersenne prime exponent over 1000?",
+   "a": "1279",
+   "wrong": [
+    "2203",
+    "1009",
+    "1069"
+   ],
+   "topic": "math",
+   "level": "family"
+  },
+  {
+   "q": "What numbers are in the 5th row of Pascal's Triangle?",
+   "a": "1 4 6 4 1",
+   "wrong": [
+    "1 3 3 1",
+    "1 5 10 10 5 1",
+    "1 6 15 20 15 6 1"
+   ],
+   "topic": "math",
+   "level": "family"
+  },
+  {
+   "q": "What shape does sin(x) or cos(x) make on a graph?",
+   "a": "Waves",
+   "wrong": [
+    "A Parabola",
+    "A Straight Line",
+    "Zig-Zags"
+   ],
+   "topic": "math",
+   "level": "family"
+  },
+  {
+   "q": "What type of function is x²+2x+1?",
+   "a": "Quadratic",
+   "wrong": [
+    "Rational",
+    "Linear",
+    "Exponential"
+   ],
+   "topic": "math",
+   "level": "family"
+  },
+  {
+   "q": "Which mathematician refused the Fields Medal?",
+   "a": "Grigori Perelman",
+   "wrong": [
+    "Andrew Wiles",
+    "Terence Tao",
+    "Edward Witten"
+   ],
+   "topic": "math",
+   "level": "family"
+  },
+  {
+   "q": "About how old is Earth?",
+   "a": "4.5 Billion Years",
+   "wrong": [
+    "3.5 Billion Years",
+    "2.5 Billion Years",
+    "5.5 Billion Years"
+   ],
+   "topic": "science",
+   "level": "family"
+  },
+  {
+   "q": "Along with Oxygen, which element is primarily responsible for the sky appearing blue?",
+   "a": "Nitrogen",
+   "wrong": [
+    "Helium",
+    "Carbon",
+    "Hydrogen"
+   ],
+   "topic": "science",
+   "level": "family"
+  },
+  {
+   "q": "An organism described as \"heliotropic\" has a tendency to move toward which of these things?",
+   "a": "Light",
+   "wrong": [
+    "Water",
+    "Trees",
+    "Pollen"
+   ],
+   "topic": "science",
+   "level": "family"
+  },
+  {
+   "q": "At what temperature does water boil?",
+   "a": "212°F",
+   "wrong": [
+    "200°F",
+    "181°F",
+    "178°F"
+   ],
+   "topic": "science",
+   "level": "family"
+  },
+  {
+   "q": "Au on the Periodic Table refers to which element?",
+   "a": "Gold",
+   "wrong": [
+    "Silver",
+    "Oxygen",
+    "Nickel"
+   ],
+   "topic": "science",
+   "level": "family"
+  },
+  {
+   "q": "Deuterium is an isotope of which element?",
+   "a": "Hydrogen",
+   "wrong": [
+    "Nitrogen",
+    "Helium",
+    "Neon"
+   ],
+   "topic": "science",
+   "level": "family"
+  },
+  {
+   "q": "How many baby/milk teeth does a human child have in total?",
+   "a": "20",
+   "wrong": [
+    "10",
+    "15",
+    "25"
+   ],
+   "topic": "science",
+   "level": "family"
+  },
+  {
+   "q": "How many officially recognized dwarf planets in the solar system are named after Polynesian deities?",
+   "a": "2",
+   "wrong": [
+    "0",
+    "1",
+    "5"
+   ],
+   "topic": "science",
+   "level": "family"
+  },
+  {
+   "q": "In Chemistry, how many isomers does Butanol (C4H9OH) have?",
+   "a": "4",
+   "wrong": [
+    "3",
+    "5",
+    "6"
+   ],
+   "topic": "science",
+   "level": "family"
+  },
+  {
+   "q": "In Psychology, which need appears highest in the \"Maslow's hierarchy of needs\" pyramid?",
+   "a": "Esteem",
+   "wrong": [
+    "Love",
+    "Safety",
+    "Physiological"
+   ],
+   "topic": "science",
+   "level": "family"
+  },
+  {
+   "q": "Tetsuya Fujita was a scientist that developed the scale for which natural disaster?",
+   "a": "Tornadoes",
+   "wrong": [
+    "Hurricanes",
+    "Earthquakes",
+    "Volcanoes"
+   ],
+   "topic": "science",
+   "level": "family"
+  },
+  {
+   "q": "The \"Tibia\" is found in which part of the body?",
+   "a": "Leg",
+   "wrong": [
+    "Arm",
+    "Hand",
+    "Head"
+   ],
+   "topic": "science",
+   "level": "family"
+  },
+  {
+   "q": "The Sun consists of mostly which two elements?",
+   "a": "Hydrogen & Helium",
+   "wrong": [
+    "Hydrogen & Nitrogen",
+    "Carbon & Nitrogen",
+    "Carbon & Helium"
+   ],
+   "topic": "science",
+   "level": "family"
+  },
+  {
+   "q": "The human right lung has how many lobes?",
+   "a": "3",
+   "wrong": [
+    "4",
+    "2",
+    "1"
+   ],
+   "topic": "science",
+   "level": "family"
+  },
+  {
+   "q": "To the nearest minute, how long does it take for light to travel from the Sun to the Earth?",
+   "a": "8 Minutes",
+   "wrong": [
+    "6 Minutes",
+    "2 Minutes",
+    "12 Minutes"
+   ],
+   "topic": "science",
+   "level": "family"
+  },
+  {
+   "q": "What are human nails made of?",
+   "a": "Keratin",
+   "wrong": [
+    "Bone",
+    "Chitin",
+    "Calcium"
+   ],
+   "topic": "science",
+   "level": "family"
+  },
+  {
+   "q": "What does the yellow diamond on the NFPA 704 fire diamond represent?",
+   "a": "Reactivity",
+   "wrong": [
+    "Health",
+    "Flammability",
+    "Radioactivity"
+   ],
+   "topic": "science",
+   "level": "family"
+  },
+  {
+   "q": "What is radiation measured in?",
+   "a": "Gray",
+   "wrong": [
+    "Watt",
+    "Decibel",
+    "Kelvin"
+   ],
+   "topic": "science",
+   "level": "family"
+  },
+  {
+   "q": "What is the Linnean name of the domestic apple tree?",
+   "a": "Malus pumila",
+   "wrong": [
+    "Malus americana",
+    "Pomus domestica",
+    "Appelus delectica"
+   ],
+   "topic": "science",
+   "level": "family"
+  },
+  {
+   "q": "What is the atomic number of the element Strontium?",
+   "a": "38",
+   "wrong": [
+    "73",
+    "47",
+    "11"
+   ],
+   "topic": "science",
+   "level": "family"
+  },
+  {
+   "q": "What is the chemical symbol for lead?",
+   "a": "Pb",
+   "wrong": [
+    "Ld",
+    "Le",
+    "Pm"
+   ],
+   "topic": "science",
+   "level": "family"
+  },
+  {
+   "q": "What is the lowest layer of the Earth's atmosphere named?",
+   "a": "Troposphere",
+   "wrong": [
+    "Stratosphere",
+    "Mesosphere",
+    "Thermosphere"
+   ],
+   "topic": "science",
+   "level": "family"
+  },
+  {
+   "q": "What is the mathematical formula of Ohm's law?",
+   "a": "V = I*R",
+   "wrong": [
+    "I = V*R",
+    "R = V*I",
+    "V = I / R"
+   ],
+   "topic": "science",
+   "level": "family"
+  },
+  {
+   "q": "What is the molecular formula of the active component of chili peppers(Capsaicin)?",
+   "a": "C18H27NO3",
+   "wrong": [
+    "C21H23NO3",
+    "C6H4Cl2",
+    "C13H25NO4"
+   ],
+   "topic": "science",
+   "level": "family"
+  },
+  {
+   "q": "What is the name of the cognitive bias wherein a person with low ability in a particular skill mistake themselves as being superior?",
+   "a": "Dunning-Kruger effect",
+   "wrong": [
+    "Meyers-Briggs effect",
+    "Müller-Lyer effect",
+    "Freud-Hall effect"
+   ],
+   "topic": "science",
+   "level": "family"
+  },
+  {
+   "q": "A stimpmeter measures the speed of a ball over what surface?",
+   "a": "Golf Putting Green",
+   "wrong": [
+    "Football Pitch",
+    "Cricket Outfield",
+    "Pinball Table"
+   ],
+   "topic": "sports",
+   "level": "family"
+  },
+  {
+   "q": "At which bridge does the annual Oxford and Cambridge boat race start?",
+   "a": "Putney",
+   "wrong": [
+    "Hammersmith",
+    "Vauxhall",
+    "Battersea"
+   ],
+   "topic": "sports",
+   "level": "family"
+  },
+  {
+   "q": "Hockey player Wayne Gretzky was born in what Canadian province?",
+   "a": "Ontario",
+   "wrong": [
+    "British Columbia",
+    "Quebec",
+    "Alberta"
+   ],
+   "topic": "sports",
+   "level": "family"
+  },
+  {
+   "q": "How many French Open's did Björn Borg win?",
+   "a": "6",
+   "wrong": [
+    "4",
+    "9",
+    "2"
+   ],
+   "topic": "sports",
+   "level": "family"
+  },
+  {
+   "q": "How many premier league trophies did Sir Alex Ferguson win during his time at Manchester United?",
+   "a": "13",
+   "wrong": [
+    "11",
+    "20",
+    "22"
+   ],
+   "topic": "sports",
+   "level": "family"
+  },
+  {
+   "q": "How many scoring zones are there on a conventional dart board?",
+   "a": "82",
+   "wrong": [
+    "62",
+    "42",
+    "102"
+   ],
+   "topic": "sports",
+   "level": "family"
+  },
+  {
+   "q": "In a game of snooker, what color ball is worth 3 points?",
+   "a": "Green",
+   "wrong": [
+    "Yellow",
+    "Brown",
+    "Blue"
+   ],
+   "topic": "sports",
+   "level": "family"
+  },
+  {
+   "q": "In what sport does Fanny Chmelar compete for Germany?",
+   "a": "Skiing",
+   "wrong": [
+    "Swimming",
+    "Showjumping",
+    "Gymnastics"
+   ],
+   "topic": "sports",
+   "level": "family"
+  },
+  {
+   "q": "Josh Mansour is part of what NRL team?",
+   "a": "Penrith Panthers",
+   "wrong": [
+    "Melbourne Storm",
+    "Sydney Roosters",
+    "North Queensland Cowboys"
+   ],
+   "topic": "sports",
+   "level": "family"
+  },
+  {
+   "q": "The song \"Three Lions\" by the Lightning Seeds was made for which major football event in 1996?",
+   "a": "European Championships",
+   "wrong": [
+    "World Cup",
+    "Champions League",
+    "Confederations Cup"
+   ],
+   "topic": "sports",
+   "level": "family"
+  },
+  {
+   "q": "What city did the Lakers represent before relocating to Los Angeles?",
+   "a": "Minneapolis",
+   "wrong": [
+    "Philadelphia",
+    "Chicago",
+    "San Francisco"
+   ],
+   "topic": "sports",
+   "level": "family"
+  },
+  {
+   "q": "What country hosted the 2014 Winter Olympics?",
+   "a": "Russia",
+   "wrong": [
+    "Canada",
+    "United States",
+    "Germany"
+   ],
+   "topic": "sports",
+   "level": "family"
+  },
+  {
+   "q": "What is the highest belt you can get in Taekwondo?",
+   "a": "Black",
+   "wrong": [
+    "White",
+    "Red",
+    "Green"
+   ],
+   "topic": "sports",
+   "level": "family"
+  },
+  {
+   "q": "What is the nickname of Northampton town's rugby union club?",
+   "a": "Saints",
+   "wrong": [
+    "Harlequins",
+    "Saracens",
+    "Wasps"
+   ],
+   "topic": "sports",
+   "level": "family"
+  },
+  {
+   "q": "What is the oldest team in the NFL?",
+   "a": "Arizona Cardinals",
+   "wrong": [
+    "Chicago Bears",
+    "Green Bay Packers",
+    "New York Giants"
+   ],
+   "topic": "sports",
+   "level": "family"
+  },
+  {
+   "q": "What national team won the 2016 edition of UEFA European Championship?",
+   "a": "Portugal",
+   "wrong": [
+    "France",
+    "Germany",
+    "England"
+   ],
+   "topic": "sports",
+   "level": "family"
+  },
+  {
+   "q": "What was Sir Donald Bradman's batting average in test matches?",
+   "a": "99.94",
+   "wrong": [
+    "100",
+    "69.51",
+    "44.78"
+   ],
+   "topic": "sports",
+   "level": "family"
+  },
+  {
+   "q": "What year was hockey legend Wayne Gretzky born?",
+   "a": "1961",
+   "wrong": [
+    "1965",
+    "1959",
+    "1963"
+   ],
+   "topic": "sports",
+   "level": "family"
+  },
+  {
+   "q": "Which Formula 1 driver switched teams in the middle of the 2017 season?",
+   "a": "Carlos Sainz Jr.",
+   "wrong": [
+    "Daniil Kvyat",
+    "Jolyon Palmer",
+    "Rio Haryanto"
+   ],
+   "topic": "sports",
+   "level": "family"
+  },
+  {
+   "q": "Which German sportswear company's logo is the 'Formstripe'?",
+   "a": "Puma",
+   "wrong": [
+    "Nike",
+    "Adidas",
+    "Reebok"
+   ],
+   "topic": "sports",
+   "level": "family"
+  },
+  {
+   "q": "Which NBA player has the most games played over the course of their career?",
+   "a": "Robert Parish",
+   "wrong": [
+    "Kareem Abdul-Jabbar",
+    "Kevin Garnett",
+    "Kobe Bryant"
+   ],
+   "topic": "sports",
+   "level": "family"
+  },
+  {
+   "q": "Which basketball team has attended the most NBA grand finals?",
+   "a": "Los Angeles Lakers",
+   "wrong": [
+    "Boston Celtics",
+    "Philadelphia 76ers",
+    "Golden State Warriors"
+   ],
+   "topic": "sports",
+   "level": "family"
+  },
+  {
+   "q": "Which country did Kabaddi, a contact sport involving tackling, originate from?",
+   "a": "India",
+   "wrong": [
+    "Australia",
+    "Turkey",
+    "Cambodia"
+   ],
+   "topic": "sports",
+   "level": "family"
+  },
+  {
+   "q": "Which football manager won more trophies than any other during his tenure at English football club Manchester United?",
+   "a": "Sir Alex Ferguson",
+   "wrong": [
+    "David Moyes",
+    "Louis van Gaal",
+    "José Mourinho"
+   ],
+   "topic": "sports",
+   "level": "family"
+  },
+  {
+   "q": "Which nation hosted the FIFA World Cup in 2006?",
+   "a": "Germany",
+   "wrong": [
+    "United Kingdom",
+    "Brazil",
+    "South Africa"
+   ],
+   "topic": "sports",
+   "level": "family"
+  },
+  {
+   "q": "Complete the following analogy: Audi is to Volkswagen as Infiniti is to ?",
+   "a": "Nissan",
+   "wrong": [
+    "Honda",
+    "Hyundai",
+    "Subaru"
+   ],
+   "topic": "vehicles",
+   "level": "family"
+  },
+  {
+   "q": "Enzo Ferrari was originally an auto racer for what manufacturer before founding his own car company?",
+   "a": "Alfa Romeo",
+   "wrong": [
+    "Auto Union",
+    "Mercedes Benz",
+    "Bentley"
+   ],
+   "topic": "vehicles",
+   "level": "family"
+  },
+  {
+   "q": "The British Rail Class 700, Class 707 and the Class 717 are part of what train family?",
+   "a": "Desiro City",
+   "wrong": [
+    "Networker",
+    "Aventra",
+    "Electrostar"
+   ],
+   "topic": "vehicles",
+   "level": "family"
+  },
+  {
+   "q": "What country is the Hussarya supercar, made by the car manufacturer \"Arrinera\", assembled in?",
+   "a": "Poland",
+   "wrong": [
+    "China",
+    "Sweden",
+    "Italy"
+   ],
+   "topic": "vehicles",
+   "level": "family"
+  },
+  {
+   "q": "What manufacturer made the car used in Back to the Future?",
+   "a": "DeLorean",
+   "wrong": [
+    "Ford",
+    "Toyota",
+    "Daihatsu"
+   ],
+   "topic": "vehicles",
+   "level": "family"
+  },
+  {
+   "q": "What nickname was given to Air Canada Flight 143 after it ran out of fuel and glided to safety in 1983?",
+   "a": "Gimli Glider",
+   "wrong": [
+    "Gimli Microlight",
+    "Gimli Chaser",
+    "Gimli Superb"
+   ],
+   "topic": "vehicles",
+   "level": "family"
+  },
+  {
+   "q": "What was the aircraft registration for the last Concorde built?",
+   "a": "G-BOAF",
+   "wrong": [
+    "F-BTSC",
+    "G-BOAC",
+    "F-BVFF"
+   ],
+   "topic": "vehicles",
+   "level": "family"
+  },
+  {
+   "q": "What was the first vehicle that came with air conditioning as a factory standard?",
+   "a": "Packard",
+   "wrong": [
+    "Tucker",
+    "Ford",
+    "Hudson"
+   ],
+   "topic": "vehicles",
+   "level": "family"
+  },
+  {
+   "q": "When was Cadillac founded?",
+   "a": "1902",
+   "wrong": [
+    "1964",
+    "1898",
+    "1985"
+   ],
+   "topic": "vehicles",
+   "level": "family"
+  },
+  {
+   "q": "Which Japanese company is the world's largest manufacturer of motorcycles?",
+   "a": "Honda",
+   "wrong": [
+    "Yamaha",
+    "Suzuki",
+    "Kawasaki"
+   ],
+   "topic": "vehicles",
+   "level": "family"
+  },
+  {
+   "q": "Which car manufacturer created the \"Aventador\"?",
+   "a": "Lamborghini",
+   "wrong": [
+    "Ferrari",
+    "Pagani",
+    "Bugatti"
+   ],
+   "topic": "vehicles",
+   "level": "family"
+  },
+  {
+   "q": "Which country has the international vehicle registration letter 'A'?",
+   "a": "Austria",
+   "wrong": [
+    "Afghanistan",
+    "Australia",
+    "Armenia"
+   ],
+   "topic": "vehicles",
+   "level": "family"
+  },
+  {
+   "q": "Which of the following passenger jets is the longest?",
+   "a": "Boeing 747-8",
+   "wrong": [
+    "Airbus A350-1000",
+    "Airbus A330-200",
+    "Boeing 787-10"
+   ],
+   "topic": "vehicles",
+   "level": "family"
+  },
+  {
+   "q": "Which of the following vehicles featured a full glass roof at base model?",
+   "a": "Renault Avantime",
+   "wrong": [
+    "Chevy Volt",
+    "Mercedes-Benz A-Class",
+    "Honda Odyssey"
+   ],
+   "topic": "vehicles",
+   "level": "family"
+  },
+  {
+   "q": "Which of these car models are produced by Lamborghini?",
+   "a": "Aventador",
+   "wrong": [
+    "Huayra",
+    "918",
+    "Chiron"
+   ],
+   "topic": "vehicles",
+   "level": "family"
+  },
+  {
+   "q": "Which supercar company is from Sweden?",
+   "a": "Koenigsegg",
+   "wrong": [
+    "Bugatti",
+    "Lamborghini",
+    "McLaren"
+   ],
+   "topic": "vehicles",
+   "level": "family"
+  }
+ ]
+}

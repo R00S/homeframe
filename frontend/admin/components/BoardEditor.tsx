@@ -366,8 +366,10 @@ export function BoardEditor({
       </a>
       {/* Two zones, in the order the questions are asked: what am I editing,
           what am I doing. Publish, the one irreversible action here, stays
-          at the end, beside nothing unrelated to it. */}
-      <header className="hda-objhead">
+          at the end, beside nothing unrelated to it. The bar stays in view
+          while a long board scrolls, as the TV page's Save does (.hda-savebar):
+          an unsaved change is never out of reach of Save and Publish. */}
+      <header className="hda-objhead hda-savebar" data-board-save="">
         {/* The name is as wide as it is long (#149), never wider than the column. */}
         <Input
           className="hda-input--title hda-objhead__rename max-w-full min-w-28 text-ellipsis"

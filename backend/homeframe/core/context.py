@@ -563,6 +563,11 @@ class AppContext:
             context.permissions.settle_kids()
         except Exception:  # noqa: BLE001 - the next start tries again
             log.exception("permissions_settle_kids_failed")
+        try:
+            # An account linked to nobody had no profile before 0.4.1.
+            context.permissions.settle_accounts()
+        except Exception:  # noqa: BLE001 - the next start tries again
+            log.exception("permissions_settle_accounts_failed")
         # Who used a guarded control from a shared screen (#150).
         services.witness = context.permissions.note_guarded
         # Each approved scene and script is checked as Home Assistant connects
@@ -582,6 +587,7 @@ class AppContext:
         # And the rule engine, for the same reason: a rule's screen action
         # must land in the scheduler's cache or the next echo undoes it.
         context.engine.attach_screens(context.screens)
+        context.engine.attach_boards(context.dashboards, context.presence)
         # After the context for the same reason as the alert watcher: the
         # bridge reconciles against the screen scheduler's decision function,
         # which the constructor above only just created.

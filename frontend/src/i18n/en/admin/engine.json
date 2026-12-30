@@ -50,5 +50,7 @@
   "admin.engine.reason.why.unavailable": "AI unavailable",
   "admin.engine.reason.why.noAnswer": "AI gave no answer",
   "admin.engine.reason.extra.announced": "announced",
-  "admin.engine.reason.extra.pushed": "pushed to the phone"
+  "admin.engine.reason.extra.pushed": "pushed to the phone",
+  "admin.engine.reason.boardUnpublished": "its board is not published",
+  "admin.engine.reason.pageMissing": "its board has no such page"
 }

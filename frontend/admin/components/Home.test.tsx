@@ -64,6 +64,12 @@ describe('what needs attention', () => {
     expect(list.map((c) => [c.title, c.href])).toEqual([['Connect Home Assistant', '#/settings']]);
   });
 
+  it('says nothing of Home Assistant to a house that answered No to it', () => {
+    // As /api/status says it after "No, not yet" in the guided setup.
+    const list = concerns({ ...BASE, haConnected: false, haConfigured: false, haStandalone: true }, NOW);
+    expect(list.filter((c) => c.key === 'ha')).toEqual([]);
+  });
+
   it('calls a screen still being set up a to-do, not a fault, and ranks it last', () => {
     const garage = screen({ id: 'garage', name: 'Garage TV', state: 'setup' });
     const list = concerns({ ...BASE, screens: [garage, TV] }, NOW);
@@ -134,6 +140,7 @@ describe('what needs attention', () => {
     expect(at('setting', 'handheld')).toBe('Handheld view');
     expect(at('setting', 'cameras')).toBe('Cameras');
     expect(at('setting', 'todo')).toBe('Shopping list');
+    expect(at('setting', 'ambient_light')).toBe('Light sensor, in the board’s settings');
     // A setting without words of its own yet is still named, not "Board settings".
     expect(at('setting', 'sleep_sensor')).toBe('The board’s “sleep sensor” setting');
     expect(at('widget', 'clock')).toBe('The “clock” widget');

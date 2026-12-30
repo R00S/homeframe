@@ -136,6 +136,8 @@ export interface PermissionPerson {
   accounts: string[];
   /** Signs in with an admin account. */
   admin?: boolean;
+  /** An account linked to nobody: its sign-in name, and the row is its own profile. */
+  account?: string;
 }
 
 /** The who-can-do-what columns (#126; backend permissions/matrix.py). */

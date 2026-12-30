@@ -117,6 +117,7 @@ def _go_back(ctx: Any, panel_id: str) -> None:
     panel = ctx.panels.get(panel_id)
     if panel is None:
         return
+    ctx.presence.release(panel_id)
     resolved = ctx.presence.resolve_for_panel(panel)
     if resolved:
         ctx.presence.note_shown(panel_id, resolved)
@@ -159,7 +160,7 @@ async def show_board(ctx: Any, body: ShowBoardBody, caller: Caller) -> dict[str,
     loop = asyncio.get_running_loop()
     sent = []
     for panel in panels:
-        ctx.presence.note_shown(panel.id, board_record.id)
+        ctx.presence.hold(panel.id, board_record.id)
         if ctx.directives.switch_dashboard(panel.id, board_record.id, page_id):
             sent.append(panel.id)
         pending = _returns.pop(panel.id, None)

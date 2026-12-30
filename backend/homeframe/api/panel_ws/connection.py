@@ -232,6 +232,10 @@ class PanelConnection(HelloMixin, TemplateMixin, ServiceCallMixin):
         panel = self._ctx.panels.get(self._panel_id) if self._panel_id else None
         if panel is None or self._dashboard is None:
             return
+        if self._ctx.presence.held_board(panel) == self._dashboard.id:
+            # A rule or the automation API sent it here, for a while: the page
+            # opening that board is the move arriving, not a stale page.
+            return
         wanted = self._ctx.presence.resolve_for_panel(panel)
         if wanted and wanted != self._dashboard.id:
             self._ctx.presence.note_shown(panel.id, wanted)

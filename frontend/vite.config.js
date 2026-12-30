@@ -5,6 +5,7 @@ import { languagesPlugin } from './tools/i18n-languages.js';
 import { precompressPlugin } from './tools/precompress.js';
 import { mediapipeFiles } from './scripts/mediapipe-files.mjs';
 import { JASSUB_ALIAS, jassubWorker } from './tools/jassub-build.js';
+import { groupSheets, preloadFirst, runtimeChunks } from './tools/runtime-chunks.js';
 
 /**
  * Runtime build — NFR-2.
@@ -28,7 +29,7 @@ export default defineConfig({
   // iOS 15): beside the modern one, never named in index.html.
   // MediaPipe's recognizer and model for a wall's hand gestures (#241), copied
   // beside the bundle and fetched only when gestures are on.
-  plugins: [languagesPlugin(), legacyStylesheet(), mediapipeFiles(), precompressPlugin()],
+  plugins: [languagesPlugin(), groupSheets(), legacyStylesheet(), mediapipeFiles(), preloadFirst(), precompressPlugin()],
   // The ASS renderer's build (#240, tools/jassub-build.js).
   resolve: { alias: JASSUB_ALIAS },
   worker: jassubWorker({
@@ -46,9 +47,10 @@ export default defineConfig({
     rollupOptions: {
       input: resolve(import.meta.dirname, 'runtime/index.html'),
       output: {
-        // One chunk: the panel loads the whole dashboard engine anyway, and
-        // extra requests cost more on a Pi than the bytes saved.
-        manualChunks: undefined,
+        // One chunk at start: the panel loads the whole dashboard engine anyway,
+        // and extra requests cost more on a Pi than the bytes saved. What loads
+        // on demand comes in a few grouped files (tools/runtime-chunks.js).
+        manualChunks: runtimeChunks(),
         entryFileNames: 'assets/runtime-[hash].js',
         chunkFileNames: 'assets/runtime-[hash].js',
         assetFileNames: 'assets/runtime-[hash][extname]',

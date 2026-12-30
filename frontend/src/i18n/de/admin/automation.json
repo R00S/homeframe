@@ -206,7 +206,7 @@
   "admin.automation.alerts.live.hint": "Genau das, was die Wandbildschirme in diesem Moment zeigen – die ehrliche Kontrolle der Regeln unten.",
   "admin.automation.alerts.live.unread": "Konnte nicht lesen, was die Wandbildschirme gerade zeigen: {error}",
   "admin.automation.alerts.live.none": "Alles in Ordnung.",
-  "admin.automation.alerts.rules": "Regeln",
+  "admin.automation.alerts.rules": "Deine Alarme",
   "admin.automation.alerts.rules.hint": "Jede ist ein Zustand und eine Dauer – „entriegelt“ heißt, jemand kommt herein, „zehn Minuten entriegelt“ ist eine Tür, die offen blieb.",
   "admin.automation.alerts.add": "Alarm hinzufügen",
   "admin.automation.alerts.empty": "Noch keine Alarmregeln",

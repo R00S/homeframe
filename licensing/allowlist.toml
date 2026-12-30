@@ -76,3 +76,8 @@ reason = "The wall player's ASS subtitle renderer (#240). Its JavaScript is MIT;
 ecosystem = "npm"
 name = "rvfc-polyfill"
 reason = "GPL-3.0, a dependency of jassub that is NOT shipped: every build resolves it to an empty stub (frontend/tools/jassub-build.js), the renderer starts only where the browser has requestVideoFrameCallback itself, and frontend/scripts/check-bundle-budget.mjs fails a build whose JavaScript contains it (docs/LICENSING.md)."
+
+[[exception]]
+ecosystem = "asset"
+name = "Trivia general-knowledge questions (Open Trivia Database)"
+reason = "CC-BY-SA-4.0 data, not code: a JSON file of questions the game reads (backend/homeframe/games/general_trivia.json). The ShareAlike terms cover that file and adaptations of it, which stay under CC BY-SA 4.0; the Apache-2.0 code that reads it is a separate work, not an adaptation of the questions. Credited as the license asks: on the game's screen under each general question (source, link, license), in THIRD_PARTY_NOTICES.md and docs/help/party-games.md, and the file says what was changed (docs/LICENSING.md, 'Trivia questions')."

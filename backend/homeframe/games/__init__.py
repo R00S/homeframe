@@ -13,7 +13,8 @@ The pieces:
   nothing in English on the server. This is the shape a submitted game will
   take later; for now the built-in games are the only ones.
 - The games: `quiz.py` (Kids' quiz: spelling and math at a level),
-  `trivia.py` (Household trivia, from the house's own data), `sketch.py`
+  `trivia.py` (Household trivia: from the house's own data, the bundled
+  general-knowledge set, or both), `sketch.py`
   (Draw it, guess it: one phone draws, the others guess; words in
   `sketch_words.py`) and `photos.py` (Photo flashback: the year and the
   place of the screen's own photos).

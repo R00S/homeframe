@@ -622,3 +622,95 @@ def test_only_a_tv_can_say_it_is_an_apple_tv(admin_client: AdminClient) -> None:
         raw.post("/api/pair/start", json={"kind": "tv", "label": "y", "platform": "ios"})
     rows = admin_client.get("/api/pair/waiting").json()["waiting"]
     assert rows and all("platform" not in row for row in rows)
+
+
+# --- a wall that lost its key ---------------------------------------------------
+
+
+def test_a_screen_sent_to_sign_in_is_offered_its_code(admin_client: AdminClient) -> None:
+    """A wall or tablet whose key is gone is sent to sign in, as a phone is.
+    That page offers it a code, so nobody signs in as themselves on it; a
+    person's own sign-in (next=/admin) is not offered one."""
+    _board(admin_client)
+    with without_session(admin_client) as raw:
+        sent = raw.get("/dashboards/kitchen", headers={"accept": "text/html"},
+                       follow_redirects=False)
+        assert sent.status_code == 307
+        assert sent.headers["location"] == "/login?next=/dashboards/kitchen"
+        page = raw.get(sent.headers["location"]).text
+        assert '<p class="sso" id="wall"><a class="sso-link" href="/pair">' in page
+        assert "This is a wall screen: show a code" in page
+        assert '<p class="sso" id="wall"><a' in raw.get("/login?next=/panel").text
+        assert 'id="wall" hidden' in raw.get("/login?next=/admin").text
+        assert 'id="wall" hidden' in raw.get("/login").text
+    look = admin_client.get("/api/appearance").json()
+    look["locale"] = "sv"
+    assert admin_client.put("/api/appearance", json=look).status_code == 200
+    with without_session(admin_client) as raw:
+        page = raw.get("/login?next=/panel").text
+    assert "Det här är en väggskärm: visa en kod" in page
+    assert "This is a wall screen" not in page
+
+
+def _pair_signed_in(app: FastAPI, admin_client: AdminClient, username: str,
+                    password: str) -> tuple:
+    """A tablet's browser signed in as `username` shows a code and is paired as
+    Hall: its cookies before and after the wait, and whether it is still
+    signed in. Its own client (its own cookies), not entered, so the app's
+    lifespan runs once (conftest `without_session`)."""
+    from fastapi.testclient import TestClient
+
+    tablet = TestClient(app)
+    signed = tablet.post("/api/auth/login", json={"username": username, "password": password})
+    assert signed.status_code == 200, signed.text
+    assert tablet.get("/api/auth/me").status_code == 200
+    started = _start(tablet)
+    before = dict(tablet.cookies)
+    claimed = admin_client.post(
+        "/api/pair/claim",
+        json={"code": started["code"], "id": "hall", "name": "Hall", "dashboard_id": "kitchen"},
+    )
+    assert claimed.status_code == 200, claimed.text
+    waited = tablet.post(
+        "/api/pair/wait", json={"pair_id": started["pair_id"], "secret": started["secret"]}
+    )
+    assert waited.json()["status"] == "paired"
+    return before, dict(tablet.cookies), tablet.get("/api/auth/me").status_code
+
+
+def test_pairing_a_browser_signs_out_the_person_signed_in_on_it(
+    app: FastAPI, admin_client: AdminClient
+) -> None:
+    """Signed in as Sam, then paired: the screen is the screen. Sam's sign-in
+    ends on it (and, as Sam's own Sign out does, everywhere), and the wall's
+    key is what it has."""
+    _board(admin_client)
+    assert admin_client.post("/api/users", json={
+        "id": "sam", "name": "Sam", "password": "a-long-enough-password"}).status_code == 201
+    session = app.state.ctx.settings.session_cookie_name
+    before, after, me = _pair_signed_in(app, admin_client, "sam", "a-long-enough-password")
+    assert session in before
+    assert session not in after and PANEL_TOKEN_COOKIE in after
+    assert me == 401
+    # The copy the tablet held is dead, not only forgotten.
+    with without_session(admin_client) as raw:
+        raw.cookies.set(session, before[session])
+        assert raw.get("/api/auth/me").status_code == 401
+        # The wall still shows its board with the key it was given.
+        shown = raw.get("/panel", cookies={PANEL_TOKEN_COOKIE: after[PANEL_TOKEN_COOKIE]},
+                        follow_redirects=False)
+        assert shown.status_code == 303 and shown.headers["location"] == "/dashboards/kitchen"
+
+
+def test_pairing_a_browser_signed_in_as_the_admin_releases_only_that_browser(
+    app: FastAPI, admin_client: AdminClient
+) -> None:
+    from tests.conftest import ADMIN_PASSWORD, ADMIN_USER
+
+    _board(admin_client)
+    session = app.state.ctx.settings.session_cookie_name
+    before, after, me = _pair_signed_in(app, admin_client, ADMIN_USER, ADMIN_PASSWORD)
+    assert session in before and session not in after
+    assert me == 401
+    # The admin's own desk is still signed in.
+    assert admin_client.get("/api/auth/me").status_code == 200

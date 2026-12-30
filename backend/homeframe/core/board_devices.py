@@ -49,6 +49,11 @@ def _places(dashboard: Any) -> list[tuple[str, str, set[str]]]:
                 found = set()
                 _collect_from_value({key: value}, found)
                 out.append(("setting", key, found))
+    # The board's own light sensor (its Settings), which no widget names: the
+    # board is dimmed by it, so a gone one is as much the board's as a tile's.
+    light = getattr(dashboard, "ambient_light_entity", None)
+    if light:
+        out.append(("setting", "ambient_light", {light}))
     return out
 
 

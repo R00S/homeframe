@@ -656,5 +656,12 @@
   "packages.tile.coming": "{count} väntas",
   "packages.tile.delivered": "{count} levererade",
   "packages.tile.onTheWay": "{count} på väg",
-  "packages.tile.none": "Inga i dag"
+  "packages.tile.none": "Inga i dag",
+  "window.tile.messagesNone": "Inga",
+  "window.tile.messagesNote": "Inga meddelanden just nu. Meddelanden som skickas från admin eller en telefon visas här.",
+  "window.tile.notSetUp": "Inte inställt",
+  "window.tile.setupNote.weather": "Lägg till vädret i admin, under Settings → Calendars & weather.",
+  "window.tile.setupNote.calendar": "Lägg till en kalender i admin, under Settings → Calendars & weather.",
+  "window.tile.setupNote.photos": "Lägg till foton i admin, under Design → Pictures.",
+  "window.tile.setupNote.other": "Ställ in det här i admin."
 }

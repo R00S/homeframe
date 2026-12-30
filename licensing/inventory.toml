@@ -134,6 +134,16 @@ paths = ["backend/homeframe/standalone/meteoalarm_regions.json.gz"]
 notes = "From MeteoAlarm_Geocodes_2026_11_13.json: outer rings simplified to 0.01 degree, holes left out."
 
 [[item]]
+name = "Trivia general-knowledge questions (Open Trivia Database)"
+kind = "asset"
+licence = "CC-BY-SA-4.0"
+copyright = "Open Trivia Database contributors (https://opentdb.com); selected and adapted by The Homeframe authors (scripts/make_trivia_questions.py)"
+url = "https://opentdb.com"
+where = "server image: Trivia's general questions (games/trivia.py), credited on the game's screen"
+paths = ["backend/homeframe/games/general_trivia.json"]
+notes = "384 easy and medium multiple-choice questions, filtered for a family audience, HTML entities decoded, a few typos corrected, US spelling. The file stays under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/), apart from the Apache-2.0 code beside it."
+
+[[item]]
 name = "Alarm and sleep sounds (synthesised)"
 kind = "media"
 licence = "CC0-1.0"

@@ -65,5 +65,10 @@
   "admin.accounts.guest.savedOff": "Gespeichert – Handys ohne Anmeldung werden abgewiesen.",
   "admin.accounts.unsaved.edit": "das Konto von {name}",
   "admin.accounts.unsaved.create": "das neue Konto",
-  "admin.accounts.unsaved.guest": "das Board für Gäste"
+  "admin.accounts.unsaved.guest": "das Board für Gäste",
+  "admin.accounts.field.profile": "Was sie dürfen",
+  "admin.accounts.field.profileHint": "Erwachsene können alles nutzen, auch Schlösser und die Alarmanlage. Kinder und Gäste können keine Schlösser, keine Alarmanlage und kein Garagentor bedienen. Später unter Berechtigungen änderbar.",
+  "admin.accounts.profile.adult": "Erwachsener",
+  "admin.accounts.profile.kid": "Kind",
+  "admin.accounts.profile.guest": "Gast"
 }
