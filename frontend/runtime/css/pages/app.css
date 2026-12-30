@@ -122,7 +122,7 @@
 }
 .hd-app__body, .hd-app__stack { display: grid; gap: 22px; align-content: start; min-width: 0; }
 
-.hd-app__group { display: grid; gap: 8px; min-width: 0; }
+.hd-app__group { display: grid; gap: 8px; min-width: 0; align-content: start; align-self: start; }
 .hd-app__group[hidden] { display: none; }
 .hd-app__group-title {
   margin: 0;
