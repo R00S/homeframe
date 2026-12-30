@@ -122,8 +122,9 @@ def _jpeg(width: int, height: int) -> bytes:
 def test_a_screen_asks_for_the_photo_at_the_size_it_draws(admin_client: AdminClient, app) -> None:
     """`?w=`: the short side at the next kept width (a circle draws it with
     object-fit: cover), made once, kept beside the upload, cached as hard."""
-    from PIL import Image
     import io
+
+    from PIL import Image
 
     data = _jpeg(600, 800)
     url = upload(admin_client, "person_alex", data, filename="f.jpg",
@@ -145,8 +146,9 @@ def test_a_screen_asks_for_the_photo_at_the_size_it_draws(admin_client: AdminCli
 
 
 def test_a_see_through_photo_stays_see_through_at_any_size(admin_client: AdminClient) -> None:
-    from PIL import Image
     import io
+
+    from PIL import Image
 
     out = io.BytesIO()
     Image.new("RGBA", (300, 300), (0, 0, 0, 0)).save(out, "PNG")
@@ -166,7 +168,8 @@ def test_a_new_photo_drops_the_old_one_s_sizes(admin_client: AdminClient, app) -
     other_url = next(p for p in other if p["id"] == "person_alex-2")["photo_url"]
     admin_client.get(f"{url}&w=64")
     admin_client.get(f"{other_url}&w=64")
-    upload(admin_client, "person_alex", _jpeg(500, 500), filename="f.jpg", content_type="image/jpeg")
+    upload(admin_client, "person_alex", _jpeg(500, 500),
+           filename="f.jpg", content_type="image/jpeg")
     sized = app.state.ctx.people._media / "sized"
     # Alex's old sizes went; a person whose id begins with Alex's kept theirs.
     assert sorted(p.name for p in sized.iterdir()) == ["person_alex-2-1-64.jpg"]

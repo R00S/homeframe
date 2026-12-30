@@ -172,15 +172,17 @@ describe('reads together, held and set aside', () => {
     vi.useFakeTimers();
     try {
       stubFetch(answerAll);
-      let end = readsAside({ quietMs: 2500, maxMs: 8000 });
+      let end = readsAside();
       const meals = getJson('/api/mealie/mealplan');
       end();
       await vi.advanceTimersByTimeAsync(1500);
       expect(calls).toHaveLength(0);
-      end = readsAside({ quietMs: 2500, maxMs: 8000 });
+      await vi.advanceTimersByTimeAsync(1500);
+      expect(calls).toHaveLength(0);
+      end = readsAside();
       const recipes = getJson('/api/mealie/recipes');
       end();
-      await vi.advanceTimersByTimeAsync(2600);
+      await vi.advanceTimersByTimeAsync(5100);
       expect(calls).toHaveLength(1);
       expect(batchOf(new URL(calls[0]))).toEqual(['/api/mealie/mealplan', '/api/mealie/recipes']);
       await Promise.all([meals, recipes]);
@@ -194,6 +196,20 @@ describe('reads together, held and set aside', () => {
       await vi.advanceTimersByTimeAsync(0);
       expect(calls).toHaveLength(2);
       await music;
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('a read set aside starts its clock when it is sent', async () => {
+    vi.useFakeTimers();
+    try {
+      stubFetch(answerAll);
+      const end = readsAside({ quietMs: 5000, maxMs: 15000 });
+      const kept = getJson('/api/mealie/mealplan', {}, 3000);
+      end();
+      await vi.advanceTimersByTimeAsync(5100);
+      await expect(kept).resolves.toEqual({ alone: '/api/mealie/mealplan' });
     } finally {
       vi.useRealTimers();
     }

@@ -155,7 +155,8 @@ class PeopleStore:
         width = avatar_width(width)
         stem = f"{person.id}-{person.photo.revision}-{width}"
         sized = self._media / "sized"
-        for suffix, kind in ((".jpg", "image/jpeg"), (".webp", "image/webp"), (".png", "image/png")):
+        kinds = ((".jpg", "image/jpeg"), (".webp", "image/webp"), (".png", "image/png"))
+        for suffix, kind in kinds:
             try:
                 return (sized / f"{stem}{suffix}").read_bytes(), kind
             except OSError:

@@ -103,7 +103,8 @@ def test_an_admin_preview_carries_the_theme_it_wears(admin_client: AdminClient) 
     _published(admin_client)
     ctx = admin_client.raw.app.state.ctx
     worn = ctx.themes.compiled("paper")
-    page = admin_client.get("/dashboards/kitchen-window?phase=day&theme=paper&device=wall&preview=1")
+    page = admin_client.get(
+        "/dashboards/kitchen-window?phase=day&theme=paper&device=wall&preview=1")
     assert page.status_code == 200, page.text
     config = _config(page.text)
     assert config["preview_theme"]["id"] == "paper"

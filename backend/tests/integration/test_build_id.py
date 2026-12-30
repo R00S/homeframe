@@ -78,4 +78,5 @@ def test_the_wall_boot_script_s_version_moves_with_its_own_content(tmp_path: Pat
     first = _wall_boot_digest("build1", str(script), 1)
     script.write_text("two")
     assert _wall_boot_digest("build1", str(script), 2) != first
-    assert _wall_boot_digest("build2", str(script), 2) != _wall_boot_digest("build1", str(script), 2)
+    first = _wall_boot_digest("build1", str(script), 2)
+    assert _wall_boot_digest("build2", str(script), 2) != first

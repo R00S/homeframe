@@ -179,9 +179,14 @@ function readTogether(input, init = {}) {
  * wall, 2026-12-30). What is asked until the returned `end()` waits up to
  * `quietMs` for more, and at most `maxMs`: the next page's join it, and they
  * go as one. A read anyone waits for, asked meanwhile, takes them along at
- * once; so does `readsNow` (the first touch).
+ * once; so does `readsNow` (the first touch). Their clocks start when they
+ * are sent, not while they wait.
+ *
+ * 5 s: the kitchen wall built its pages 2.6-3.5 s apart at 4x CPU (a 2.5 s
+ * wait sent the meal plan and the recipe book alone, 2026-12-30); 15 s: the
+ * four pages' reads, about 10 s from first to last, go as one.
  */
-export function readsAside({ quietMs = 2500, maxMs = 8000 } = {}) {
+export function readsAside({ quietMs = 5000, maxMs = 15000 } = {}) {
   const aside = { quietMs, maxMs };
   batch.aside = aside;
   return () => {
@@ -231,8 +236,9 @@ function batched(item, url, timeoutMs) {
   }
   return new Promise((resolve, reject) => {
     const entry = { item, url, timeoutMs, settled: false, resolve, reject, twins: [] };
-    // The caller's own clock, as a read on its own has.
-    entry.timer = setTimeout(() => settle(entry, null, timeoutError()), timeoutMs);
+    // The caller's own clock, as a read on its own has; a read set aside
+    // (readsAside) starts its clock when it is sent.
+    if (!batch.aside) startClock(entry);
     batch.queue.push(entry);
     if (batch.held) return;
     const aside = batch.aside;
@@ -240,6 +246,10 @@ function batched(item, url, timeoutMs) {
     batch.quiet = setTimeout(flush, Math.max(batch.quietMs, aside?.quietMs ?? 0));
     batch.deadline ??= setTimeout(flush, Math.max(batch.maxWaitMs, aside?.maxMs ?? 0));
   });
+}
+
+function startClock(entry) {
+  entry.timer ??= setTimeout(() => settle(entry, null, timeoutError()), entry.timeoutMs);
 }
 
 function settle(entry, value, error) {
@@ -275,6 +285,7 @@ function flush() {
   batch.quiet = null;
   batch.deadline = null;
   const entries = batch.queue.splice(0);
+  entries.forEach(startClock);
   if (entries.length === 1 || batch.broken) {
     entries.forEach(alone);
     return;

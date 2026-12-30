@@ -51,14 +51,16 @@ def _safe(value: str, default: str) -> str:
 def service_worker_source(build: str, mediapipe: str = "", assets: tuple[str, ...] = ()) -> str:
     """`assets`: the build's hashed files (`build_assets`), the ones its
     assets cache keeps on activation (with the build before's)."""
-    names = sorted(f"/assets/{name}" for name in assets if HASHED_NAME.search(name) and _safe(name, "") == name)
+    names = sorted(f"/assets/{name}" for name in assets
+                   if HASHED_NAME.search(name) and _safe(name, "") == name)
     return (page_html("sw.js").replace("__BUILD__", _safe(build, "dev"))
             .replace("__MEDIAPIPE__", _safe(mediapipe, "none"))
             .replace("__ASSETS__", json.dumps(names)))
 
 
 #: The files a build's page may load (its own, not the .br/.gz copies beside them).
-_SERVED = (".js", ".css", ".woff2", ".woff", ".wasm", ".png", ".jpg", ".jpeg", ".webp", ".svg", ".json")
+_SERVED = (".js", ".css", ".woff2", ".woff", ".wasm",
+           ".png", ".jpg", ".jpeg", ".webp", ".svg", ".json")
 
 
 @lru_cache(maxsize=4)
