@@ -310,6 +310,7 @@ describe('a reassignment reaches the screen without a touch', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     bootRuntime({ mountPoint, dashboardId: 'bedroom' });
     deliver({ type: 'switch_page', page_id: 'weather' });
+    await vi.waitFor(() => expect(warn).toHaveBeenCalledTimes(1));
     deliver({ type: 'switch_dashboard', dashboard_id: 'bedroom', page_id: 'weather' });
     await vi.waitFor(() => expect(warn).toHaveBeenCalledTimes(2));
     expect(assigned).toEqual([]);

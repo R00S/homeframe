@@ -8,7 +8,8 @@
 
 import { ChangePassword } from './components/ChangePassword';
 import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
-import { api, ApiError, BOARDS_CHANGED_EVENT, SIGNED_OUT_EVENT, type AdminUser, type DashboardSummary, type HouseStatus, type PanelInfo } from './api';
+import { api, ApiError, SIGNED_OUT_EVENT, type AdminUser, type DashboardSummary, type HouseStatus, type PanelInfo } from './api';
+import { BOARDS_CHANGED_EVENT } from './api/http';
 import { ConfirmHost } from './components/ui/confirm';
 import { Skeleton } from './components/ui/ad';
 import { RESTORED_EVENT, UndoHost } from './components/ui/UndoToast';

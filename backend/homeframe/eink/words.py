@@ -366,30 +366,33 @@ WORDS: dict[str, dict[str, str]] = {
         "pair_title": "إقران هذه الشاشة",
         "login_wall": "هذه شاشة حائط: اعرض رمزًا",
         # The signed-in and account pages (#385, api/pages.py `signed_in_page`).
-        "me_title": "تم تسجيل الدخول · Homeframe",
-        "me_signed_in": "أنت مسجّل الدخول باسم <strong>__NAME__</strong>.",
+        "me_title": "تم تسجيل الدخول - Homeframe",
+        "me_signed_in": "أنت مسجل الدخول باسم <strong>__NAME__</strong>.",
         "me_no_board": (
             "اطلب من الشخص الذي يدير Homeframe أن يختار لوحة لك. "
-            "ستُفتح هنا تلقائيًا بعد ذلك."
+            "ستفتح هنا تلقائيا بعد ذلك."
         ),
-        "me_not_admin": "لوحة الإدارة مخصّصة لمن يدير Homeframe.",
+        "me_not_admin": "لوحة الإدارة مخصصة لمن يدير Homeframe.",
         "me_open_board": "افتح لوحتك",
         "me_account": "حسابك",
-        "me_admin_pick": "اختر لوحة لنفسك من <strong>الأشخاص ← الحسابات</strong> في لوحة الإدارة.",
+        "me_admin_pick": (
+            "اختر لوحة لنفسك من <strong>الحسابات</strong>"
+            " ضمن الأشخاص في لوحة الإدارة."
+        ),
         "me_open_admin": "افتح لوحة الإدارة",
-        "acct_title": "الحساب · Homeframe",
+        "acct_title": "الحساب - Homeframe",
         "acct_current": "كلمة المرور الحالية",
         "acct_new": "كلمة المرور الجديدة",
         "acct_again": "اكتبها مرة أخرى",
-        "acct_hint": "12 حرفًا على الأقل.",
+        "acct_hint": "12 حرفا على الأقل.",
         "acct_change": "تغيير كلمة المرور",
         "acct_sign_out": "تسجيل الخروج",
-        "acct_short": "استخدم 12 حرفًا على الأقل.",
+        "acct_short": "استخدم 12 حرفا على الأقل.",
         "acct_mismatch": "كلمتا المرور الجديدتان غير متطابقتين.",
         "acct_changed": "تم تغيير كلمة المرور. تم تسجيل خروج أجهزتك الأخرى.",
         "acct_wrong": "هذه ليست كلمة المرور الحالية.",
-        "acct_failed": "لم تُقبل كلمة المرور هذه. جرّب كلمة أخرى.",
-        "acct_offline": "تعذّر الوصول إلى Homeframe. حاول مرة أخرى.",
+        "acct_failed": "لم تقبل كلمة المرور هذه. جرب كلمة أخرى.",
+        "acct_offline": "تعذر الوصول إلى Homeframe. حاول مرة أخرى.",
         "pair_new": "شاشة جديدة",
         "pair_sub": (
             "في الإدارة، افتح <strong>الشاشات ← إضافة شاشة</strong> واكتب هذا الرمز "

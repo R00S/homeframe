@@ -295,6 +295,8 @@ def test_display_can_name_one_screen_and_switch_its_page(admin_client, app, tv_s
     assert out.json()["walls"] == ["kitchen"]
     assert [d for d in kitchen if d.get("type") == "switch_page"][-1]["page_id"] == "home"
     assert not [d for d in other if d.get("type") == "switch_page"]
+    # A wall's id named no TV: the TVs were not told anything.
+    assert tv_sent == []
 
 
 def test_a_page_no_board_has_is_refused_with_the_pages_there(admin_client, app, tv_sent) -> None:
@@ -323,8 +325,6 @@ def test_a_tv_page_goes_to_the_tv_and_not_the_wall_beside_it(admin_client, app, 
     assert not [d for d in kitchen if d.get("type") == "switch_page"]
     message, rooms = tv_sent[-1]
     assert message["action"] == "show_weather" and rooms == ["kitchen"]
-    # A wall's id named no TV: the TVs were not told anything.
-    assert tv_sent == []
 
 
 def test_a_wall_and_a_tv_named_alike_are_told_apart(admin_client, app, tv_sent) -> None:

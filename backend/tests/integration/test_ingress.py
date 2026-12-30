@@ -138,25 +138,23 @@ def test_an_admin_opened_as_localhost_tells_screens_its_network_address(
 
     monkeypatch.setattr(announce, "lan_addresses", lambda: ["192.0.2.7"])
     monkeypatch.setattr(admin, "DOCKERENV", tmp_path / "no-dockerenv")
-    with TestClient(app, base_url="http://localhost:8080") as c:
-        _sign_in(c)
-        said = c.get("/api/server/address").json()
-    assert said == {"origin": "http://192.0.2.7:8080", "ingress": False, "loopback": True}
-    # In a container on Docker's network its own addresses are no use to a screen.
-    (tmp_path / "dockerenv").touch()
-    monkeypatch.setattr(admin, "DOCKERENV", tmp_path / "dockerenv")
-    monkeypatch.setattr(announce, "lan_addresses", lambda: ["172.17.0.2"])
-    with TestClient(app, base_url="http://127.0.0.1:8080") as c:
-        _sign_in(c)
-        assert c.get("/api/server/address").json()["origin"] is None
-    # Opened by its network address: that one, as before.
-    with TestClient(app, base_url="http://192.0.2.9:8080") as c:
-        _sign_in(c)
-        assert c.get("/api/server/address").json()["origin"] == "http://192.0.2.9:8080"
+    # One client (one event loop for the app); each host signed in on its own.
+    with TestClient(app) as c:
+        said = _address(c, "http://localhost:8080")
+        assert said == {"origin": "http://192.0.2.7:8080", "ingress": False, "loopback": True}
+        # In a container on Docker's network its own addresses are no use to a screen.
+        (tmp_path / "dockerenv").touch()
+        monkeypatch.setattr(admin, "DOCKERENV", tmp_path / "dockerenv")
+        monkeypatch.setattr(announce, "lan_addresses", lambda: ["172.17.0.2"])
+        assert _address(c, "http://127.0.0.1:8080")["origin"] is None
+        # Opened by its network address: that one, as before.
+        assert _address(c, "http://192.0.2.9:8080")["origin"] == "http://192.0.2.9:8080"
 
 
-def _sign_in(c: TestClient) -> None:
+def _address(c: TestClient, origin: str) -> dict:
     signed = c.post(
-        "/api/auth/login", json={"username": "owner", "password": "an-owners-long-password"}
+        f"{origin}/api/auth/login",
+        json={"username": "owner", "password": "an-owners-long-password"},
     )
     assert signed.status_code == 200, signed.text
+    return c.get(f"{origin}/api/server/address").json()
