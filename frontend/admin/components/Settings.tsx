@@ -27,6 +27,7 @@ import { Ignored } from './Ignored';
 import { Integrations } from './Integrations';
 import { FocusSection } from './FocusSection';
 import { NetworkAndSignIn, TvLink } from './Network';
+import { PinLockoutSection } from './PinLockout';
 import { OidcSignInSection } from './OidcSignIn';
 import { ProxySignInSection } from './ProxySignIn';
 import { Templates } from './templates/Templates';
@@ -166,7 +167,7 @@ export function SettingsSection({
         : <Alerts />;
     case 'settings':
       if (tab === 'sources') return <><StandaloneSources /><AirQuality /><FocusSection id={route[1]} /></>;
-      if (tab === 'network') return <><NetworkAndSignIn /><OidcSignInSection /><ProxySignInSection /><TvLink /></>;
+      if (tab === 'network') return <><NetworkAndSignIn /><OidcSignInSection /><ProxySignInSection /><PinLockoutSection /><TvLink /></>;
       if (tab === 'backup') {
         return (
           <>

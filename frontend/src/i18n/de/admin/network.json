@@ -1,4 +1,13 @@
 {
   "admin.network.haAddress": "Home Assistant: {url}.",
-  "admin.network.haNotConnected": "noch nicht verbunden (Verbindungen)"
+  "admin.network.haNotConnected": "noch nicht verbunden (Verbindungen)",
+  "admin.network.pinTries.title": "Falsche PINs an Bildschirmen",
+  "admin.network.pinTries.hint": "Nach zu vielen falschen PINs warten Tür, Garage und Alarmanlage eines Bildschirms eine Weile, bevor sie wieder eine PIN annehmen.",
+  "admin.network.pinTries.on": "Bildschirm nach zu vielen falschen PINs warten lassen",
+  "admin.network.pinTries.tries": "Falsche PINs hintereinander",
+  "admin.network.pinTries.triesRange": "Eine Zahl von 3 bis 50.",
+  "admin.network.pinTries.minutes": "Dann wartet er",
+  "admin.network.pinTries.save": "Speichern",
+  "admin.network.pinTries.saving": "Wird gespeichert…",
+  "admin.network.pinTries.saved": "Gespeichert. Es zählt ab der nächsten falschen PIN."
 }

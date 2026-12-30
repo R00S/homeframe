@@ -416,10 +416,11 @@ Precisely:
   PIN, an account gets five of them a day, then setting a PIN waits until
   tomorrow: a child's phone cannot walk the four-digit PINs to find a
   grown-up's.
-- **The same limits as before.** Wrong PINs at a wall count as they did: the
-  per-screen ceiling on calls for the board, and on the basic page five wrong
-  PINs in ten minutes (or twenty in a day) lock that screen's pad for every
-  adult's PIN at once.
+- **Wrong PINs make a screen wait.** On the wall and on the basic page alike,
+  five wrong PINs in a row make that screen's pad wait fifteen minutes, for
+  every adult's PIN at once. **Settings → Network & sign-in → Wrong PINs on
+  screens** changes the count and the wait (a day at most), or turns it off.
+  A screen's page says when its pad is waiting, with **Unlock**.
 - **The PIN is never written:** not in the audit trail, not in the logs.
 - **No check changed.** The PIN is asked for and verified exactly as before,
   the profile is still asked first, and a refused tap is a refusal

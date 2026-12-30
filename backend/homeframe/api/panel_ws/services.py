@@ -209,7 +209,7 @@ class ServiceCallMixin:
             guard = pin_owner(self._ctx)
 
         # Too many wrong PINs from this screen: say so, and for how long,
-        # before any PIN is asked for or checked (`PIN_TRIES`).
+        # before any PIN is asked for or checked (auth/pin_lockout.py).
         tries = getattr(self._ctx.services, "pin_tries", None) if guard is not None else None
         wait = tries.locked_for(self._caller) if tries is not None else 0
         if wait:

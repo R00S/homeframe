@@ -35,6 +35,7 @@ from homeframe.auth.deps import (
     require_admin,
     require_viewer,
 )
+from homeframe.auth.pin_lockout import panel_key
 from homeframe.auth.users import User
 from homeframe.core import asked_restarts
 from homeframe.core.context import AppContext
@@ -282,8 +283,28 @@ def screen_now(
     _admin: User = Depends(require_admin),
 ) -> dict:
     """What the screen scheduler has the screen doing, whether it is night for
-    it, and a person's "on" holding it through the night (#104)."""
-    return remote.screen_now(ctx, panel_id)
+    it, and a person's "on" holding it through the night (#104); and how long
+    its PIN pad still waits after too many wrong PINs (auth/pin_lockout.py)."""
+    return _with_pin_wait(ctx, panel_id, remote.screen_now(ctx, panel_id))
+
+
+def _with_pin_wait(ctx: AppContext, panel_id: str, now: dict) -> dict:
+    return {**now, "pin_locked_for": ctx.services.pin_tries.locked_for(panel_key(panel_id))}
+
+
+@router.delete("/panels/{panel_id}/pin-lock")
+def unlock_pin(
+    panel_id: str,
+    request: Request,
+    ctx: AppContext = Depends(get_context),
+    admin: User = Depends(require_admin),
+) -> dict:
+    """Unlock: the screen's wrong-PIN count and its wait end now. The PIN is
+    still asked for; only the wait goes."""
+    now = remote.screen_now(ctx, panel_id)  # 404 for a screen that is not there
+    ctx.services.pin_tries.reset(panel_key(panel_id))
+    ctx.audit.record(actor=admin.id, action="panel.pin_unlock", target=panel_id, request=request)
+    return _with_pin_wait(ctx, panel_id, now)
 
 
 @router.post("/panels/{panel_id}/screen")
@@ -297,7 +318,8 @@ def set_screen(
     """Turn the screen on or off, as the Home Assistant screen switch does: an
     "on" during the night window holds for an hour or until the window closes,
     and an "off" holds until the next night boundary (#104)."""
-    return remote.set_screen(ctx, panel_id, body.on, actor=admin.id, request=request)
+    now = remote.set_screen(ctx, panel_id, body.on, actor=admin.id, request=request)
+    return _with_pin_wait(ctx, panel_id, now)
 
 
 @router.delete("/panels/{panel_id}/screen/hold")
@@ -308,7 +330,8 @@ def end_screen_hold(
     admin: User = Depends(require_admin),
 ) -> dict:
     """End now: the night schedule takes the screen back at once (#104)."""
-    return remote.end_screen_hold(ctx, panel_id, actor=admin.id, request=request)
+    return _with_pin_wait(ctx, panel_id,
+                          remote.end_screen_hold(ctx, panel_id, actor=admin.id, request=request))
 
 
 @router.post("/panels/{panel_id}/identify")

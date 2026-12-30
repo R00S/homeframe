@@ -30,7 +30,8 @@ Everything is read from where the full screen reads it, and nothing more:
   PIN       a tile or a scene the board guards asks for the house's PIN on
             the page's own pad; it is checked here, against the stored hash,
             by the service funnel (ha/service.py), as the socket has it
-            checked. Wrong PINs are counted for each screen (`PIN_TRIES`)
+            checked. Wrong PINs are counted for each screen, with the wall's own
+            count (auth/pin_lockout.py: a setting)
 
 The words are said here (eink/words.py), in the screen's language, so the page
 carries no catalog. A tile with no plain representation (a camera, a speaker,
@@ -48,13 +49,13 @@ from functools import lru_cache
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
+from homeframe.auth.pin_lockout import panel_key
 from homeframe.core import arrange
 from homeframe.core.calendar_filter import shown
 from homeframe.core.languages import direction
 from homeframe.core.locale import hour12 as clock_hour12
 from homeframe.core.locale import house_locale
 from homeframe.core.logging import get_logger
-from homeframe.core.ratelimit import RateLimiter
 from homeframe.eink.data import (
     UNAVAILABLE,
     _degrees,
@@ -93,12 +94,6 @@ CALENDAR_SECONDS = 5 * 60
 MAX_EVENTS = 3
 MAX_SHOWN_TILES = 8
 MAX_SCENES = 6
-#: Wrong PINs a screen may send before its pad is refused: (how many, within
-#: how many seconds). Five in ten minutes, and twenty in a day, so a four-digit
-#: PIN is not guessed from a paired iPad in any time that matters. A right PIN
-#: clears both. Each try is also one of the screen's service calls (the
-#: funnel's own limit).
-PIN_TRIES = ((5, 600.0), (20, 86400.0))
 #: What names a scene to the page: the prefix, then the scene's entity id. What
 #: it reaches is still decided here, from the board (`scenes_of`).
 SCENE_KEY = "scene:"
@@ -418,7 +413,6 @@ class BasicFaces:
         self._reports: dict[str, dict[str, Any]] = {}
         self._cache: dict[tuple[str, str], tuple[float, Any]] = {}
         self._heartbeat: dict[str, float] = {}
-        self._pin_tries = [RateLimiter(count, seconds) for count, seconds in PIN_TRIES]
 
     # --- the PIN (FR-SEC-5) -------------------------------------------------------
 
@@ -446,22 +440,23 @@ class BasicFaces:
             # the screen says where to set one.
             return {"ok": False, "error": word(locale, "basic_pin_not_set"),
                     "code": "pin_not_configured"}
-        if not all(tries.allows(panel.id) for tries in self._pin_tries):
+        # The wall's own count (auth/pin_lockout.py): one screen, one count,
+        # whichever page it shows, and the admin's Unlock clears both.
+        tries = self._ctx.services.pin_tries
+        key = panel_key(panel.id)
+        if tries.locked_for(key):
             return {"ok": False, "error": word(locale, "basic_pin_locked"), "code": "pin_locked"}
         if not pin:
             return {"ok": False, "error": word(locale, "basic_pin_title"), "code": "pin_required"}
         try:
             result = await call(pin, pin_owner(self._ctx))
         except PinRequired:
-            for tries in self._pin_tries:
-                tries.check(panel.id)
-            if not all(tries.allows(panel.id) for tries in self._pin_tries):
+            if tries.failed(key):
                 log.warning("basic_face_pin_locked", panel_id=panel.id)
                 return {"ok": False, "error": word(locale, "basic_pin_locked"),
                         "code": "pin_locked"}
             return {"ok": False, "error": word(locale, "basic_pin_wrong"), "code": "pin_required"}
-        for tries in self._pin_tries:
-            tries.reset(panel.id)
+        tries.reset(key)
         return result
 
     # --- what the admin reads -------------------------------------------------
