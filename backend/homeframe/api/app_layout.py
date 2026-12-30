@@ -22,7 +22,13 @@ from typing import Any
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from pydantic import BaseModel, Field
 
-from homeframe.auth.deps import current_panel, current_user, get_context, require_admin, require_viewer
+from homeframe.auth.deps import (
+    current_panel,
+    current_user,
+    get_context,
+    require_admin,
+    require_viewer,
+)
 from homeframe.auth.users import User
 from homeframe.core import app_layout
 from homeframe.core.context import AppContext
@@ -52,7 +58,9 @@ class Owner:
         self.key = self.person.id if self.person else f"account-{user.id}"
         self.kid = _is_kid(ctx, self.person)
         self.name = (
-            (self.person.display_name if self.person else "") or getattr(user, "name", "") or user.id
+            (self.person.display_name if self.person else "")
+            or getattr(user, "name", "")
+            or user.id
         )
 
 

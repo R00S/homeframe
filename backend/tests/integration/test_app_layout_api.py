@@ -5,7 +5,9 @@ from __future__ import annotations
 from tests.conftest import AdminClient, without_session
 
 
-def test_a_signed_in_person_gets_the_home_layout_until_they_change_it(admin_client: AdminClient) -> None:
+def test_a_signed_in_person_gets_the_home_layout_until_they_change_it(
+    admin_client: AdminClient,
+) -> None:
     got = admin_client.get("/api/app/layout")
     assert got.status_code == 200, got.text
     body = got.json()

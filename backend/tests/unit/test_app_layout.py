@@ -36,7 +36,11 @@ def test_a_kid_never_gets_doors_cameras_or_the_thermostat() -> None:
     layout = app_layout.validate({
         "version": 1,
         "tabs": [
-            {"id": "home", "kind": "home", "sections": ["security", "climate", "chores", "favorites"]},
+            {
+                "id": "home",
+                "kind": "home",
+                "sections": ["security", "climate", "chores", "favorites"],
+            },
             {"id": "cameras", "kind": "cameras", "sections": ["cameras"]},
         ],
         "favorites": ["light.bedroom", "climate.main", "media_player.bedroom"],

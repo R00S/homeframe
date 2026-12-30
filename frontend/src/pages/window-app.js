@@ -1020,7 +1020,8 @@ export function installApp(w, doc = globalThis.document, given = {}) {
   const sectionName = (name) => t(`app.section.${name}`);
 
   /** A list a person reorders: drag by the grip, or the arrows beside it; the minus takes one out. */
-  function orderList(items, { label, onChange, nameOf: say, open = null }) {
+  function orderList(given, { label, onChange, nameOf: say, open = null }) {
+    let items = given;
     const list = el('div', { class: ['hd-app__rows', 'is-editing'], attrs: { role: 'list', 'aria-label': label } });
     const draw = () => {
       list.replaceChildren(...items.map((item, at) => {
