@@ -149,6 +149,35 @@ def test_nothing_disabled_and_nothing_that_is_not_a_button() -> None:
     ]) == []
 
 
+def test_a_doorbell_devices_other_sensors_do_not_beat_its_button() -> None:
+    """#380: a doorbell device's sound/pet/occupancy sensors are not its button,
+    and an id ending in a doorbell word wins over another sensor on the device."""
+    assert discover([
+        entity("binary_sensor.front_doorbell_crying", "Crying", device="d1", device_class="sound"),
+        entity("binary_sensor.front_doorbell_dog", "Dog", device="d1"),
+        entity("binary_sensor.front_doorbell_pet", "Pet", device="d1"),
+        entity("binary_sensor.front_doorbell_sound", "Sound", device="d1"),
+        entity("binary_sensor.front_doorbell_porch", "Porch", device="d1",
+               device_class="occupancy"),
+    ]) == []
+
+    found = discover([
+        entity("binary_sensor.front_doorbell_crying", "Crying", device="d1", device_class="sound"),
+        entity("binary_sensor.front_doorbell_dog", "Dog", device="d1"),
+        entity("binary_sensor.front_doorbell_doorbell", "Front Doorbell", device="d1"),
+        entity("binary_sensor.front_doorbell_motion", "Motion", device="d1", device_class="motion"),
+        entity("binary_sensor.front_doorbell_pet", "Pet", device="d1"),
+    ])
+    assert [b.entity_id for b in found] == ["binary_sensor.front_doorbell_doorbell"]
+
+    # Even an unknown sensor whose id sorts earlier loses to one ending in a bell word.
+    found_unknown = discover([
+        entity("binary_sensor.front_doorbell_alert", "Alert", device="d2"),
+        entity("binary_sensor.front_doorbell_doorbell", "Front Doorbell", device="d2"),
+    ])
+    assert [b.entity_id for b in found_unknown] == ["binary_sensor.front_doorbell_doorbell"]
+
+
 def test_a_press_is_a_new_event_or_a_sensor_going_on() -> None:
     event = "event.front_door_doorbell"
     assert pressed(event, {"state": "2026-12-04T10:00:00"}, {"state": "2026-12-04T10:05:00"})
