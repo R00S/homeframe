@@ -101,12 +101,13 @@ _WORDS = ("doorbell", "door_bell", "ding", "visitor")
 _NOT_A_BUTTON = frozenset({
     "battery", "battery_charging", "connectivity", "problem", "tamper", "update", "motion",
     "door", "opening", "window", "lock", "power", "plug", "running", "safety", "smoke",
-    "moisture", "light", "vibration", "heat", "cold", "gas", "presence",
+    "moisture", "light", "vibration", "heat", "cold", "gas", "presence", "occupancy", "sound",
 })
 _UNKNOWN = frozenset({"", "unknown", "unavailable", "none"})
 # Words of an id that make it something else a doorbell reports.
 _NOT_A_PRESS = frozenset({"motion", "person", "package", "vehicle", "animal", "battery",
-                          "connectivity", "status", "last", "snapshot", "volume", "chime"})
+                          "connectivity", "status", "last", "snapshot", "volume", "chime",
+                          "crying", "dog", "pet", "sound"})
 # What a camera shown for a doorbell says with it ("Someone at the front door",
 # "Doorbell", "Visitor"): a doorbell with no camera knows its own show by them.
 _DOORBELL_WORDS = re.compile(
@@ -250,8 +251,10 @@ def discover(
                                                                               "binary_sensor")]
     else:
         found = [e for e in entities if is_doorbell(e)]
-        # One per device: its event before a sensor beside it.
-        found.sort(key=lambda e: (e.domain != "event", e.entity_id))
+        # One per device: its event before a sensor beside it, and an id
+        # ending in a doorbell word before another sensor on the same device.
+        found.sort(key=lambda e: (e.domain != "event", _tokens(e.entity_id)[-1] not in _BELL_WORDS,
+                                  e.entity_id))
         seen_devices: set[str] = set()
         kept = []
         for info in found:
