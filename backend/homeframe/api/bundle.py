@@ -56,7 +56,8 @@ ALLOWED: frozenset[str] = frozenset({
     "/api/chores/ledger", "/api/chores/wallets/ledger", "/api/games/settings",
     "/api/allowance",
     # Home.
-    "/api/alerts/live", "/api/server/ports", "/api/server/ha-place", "/api/setup/progress", "/api/setup/have",
+    "/api/alerts/live", "/api/server/ports", "/api/server/ha-place", "/api/setup/progress",
+    "/api/setup/have",
     "/api/connections/documents", "/api/inbox", "/api/people", "/api/tv-hub/health",
 })
 
@@ -71,7 +72,10 @@ async def _answer(request: Request, target: str) -> dict[str, Any]:
         "raw_path": parts.path.encode("latin1"),
         "query_string": parts.query.encode("latin1"),
         # Uncompressed: the bundle's own answer is compressed as one.
-        "headers": [(k, v) for k, v in request.scope["headers"] if k not in (b"accept-encoding", b"content-length")],
+        "headers": [
+            (k, v) for k, v in request.scope["headers"]
+            if k not in (b"accept-encoding", b"content-length")
+        ],
         "state": dict(request.scope.get("state") or {}),
     })
     for key in ("route", "endpoint", "path_params"):
@@ -116,8 +120,12 @@ async def bundle(
     wanted = list(dict.fromkeys(path))
     if not wanted or len(wanted) > MAX_PATHS:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, f"Ask for 1 to {MAX_PATHS} addresses")
-    refused = [p for p in wanted if urlsplit(p).path not in ALLOWED or urlsplit(p).netloc or "#" in p]
+    refused = [
+        p for p in wanted if urlsplit(p).path not in ALLOWED or urlsplit(p).netloc or "#" in p
+    ]
     if refused:
-        raise HTTPException(status.HTTP_400_BAD_REQUEST, f"Not read together: {', '.join(refused[:5])}")
+        raise HTTPException(
+            status.HTTP_400_BAD_REQUEST, f"Not read together: {', '.join(refused[:5])}"
+        )
     answers = await asyncio.gather(*(_answer(request, p) for p in wanted))
     return {"answers": dict(zip(wanted, answers, strict=True))}
