@@ -352,11 +352,15 @@ export function installGlance(w) {
   /* The trip countdown (backend trips/): the same line every screen says. Read
    * with the calendar and on wake; the server keeps its own read, so this is cheap. */
   async function refreshTrip() {
-    if (typeof w.live.api?.trip !== 'function') return;
-    w.trip = await w.live.api.trip();
-    if (typeof w.live.api?.countdowns === 'function') w.countdowns = await w.live.api.countdowns();
-    if (typeof w.live.api?.trashDay === 'function') w.trash = await w.live.api.trashDay();
-    if (typeof w.live.api?.air === 'function') w.air = await w.live.api.air();
+    const api = w.live.api;
+    if (typeof api?.trip !== 'function') return;
+    // Asked together, so they go out as one request with the board's other
+    // reads (runtime/api.js readsTogether): one after another they were three
+    // more requests on a kitchen wall's start, each a round trip behind the last.
+    const ask = (name, kept) => (typeof api[name] === 'function' ? api[name]() : kept);
+    [w.trip, w.countdowns, w.trash, w.air] = await Promise.all([
+      api.trip(), ask('countdowns', w.countdowns), ask('trashDay', w.trash), ask('air', w.air),
+    ]);
     paintLines(w.live.states);
   }
 
@@ -364,12 +368,15 @@ export function installGlance(w) {
    * and on wake; the server works it out on its own clock, so asking is cheap.
    * The lines and the faces count down from it between reads. */
   async function refreshLeave() {
-    if (typeof w.live.api?.leaveBy !== 'function') return;
-    const got = await w.live.api.leaveBy();
+    const api = w.live.api;
+    if (typeof api?.leaveBy !== 'function') return;
+    // Together, as the trip's are (refreshTrip).
+    const [got, , , energy] = await Promise.all([
+      api.leaveBy(), w.refreshPackages?.(), w.refreshGames?.(),
+      typeof api.energyNow === 'function' ? api.energyNow() : w.energyNow,
+    ]);
     w.leave = Array.isArray(got) ? got : [];
-    await w.refreshPackages?.();
-    await w.refreshGames?.();
-    if (typeof w.live.api?.energyNow === 'function') w.energyNow = await w.live.api.energyNow();
+    w.energyNow = energy;
     paintLines(w.live.states);
     paintQuiet(w.live.states);
   }

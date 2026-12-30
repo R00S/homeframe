@@ -31,11 +31,15 @@ vi.mock('../api', () => {
       listHaGroups: vi.fn(async () => ({ groups: {} })),
       listDashboards: vi.fn(async () => ({ dashboards: [] })),
       listRooms: vi.fn(async () => ({ rooms: [] })),
+      roomWindow: vi.fn(() => new Promise(() => undefined)),
+      windowTemplates: vi.fn(async () => ({ templates: [] })),
     } as Record<string, unknown>, {
       get: (target, key: string) => target[key] ?? (() => new Promise(() => undefined)),
     }),
   };
 });
+
+vi.mock('./ui/confirm', () => ({ confirmDialog: vi.fn(async () => true) }));
 
 import { registerCatalog } from '../../src/core/i18n.js';
 import adminWords from '../../src/i18n/en/admin';
@@ -93,10 +97,10 @@ describe('the board editor frame', () => {
   it('shows the screens’ board, or the saved draft for this tab only', async () => {
     render(<BoardEditor initial={BOARD} profiles={[]} onClose={() => undefined} />);
     const live = screen.getByTitle('Kitchen board, as the screens show it now');
-    expect(live.getAttribute('src')).toBe('/dashboards/kitchen?phase=day');
+    expect(live.getAttribute('src')).toBe('/dashboards/kitchen?phase=day&preview=1');
     fireEvent.click(screen.getByRole('button', { name: 'Your draft' }));
     const draft = screen.getByTitle('Kitchen board, your saved draft');
-    expect(draft.getAttribute('src')).toBe('/dashboards/kitchen?phase=day&draft=1');
+    expect(draft.getAttribute('src')).toBe('/dashboards/kitchen?phase=day&draft=1&preview=1');
     expect(screen.getByText('Your draft, here only. No screen shows it until you publish.')).toBeTruthy();
   });
 
@@ -228,3 +232,35 @@ describe('one place for the whole board (#356)', () => {
   });
 });
 
+describe('Roll back (review, Dec 29)', () => {
+  const rooms = api.listRooms as unknown as ReturnType<typeof vi.fn>;
+  const plan = (key: string, label: string) => ({
+    room: { id: 'kitchen', name: 'Kitchen' }, board_id: 'kitchen', exists: true, unmatched: [], scenes: [], panels: [],
+    candidates: [{ key, label, kind: 'switch' }], pick: { tiles: [{ key, label }], scenes: [] },
+  });
+
+  it('shows the restored board at once, its tiles too, so Publish there cannot undo it', async () => {
+    rooms.mockResolvedValueOnce({ rooms: [{ id: 'kitchen', name: 'Kitchen', board_id: 'kitchen' }] });
+    const roomWindow = api.roomWindow as unknown as ReturnType<typeof vi.fn>;
+    roomWindow.mockResolvedValueOnce(plan('switch.coffee', 'Coffee')).mockResolvedValue(plan('switch.tea', 'Tea'));
+    (api.listVersions as unknown as ReturnType<typeof vi.fn>).mockResolvedValueOnce({ versions: [
+      { version: 2, updated_at: '2026-12-29T10:00:00Z', name: 'Kitchen board', live: true },
+      { version: 1, updated_at: '2026-12-28T10:00:00Z', name: 'Kitchen board' },
+    ] });
+    (api.rollback as unknown as ReturnType<typeof vi.fn>).mockResolvedValueOnce({});
+    (api.getDashboard as unknown as ReturnType<typeof vi.fn>).mockResolvedValueOnce({ ...BOARD, revision: 3, version: 3 });
+    render(<BoardEditor initial={BOARD} profiles={[]} onClose={() => undefined} initialMode="tiles" />);
+    expect((await screen.findByLabelText('Label for switch.coffee') as HTMLInputElement).value).toBe('Coffee');
+    fireEvent.click(screen.getByRole('button', { name: 'History' }));
+    const older = await waitFor(() => {
+      const row = document.querySelector<HTMLElement>('[data-version="1"]');
+      expect(row).toBeTruthy();
+      return row!;
+    });
+    fireEvent.click(within(older).getByRole('button', { name: 'Roll back' }));
+    await waitFor(() => expect(api.rollback).toHaveBeenCalledWith('kitchen', 1));
+    // The room's tiles are read again: what the rollback put back, not what was there before it.
+    expect((await screen.findByLabelText('Label for switch.tea') as HTMLInputElement).value).toBe('Tea');
+    expect(screen.queryByLabelText('Label for switch.coffee')).toBeNull();
+  });
+});

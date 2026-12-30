@@ -361,7 +361,10 @@ export class PanelConnection {
   }
 
   _url() {
-    const params = new URLSearchParams({ dashboard_id: this.dashboardId });
+    // `hello=2`: the hello carries the first states and this screen's
+    // messages (backend api/panel_ws/hello.py `_hello_extras`), so the board's
+    // first draw is its final one and nothing is read beside it.
+    const params = new URLSearchParams({ dashboard_id: this.dashboardId, hello: '2' });
     if (this.pageId) params.set('page_id', this.pageId);
     if (this.draft) params.set('draft', '1');
     if (this.as) params.set('as', this.as);
@@ -473,6 +476,18 @@ export class PanelConnection {
 
   // --- inbound -----------------------------------------------------------
 
+  /** A whole snapshot of the board's states (the hello's, or a `states` frame). */
+  _takeSnapshot(states) {
+    this.states = normaliseAll(states);
+    this.statesReady = true;
+    // The snapshot writes immediately, on purpose: it arrives once per
+    // (re)connect, and it is the write that guarantees a panel rebooting
+    // seconds later finds SOMETHING cached. Only the per-edge churn below
+    // is debounced.
+    this._cacheDirty = true;
+    this._flushCache();
+  }
+
   _handle(message) {
     switch (message.type) {
       case 'hello': {
@@ -509,7 +524,16 @@ export class PanelConnection {
          * subscriber rebuild on every reconnect. */
         const wasConnected = this.haConnected;
         this.haConnected = Boolean(message.ha_connected);
+        /* The first states, in the hello itself (`hello=2`, `_url`): in place
+         * before anybody hears the hello, so the board it mounts is drawn
+         * with the house as it is, not with the last cached states (or none,
+         * stand-ins) and then again when a separate `states` frame landed. */
+        const withStates = Boolean(message.states && typeof message.states === 'object');
+        if (withStates) this._takeSnapshot(message.states);
         this._emit('hello', message);
+        // Everything else that follows the states hears the snapshot as before;
+        // the renderer knows it mounted with it (runtime/boot-connection.js).
+        if (withStates) this._emit('states', this.states);
         if (this.haConnected !== wasConnected) {
           this._emit('status', { state: this.state, haConnected: this.haConnected });
         }
@@ -517,14 +541,7 @@ export class PanelConnection {
       }
 
       case 'states':
-        this.states = normaliseAll(message.states);
-        this.statesReady = true;
-        // The snapshot writes immediately, on purpose: it arrives once per
-        // (re)connect, and it is the write that guarantees a panel rebooting
-        // seconds later finds SOMETHING cached. Only the per-edge churn below
-        // is debounced.
-        this._cacheDirty = true;
-        this._flushCache();
+        this._takeSnapshot(message.states);
         this._emit('states', this.states);
         break;
 
@@ -552,6 +569,8 @@ export class PanelConnection {
             // sees for an off-board target. Without it every refusal was
             // the same string and nothing upstream could act on one.
             if (message.code) error.code = message.code;
+            // How long a screen waits after too many wrong PINs, in seconds.
+            if (Number.isFinite(message.retry_after)) error.retryAfter = message.retry_after;
             pending.reject(error);
           }
         }

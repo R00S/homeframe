@@ -54,15 +54,23 @@ function artTile(item, index) {
     tile.style.backgroundImage = `url("${src}")`;
     glyph.remove();
   } else if (src) {
-    const probe = new Image();
-    probe.onload = () => {
+    // The probe is a lazy <img> in the tile, not a detached Image(): it loads
+    // as the tile comes on the glass, never behind a page built ahead and
+    // parked unrendered before anybody is at the screen (pages/window-intent.js).
+    const probe = el('img', {
+      class: 'hd-musicstart__probe',
+      attrs: { src, alt: '', loading: 'lazy', decoding: 'async', 'aria-hidden': 'true' },
+    });
+    probe.addEventListener('load', () => {
       remember(src);
       tile.style.backgroundImage = `url("${src}")`;
       // The letter was the stand-in for this cover, so it goes when the cover
       // lands — leaving it would stamp an initial over real artwork.
       glyph.remove();
-    };
-    probe.src = src;
+      probe.remove();
+    }, { once: true });
+    probe.addEventListener('error', () => probe.remove(), { once: true });
+    tile.append(probe);
   }
   return tile;
 }

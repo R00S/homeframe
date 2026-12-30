@@ -24,7 +24,7 @@ You get `calendar`, `weather`, `todo_lists`, `photos`, `notes`, `chores`, `count
 
 ## Things most households add next
 
-These need nothing new beyond a stock Home Assistant, so the admin offers them under Finish setting up:
+These need nothing new beyond a stock Home Assistant, so Home suggests them, one at a time:
 
 - **Weather, calendar, shopping list, morning brief** (`weather`, `calendar`, `todo_lists`, `morning_brief`): a weather service (new installs have Met.no), calendars and a to-do list in Home Assistant.
 - **Wake-up alarms** (`alarms`): nothing; add speakers and the [speaker address](help/speaker-address.md) to ring speakers too.
@@ -32,6 +32,8 @@ These need nothing new beyond a stock Home Assistant, so the admin offers them u
 - **An MQTT broker**: the add-on the most features need. Screens appear in Home Assistant (`screens_in_home_assistant`), and it is required for camera popups, greetings, and presence sensors in Home Assistant. On Home Assistant OS, install the Mosquitto add-on ([MQTT](help/mqtt.md)).
 
 ## By goal
+
+Seven of these are asked in the admin itself, once your first screen works: **What do you want your home to do?** on Home and at the top of Features. Each says what it needs, sets it up in place and ends with something to try ([Choosing your features](help/choosing-your-features.md)).
 
 ### "I want a proper wall screen"
 

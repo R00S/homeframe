@@ -223,6 +223,24 @@ describe('on the house menu and on the walls', () => {
     wall._destroy();
   });
 
+  it('a person’s phone page has Send a photo on it, not only in the menu; a wall does not (review, Dec 29)', async () => {
+    await photoSheetPart.load();
+    const { phonePart } = await import('./window-phone-lazy.js');
+    await phonePart.load();
+    const phone = await mountWindow({ panelId: null, config: { tiles: [], face: 'phone' } });
+    const button = phone.querySelector('.hd-ph__status [data-send-photo]');
+    expect(button?.textContent).toBe('Send a photo');
+    button.click();
+    await flush();
+    const top = phone.querySelector('.hd-win__overlay:not(.is-closing):not(.is-under)');
+    expect(top.querySelector('.hd-win__section-title').textContent).toBe('Send a photo');
+    phone._destroy();
+
+    const wall = await mountWindow({ panelId: 'kitchen', config: { tiles: [], face: 'phone' } });
+    expect(wall.querySelector('[data-send-photo]')).toBeNull();
+    wall._destroy();
+  });
+
   it('a sent photo is the attention card with the picture, dismissible, for its seconds', async () => {
     vi.useFakeTimers();
     const root = await mountWindow({ panelId: 'kitchen' });

@@ -107,8 +107,11 @@ export function wireDirectives(rt) {
     if (screensaver?.active) screensaver.exit({ via: 'message' });
     connection.noteActivity?.();
   }));
-  connection.on('hello', () => {
-    api?.messages?.().then(setMessages).catch(() => {});
+  connection.on('hello', (message) => {
+    // In the hello itself where the server sends them (`hello=2`,
+    // core/connection.js); read beside it from a server that does not.
+    if (Array.isArray(message?.messages)) setMessages(message.messages);
+    else api?.messages?.().then(setMessages).catch(() => {});
   });
 
   // A rest waiting for a gesture to end; a wake before it lands cancels it.

@@ -22,6 +22,7 @@
  */
 
 import { withBase } from '../core/base.js';
+import { readFetch } from './reads.js';
 
 const FULL = { min: 0, max: 100 };
 
@@ -33,7 +34,7 @@ export function _resetCoverLimits() {
   inFlight = null;
 }
 
-export function loadCoverLimits(fetcher = fetch) {
+export function loadCoverLimits(fetcher = readFetch) {
   if (cache) return Promise.resolve(cache);
   if (inFlight) return inFlight;
 

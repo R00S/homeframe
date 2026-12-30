@@ -264,6 +264,11 @@ export function composeWindow(dashboard, plan, pick) {
  * sun is where the time of day says, whatever the visitor's hour (a demo opened
  * at midnight on "Day" showed a dark, dimmed board).
  */
+/** A captured board's first states: in its hello (`hello=2`), or the frame after it (older captures). */
+function firstStates(frames) {
+  return frames.find((f) => f.type === 'hello')?.states ?? frames.find((f) => f.type === 'states')?.states ?? {};
+}
+
 export function createServer({ capture, base = '', device = 'wall', clock = () => new Date(), textSize = null, fresh = false, newRooms = false, night = false, awake = null }) {
   const shift = shifter(capture.captured_at, clock().getTime());
   const http = {};
@@ -282,9 +287,7 @@ export function createServer({ capture, base = '', device = 'wall', clock = () =
 
   // Every board's states, in one house.
   const initial = {};
-  for (const frames of Object.values(sockets)) {
-    for (const frame of frames) if (frame.type === 'states') Object.assign(initial, frame.states);
-  }
+  for (const frames of Object.values(sockets)) Object.assign(initial, firstStates(frames));
   // A playing speaker's cover: the demo's own photograph at its full address (so
   // the app takes it as a picture from anywhere and loads it as it is), or one
   // drawn for an album it has none for. Nothing to put right, nothing leaves.
@@ -434,7 +437,7 @@ export function createServer({ capture, base = '', device = 'wall', clock = () =
   function panelSocket(url, peer) {
     const boardId = url.searchParams.get('dashboard_id') ?? DEVICES[device].board;
     const { out, frames, solo } = hello(boardId);
-    const mine = new Set(solo ? [] : Object.keys(frames.find((f) => f.type === 'states')?.states ?? {}));
+    const mine = new Set(solo ? [] : Object.keys(firstStates(frames)));
     if (!solo) for (const [id] of SPEAKERS) mine.add(id);
     if (!solo) mine.add('todo.shopping_list');
     const own = solo ? standaloneStates(house.states) : {};
@@ -471,9 +474,11 @@ export function createServer({ capture, base = '', device = 'wall', clock = () =
       close: () => open.delete(session),
     };
     open.add(session);
+    // The first states in the hello, as the server sends them (api/panel_ws
+    // hello.py, `hello=2`), and the messages as captured with it.
+    out.states = statesNow();
     const opening = [
       out,
-      { type: 'states', states: statesNow() },
       // Awake: the visitor is standing in front of it.
       { type: 'screen_power', on: true },
       ...frames.filter((f) => !['hello', 'states', 'screensaver', 'screen_power'].includes(f.type)),

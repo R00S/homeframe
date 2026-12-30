@@ -28,9 +28,6 @@
   "admin.home.setup.skipped": "{count, plural, one {Ein optionaler Schritt} other {# optionale Schritte}} bei der Einrichtung übersprungen",
   "admin.home.setup.skippedDetail": "{steps}. Richte {count, plural, one {ihn} other {sie}} ein, wann immer du willst.",
   "admin.home.recommended.one": "{name} einschalten",
-  "admin.home.recommended.many": "{count, plural, one {# empfohlene Funktion ist aus} other {# empfohlene Funktionen sind aus}}",
-  "admin.home.recommended.names": "{names}. Schalte ein, was du willst.",
-  "admin.home.recommended.namesMore": "{names} und mehr. Schalte ein, was du willst.",
   "admin.home.readError": "Die Bildschirme konnten nicht gelesen werden: {error}. Neuer Versuch alle 30 Sekunden.",
   "admin.home.looking": "Das Haus wird angesehen…",
   "admin.home.allWorking": "Alles läuft",
@@ -51,8 +48,6 @@
   "admin.home.next.heading": "Was als Nächstes",
   "admin.home.next.people.title": "Füge die Menschen hinzu, die hier wohnen",
   "admin.home.next.people.detail": "Namen und Fotos, damit die Bildschirme den Tag jeder Person zeigen können.",
-  "admin.home.next.calendar.title": "Einen Kalender hinzufügen",
-  "admin.home.next.calendar.detail": "Füge einen Link von Google, iCloud oder Outlook ein. Die Bildschirme zeigen, was ansteht.",
   "admin.home.goneDevice.title": "Das Board „{board}“ nutzt ein Gerät, das es nicht mehr gibt",
   "admin.home.goneDevice.tile": "Die Kachel „{tile}“ nutzt {device}, das es in Home Assistant nicht mehr gibt. Öffne das Board, um ein anderes zu wählen oder die Kachel zu entfernen.",
   "admin.home.goneDevice.setting": "{where}: {device} gibt es in Home Assistant nicht mehr. Öffne das Board, um ein anderes zu wählen.",
@@ -76,5 +71,10 @@
   "admin.home.goneDevice.where.setting": "Die Board-Einstellung „{name}“",
   "admin.home.goneDevice.where.widget": "Das Widget „{name}“",
   "admin.home.goneDevice.where.other": "Board-Einstellungen",
-  "admin.home.goneDevice.where.ambient_light": "Lichtsensor, in den Einstellungen des Boards"
+  "admin.home.goneDevice.where.ambient_light": "Lichtsensor, in den Einstellungen des Boards",
+  "admin.home.suggestion.heading": "Ein Vorschlag",
+  "admin.home.suggestion.notNow": "Nicht jetzt",
+  "admin.home.suggestion.stop": "Keine Vorschläge mehr",
+  "admin.home.suggestion.stopped": "Hier kommen keine Vorschläge mehr. Unter Funktionen steht alles, was Homeframe kann.",
+  "admin.home.goneDevice.tileReplace": "Die Kachel „{tile}“ nutzt {device}, das es in Home Assistant nicht mehr gibt. Öffne sie, um das Gerät zu ersetzen."
 }

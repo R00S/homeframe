@@ -19,6 +19,21 @@ const XSS_STRINGS = [
 ];
 
 describe('el()', () => {
+  it('sets `loading` before `src`: an image told its source while eager fetches it at once', () => {
+    const order = [];
+    const set = Element.prototype.setAttribute;
+    const spy = vi.spyOn(Element.prototype, 'setAttribute').mockImplementation(function (name, value) {
+      order.push(name);
+      return set.call(this, name, value);
+    });
+    try {
+      el('img', { attrs: { src: '/a.jpg', alt: '', loading: 'lazy', decoding: 'async' } });
+    } finally {
+      spy.mockRestore();
+    }
+    expect(order.indexOf('loading')).toBeLessThan(order.indexOf('src'));
+  });
+
   it('inserts text as a text node, never as markup', () => {
     for (const payload of XSS_STRINGS) {
       const node = el('div', { text: payload });
@@ -336,5 +351,14 @@ describe('pageText(): English on a right-to-left page', () => {
     node.textContent = '3 rooms';
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(node.textContent).toBe('3 rooms');
+  });
+});
+
+
+describe('a srcset', () => {
+  it('is set when every URL in it is safe, and dropped whole when one is not', () => {
+    const img = el('img', { attrs: { srcset: '/a.jpg?w=48 1x, /a.jpg?w=96 2x' } });
+    expect(img.getAttribute('srcset')).toBe('/a.jpg?w=48 1x, /a.jpg?w=96 2x');
+    expect(el('img', { attrs: { srcset: '/a.jpg 1x, javascript:alert(1) 2x' } }).hasAttribute('srcset')).toBe(false);
   });
 });

@@ -10,6 +10,8 @@ protected is a service call that a modified panel could make directly.
 
 from __future__ import annotations
 
+import json
+
 import pytest
 
 from tests.conftest import AdminClient, without_session
@@ -183,7 +185,9 @@ def test_a_wrong_pin_is_refused(ready: AdminClient, ha: MockHA) -> None:
             pin="000000",
         )
         assert result["success"] is False
-        assert result["code"] == "pin_required"
+        # Said as what it is, so the wall can say "wrong PIN" (and never the PIN).
+        assert result["code"] == "pin_wrong"
+        assert "000000" not in json.dumps(result)
 
     assert not [call for call in ha.service_calls if call.service == "unlock"]
 

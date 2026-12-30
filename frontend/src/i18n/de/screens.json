@@ -3,6 +3,12 @@
   "window.note.notAllowed": "Dieser Bildschirm darf das nicht steuern",
   "window.note.thingPinNotSet": "{what} braucht die PIN eines Erwachsenen: lege im Admin unter Konto eine fest",
   "window.note.pinNotSet": "Dafür braucht es die PIN eines Erwachsenen: lege im Admin unter Konto eine fest",
+  "confirm.pinNeeded": "Dafür braucht es eine PIN",
+  "confirm.pinToContinue": "Gib die PIN ein, um fortzufahren",
+  "confirm.sure": "Bist du sicher?",
+  "confirm.cancel": "Abbrechen",
+  "confirm.ok": "Bestätigen",
+  "confirm.pinLabel": "PIN",
   "window.custom.notHere": "Auf diesem Bildschirm nicht angezeigt",
   "window.custom.stopped": "Diese Kachel funktioniert nicht mehr",
   "window.custom.missing": "Diese Kachel ist nicht installiert",
@@ -691,5 +697,12 @@
   "window.tile.setupNote.weather": "Füge das Wetter im Admin hinzu, unter Einstellungen → Kalender & Wetter.",
   "window.tile.setupNote.calendar": "Füge einen Kalender im Admin hinzu, unter Einstellungen → Kalender & Wetter.",
   "window.tile.setupNote.photos": "Füge Fotos im Admin hinzu, unter Design → Bilder.",
-  "window.tile.setupNote.other": "Richte das im Admin ein."
+  "window.tile.setupNote.other": "Richte das im Admin ein.",
+  "window.note.thingPinMissing": "{what} braucht eine PIN: nichts geändert",
+  "window.note.pinMissing": "Dafür braucht es eine PIN: nichts geändert",
+  "window.note.thingPinWrong": "Falsche PIN: {what} hat sich nicht geändert",
+  "window.note.pinWrong": "Falsche PIN: nichts geändert",
+  "window.note.pinLockedMinutes": "Zu viele falsche PINs: versuch es in {n} Min. noch mal",
+  "window.note.pinLockedHours": "Zu viele falsche PINs: versuch es in {n} Std. noch mal",
+  "window.note.pinLocked": "Zu viele falsche PINs: versuch es später noch mal"
 }

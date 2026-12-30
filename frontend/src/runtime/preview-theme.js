@@ -30,7 +30,7 @@ const PHASES = ['day', 'evening', 'night'];
 
 export function startThemePreview({
   pins, theme = null, screensaver = null, win = typeof window !== 'undefined' ? window : null,
-  fetchTheme = defaultFetch,
+  fetchTheme = defaultFetch, known = null,
 } = {}) {
   if (!pins?.theme || !win) return null;
   const opts = pins.device ? { deviceClass: pins.device } : {};
@@ -43,7 +43,11 @@ export function startThemePreview({
     else if (screensaver.active) screensaver.exit({ via: 'preview' });
   };
 
-  if (pins.theme !== 'draft') {
+  // Written into the page by the server (api/runtime.py `preview_theme`): worn
+  // now, before the board's first paint, with no read of its own.
+  if (pins.theme !== 'draft' && known?.id === pins.theme && known.compiled && typeof known.compiled === 'object') {
+    wear(known.compiled);
+  } else if (pins.theme !== 'draft') {
     fetchTheme(pins.theme).then((compiled) => { if (compiled) wear(compiled); }).catch(() => undefined);
   }
   // After the first paint: the resting face rests over a mounted board.

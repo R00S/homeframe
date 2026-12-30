@@ -1,6 +1,8 @@
 import { describe, expect, it, vi, afterEach } from 'vitest';
 import { attachGestures, confirmDialog, runAction, toggleEntity, withPinRetry } from './actions.js';
 import { attachDragLevel, DRAG_THRESHOLD_PX } from './dragcontrol.js';
+import { getLocale, registerCatalog, setLocale } from './i18n.js';
+import german from '../i18n/de/screens.json';
 
 function ctx(overrides = {}) {
   return {
@@ -229,11 +231,31 @@ describe('withPinRetry', () => {
     const wrapped = withPinRetry(call, { prompt });
     await expect(wrapped('lock', 'unlock', { target: { entity_id: 'lock.a' } }))
       .resolves.toEqual({ success: true });
-    expect(prompt).toHaveBeenCalledWith('This action requires a PIN', { requirePin: true });
+    expect(prompt).toHaveBeenCalledWith('That needs a PIN', { requirePin: true });
     expect(call).toHaveBeenCalledTimes(2);
     expect(call.mock.calls[1][2]).toEqual({
       target: { entity_id: 'lock.a' }, pin: '2468', requirePin: true,
     });
+  });
+
+  it("asks in the screen's language, and the dialog's buttons say it too", async () => {
+    const was = getLocale();
+    registerCatalog('de', german);
+    await setLocale('de');
+    try {
+      const call = vi.fn().mockRejectedValueOnce(refusal()).mockResolvedValueOnce({ success: true });
+      const prompt = vi.fn().mockResolvedValue('2468');
+      await withPinRetry(call, { prompt })('lock', 'unlock', { target: { entity_id: 'lock.a' } });
+      expect(prompt).toHaveBeenCalledWith('Dafür braucht es eine PIN', { requirePin: true });
+      const asked = confirmDialog('x', { requirePin: true });
+      const dialog = document.querySelector('.hd-confirm');
+      expect([...dialog.querySelectorAll('button')].map((b) => b.textContent)).toEqual(['Abbrechen', 'Bestätigen']);
+      expect(dialog.querySelector('input').getAttribute('aria-label')).toBe('PIN');
+      dialog.querySelector('.hd-btn--ghost').click();
+      await expect(asked).resolves.toBe(false);
+    } finally {
+      await setLocale(was);
+    }
   });
 
   it('does not loop on a second refusal', async () => {

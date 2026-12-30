@@ -8,6 +8,9 @@
 
 import { bootRuntime, registerBuiltinWidgets } from '../src/runtime/index.js';
 import { prefetchParts } from '../src/core/lazy.js';
+import { readsTogether } from '../src/runtime/api.js';
+import { previewPins } from '../src/runtime/preview-pins.js';
+import { PREVIEW_READS } from '../src/runtime/preview-quiet.js';
 
 /**
  * The service worker keeps the board up when the server is not (see
@@ -147,6 +150,10 @@ if (config.surface === 'send') {
     // as fatal as a boot that throws, and used to be even quieter — it happened
     // before `bootRuntime` was ever called.
     registerBuiltinWidgets();
+    // The board's reads made in the same moment go as one request (runtime/api.js);
+    // a picture of it in the admin gathers them longer (runtime/preview-quiet.js).
+    const preview = previewPins().preview;
+    readsTogether(true, preview ? PREVIEW_READS : undefined);
     bootRuntime({
       mountPoint,
       dashboardId,
@@ -160,12 +167,15 @@ if (config.surface === 'send') {
       // service worker kept (a slow network after a deploy) runs the old bundle,
       // and the first hello alone could never tell it so.
       build: config.build ?? null,
+      // The theme an admin's preview wears, written into the page (api/runtime.py).
+      previewTheme: config.preview_theme ?? null,
     });
     clearAttempts();
     // What most screens never show at start (music mode's screen, the kitchen's
     // pages) is not in the start-up bundle (NFR-2): fetched now, in idle time
-    // after the first paint, so the first tap on it finds it in memory.
-    prefetchParts();
+    // after the first paint, so the first tap on it finds it in memory. Not in
+    // the admin's picture of a board: nobody taps it.
+    if (!preview) prefetchParts();
   } catch (error) {
     reportBootFailure(mountPoint, error, bumpAttempt());
   }

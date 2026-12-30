@@ -14,6 +14,7 @@ import { t } from '../core/i18n.js';
 import { createLayer, layerOf } from '../core/layer.js';
 import { el, NAME } from '../core/dom.js';
 import { decodeWithin, isDecoded, noteDecoded } from '../core/picture-bg.js';
+import { sizedPicture } from '../core/people.js';
 import { getSurfaceManager } from '../core/surface-manager.js';
 
 const DEFAULT_SECONDS = 8;
@@ -86,7 +87,8 @@ export function installGreet(w) {
       then(null);
       return;
     }
-    const img = el('img', { class: 'hd-win__greet-photo', attrs: { alt: '', decoding: 'async', src: url } });
+    // At the size the card draws it (window.css: 3.2em), not as uploaded.
+    const img = el('img', { class: 'hd-win__greet-photo', attrs: { alt: '', decoding: 'async', ...sizedPicture(url, 80) } });
     if (isDecoded(url) || typeof img.decode !== 'function') {
       then(img);
       return;

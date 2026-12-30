@@ -30,6 +30,9 @@ import { createParking, detachOverlay } from './window-park.js';
 import { section as partSection, sheetFrame } from './window-parts.js';
 import { cameraSheet } from './window-camera-sheet.js';
 import { lazyPart } from '../core/lazy.js';
+import { createIntent, holdPictures, whenShown } from './window-intent.js';
+import { previewPins } from '../runtime/preview-pins.js';
+import { readsAside, readsNow } from '../runtime/api.js';
 
 /* One thing's sheet (window-sheets.js: a light, the climate, a fan, a timer, a
  * TV, the locks, a blind, any entity) and the room sheets (window-room-sheets.js:
@@ -339,6 +342,23 @@ export function installOpen(w) {
    * and the tile sheets still go when they close. */
   const keep = createKeep();
   const parked = createParking({ root, keep, activity: () => w.live.activity });
+  /* Somebody at this screen (window-intent.js): a page built ahead is parked
+   * unrendered (`is-ahead`) until then, its pictures not fetched and its
+   * tiles not rastered. In somebody's hand only an open counts (inHand below). */
+  const intent = createIntent(globalThis.document, { counts: () => !inHand() });
+  // Somebody is here: the reads the pages built ahead set aside go now.
+  intent.whenOn(readsNow);
+  intent.whenOn(() => {
+    for (const key of keep.keys()) {
+      const page = keep.peek(key);
+      const overlay = page?.frame?.overlay;
+      if (!overlay?.classList.contains('is-ahead')) continue;
+      overlay.classList.remove('is-ahead');
+      page.releasePictures?.();
+      page.dirty = true;
+    }
+    parked.primeLater();
+  });
   // A page built on its first open waits, primed, until its sheet has been
   // still this long, and no longer than PRIME_FIRST_MS after the tap (openUnbuilt).
   const QUIET_MS = 120;
@@ -395,6 +415,8 @@ export function installOpen(w) {
    *  only waits for it when the open came first, and then opens once it is in,
    *  unless the glass went elsewhere meanwhile. */
   function openKept(spec, { then = null } = {}) {
+    // Asked for: intent on any screen, a phone's too (window-intent.js).
+    intent.intend();
     if (spec.part && !spec.part.loaded && !keep.has(spec.key)) {
       const at = nav.path();
       spec.part.load().then(() => {
@@ -543,10 +565,24 @@ export function installOpen(w) {
    *  sheet is laid out and parked now too (window-park.js). */
   function warm(spec) {
     if (keep.has(spec.key)) return keep.take(spec.key);
-    const page = keep.put(spec.key, adopt(spec.build(), spec));
+    // Built for nobody yet: its reads wait for the next page's and go with
+    // them (runtime/api.js readsAside), until somebody touches the screen.
+    const aside = intent.on ? null : readsAside();
+    let built;
+    try {
+      built = spec.build();
+    } finally {
+      aside?.();
+    }
+    const page = keep.put(spec.key, adopt(built, spec));
     page.paint?.(w.live.states);
     if (parked.parks()) {
       frameFor(spec, page);
+      // Nobody here yet: parked unrendered, its pictures not fetched.
+      if (!intent.on) {
+        page.frame.overlay.classList.add('is-ahead');
+        page.releasePictures = holdPictures(page.frame.overlay);
+      }
       parked.park(page);
     }
     return page;
@@ -583,11 +619,31 @@ export function installOpen(w) {
    * board too (the demo house's phone account, WK-5). */
   const inHand = () => Boolean(w.phone)
     || (!w.live?.panelId && globalThis.matchMedia?.('(pointer: coarse)')?.matches === true);
+  let warmWait = null;
   function warmNext() {
-    if (!settled || warmDone || stopWarm) return;
+    if (!settled || warmDone || stopWarm || warmWait) return;
     const activity = w.live.activity;
-    // The admin's preview and the tests have no activity clock: nothing is built ahead.
-    if (!activity?.whenIdle) return;
+    // The tests have no activity clock, and nobody opens a page in the admin's
+    // picture of the board (runtime/preview-quiet.js): nothing is built ahead.
+    if (!activity?.whenIdle || previewPins().preview) return;
+    // In somebody's hand nothing is built before a page has been asked for
+    // (window-intent.js): a phone's first seconds are its own board's.
+    if (inHand() && !intent.on) {
+      warmWait = intent.whenOn(() => {
+        warmWait = null;
+        warmNext();
+      });
+      return;
+    }
+    // Nor while the page is hidden (a phone's tab in the background, a
+    // wall's browser behind another app): nobody can open anything there.
+    if (globalThis.document?.hidden) {
+      warmWait = whenShown(() => {
+        warmWait = null;
+        warmNext();
+      });
+      return;
+    }
     if (!prebuilds(currentTier(), globalThis.navigator?.connection, { handheld: inHand() })
         || keep.size >= keepCap(currentTier()) || !nextWarm()) {
       warmDone = true;
@@ -595,6 +651,11 @@ export function installOpen(w) {
     }
     stopWarm = activity.whenIdle('window-prebuild', () => {
       stopWarm = null;
+      // Hidden while it waited: again once shown (above).
+      if (globalThis.document?.hidden) {
+        warmNext();
+        return;
+      }
       const page = nextWarm();
       if (!page) return;
       // Its code not in yet (core/lazy.js): built ahead once it is.
@@ -620,6 +681,9 @@ export function installOpen(w) {
     clearTimeout(settle);
     if (typeof stopWarm === 'function') stopWarm();
     stopWarm = null;
+    warmWait?.();
+    warmWait = null;
+    intent.stop();
     parked.release();
     keep.clear();
   }
@@ -676,5 +740,5 @@ export function installOpen(w) {
     () => watchPage(),
   );
 
-  Object.assign(w, { nav, frame, present, closeSheet, activate, openBuilt, openEntity, withSheets, lockouts, openLocks, liveLayer, openCamera, openMedia, keep, openKept, warm, warmers, warmNext, releaseKept, primeLater: parked.primeLater, openFindMusic, openWatch });
+  Object.assign(w, { nav, frame, present, closeSheet, activate, openBuilt, openEntity, withSheets, lockouts, openLocks, liveLayer, openCamera, openMedia, keep, openKept, warm, warmers, warmNext, releaseKept, intent, primeLater: parked.primeLater, openFindMusic, openWatch });
 }

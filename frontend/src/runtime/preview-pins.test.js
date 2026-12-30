@@ -7,8 +7,8 @@ describe('the admin preview pins', () => {
     expect(previewPins('?phase=day&morning=1&person=person.alex')).toMatchObject({ morning: true, person: 'person.alex', draft: false });
   });
   it('are ignored on a wall (a token in the URL)', () => {
-    expect(previewPins('?token=abc&morning=1&person=person.alex&draft=1&theme=linen&rest=1&device=tv&arrange=draft'))
-      .toEqual({ morning: false, person: null, draft: false, theme: null, device: null, rest: false, as: null, arrange: false });
+    expect(previewPins('?token=abc&morning=1&person=person.alex&draft=1&theme=linen&rest=1&device=tv&arrange=draft&preview=1'))
+      .toEqual({ morning: false, person: null, draft: false, theme: null, device: null, rest: false, as: null, arrange: false, preview: false });
   });
   it('take only a person entity', () => {
     expect(previewPins('?person=../../etc')).toMatchObject({ morning: false, person: null, draft: false });
@@ -19,6 +19,11 @@ describe('the admin preview pins', () => {
     expect(previewPins('?as=admin').as).toBe(null);
     expect(previewPins('?as=panel:../x').as).toBe(null);
     expect(previewPins('?token=abc&as=kid').as).toBe(null);
+  });
+  it('marks a picture of the board in the admin, never a wall', () => {
+    expect(previewPins('?preview=1').preview).toBe(true);
+    expect(previewPins('?preview=yes').preview).toBe(false);
+    expect(previewPins('').preview).toBe(false);
   });
   it('pins the draft for a session load', () => {
     expect(previewPins('?draft=1').draft).toBe(true);

@@ -48,6 +48,8 @@ export interface GoneDevice {
   place: 'tile' | 'setting' | 'widget';
   label: string;
   entity_id: string;
+  /** A tile's key in the board's arrangement (core/arrange.py `tile_keys`), for a link to that tile. */
+  tile_key?: string;
 }
 
 export interface HouseStatus {

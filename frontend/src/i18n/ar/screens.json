@@ -3,6 +3,12 @@
   "window.note.notAllowed": "لا يمكن لهذه الشاشة التحكم في ذلك",
   "window.note.thingPinNotSet": "يحتاج {what} إلى رمز PIN لشخص بالغ: عيّنه من الحساب في لوحة الإدارة",
   "window.note.pinNotSet": "يحتاج هذا إلى رمز PIN لشخص بالغ: عيّنه من الحساب في لوحة الإدارة",
+  "confirm.pinNeeded": "يحتاج هذا إلى رمز PIN",
+  "confirm.pinToContinue": "أدخل رمز PIN للمتابعة",
+  "confirm.sure": "هل أنت متأكد؟",
+  "confirm.cancel": "إلغاء",
+  "confirm.ok": "تأكيد",
+  "confirm.pinLabel": "رمز PIN",
   "window.note.thingSlow": "{what} لم يستجب: حاول مرة أخرى",
   "window.note.thingFailed": "{what} لم يتغيّر: حاول مرة أخرى",
   "window.note.houseSlow": "المنزل لم يردّ: حاول مرة أخرى",
@@ -691,5 +697,12 @@
   "window.tile.setupNote.weather": "أضف الطقس من لوحة الإدارة، في الإعدادات ← التقويمات والطقس.",
   "window.tile.setupNote.calendar": "أضف تقويمًا من لوحة الإدارة، في الإعدادات ← التقويمات والطقس.",
   "window.tile.setupNote.photos": "أضف صورًا من لوحة الإدارة، في التصميم ← الصور.",
-  "window.tile.setupNote.other": "أعدّ هذا من لوحة الإدارة."
+  "window.tile.setupNote.other": "أعدّ هذا من لوحة الإدارة.",
+  "window.note.thingPinMissing": "يحتاج {what} إلى رمز PIN: لم يتغيّر شيء",
+  "window.note.pinMissing": "يحتاج هذا إلى رمز PIN: لم يتغيّر شيء",
+  "window.note.thingPinWrong": "رمز PIN خاطئ: {what} لم يتغيّر",
+  "window.note.pinWrong": "رمز PIN خاطئ: لم يتغيّر شيء",
+  "window.note.pinLockedMinutes": "محاولات خاطئة كثيرة: حاول مرة أخرى بعد {n} دقيقة",
+  "window.note.pinLockedHours": "محاولات خاطئة كثيرة: حاول مرة أخرى بعد {n} ساعة",
+  "window.note.pinLocked": "محاولات خاطئة كثيرة: حاول لاحقًا"
 }

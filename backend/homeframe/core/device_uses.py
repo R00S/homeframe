@@ -40,7 +40,7 @@ def _board_uses(ctx: Any) -> dict[str, list[dict[str, str]]]:
     for board in sorted(ctx.dashboards.list_drafts(), key=lambda b: (b.name or b.id).lower()):
         href = f"#/design/board/{quote(board.id, safe='')}"
         seen: set[tuple[str, str]] = set()
-        for place, label, entities in _places(board):
+        for place, label, entities, _key in _places(board):
             # A tile by its label; a setting or another widget as "settings".
             where = label if place == "tile" and label else "settings"
             for entity_id in sorted(entities):

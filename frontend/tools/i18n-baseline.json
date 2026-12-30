@@ -1,5 +1,5 @@
 {
- "total": 1526,
+ "total": 1520,
  "files": {
   "admin/api/http.ts": 3,
   "admin/App.tsx": 7,
@@ -74,7 +74,7 @@
   "admin/lib/piSetup.ts": 19,
   "admin/tvhub.ts": 1,
   "runtime/main.js": 3,
-  "src/core/actions.js": 7,
+  "src/core/actions.js": 1,
   "src/core/alerts.js": 8,
   "src/core/connection.js": 4,
   "src/core/covers.js": 2,

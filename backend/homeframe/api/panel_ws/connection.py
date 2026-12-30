@@ -75,8 +75,12 @@ class PanelConnection(HelloMixin, TemplateMixin, ServiceCallMixin):
         viewer_user: str | None = None,
         previewing: bool = False,
         glass: str | None = None,
+        full_hello: bool = False,
     ) -> None:
         self._ws = websocket
+        # The page takes its first states and its messages in the hello
+        # (hello.py `_send_hello`): its first draw is its final one.
+        self._full_hello = full_hello
         # What a browser said of its own glass (`?glass=phone`, #240): a wall's
         # board opened in a phone's browser draws the phones' arrangement
         # (core/arrange.py `shape_of`). Never a paired screen's: its form and

@@ -1,0 +1,20 @@
+{
+  "admin.sendPhoto.title": "Foto senden",
+  "admin.sendPhoto.hint": "Ein Foto auf jeden Bildschirm, die eines Raums oder einen einzelnen, für eine Minute. Ein Bildschirm in seiner Nacht bleibt dunkel, außer du wählst ihn aus.",
+  "admin.sendPhoto.photo": "Foto",
+  "admin.sendPhoto.to": "Senden an",
+  "admin.sendPhoto.everywhere": "Überallhin",
+  "admin.sendPhoto.rooms": "Räume",
+  "admin.sendPhoto.screens": "Bildschirme",
+  "admin.sendPhoto.caption": "Bildunterschrift (optional)",
+  "admin.sendPhoto.keep": "Auch im Album {album} behalten",
+  "admin.sendPhoto.send": "Senden",
+  "admin.sendPhoto.sending": "Wird gesendet …",
+  "admin.sendPhoto.on": "Auf {count, plural, one {# Bildschirm} other {# Bildschirmen}}.",
+  "admin.sendPhoto.none": "Gerade zeigt kein Bildschirm es.",
+  "admin.sendPhoto.held": "{head} Nicht auf {names}: Dort ist Nacht.",
+  "admin.sendPhoto.kept": "{line} Auch im Album behalten.",
+  "admin.sendPhoto.tooLarge": "Das Foto ist größer als {mb} MB. Wähle ein kleineres.",
+  "admin.sendPhoto.noScreens": "Noch keine Bildschirme zum Senden. Füge einen unter Bildschirme hinzu.",
+  "admin.sendPhoto.unreachable": "Die Bildschirme konnten nicht gelesen werden. Versuch es gleich noch einmal."
+}

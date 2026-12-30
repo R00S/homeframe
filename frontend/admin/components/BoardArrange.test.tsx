@@ -12,6 +12,15 @@ vi.mock('../api', () => ({
   api: new Proxy({} as Record<string, unknown>, { get: () => () => new Promise(() => undefined) }),
 }));
 
+vi.mock('./EntityPicker', async (importOriginal) => {
+  const real = await importOriginal<typeof import('./EntityPicker')>();
+  const entity = (entity_id: string, name: string) => ({ entity_id, domain: entity_id.split('.')[0], name, area_id: null, area_name: null,
+    device_id: null, device_name: null, device_class: null, unit_of_measurement: null, icon: null, entity_category: null, disabled: false });
+  return { ...real, loadEntities: async () => [
+    entity('switch.kettle', 'Kettle'), entity('switch.new_coffee', 'New coffee machine'), entity('light.coffee', 'Coffee light'),
+  ] };
+});
+
 import { registerCatalog } from '../../src/core/i18n.js';
 import adminWords from '../../src/i18n/en/admin';
 import type { Arrange, ArrangeContext, Dashboard } from '../types';
@@ -468,5 +477,34 @@ describe('Pages (more than six tiles)', () => {
   it('a board of six: no pages to speak of', () => {
     render(<Harness spy={vi.fn()} />);
     expect(screen.queryByText(/These tiles take/)).toBe(null);
+  });
+});
+
+describe('a tile whose device is gone, from Home (review, Dec 29)', () => {
+  const gone = {
+    id: 'kitchen', name: 'Kitchen', profile_id: 'p', revision: 1, version: 1, arrange: null,
+    pages: [{ id: 'home', name: 'Home', widgets: [{ id: 'window', type: 'window', config: { tiles: [
+      ...TILES, { kind: 'switch', entity: 'switch.old_coffee', label: 'Coffee' },
+    ] } }] }],
+  } as unknown as Dashboard;
+
+  it('lands on the tile with Replace with… open, and one press replaces it', async () => {
+    const onSwap = vi.fn(async () => null);
+    render(<BoardArrange dashboard={gone} context={CONTEXT} onChange={() => undefined} onSwap={onSwap} focus="switch:switch.old_coffee" />);
+    const row = document.querySelector<HTMLElement>('[data-key="switch:switch.old_coffee"]')!;
+    expect(within(row).getByRole('button', { name: 'Replace the device behind Coffee' }).textContent).toBe('Replace with…');
+    // The same kind of device, the one named most like the tile first; never another kind.
+    const offered = await within(row).findAllByRole('button', { name: /^Use / });
+    expect(offered.map((button) => button.textContent)).toEqual(['Use New coffee machine', 'Use Kettle']);
+    expect(document.activeElement).toBe(offered[0]);
+    fireEvent.click(offered[0]!);
+    expect(onSwap).toHaveBeenCalledWith('switch:switch.old_coffee', 'switch.new_coffee');
+  });
+
+  it('keeps the plain Change device on every other tile', () => {
+    render(<BoardArrange dashboard={gone} context={CONTEXT} onChange={() => undefined} onSwap={async () => null} />);
+    const row = document.querySelector<HTMLElement>('[data-key="switch:switch.old_coffee"]')!;
+    expect(within(row).getByRole('button', { name: 'Change the device behind Coffee' }).textContent).toBe('Change device');
+    expect(within(row).queryByRole('button', { name: /^Use / })).toBeNull();
   });
 });

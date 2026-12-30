@@ -15,6 +15,9 @@
  *                         the board editor that framed it (runtime/preview-arrange.js)
  *   ?as=kid|guest|simple|panel:<id>   Preview as (docs/PERMISSIONS.md): the board
  *                         as that profile or screen may use it (an admin's session only)
+ *   ?preview=1            a picture of the board in the admin (ui/DevicePreview.tsx):
+ *                         the board and its own reads, nothing a screen does for the
+ *                         people at it (runtime/preview-quiet.js)
  *
  * The morning brief's editor draws the brief in a device frame with them at
  * 2pm. Like the phase pin they are honored ONLY on a load with no `?token=`:
@@ -28,7 +31,7 @@ const AS = /^(kid|guest|simple|visitors|(panel|tv):[a-z0-9][a-z0-9_-]{0,63})$/;
 
 export function previewPins(search = typeof window !== 'undefined' ? window.location.search : '') {
   const params = new URLSearchParams(search);
-  if (params.get('token')) return { morning: false, person: null, draft: false, theme: null, device: null, rest: false, as: null, arrange: false };
+  if (params.get('token')) return { morning: false, person: null, draft: false, theme: null, device: null, rest: false, as: null, arrange: false, preview: false };
   const person = params.get('person');
   const theme = params.get('theme');
   const device = params.get('device');
@@ -43,5 +46,7 @@ export function previewPins(search = typeof window !== 'undefined' ? window.loca
     as: AS.test(params.get('as') ?? '') ? params.get('as') : null,
     // Arrange mode's live preview (runtime/preview-arrange.js), on a draft load only.
     arrange: params.get('draft') === '1' && params.get('arrange') === 'draft',
+    // A picture of the board in the admin (runtime/preview-quiet.js).
+    preview: params.get('preview') === '1',
   };
 }

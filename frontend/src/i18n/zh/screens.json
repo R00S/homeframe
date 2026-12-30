@@ -3,6 +3,12 @@
   "window.note.notAllowed": "此屏幕无权控制该项",
   "window.note.thingPinNotSet": "{what}需要成人的 PIN：请在管理后台的 Account 中设置",
   "window.note.pinNotSet": "这需要成人的 PIN：请在管理后台的 Account 中设置",
+  "confirm.pinNeeded": "这需要 PIN",
+  "confirm.pinToContinue": "输入 PIN 以继续",
+  "confirm.sure": "确定吗？",
+  "confirm.cancel": "取消",
+  "confirm.ok": "确认",
+  "confirm.pinLabel": "PIN",
   "window.custom.notHere": "此屏幕不显示",
   "window.custom.stopped": "这个图块已停止工作",
   "window.custom.missing": "未安装此图块",
@@ -633,5 +639,12 @@
   "window.tile.setupNote.weather": "在管理页面的 Settings → Calendars & weather 中添加天气。",
   "window.tile.setupNote.calendar": "在管理页面的 Settings → Calendars & weather 中添加日历。",
   "window.tile.setupNote.photos": "在管理页面的 Design → Pictures 中添加照片。",
-  "window.tile.setupNote.other": "在管理页面中设置。"
+  "window.tile.setupNote.other": "在管理页面中设置。",
+  "window.note.thingPinMissing": "{what}需要 PIN：未作更改",
+  "window.note.pinMissing": "这需要 PIN：未作更改",
+  "window.note.thingPinWrong": "PIN 错误：{what}没有变化",
+  "window.note.pinWrong": "PIN 错误：未作更改",
+  "window.note.pinLockedMinutes": "PIN 错误次数过多：请 {n} 分钟后再试",
+  "window.note.pinLockedHours": "PIN 错误次数过多：请 {n} 小时后再试",
+  "window.note.pinLocked": "PIN 错误次数过多：请稍后再试"
 }

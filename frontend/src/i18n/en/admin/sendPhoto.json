@@ -1,0 +1,20 @@
+{
+  "admin.sendPhoto.title": "Send a photo",
+  "admin.sendPhoto.hint": "A photo onto every screen, a room’s screens or one screen, for a minute. A screen in its night stays dark unless you pick it.",
+  "admin.sendPhoto.photo": "Photo",
+  "admin.sendPhoto.to": "Send to",
+  "admin.sendPhoto.everywhere": "Everywhere",
+  "admin.sendPhoto.rooms": "Rooms",
+  "admin.sendPhoto.screens": "Screens",
+  "admin.sendPhoto.caption": "Caption (optional)",
+  "admin.sendPhoto.keep": "Also keep in the {album} album",
+  "admin.sendPhoto.send": "Send",
+  "admin.sendPhoto.sending": "Sending…",
+  "admin.sendPhoto.on": "On {count, plural, one {# screen} other {# screens}}.",
+  "admin.sendPhoto.none": "No screen is showing it right now.",
+  "admin.sendPhoto.held": "{head} Not on {names}: it is night there.",
+  "admin.sendPhoto.kept": "{line} Kept in the album too.",
+  "admin.sendPhoto.tooLarge": "That photo is larger than {mb} MB. Choose a smaller one.",
+  "admin.sendPhoto.noScreens": "There are no screens to send to yet. Add one under Screens.",
+  "admin.sendPhoto.unreachable": "Could not read the screens. Try again in a moment."
+}

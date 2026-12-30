@@ -52,6 +52,8 @@ export function wireServer(rt) {
     reloader.schedule('signed-out', { quietMs: 2_000, maxWaitMs: 60_000 });
   });
 
+  // The states object the board was last mounted with (the hello's below).
+  let mountedWith = null;
   connection.on('hello', (message) => {
     // Which room this panel is in, for room-targeted house alerts.
     setSelfRoom(message?.room_id ?? null);
@@ -147,6 +149,7 @@ export function wireServer(rt) {
     // reload check behind a finger would be wrong.
     mountGate.run('hello', () => {
       renderer.phase = theme.phase;
+      mountedWith = connection.states;
       renderer.mount(
         connection.dashboard, connection.profile, connection.states,
         renderer.pageId ?? pageId,
@@ -172,7 +175,12 @@ export function wireServer(rt) {
   connection.on('states', (changed) => {
     feedAmbientLux(changed);
     const changedIds = Object.keys(changed);
-    renderer.onStatesChanged(changedIds, connection.states);
+    // The hello's own snapshot (core/connection.js), which the board was just
+    // mounted with: drawn already, so not drawn a second time.
+    if (!(changed === connection.states && mountedWith === changed)) {
+      renderer.onStatesChanged(changedIds, connection.states);
+    }
+    mountedWith = null;
     dock.update(connection.states);
     /* Live state reaches whatever detail screen is open — the third surface,
      * which until now was a frozen snapshot: the full-page player's progress

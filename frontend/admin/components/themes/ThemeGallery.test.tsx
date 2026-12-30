@@ -64,7 +64,7 @@ describe('the theme gallery', () => {
     gallery();
     const artifact = await screen.findByRole('listitem', { name: 'Artifact' });
     const frame = await within(artifact).findByTitle('Artifact on Kitchen board');
-    expect(frame.getAttribute('src')).toBe('/dashboards/kitchen?phase=day&theme=artifact&device=wall');
+    expect(frame.getAttribute('src')).toBe('/dashboards/kitchen?phase=day&theme=artifact&device=wall&preview=1');
     expect(within(artifact).getByText('House theme')).toBeTruthy();
     expect(within(artifact).getByText('1 screen')).toBeTruthy();
     expect(within(card('Linen')).getByText('No screens')).toBeTruthy();

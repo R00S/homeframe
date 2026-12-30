@@ -13,6 +13,7 @@
  */
 
 import { withBase } from '../core/base.js';
+import { readFetch } from './reads.js';
 
 let cache = null;
 let inFlight = null;
@@ -37,7 +38,7 @@ export function withoutIgnored(states) {
   return kept;
 }
 
-export function loadIgnored(fetcher = fetch) {
+export function loadIgnored(fetcher = readFetch) {
   if (cache) return Promise.resolve(cache);
   if (inFlight) return inFlight;
 

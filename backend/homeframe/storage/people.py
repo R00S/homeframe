@@ -14,6 +14,9 @@ picture that does not exist, which is visible and permanent.
 
 from __future__ import annotations
 
+import io
+import re
+import threading
 from pathlib import Path
 
 from homeframe.core.logging import get_logger
@@ -29,6 +32,46 @@ from homeframe.models.person import (
 from homeframe.storage.json_store import Edit, JsonStore, RecordNotFound, StorageError
 
 log = get_logger(__name__)
+
+#: The widths a person's photograph is kept at for the screens (frontend
+#: core/people.js `AVATAR_WIDTHS`): a circle 30-80 px across asks for the
+#: smallest that fills it at its pixel ratio, not the 56-67 KB upload.
+AVATAR_WIDTHS = (48, 64, 96, 128, 192, 256, 384, 512)
+#: What a variant is written as, by the upload's type: a PNG keeps its
+#: transparency only when it has some (`_shrink`).
+_QUALITY = 82
+_sizing = threading.Lock()
+
+
+def avatar_width(width: int) -> int:
+    """The smallest kept width at least `width` (the widest past them all)."""
+    return next((w for w in AVATAR_WIDTHS if w >= width), AVATAR_WIDTHS[-1])
+
+
+def _shrink(data: bytes, width: int) -> tuple[bytes, str] | None:
+    """The picture with its *short* side `width` (a circle draws it with
+    `object-fit: cover`), turned upright, as JPEG, WebP for a WebP, or PNG when
+    it is see-through. None when it is no bigger than that already."""
+    from PIL import Image, ImageOps
+
+    with Image.open(io.BytesIO(data)) as source:
+        image = ImageOps.exif_transpose(source)
+        short = min(image.size)
+        if short <= width:
+            return None
+        scale = width / short
+        size = (max(1, round(image.width * scale)), max(1, round(image.height * scale)))
+        clear = image.mode in ("RGBA", "LA") or (image.mode == "P" and "transparency" in image.info)
+        image = image.convert("RGBA" if clear else "RGB").resize(size, Image.LANCZOS)
+        out = io.BytesIO()
+        if source.format == "WEBP":
+            image.save(out, "WEBP", quality=_QUALITY)
+            return out.getvalue(), "image/webp"
+        if clear:
+            image.save(out, "PNG", optimize=True)
+            return out.getvalue(), "image/png"
+        image.save(out, "JPEG", quality=_QUALITY, optimize=True, progressive=True)
+        return out.getvalue(), "image/jpeg"
 
 
 class PeopleStore:
@@ -76,6 +119,7 @@ class PeopleStore:
         person = self.get(person_id)
         if person is not None and person.photo is not None:
             self._remove_file(person_id, person.photo.content_type)
+        self._drop_sized(person_id)
         try:
             self._records.delete(person_id)
         except (RecordNotFound, StorageError):
@@ -102,6 +146,53 @@ class PeopleStore:
             )
             return None
 
+    def read_photo_at(self, person: Person, width: int) -> tuple[bytes, str] | None:
+        """The photograph at a kept width (`avatar_width`), made once and kept
+        beside the upload (`sized/`, per revision); the upload itself when it
+        is that small already or cannot be read as a picture."""
+        if person.photo is None:
+            return None
+        width = avatar_width(width)
+        stem = f"{person.id}-{person.photo.revision}-{width}"
+        sized = self._media / "sized"
+        kinds = ((".jpg", "image/jpeg"), (".webp", "image/webp"), (".png", "image/png"))
+        for suffix, kind in kinds:
+            try:
+                return (sized / f"{stem}{suffix}").read_bytes(), kind
+            except OSError:
+                continue
+        data = self.read_photo(person)
+        if data is None:
+            return None
+        try:
+            made = _shrink(data, width)
+        except Exception:  # noqa: BLE001 - an unreadable upload is served as it is
+            log.warning("person_photo_unsized", person_id=person.id, width=width)
+            made = None
+        if made is None:
+            return data, person.photo.content_type
+        body, kind = made
+        suffix = ALLOWED_IMAGE_TYPES[kind]
+        with _sizing:
+            sized.mkdir(parents=True, exist_ok=True)
+            path = sized / f"{stem}{suffix}"
+            temp = path.with_suffix(path.suffix + ".part")
+            temp.write_bytes(body)
+            temp.replace(path)
+        return body, kind
+
+    def _drop_sized(self, person_id: str) -> None:
+        """The kept widths of a picture that changed or went."""
+        sized = self._media / "sized"
+        # Only this person's: another id may begin with this one ("alex", "alex-2").
+        mine = re.compile(rf"^{re.escape(person_id)}-\d+-\d+\.(?:jpg|png|webp)$")
+        try:
+            for path in sized.glob(f"{person_id}-*"):
+                if mine.match(path.name):
+                    path.unlink(missing_ok=True)
+        except OSError:
+            pass
+
     def set_photo(self, person: Person, data: bytes, content_type: str) -> Person:
         """Replace a person's picture. Bytes first, record second."""
         # A format change leaves the previous file behind under its own
@@ -115,6 +206,7 @@ class PeopleStore:
         temp = path.with_suffix(path.suffix + ".part")
         temp.write_bytes(data)
         temp.replace(path)
+        self._drop_sized(person.id)
 
         person.photo = PersonPhoto(
             content_type=content_type,
@@ -128,6 +220,7 @@ class PeopleStore:
         """Remove the picture but keep the person and their framing."""
         if person.photo is not None:
             self._remove_file(person.id, person.photo.content_type)
+        self._drop_sized(person.id)
         person.photo = None
         return self.save(person)
 

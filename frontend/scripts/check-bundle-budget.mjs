@@ -262,6 +262,24 @@ if (!/<link rel="modulepreload"[^>]*href="\.\/assets\/runtime-[\w-]+\.js"/.test(
   failures.push('index.html names no module preload: the window face would wait a round trip for its Now Playing card (tools/runtime-chunks.js preloadFirst)');
 }
 
+// The faces' hashed names (tools/runtime-chunks.js fontManifest): the server
+// preloads the theme's faces in the page it builds (backend api/runtime.py
+// font_preloads). Without the manifest it preloads nothing and every face is
+// asked for only after the first mount (Geist ~1.7 s late on the kitchen wall,
+// 2026-12-30). Every vendored face must be in it, under a file that exists.
+const FONTS_DIR = resolve(import.meta.dirname, '../runtime/fonts');
+try {
+  const manifest = JSON.parse(readFileSync(join(OUT_DIR, 'fonts.json'), 'utf8'));
+  for (const name of readdirSync(FONTS_DIR).filter((f) => f.endsWith('.woff2'))) {
+    const face = name.replace(/-(latin|arabic)\.woff2$/, '');
+    const file = manifest[face];
+    if (!file) failures.push(`fonts.json has no ${face}: the server cannot preload it (tools/runtime-chunks.js fontManifest)`);
+    else if (!statSync(join(OUT_DIR, file), { throwIfNoEntry: false })) failures.push(`fonts.json names ${file} for ${face}, which the build does not have`);
+  }
+} catch (error) {
+  failures.push(`No readable fonts.json beside index.html (${error.message}): the server preloads no face (tools/runtime-chunks.js fontManifest)`);
+}
+
 if (total > BUDGET_BYTES) {
   failures.push(`Runtime bundle is ${kb(total)} gzipped, over the ${kb(BUDGET_BYTES)} budget`);
 }

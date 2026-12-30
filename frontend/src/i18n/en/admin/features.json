@@ -47,5 +47,9 @@
   "admin.features.walk.close": "Done",
   "admin.features.walk.later": "Finish later",
   "admin.features.beta": "Beta",
-  "admin.features.beta.what": "(what this means)"
+  "admin.features.beta.what": "(what this means)",
+  "admin.features.showBeta": "Show beta features ({count})",
+  "admin.features.betaHidden": "{count, plural, one {# beta feature is} other {# beta features are}} hidden: built and tested, not yet run in real homes for long. A search finds them, or switch on Show beta features.",
+  "admin.features.walk.setUpThere": "Set up {what}",
+  "admin.features.walk.onDevice": "This is a setting on the device itself, not here."
 }

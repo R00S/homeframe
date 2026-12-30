@@ -35,6 +35,7 @@ import { briefsApi } from './api/briefs';
 import { activityApi } from './api/activity';
 import { messagesApi } from './api/messages';
 import { momentsApi } from './api/moments';
+import { sendPhotoApi } from './api/sendPhoto';
 import { airApi } from './api/air';
 import { energyApi } from './api/energy';
 import { integrationsApi } from './api/integrations';
@@ -96,6 +97,7 @@ export const api = {
   ...activityApi,
   ...messagesApi,
   ...momentsApi,
+  ...sendPhotoApi,
   ...airApi,
   ...energyApi,
   ...integrationsApi,

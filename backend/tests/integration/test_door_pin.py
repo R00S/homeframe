@@ -33,7 +33,7 @@ def test_unlocking_from_a_shared_wall_asks_for_a_pin_the_board_never_asked_for(h
         ("lock", "unlock", LOCK, {"pin": "1357"}),
         ("lock", "unlock", LOCK, {"pin": PIN}),
     ])
-    assert bare["code"] == "pin_required" and wrong["code"] == "pin_required"
+    assert bare["code"] == "pin_required" and wrong["code"] == "pin_wrong"
     assert right["success"] is True, right
     assert [(c.domain, c.service) for c in ha.service_calls] == [("lock", "unlock")]
 
@@ -72,3 +72,38 @@ def test_with_no_pin_set_a_wall_opens_nothing_and_says_so(house, ha) -> None:
     [result] = wall(admin, token, [("lock", "unlock", LOCK, {})])
     assert result["success"] is False and result["code"] == "pin_not_configured", result
     assert not ha.service_calls
+
+
+@pytest.mark.adversarial
+def test_wrong_pins_from_a_wall_wait_and_say_for_how_long(house, ha) -> None:
+    """Five wrong PINs from one wall and its guarded controls wait, the right
+    PIN too, and the refusal says how long (seconds) without the PIN in it.
+    None typed is asked, never counted, so a canceled pad is no wrong try."""
+    from homeframe.ha.service import PIN_TRIES
+
+    admin, token = house
+    assert admin.put("/api/auth/pin", json={"pin": PIN}).status_code in (200, 204)
+    allowed = PIN_TRIES[0][0]
+    results = wall(admin, token, [("lock", "unlock", LOCK, {})] * 3
+                   + [("lock", "unlock", LOCK, {"pin": "1357"})] * allowed
+                   + [("lock", "unlock", LOCK, {"pin": PIN}), ("lock", "unlock", LOCK, {})])
+    codes = [r["code"] for r in results]
+    assert codes == (["pin_required"] * 3 + ["pin_wrong"] * (allowed - 1)
+                     + ["pin_locked"] * 3), codes
+    for locked in results[-3:]:
+        assert locked["success"] is False
+        assert 0 < locked["retry_after"] <= PIN_TRIES[0][1] + 1
+        assert PIN not in str(locked) and "1357" not in str(locked)
+    assert not ha.service_calls
+
+
+def test_the_right_pin_starts_the_count_over(house, ha) -> None:
+    from homeframe.ha.service import PIN_TRIES
+
+    admin, token = house
+    assert admin.put("/api/auth/pin", json={"pin": PIN}).status_code in (200, 204)
+    allowed = PIN_TRIES[0][0]
+    wrong = [("lock", "unlock", LOCK, {"pin": "1357"})] * (allowed - 1)
+    results = wall(admin, token, wrong + [("lock", "unlock", LOCK, {"pin": PIN})] + wrong)
+    assert results[allowed - 1]["success"] is True
+    assert [r["code"] for r in results[allowed:]] == ["pin_wrong"] * (allowed - 1)

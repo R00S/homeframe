@@ -3,6 +3,12 @@
   "window.note.notAllowed": "This screen cannot control that",
   "window.note.thingPinNotSet": "{what} needs an adult’s PIN: set one under Account in the admin",
   "window.note.pinNotSet": "That needs an adult’s PIN: set one under Account in the admin",
+  "confirm.pinNeeded": "That needs a PIN",
+  "confirm.pinToContinue": "Enter the PIN to continue",
+  "confirm.sure": "Are you sure?",
+  "confirm.cancel": "Cancel",
+  "confirm.ok": "Confirm",
+  "confirm.pinLabel": "PIN",
   "window.custom.notHere": "Not shown on this screen",
   "window.custom.stopped": "This tile stopped working",
   "window.custom.missing": "This tile is not installed",
@@ -691,5 +697,12 @@
   "window.tile.setupNote.weather": "Add the weather in the admin, under Settings → Calendars & weather.",
   "window.tile.setupNote.calendar": "Add a calendar in the admin, under Settings → Calendars & weather.",
   "window.tile.setupNote.photos": "Add photos in the admin, under Design → Pictures.",
-  "window.tile.setupNote.other": "Set this up in the admin."
+  "window.tile.setupNote.other": "Set this up in the admin.",
+  "window.note.thingPinMissing": "{what} needs a PIN: nothing changed",
+  "window.note.pinMissing": "That needs a PIN: nothing changed",
+  "window.note.thingPinWrong": "Wrong PIN: {what} did not change",
+  "window.note.pinWrong": "Wrong PIN: nothing changed",
+  "window.note.pinLockedMinutes": "Too many wrong PINs: try again in {n} min",
+  "window.note.pinLockedHours": "Too many wrong PINs: try again in {n} h",
+  "window.note.pinLocked": "Too many wrong PINs: try again later"
 }

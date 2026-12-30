@@ -17,7 +17,7 @@ import { t as tr } from '../core/i18n.js';
 import { weatherIcon } from '../core/weather.js';
 import { petMeal } from '../core/pets.js';
 import { getPackages, porchPicture } from '../core/packages.js';
-import { avatarStyle } from '../core/people.js';
+import { avatarStyle, sizedPicture } from '../core/people.js';
 import { getJson, postJson } from '../runtime/api.js';
 import { groupOf, playerPhase } from '../core/playing.js';
 import { extras, glyph, idOf, isTvTile, snapshotFor } from './window-common.js';
@@ -356,7 +356,8 @@ export function paintTileFaces(label, faces) {
     children: list.map((face) => el('span', {
       class: 'hd-win__tile-face',
       children: [el('img', {
-        attrs: { alt: '', decoding: 'async', src: face.url },
+        // At the size a tile's label draws it, not as uploaded.
+        attrs: { alt: '', decoding: 'async', ...sizedPicture(face.url, 48, face) },
         style: avatarStyle(face),
         on: { error: (event) => event.target.parentElement?.remove() },
       })],

@@ -206,7 +206,7 @@ describe('the time of day a visitor asks for (the landing page opens at Day)', (
     await new Promise((done) => setTimeout(done, 120));
     session.close();
     const hello = frames.find((f) => f.type === 'hello');
-    const states = frames.find((f) => f.type === 'states').states;
+    const states = frames.find((f) => f.type === 'hello').states;
     const windows = hello.dashboard.pages.flatMap((page) => page.widgets).filter((w) => w.type === 'window');
     return { windows, sun: states['sun.sun']?.state, frames, hello };
   }

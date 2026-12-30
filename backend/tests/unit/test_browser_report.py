@@ -85,3 +85,24 @@ def test_the_offline_page_is_kept_with_the_shell():
     ):
         assert f"'{path}'" in source
     assert "cache.match('/pages/offline.html')" in source
+
+
+def test_the_service_worker_knows_its_build_s_files(tmp_path):
+    """What its assets cache keeps on activation (with the build before's):
+    the hashed files on disk, never a .br/.gz copy, never a name that is not one."""
+    from homeframe.api.service_worker import build_assets, service_worker_source
+
+    assets = tmp_path / "assets"
+    assets.mkdir()
+    names = ("runtime-AbCd1234.js", "runtime-AbCd1234.js.br", "runtime-EfGh5678.css", "notes.txt")
+    for name in names:
+        (assets / name).write_text("x")
+    assert build_assets(tmp_path) == ()  # no bundle: nothing listed, nothing dropped
+    (tmp_path / "index.html").write_text("<html></html>")
+    listed = build_assets(tmp_path)
+    assert listed == ("runtime-AbCd1234.js", "runtime-EfGh5678.css")
+    source = service_worker_source("b", "", listed + ("x'];alert(1)//-12345678.js",))
+    kept = '["/assets/runtime-AbCd1234.js", "/assets/runtime-EfGh5678.css"]'
+    assert f"const BUILD_ASSETS = {kept};" in source
+    assert "alert" not in source
+    assert "const BUILD_ASSETS = [];" in service_worker_source("b")

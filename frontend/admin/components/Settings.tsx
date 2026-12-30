@@ -25,6 +25,7 @@ import { Pets } from './people/Pets';
 import { Pictures } from './Pictures';
 import { Messages, TvApp } from './Screens';
 import { MessageHistory, SendMessage } from './PersonMessages';
+import { SendPhoto } from './SendPhoto';
 import { ScreenSoftware } from './ScreenSoftware';
 import { YouTubeSearch } from './media/YouTubeSearch';
 import { Rooms } from './Rooms';
@@ -170,7 +171,7 @@ export function SettingsSection({
         : tab === 'packages' ? <><DependencyBadge feature="packages" /><Packages /></>
         : tab === 'energy' ? <Energy />
         : tab === 'seasons' ? <><DependencyBadge feature="seasons" /><Seasons /></>
-        : <><SendMessage /><Messages /></>;
+        : <><SendMessage /><SendPhoto /><Messages /></>;
     case 'automations':
       // Rules react to the house; alerts describe it. Both answer "what should
       // a screen do on its own".

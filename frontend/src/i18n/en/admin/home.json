@@ -28,9 +28,6 @@
   "admin.home.setup.skipped": "{count, plural, one {One optional step} other {# optional steps}} skipped during setup",
   "admin.home.setup.skippedDetail": "{steps}. Set {count, plural, one {it} other {them}} up whenever you like.",
   "admin.home.recommended.one": "Turn on {name}",
-  "admin.home.recommended.many": "{count, plural, one {# recommended feature is off} other {# recommended features are off}}",
-  "admin.home.recommended.names": "{names}. Turn on what you want.",
-  "admin.home.recommended.namesMore": "{names}, and more. Turn on what you want.",
   "admin.home.readError": "Could not read the screens: {error}. Trying again every 30 seconds.",
   "admin.home.looking": "Looking at the house…",
   "admin.home.allWorking": "Everything’s working",
@@ -51,8 +48,6 @@
   "admin.home.next.heading": "What to do next",
   "admin.home.next.people.title": "Add the people who live here",
   "admin.home.next.people.detail": "Names and photos, so screens can show each person’s day.",
-  "admin.home.next.calendar.title": "Add a calendar",
-  "admin.home.next.calendar.detail": "Paste a link from Google, iCloud or Outlook. Screens show what is coming up.",
   "admin.home.goneDevice.title": "The “{board}” board uses a device that’s gone",
   "admin.home.goneDevice.tile": "The tile “{tile}” uses {device}, which is no longer in Home Assistant. Open the board to choose another or remove the tile.",
   "admin.home.goneDevice.setting": "{where}: {device} is no longer in Home Assistant. Open the board to choose another.",
@@ -76,5 +71,10 @@
   "admin.home.goneDevice.where.setting": "The board’s “{name}” setting",
   "admin.home.goneDevice.where.widget": "The “{name}” widget",
   "admin.home.goneDevice.where.other": "Board settings",
-  "admin.home.goneDevice.where.ambient_light": "Light sensor, in the board’s settings"
+  "admin.home.goneDevice.where.ambient_light": "Light sensor, in the board’s settings",
+  "admin.home.suggestion.heading": "A suggestion",
+  "admin.home.suggestion.notNow": "Not now",
+  "admin.home.suggestion.stop": "Stop suggesting",
+  "admin.home.suggestion.stopped": "No more suggestions here. Features has everything Homeframe can do.",
+  "admin.home.goneDevice.tileReplace": "The tile “{tile}” uses {device}, which is no longer in Home Assistant. Open it to replace the device."
 }

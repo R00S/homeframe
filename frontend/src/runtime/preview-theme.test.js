@@ -52,6 +52,17 @@ describe('the theme preview', () => {
     expect(win.parent.postMessage).toHaveBeenCalledWith({ type: READY_MESSAGE }, 'https://home.example');
   });
 
+  it('wears the theme the server wrote into the page at once, with no read of its own', () => {
+    const win = framedWindow();
+    const fetchTheme = vi.fn(async () => COMPILED);
+    startThemePreview({ pins: { theme: 'linen' }, win, fetchTheme, known: { id: 'linen', compiled: COMPILED } });
+    expect(fetchTheme).not.toHaveBeenCalled();
+    expect(document.documentElement.dataset.thWorld).toBe('linen');
+    // Another theme's, or none: read as before.
+    startThemePreview({ pins: { theme: 'linen' }, win, fetchTheme, known: { id: 'paper', compiled: COMPILED } });
+    expect(fetchTheme).toHaveBeenCalledWith('linen');
+  });
+
   it('keeps the pin over what the server sends later', async () => {
     const win = framedWindow();
     startThemePreview({ pins: { theme: 'linen' }, win, fetchTheme: async () => COMPILED });

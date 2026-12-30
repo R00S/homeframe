@@ -199,6 +199,6 @@ describe('the editor', () => {
     expect(screen.getByText('Would brief Alex in the Kitchen at 6:42.')).toBeTruthy();
     // The device frame shows the morning, for Alex.
     const frame = await screen.findByTitle('Hall screen, showing Alex’s morning brief');
-    expect(frame.getAttribute('src')).toBe('/dashboards/kitchen?phase=day&morning=1&person=person.alex');
+    expect(frame.getAttribute('src')).toBe('/dashboards/kitchen?phase=day&morning=1&person=person.alex&preview=1');
   });
 });

@@ -3,6 +3,12 @@
   "window.note.notAllowed": "這個螢幕無法控制該項目",
   "window.note.thingPinNotSet": "{what}需要成人的 PIN：請在管理後台的 Account 中設定",
   "window.note.pinNotSet": "這需要成人的 PIN：請在管理後台的 Account 中設定",
+  "confirm.pinNeeded": "這需要 PIN",
+  "confirm.pinToContinue": "輸入 PIN 以繼續",
+  "confirm.sure": "確定嗎？",
+  "confirm.cancel": "取消",
+  "confirm.ok": "確認",
+  "confirm.pinLabel": "PIN",
   "window.custom.notHere": "不顯示在這個螢幕上",
   "window.custom.stopped": "這個圖塊已停止運作",
   "window.custom.missing": "這個圖塊尚未安裝",
@@ -633,5 +639,12 @@
   "window.tile.setupNote.weather": "在管理頁面的 Settings → Calendars & weather 中加入天氣。",
   "window.tile.setupNote.calendar": "在管理頁面的 Settings → Calendars & weather 中加入行事曆。",
   "window.tile.setupNote.photos": "在管理頁面的 Design → Pictures 中加入照片。",
-  "window.tile.setupNote.other": "在管理頁面中設定。"
+  "window.tile.setupNote.other": "在管理頁面中設定。",
+  "window.note.thingPinMissing": "{what}需要 PIN：未變更",
+  "window.note.pinMissing": "這需要 PIN：未變更",
+  "window.note.thingPinWrong": "PIN 錯誤：{what}沒有變更",
+  "window.note.pinWrong": "PIN 錯誤：未變更",
+  "window.note.pinLockedMinutes": "PIN 錯誤次數過多：請 {n} 分鐘後再試",
+  "window.note.pinLockedHours": "PIN 錯誤次數過多：請 {n} 小時後再試",
+  "window.note.pinLocked": "PIN 錯誤次數過多：請稍後再試"
 }

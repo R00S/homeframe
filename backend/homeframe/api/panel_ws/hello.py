@@ -401,8 +401,11 @@ class HelloMixin:
                 # Scoped to the entities this panel already holds, so it is a
                 # few dozen rows rather than a copy of the registry.
                 "areas": self._area_map(),
+                **self._hello_extras(),
             }
         )
+        if getattr(self, "_full_hello", False):
+            return
         # Initial snapshot so the panel can render immediately rather than
         # waiting for the first change of each entity.
         await self._send(
@@ -411,6 +414,27 @@ class HelloMixin:
                 "states": self._ctx.states.get_many(self._entity_ids),
             }
         )
+
+    def _hello_extras(self) -> dict:
+        """What a page that asked for the full hello (`?hello=2`) reads from it
+        instead of beside it: the first states, so the board's first draw is
+        its final one rather than stand-ins and then the house a frame later,
+        and the messages routed here (`GET /api/messages/here`), which the
+        page otherwise read twice as it started (2026-12-30). Messages only
+        where a screen has an address for them (a panel, a signed-in viewer):
+        an admin's preview reads its own as before."""
+        if not getattr(self, "_full_hello", False):
+            return {}
+        out: dict = {"states": self._ctx.states.get_many(self._entity_ids)}
+        key = self._panel_id or getattr(self, "_viewer_key", None)
+        if key:
+            from homeframe.messages.service import messages_of
+
+            try:
+                out["messages"] = messages_of(self._ctx).for_key(key)
+            except Exception:  # noqa: BLE001 - the page reads them itself instead
+                log.exception("hello_messages_failed", panel=self._panel_id)
+        return out
 
     def _theme(self) -> dict | None:
         """The compiled theme this screen wears; None (the stylesheet's own

@@ -37,6 +37,7 @@ import { RECIPES_WIDGET } from './kitchen.js';
 import { t } from '../core/i18n.js';
 import { openGroceryReview } from './groceries-sheet.js';
 import { groceriesWords } from './groceries-words.js';
+import { beforeIntent } from './window-intent.js';
 
 /**
  * A recipe picture at the size it is drawn. Pictures are stored at import size
@@ -54,7 +55,9 @@ export function pictureAt(url, cssWidth) {
 export const SEARCH_DEBOUNCE_MS = 350;
 
 /** Cards whose pictures load at once: a 1920 wall's first screenful and a row
- *  over (four rows of five at the window sheet's zoom). */
+ *  over (four rows of five at the window sheet's zoom). Not on a page built
+ *  ahead before anybody is at the screen (`ahead`, pages/window-intent.js):
+ *  there every picture waits for the glass, as a lazy one does. */
 export const EAGER_CARDS = 24;
 
 /**
@@ -429,9 +432,11 @@ export function createRecipesFace(ctx, { onLeave = null, leaveLabel = 'Back' } =
        * The window builds this page ahead, detached (pages/window-keep.js),
        * where a lazy image waits for the glass: every card's picture popped in
        * after the sheet had risen (2026-11-02). */
+      // Built ahead with nobody at the screen: every picture waits (EAGER_CARDS).
+      const eager = index < EAGER_CARDS && !beforeIntent() && !grid.closest?.('.is-ahead');
       const img = el('img', {
         class: 'hd-recipecard__img',
-        attrs: { src: pictureAt(item.image, 420), alt: '', ...(index < EAGER_CARDS ? {} : { loading: 'lazy' }), decoding: 'async' },
+        attrs: { src: pictureAt(item.image, 420), alt: '', ...(eager ? {} : { loading: 'lazy' }), decoding: 'async' },
       });
       img.addEventListener('error', () => card.classList.add('is-blank'));
       // Decoded now, while the page is built ahead and off the glass: left to

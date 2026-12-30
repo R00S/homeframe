@@ -59,7 +59,7 @@ describe('the greeting card', () => {
     const root = await mount();
     const { offerAttention } = await import('../core/attention.js');
     offerAttention({ ...GREET, photo_url: '/api/people/person_alex/photo?v=2' });
-    expect(card(root).querySelector('img').getAttribute('src')).toBe('/api/people/person_alex/photo?v=2');
+    expect(card(root).querySelector('img').getAttribute('src')).toBe('/api/people/person_alex/photo?v=2&w=96');
     card(root).click();
     expect(card(root)).toBeNull();
     root._destroy();
