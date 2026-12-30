@@ -569,5 +569,10 @@
   "admin.chores.internet.note.title": "ما يستطيع كل جهاز توجيه حظره",
   "admin.chores.internet.note.col.router": "جهاز التوجيه",
   "admin.chores.internet.note.col.can": "ما يستطيعه وما لا يستطيعه",
-  "admin.chores.internet.note.everywhere": "مع أي جهاز توجيه: لا يُوقف هاتف يستخدم بيانات الهاتف أو Wi-Fi الجيران أو VPN، وقد يفلت جهاز يغيّر عنوان Wi-Fi حتى تضيفه من جديد."
+  "admin.chores.internet.note.everywhere": "مع أي جهاز توجيه: لا يُوقف هاتف يستخدم بيانات الهاتف أو Wi-Fi الجيران أو VPN، وقد يفلت جهاز يغيّر عنوان Wi-Fi حتى تضيفه من جديد.",
+  "admin.chores.adjust.whyHint": "يظهر في السجل ليعرف الجميع سبب تغيّر النقاط.",
+  "admin.chores.streak.show.hint": "يعرض سلسلة كل طفل بجانب نقاطه على اللوحة.",
+  "admin.chores.chore.hint": "المهام التي تراها العائلة على اللوحة، ولكل منها من يقوم بها ومتى.",
+  "admin.chores.routine.hint": "الروتين قائمة خطوات يُنجزها الطفل واحدة تلو الأخرى، مثل الاستعداد للنوم.",
+  "admin.chores.reward.hint": "ما يمكن للأطفال إنفاق نقاطهم عليه."
 }

@@ -22,5 +22,6 @@
   "admin.pets.cancel": "Abbrechen",
   "admin.pets.saving": "Wird gespeichert…",
   "admin.pets.saved": "{name} gespeichert.",
-  "admin.pets.removed": "{name} entfernt."
+  "admin.pets.removed": "{name} entfernt.",
+  "admin.pets.speciesHint": "Bestimmt das Bild des Tiers auf der Kachel."
 }

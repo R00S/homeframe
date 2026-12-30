@@ -93,5 +93,18 @@
   "admin.ruleEditor.game.game": "اللعبة",
   "admin.ruleEditor.game.gameHint": "جزء من اسمها، بأي حالة أحرف. اتركه فارغًا لأي لعبة، أو لجهاز لا يذكر أي لعبة.",
   "admin.ruleEditor.game.gamePlaceholder": "Minecraft",
-  "admin.ruleEditor.game.words": "يمكن للتنبيه أو الملاحظة أو الرسالة أن تقول '{console}' و'{game}' و'{person}'؛ ويُعطى السكربت هذه القيم أيضًا."
+  "admin.ruleEditor.game.words": "يمكن للتنبيه أو الملاحظة أو الرسالة أن تقول '{console}' و'{game}' و'{person}'؛ ويُعطى السكربت هذه القيم أيضًا.",
+  "admin.ruleEditor.firesWhenHint": "التغيير في البيت الذي يُشغّل هذه القاعدة.",
+  "admin.ruleEditor.doThisHint": "ما تفعله الشاشات عندما تعمل القاعدة.",
+  "admin.ruleEditor.whichCameraHint": "الكاميرا التي تعرضها الشاشات.",
+  "admin.ruleEditor.whichBoardHint": "اللوحة التي تنتقل إليها الشاشات.",
+  "admin.ruleEditor.messageHint": "الكلمات التي تظهر على الشاشات.",
+  "admin.ruleEditor.headlineHint": "السطر الكبير أعلى البطاقة.",
+  "admin.ruleEditor.lineUnderHint": "سطر أصغر تحت العنوان. يمكن تركه فارغًا.",
+  "admin.ruleEditor.iconHint": "الصورة بجانب العنوان.",
+  "admin.ruleEditor.noteHint": "الملاحظة التي تعرضها الشاشات، مثل «انتهت الغسالة».",
+  "admin.ruleEditor.screensHint": "كل الشاشات، أو شاشات غرفة، أو شاشة واحدة.",
+  "admin.ruleEditor.whichRoomHint": "الغرفة التي تستجيب شاشاتها.",
+  "admin.ruleEditor.whichScreenHint": "الشاشة الوحيدة التي تستجيب.",
+  "admin.ruleEditor.quietHint": "لا تفعل القاعدة شيئًا في هذه الساعات."
 }

@@ -93,5 +93,18 @@
   "admin.ruleEditor.game.game": "Spiel",
   "admin.ruleEditor.game.gameHint": "Ein Teil seines Namens, Groß- und Kleinschreibung egal. Leer lassen für jedes Spiel oder eine Konsole, die nicht sagt, welches.",
   "admin.ruleEditor.game.gamePlaceholder": "Minecraft",
-  "admin.ruleEditor.game.words": "Ein Hinweis, eine Notiz oder eine Nachricht kann '{console}', '{game}' und '{person}' sagen; ein Skript bekommt sie auch."
+  "admin.ruleEditor.game.words": "Ein Hinweis, eine Notiz oder eine Nachricht kann '{console}', '{game}' und '{person}' sagen; ein Skript bekommt sie auch.",
+  "admin.ruleEditor.firesWhenHint": "Die Änderung im Haus, die diese Regel auslöst.",
+  "admin.ruleEditor.doThisHint": "Was die Bildschirme tun, wenn die Regel auslöst.",
+  "admin.ruleEditor.whichCameraHint": "Die Kamera, die die Bildschirme zeigen.",
+  "admin.ruleEditor.whichBoardHint": "Die Tafel, zu der die Bildschirme wechseln.",
+  "admin.ruleEditor.messageHint": "Der Text, den die Bildschirme zeigen.",
+  "admin.ruleEditor.headlineHint": "Die große Zeile oben auf der Karte.",
+  "admin.ruleEditor.lineUnderHint": "Eine kleinere Zeile unter der Überschrift. Sie darf leer bleiben.",
+  "admin.ruleEditor.iconHint": "Das Bild neben der Überschrift.",
+  "admin.ruleEditor.noteHint": "Die Notiz, die die Bildschirme zeigen, etwa „Die Waschmaschine ist fertig“.",
+  "admin.ruleEditor.screensHint": "Alle Bildschirme, die eines Raums oder ein einzelner.",
+  "admin.ruleEditor.whichRoomHint": "Der Raum, dessen Bildschirme reagieren.",
+  "admin.ruleEditor.whichScreenHint": "Der eine Bildschirm, der reagiert.",
+  "admin.ruleEditor.quietHint": "In diesen Stunden tut die Regel nichts."
 }

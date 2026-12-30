@@ -222,5 +222,7 @@
   "admin.automation.alerts.close": "Close",
   "admin.automation.alerts.edit": "Edit",
   "admin.automation.alerts.shapes": "Start from an example",
-  "admin.automation.apiDocs": "Every call a key can make, with examples"
+  "admin.automation.apiDocs": "Every call a key can make, with examples",
+  "admin.automation.alerts.nameHint": "Shown on the alert's card and in this list.",
+  "admin.automation.alerts.beyondHint": "Also send it outside the screens, to Home Assistant."
 }

@@ -569,5 +569,10 @@
   "admin.chores.internet.note.title": "Was jeder Router sperren kann",
   "admin.chores.internet.note.col.router": "Router",
   "admin.chores.internet.note.col.can": "Was er kann und was nicht",
-  "admin.chores.internet.note.everywhere": "Bei jedem Router gilt: Ein Handy mit mobilen Daten, das WLAN der Nachbarn oder ein VPN wird nicht aufgehalten, und ein Gerät, das seine WLAN-Adresse wechselt, kann durchrutschen, bis du es neu hinzufügst."
+  "admin.chores.internet.note.everywhere": "Bei jedem Router gilt: Ein Handy mit mobilen Daten, das WLAN der Nachbarn oder ein VPN wird nicht aufgehalten, und ein Gerät, das seine WLAN-Adresse wechselt, kann durchrutschen, bis du es neu hinzufügst.",
+  "admin.chores.adjust.whyHint": "Steht im Verlauf, damit alle sehen, warum sich die Punkte geändert haben.",
+  "admin.chores.streak.show.hint": "Zeigt die Serie jedes Kindes neben seinen Punkten auf der Tafel.",
+  "admin.chores.chore.hint": "Aufgaben, die die Familie auf der Tafel sieht, jede mit wer und wann.",
+  "admin.chores.routine.hint": "Eine Routine ist eine Liste von Schritten, die ein Kind abhakt, etwa fürs Zubettgehen.",
+  "admin.chores.reward.hint": "Wofür Kinder ihre Punkte ausgeben können."
 }
