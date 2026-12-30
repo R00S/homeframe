@@ -818,7 +818,7 @@
    than being cut. The first line alone may end in an ellipsis. */
 :root[data-th-window='theme']:is([data-th-layout='grid'], [data-th-layout='dense'], [data-th-layout='roomy']) .hd-win:not(.hd-win--phone, .is-pocket) .hd-win__lines {
   margin: 0; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 3em 1.2em; font-size: 1em; min-width: 0; overflow: hidden;
-  max-height: 1.6em; max-height: 1lh; flex: 0 1000 auto;
+  line-height: 1.55; max-height: 1.55em; flex: 0 1000 auto;
 }
 /* The date gives way only when the lines are gone, and then with an ellipsis
    (1024 x 600 in larger text: "Wednesday, December 3" cut mid-glyph). */
