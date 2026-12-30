@@ -47,5 +47,8 @@
   "admin.features.walk.close": "Fertig",
   "admin.features.walk.later": "Später fertigstellen",
   "admin.features.beta": "Beta",
-  "admin.features.beta.what": "(was das bedeutet)"
+  "admin.features.beta.what": "(was das bedeutet)",
+  "admin.features.showBeta": "Beta-Funktionen zeigen ({count})",
+  "admin.features.betaHidden": "{count, plural, one {# Beta-Funktion ist} other {# Beta-Funktionen sind}} ausgeblendet: gebaut und getestet, aber noch nicht lange in echten Haushalten im Einsatz. Die Suche findet sie, oder schalte „Beta-Funktionen zeigen“ ein.",
+  "admin.features.walk.setUpThere": "{what} einrichten"
 }

@@ -47,5 +47,8 @@
   "admin.features.walk.close": "تم",
   "admin.features.walk.later": "أكمل لاحقًا",
   "admin.features.beta": "تجريبية",
-  "admin.features.beta.what": "(ماذا يعني ذلك)"
+  "admin.features.beta.what": "(ماذا يعني ذلك)",
+  "admin.features.showBeta": "إظهار الميزات التجريبية ({count})",
+  "admin.features.betaHidden": "{count, plural, one {ميزة تجريبية واحدة مخفية} two {ميزتان تجريبيتان مخفيتان} few {# ميزات تجريبية مخفية} many {# ميزة تجريبية مخفية} other {# ميزة تجريبية مخفية}}: مبنية ومختبرة، لكنها لم تعمل طويلًا في بيوت حقيقية بعد. البحث يجدها، أو شغّل «إظهار الميزات التجريبية».",
+  "admin.features.walk.setUpThere": "إعداد {what}"
 }

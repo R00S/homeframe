@@ -62,7 +62,7 @@ def test_names_the_board_the_tile_or_setting_and_the_device() -> None:
     rows = find(_ctx({"light.kitchen", "lock.back_door"}, KITCHEN))
     assert rows == [
         {"board_id": "kitchen", "board_name": "Kitchen", "place": "tile", "label": "Coffee",
-         "entity_id": "switch.old_coffee"},
+         "entity_id": "switch.old_coffee", "tile_key": "switch:switch.old_coffee"},
         {"board_id": "kitchen", "board_name": "Kitchen", "place": "setting", "label": "locks",
          "entity_id": "lock.gone_gate"},
     ]

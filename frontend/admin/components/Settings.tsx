@@ -41,6 +41,7 @@ import { ApiAndAssistants } from './automation/ApiAndAssistants';
 import { VoiceRealtime } from './automation/VoiceRealtime';
 import { Messages, TvApp } from './Screens';
 import { MessageHistory, SendMessage } from './PersonMessages';
+import { SendPhoto } from './SendPhoto';
 import { ScreenSoftware } from './ScreenSoftware';
 import { HouseholdReport } from './system/HouseholdReport';
 import { YouTubeSearch } from './media/YouTubeSearch';
@@ -156,7 +157,7 @@ export function SettingsSection({
         : tab === 'packages' ? <><DependencyBadge feature="packages" /><Packages /></>
         : tab === 'energy' ? <Energy />
         : tab === 'seasons' ? <><DependencyBadge feature="seasons" /><Seasons /></>
-        : <><SendMessage /><Messages /></>;
+        : <><SendMessage /><SendPhoto /><Messages /></>;
     case 'automations':
       // Rules react to the house; alerts describe it. Both answer "what should
       // a screen do on its own".

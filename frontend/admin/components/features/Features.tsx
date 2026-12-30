@@ -15,7 +15,7 @@ import { api, ApiError } from '../../api';
 import type { FeatureInfo, Tier } from '../../api/features';
 import { HelpLink } from '../help/HelpSheet';
 import { Section } from '../Shell';
-import { Chip, Empty, Input, Status, Switch, Skeleton } from '../ui/ad';
+import { Button, Chip, Empty, Input, Status, Switch, Skeleton } from '../ui/ad';
 import { BetaBadge, BetaNote } from './BetaBadge';
 import { inSentence, NeedLine } from './DependencyBadge';
 import { featureName, featureSummary, featureWhere, soloNote } from './names';
@@ -23,6 +23,11 @@ import { TurnOn } from './TurnOn';
 import { hiddenStandalone, isStandalone, refreshFeatures, useFeatures } from './useFeatures';
 import { hasMessage, t } from '../../../src/core/i18n.js';
 import { answers } from '../../lib/wordMatch';
+import { betaShown, setShowBeta, useShowBeta } from '../../lib/showBeta';
+import { Goals } from '../goals/Goals';
+
+/** `#/features/goals`: Features with "What do you want your home to do?" open. */
+export const GOALS_FOCUS = 'goals';
 
 type Feedback = { tone: 'ok' | 'error' | 'busy'; message: string } | null;
 
@@ -188,6 +193,11 @@ function featureWords(id: string): string[] {
 export function Features({ focus }: { focus?: string } = {}) {
   const catalog = useFeatures();
   const [query, setQuery] = useState('');
+  // Beta features wait behind a remembered switch (lib/showBeta.ts); a search finds them anyway.
+  const betaOn = useShowBeta();
+  // "What do you want your home to do?" (components/goals): seven outcomes
+  // instead of the whole list, open when Home's suggestion led here.
+  const [goalsOpen, setGoalsOpen] = useState(focus === GOALS_FOCUS);
   const [status, setStatus] = useState<Feedback>(null);
   // A row switched on this visit keeps its group, so it does not jump away
   // from under the pointer with its walk-through open.
@@ -204,8 +214,10 @@ export function Features({ focus }: { focus?: string } = {}) {
   // word it is a search for is in the row's words or the feature's own
   // (`admin.featureWords.<id>`).
   const needle = query.trim().toLowerCase();
-  const shown = (catalog?.features ?? []).filter((feature) => {
-    if (hiddenStandalone(catalog, feature)) return false;
+  const offered = (catalog?.features ?? []).filter((feature) => !hiddenStandalone(catalog, feature));
+  const betaWaiting = offered.filter((feature) => !betaShown(feature, { on: false, searching: false })).length;
+  const shown = offered.filter((feature) => {
+    if (!betaShown(feature, { on: betaOn, searching: Boolean(needle) })) return false;
     if (!needle) return true;
     const text = `${featureName(feature)} ${featureSummary(feature)} ${feature.name} ${feature.summary}`;
     return text.toLowerCase().includes(needle) || answers(needle, text, featureWords(feature.id));
@@ -226,10 +238,35 @@ export function Features({ focus }: { focus?: string } = {}) {
                 placeholder={t('admin.features.find')}
                 onChange={(event) => setQuery(event.target.value)}
               />
+              <span className="flex flex-wrap items-center gap-sm">
+                <Button
+                  size="sm"
+                  variant="quiet"
+                  aria-expanded={goalsOpen}
+                  aria-controls="features-goals"
+                  onClick={() => setGoalsOpen((open) => !open)}
+                >
+                  {t('admin.goals.ask')}
+                </Button>
+                {betaWaiting > 0 || betaOn ? (
+                  <span className="flex items-center gap-xs" data-show-beta="">
+                    <span className="text-sm">{t('admin.features.showBeta', { count: betaWaiting })}</span>
+                    <Switch checked={betaOn} onChange={setShowBeta} label={t('admin.features.showBeta', { count: betaWaiting })} />
+                  </span>
+                ) : null}
+              </span>
             </div>
+            {goalsOpen ? (
+              <div id="features-goals">
+                <Goals onSeeEverything={() => setGoalsOpen(false)} />
+              </div>
+            ) : null}
             <Status status={status} />
             {shown.length === 0 ? (
               <Empty nothingToDo>{t('admin.features.noMatch')}</Empty>
+            ) : null}
+            {!betaOn && !needle && betaWaiting > 0 ? (
+              <p className="m-0 text-sm text-ink-2" data-beta-hidden="">{t('admin.features.betaHidden', { count: betaWaiting })}</p>
             ) : null}
           </>
         )}

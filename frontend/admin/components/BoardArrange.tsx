@@ -34,7 +34,9 @@ import type { Arrange, ArrangeContext, ArrangeLayer, ArrangeShape, Dashboard, Ti
 import { EntityPicker } from './EntityPicker';
 import { HelpLink } from './help/HelpSheet';
 import { Button, Check, Field, Input, Note, Segmented, Select } from './ui/ad';
-import { tileDevice } from '../lib/swapTile';
+import { replacements, tileDevice } from '../lib/swapTile';
+import { entityLabel, loadEntities } from './EntityPicker';
+import type { EntityInfo } from '../types';
 
 type Tile = Record<string, unknown> & { kind?: string; label?: string; entity?: string; camera?: string };
 /** One row: a tile, or a copy of one (`copyOf` its tile's key, `nth` which copy of it). */
@@ -153,7 +155,7 @@ export function ruleSummary(when: TileWhen | null | undefined, context: ArrangeC
   return parts.join(' · ');
 }
 
-export function BoardArrange({ dashboard, context, onChange, scope: scopeProp, onScope, onSwap }: {
+export function BoardArrange({ dashboard, context, onChange, scope: scopeProp, onScope, onSwap, focus }: {
   dashboard: Dashboard;
   /** A tile's device swapped by its exact id (#359, lib/swapTile.ts), through the editor's
    *  commit; the answer is why not, or null when it was swapped. Absent: no swapping. */
@@ -165,6 +167,9 @@ export function BoardArrange({ dashboard, context, onChange, scope: scopeProp, o
   /** Which screens are being arranged (#149), when the editor holds it (its preview follows); else kept here. */
   scope?: ArrangeScope;
   onScope?: (scope: ArrangeScope) => void;
+  /** A tile's key from the address (`#/design/board/<id>/arrange/<key>`, Home's link to a tile
+   *  whose device is gone): that tile is scrolled to, and its "Replace with…" is open. */
+  focus?: string;
 }) {
   const [ownScope, setOwnScope] = useState('all' as ArrangeScope);
   const tiles = useMemo(() => windowTiles(dashboard), [dashboard]);
@@ -184,6 +189,8 @@ export function BoardArrange({ dashboard, context, onChange, scope: scopeProp, o
     else onChange(joined(baseOf(whole), { ...(whole?.shapes ?? {}), [scope]: next ?? { order: [], tiles: {} } }));
   }, [scope, whole, onChange]);
   const rows = useMemo(() => arrangedRows(tiles, layer), [tiles, layer]);
+  /** The devices the board's tiles show: a replacement is never one of them. */
+  const onBoard = useMemo(() => new Set(tiles.map((tile) => tileDevice(tile)).filter((id): id is string => Boolean(id))), [tiles]);
   /** Every key the board has now: its tiles and their copies. */
   const keys = useMemo(() => rows.map((row) => row.key), [rows]);
   /** Settings and copies kept for tiles the board does not have now (they apply again if the tile comes back). */
@@ -396,6 +403,8 @@ export function BoardArrange({ dashboard, context, onChange, scope: scopeProp, o
               onDuplicate={() => duplicate(row)}
               onRemoveCopy={() => removeCopy(row)}
               onAnnounce={setSaid}
+              focused={focus === row.key}
+              onBoard={onBoard}
               onSwap={onSwap && row.copyOf === null && tileDevice(row.tile) ? async (entityId) => {
                 const refused = await onSwap(row.key, entityId);
                 if (!refused) setSaid(t('admin.arrange.swap.done', { label: rowLabel(row) }));
@@ -432,8 +441,12 @@ const rowLabel = (row: Row) => {
   return row.nth > 1 ? t('admin.arrange.copyLabelN', { label, n: row.nth }) : t('admin.arrange.copyLabel', { label });
 };
 
-function TileRow({ row, index, count, canUp, canDown, context, ruleOpen, onRuleOpen, onMove, onOwn, onAnnounce, dragged, shift, onDrag, canDuplicate, onDuplicate, onRemoveCopy, page, pages, onPage, onSwap }: {
+function TileRow({ row, index, count, canUp, canDown, context, ruleOpen, onRuleOpen, onMove, onOwn, onAnnounce, dragged, shift, onDrag, canDuplicate, onDuplicate, onRemoveCopy, page, pages, onPage, onSwap, focused = false, onBoard }: {
   row: Row;
+  /** Opened from Home's link to this tile (its device is gone): scrolled to, Replace with… open. */
+  focused?: boolean;
+  /** The devices the board shows already, left out of the replacements. */
+  onBoard?: Set<string>;
   /** Swap this tile's device by its exact id (#359); the answer is why not, or null. */
   onSwap?: (entityId: string) => Promise<string | null>;
   /** The page this tile is drawn on (from 1), or null when it is hidden or past the last page. */
@@ -476,20 +489,38 @@ function TileRow({ row, index, count, canUp, canDown, context, ruleOpen, onRuleO
   const drag = useRef<{ y: number; pointer: number } | null>(null);
 
   /** The device swap's form: open, what is typed, and why the last try was refused. */
-  const [swapping, setSwapping] = useState(false);
-  const [swapTo, setSwapTo] = useState('');
+  const [swapping, setSwapping] = useState(focused && Boolean(onSwap));
+  const [swapTo, setSwapTo] = useState(() => tileDevice(tile) ?? '');
   const [swapRefused, setSwapRefused] = useState<string | null>(null);
+  /** Devices of the same kind it could show instead, read when the form opens. */
+  const [offered, setOffered] = useState<EntityInfo[] | null>(null);
   const openSwap = () => {
     setSwapping(!swapping);
     setSwapTo(tileDevice(tile) ?? '');
     setSwapRefused(null);
   };
-  const submitSwap = async () => {
+  const submitSwap = async (to = swapTo) => {
     if (!onSwap) return;
-    const refused = await onSwap(swapTo.trim());
+    const refused = await onSwap(to.trim());
     setSwapRefused(refused);
     if (!refused) setSwapping(false);
   };
+  useEffect(() => {
+    if (!swapping || offered) return undefined;
+    let live = true;
+    loadEntities().then((list) => { if (live) setOffered(replacements(tile, list, { onBoard })); }, () => { if (live) setOffered([]); });
+    return () => { live = false; };
+  }, [swapping, offered, tile, onBoard]);
+  // Landed here from Home: the tile in view, the first replacement (or the form) under the finger.
+  useEffect(() => {
+    if (!focused) return;
+    node.current?.scrollIntoView?.({ block: 'center' });
+  }, [focused]);
+  useEffect(() => {
+    if (!focused || !swapping) return;
+    const first = node.current?.querySelector<HTMLElement>('[data-replacement]') ?? node.current?.querySelector<HTMLElement>('[data-swap-device] input');
+    first?.focus();
+  }, [focused, swapping, offered]);
 
   // The handle keeps the focus as the row moves (React keeps the node; the list reorders round it).
   useEffect(() => { if (grabbed) handle.current?.focus(); });
@@ -538,6 +569,7 @@ function TileRow({ row, index, count, canUp, canDown, context, ruleOpen, onRuleO
       ref={node}
       className={[
         'grid gap-xs rounded-md border border-rule bg-paper-2 px-sm py-xs',
+        focused ? 'ring-2 ring-warn' : '',
         own.hidden ? 'opacity-60' : '',
         // Lifted while it is carried (styles/primitives.css `.hda-lifted`, #373): the same lift a moved row gets on every page.
         grabbed || dragging ? 'hda-lifted ring-2 ring-accent' : 'transition-transform duration-(--dur-micro) motion-reduce:transition-none',
@@ -637,8 +669,8 @@ function TileRow({ row, index, count, canUp, canDown, context, ruleOpen, onRuleO
           <Copy aria-hidden="true" size={16} />
         </Button>
         {onSwap && (
-          <Button size="tiny" variant="quiet" aria-expanded={swapping} aria-label={t('admin.arrange.swap.open', { label })} onClick={openSwap}>
-            {t('admin.arrange.swap.button')}
+          <Button size="tiny" variant="quiet" aria-expanded={swapping} aria-label={t(focused ? 'admin.arrange.swap.replaceOpen' : 'admin.arrange.swap.open', { label })} onClick={openSwap}>
+            {t(focused ? 'admin.arrange.swap.replace' : 'admin.arrange.swap.button')}
           </Button>
         )}
         {isCopy && (
@@ -659,6 +691,18 @@ function TileRow({ row, index, count, canUp, canDown, context, ruleOpen, onRuleO
           data-swap-device={row.key}
           onSubmit={(event) => { event.preventDefault(); void submitSwap(); }}
         >
+          {offered && offered.length > 0 ? (
+            <div className="grid gap-2xs" role="group" aria-label={t('admin.arrange.swap.offered', { label })}>
+              <span className="text-sm text-ink-2">{t('admin.arrange.swap.offered', { label })}</span>
+              <div className="flex flex-wrap gap-xs">
+                {offered.map((entity) => (
+                  <Button key={entity.entity_id} size="sm" data-replacement={entity.entity_id} onClick={() => void submitSwap(entity.entity_id)}>
+                    {t('admin.arrange.swap.use', { name: isolate(entityLabel(entity, entity.entity_id)) })}
+                  </Button>
+                ))}
+              </div>
+            </div>
+          ) : null}
           <Field label={t('admin.arrange.swap.label', { label })} hint={t('admin.arrange.swap.hint')} error={swapRefused ?? undefined}>
             <Input
               mono

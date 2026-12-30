@@ -9,7 +9,8 @@ import { translatedAdmin } from '../../src/i18n/translated-admin';
 
 import type { Integration, StatusScreen } from '../api';
 import type { FeatureCatalog } from '../api/features';
-import { concerns, GONE_WHERE, goneWhere, isNewHouse, nextSteps, opensGuide, type Concern, type HouseState } from './Home';
+import { concerns, GONE_WHERE, goneWhere, isNewHouse, nextSteps, opensGuide, suggestionIds, type Concern, type HouseState } from './Home';
+import { _resetSuggestions, firstSuggestion, notNow, stopSuggesting } from '../lib/suggestions';
 
 const NOW = Date.UTC(2026, 9, 29, 15, 0, 0);
 const BASE: HouseState = { haConnected: true, screens: [], alerts: [], checkin: null };
@@ -133,6 +134,15 @@ describe('what needs attention', () => {
         'Doors and locks: Side gate is no longer in Home Assistant. Open the board to choose another.',
         '#/design/board/kitchen', 'warn'],
     ]);
+  });
+
+  it('links a gone tile to that tile in Arrange, where Replace with… is open (review, Dec 29)', () => {
+    const [row] = concerns({
+      ...BASE,
+      goneDevices: [{ board_id: 'kitchen', board_name: 'Kitchen', place: 'tile', label: 'Coffee', entity_id: 'switch.old_coffee', tile_key: 'switch:switch.old_coffee' }],
+    }, NOW);
+    expect(row!.href).toBe('#/design/board/kitchen/arrange/switch%3Aswitch.old_coffee');
+    expect(row!.detail).toBe('The tile “Coffee” uses Old coffee, which is no longer in Home Assistant. Open it to replace the device.');
   });
 
   it('names every window setting a gone device can be in, and any other by its own name (#366)', () => {
@@ -305,22 +315,57 @@ describe("a new house's next list (#332)", () => {
   });
 
   const todo: Concern = { key: 'setup', tone: 'idle', title: 'Finish setting up', detail: '', href: '#/settings/guide' };
-  const catalog = (calendar: boolean, fed: boolean) => ({
-    migrated: 'fresh', attention: [],
-    features: [{ id: 'calendar', enabled: calendar }],
-    dependencies: [{ id: 'calendar_links', state: fed ? 'working' : 'missing' }],
-  }) as unknown as FeatureCatalog;
 
-  it('adds the household and a calendar after the to-do rows, only when they are missing', () => {
-    expect(nextSteps([todo], { people: 1, catalog: catalog(true, false) }).map((c) => c.key)).toEqual(['setup', 'next-people', 'next-calendar']);
-    expect(nextSteps([todo], { people: 3, catalog: catalog(true, true) }).map((c) => c.key)).toEqual(['setup']);
-    // A calendar that is off is not suggested; people not read are not either.
-    expect(nextSteps([], { catalog: catalog(false, false) })).toEqual([]);
+  it('lists only the to-do rows, and is short: what to do next is one suggestion (review, Dec 29)', () => {
+    expect(nextSteps([todo]).map((c) => c.key)).toEqual(['setup']);
+    const many = [1, 2, 3, 4, 5].map((n) => ({ ...todo, key: `t${n}` }));
+    expect(nextSteps(many)).toHaveLength(4);
+  });
+});
+
+describe('one suggestion at a time (review, Dec 29)', () => {
+  const DAY = 24 * 3600 * 1000;
+  const feature = (id: string, over: Record<string, unknown> = {}) => ({
+    id, tier: 'optional', enabled: false, state: 'unavailable', needs: [], ...over,
+  });
+  const catalog = (features: ReturnType<typeof feature>[], deps: { id: string; state: string }[] = []) => ({
+    migrated: 'fresh', attention: [], features, dependencies: deps,
+  }) as unknown as FeatureCatalog;
+  const every = ['chores', 'kids', 'calendar', 'photos', 'music', 'cameras', 'tv_app'].map((id) => feature(id));
+  const moments = { settings: { doorbell: true }, doorbells: [] } as never;
+
+  it('asks what the home should do only once a screen works, and only what is not working yet', () => {
+    const before = suggestionIds({ screenWorks: false, catalog: catalog(every), moments });
+    expect(before.some((id) => id.startsWith('goal:'))).toBe(false);
+    const after = suggestionIds({ screenWorks: true, catalog: catalog(every), moments });
+    expect(after.filter((id) => id.startsWith('goal:'))).toEqual(
+      ['goal:door', 'goal:kids', 'goal:calendar', 'goal:photos', 'goal:music', 'goal:cameras', 'goal:tv']);
+    const musicWorks = every.map((one) => (one.id === 'music' ? { ...one, enabled: true, state: 'ready' } : one));
+    expect(suggestionIds({ screenWorks: true, catalog: catalog(musicWorks), moments })).not.toContain('goal:music');
+    // The doorbells still being read: no goal yet, so the first one shown does not change under the reader.
+    expect(suggestionIds({ screenWorks: true, catalog: catalog(every), moments: undefined }).some((id) => id.startsWith('goal:'))).toBe(false);
   });
 
-  it('is short', () => {
-    const many = [1, 2, 3, 4, 5].map((n) => ({ ...todo, key: `t${n}` }));
-    expect(nextSteps(many, { people: 1 })).toHaveLength(4);
+  it('then the household with nobody in it, then the recommended features still off, not the declined', () => {
+    const list = catalog([feature('weather', { tier: 'recommended' }), feature('alarms', { tier: 'recommended' })]);
+    expect(suggestionIds({ screenWorks: false, catalog: list, people: 1, declined: new Set(['alarms']) }))
+      .toEqual(['people', 'feature:weather']);
+  });
+
+  it('shows the first not put away; Not now puts one away for a week, Stop suggesting ends them', () => {
+    _resetSuggestions();
+    const ids = ['goal:door', 'goal:kids'];
+    expect(firstSuggestion(ids, NOW)).toBe('goal:door');
+    notNow('goal:door', NOW);
+    expect(firstSuggestion(ids, NOW)).toBe('goal:kids');
+    expect(firstSuggestion(ids, NOW + 8 * DAY)).toBe('goal:door');
+    stopSuggesting();
+    expect(firstSuggestion(ids, NOW)).toBeNull();
+    _resetSuggestions();
+  });
+
+  it('never lists a recommended feature among the problems', () => {
+    expect(concerns({ ...BASE }, NOW).some((item) => item.key === 'recommended')).toBe(false);
   });
 });
 

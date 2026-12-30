@@ -167,5 +167,9 @@
   "admin.arrange.swap.refused.same": "تعرض البلاطة هذا الجهاز بالفعل.",
   "admin.arrange.swap.refused.onBoard": "في اللوحة بلاطة لهذا الجهاز بالفعل.",
   "admin.arrange.swap.refused.noTile": "لم تعد هذه البلاطة على اللوحة.",
-  "admin.arrange.swap.refused.unknown": "لا يوجد في Home Assistant جهاز بهذا المعرّف."
+  "admin.arrange.swap.refused.unknown": "لا يوجد في Home Assistant جهاز بهذا المعرّف.",
+  "admin.arrange.swap.replace": "استبدال بـ…",
+  "admin.arrange.swap.replaceOpen": "استبدال الجهاز خلف {label}",
+  "admin.arrange.swap.offered": "أجهزة يمكن أن تحل محل {label}",
+  "admin.arrange.swap.use": "استخدام {name}"
 }

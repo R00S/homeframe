@@ -95,3 +95,39 @@ export function swapTileDevice(
   }
   return { refused: 'noTile' };
 }
+
+/** The words a name is compared by: lower case, no punctuation, no tiny words. */
+function words(text: string): Set<string> {
+  return new Set(text.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((word) => word.length > 1));
+}
+
+/**
+ * What a tile whose device is gone could show instead (outside review, Dec
+ * 29: "Replace with…"): devices Home Assistant has of the same kind, not on
+ * the board already, those whose names share most words with the tile's
+ * label or the old id first (the light that replaced "Reading lamp" is
+ * usually called something like it), then those in the same room.
+ */
+export function replacements<E extends { entity_id: string; name: string; area_id?: string | null; disabled?: boolean }>(
+  tile: Tile,
+  entities: E[],
+  { onBoard = new Set<string>(), area = null, max = 4 }: { onBoard?: Set<string>; area?: string | null; max?: number } = {},
+): E[] {
+  const was = tileDevice(tile);
+  if (!was) return [];
+  const domain = was.split('.')[0];
+  const wanted = words(`${String(tile.label ?? '')} ${was.split('.')[1] ?? ''}`);
+  const score = (entity: E) => {
+    const own = words(`${entity.name} ${entity.entity_id.split('.')[1] ?? ''}`);
+    let shared = 0;
+    for (const word of own) if (wanted.has(word)) shared += 1;
+    return shared * 2 + (area && entity.area_id === area ? 1 : 0);
+  };
+  return entities
+    .filter((entity) => entity.entity_id.split('.')[0] === domain && entity.entity_id !== was
+      && !entity.disabled && !onBoard.has(entity.entity_id))
+    .map((entity) => ({ entity, score: score(entity) }))
+    .sort((a, b) => b.score - a.score || a.entity.name.localeCompare(b.entity.name))
+    .slice(0, max)
+    .map(({ entity }) => entity);
+}

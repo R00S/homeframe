@@ -11,6 +11,7 @@ import type { FeatureInfo } from '../../api/features';
 import { HelpLink } from '../help/HelpSheet';
 import { Button } from '../ui/ad';
 import { CONNECTION_FOR } from './connectionFor';
+import { whereSetUp } from './ConnectionsOverview';
 import { DependencyState, inSentence } from './DependencyBadge';
 import { depName, depWhat, featureName, featureWhere, needExplanation } from './names';
 import { featureById, refreshFeatures, useFeatures } from './useFeatures';
@@ -44,7 +45,15 @@ export function TurnOn({ feature, onClose }: { feature: FeatureInfo; onClose: ()
                   <DependencyState dep={dep} />
                 </header>
                 <p className="m-0 text-sm text-ink-2">{needExplanation(now.id, need) || depWhat(dep)}</p>
-                {form ? <form.Form /> : (
+                {form ? <form.Form /> : (() => {
+                  // Set up on another page of the admin (a calendar link, a screen): one press there, no article to read.
+                  const where = whereSetUp(dep);
+                  return where && 'href' in where ? (
+                    <p className="m-0">
+                      <a className="hda-btn hda-btn--sm" href={where.href}>{t('admin.features.walk.setUpThere', { what: inSentence(dep) })}</a>
+                    </p>
+                  ) : null;
+                })() ?? (
                   <p className="m-0 text-sm">
                     {t('admin.features.walk.inHa')}{' '}
                     {need.help ? <HelpLink article={need.help}>{t('admin.features.howToSetUp', { what: inSentence(dep) })}</HelpLink> : null}

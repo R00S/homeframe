@@ -1,0 +1,20 @@
+{
+  "admin.sendPhoto.title": "إرسال صورة",
+  "admin.sendPhoto.hint": "صورة على كل الشاشات، أو شاشات غرفة، أو شاشة واحدة، لمدة دقيقة. الشاشة في ليلها تبقى مظلمة إلا إذا اخترتها.",
+  "admin.sendPhoto.photo": "الصورة",
+  "admin.sendPhoto.to": "إرسال إلى",
+  "admin.sendPhoto.everywhere": "كل مكان",
+  "admin.sendPhoto.rooms": "الغرف",
+  "admin.sendPhoto.screens": "الشاشات",
+  "admin.sendPhoto.caption": "تعليق (اختياري)",
+  "admin.sendPhoto.keep": "احفظها أيضًا في ألبوم {album}",
+  "admin.sendPhoto.send": "إرسال",
+  "admin.sendPhoto.sending": "جارٍ الإرسال…",
+  "admin.sendPhoto.on": "{count, plural, one {على شاشة واحدة} two {على شاشتين} few {على # شاشات} many {على # شاشة} other {على # شاشة}}.",
+  "admin.sendPhoto.none": "لا تعرضها أي شاشة الآن.",
+  "admin.sendPhoto.held": "{head} ليس على {names}: إنه الليل هناك.",
+  "admin.sendPhoto.kept": "{line} محفوظة في الألبوم أيضًا.",
+  "admin.sendPhoto.tooLarge": "هذه الصورة أكبر من {mb} ميغابايت. اختر صورة أصغر.",
+  "admin.sendPhoto.noScreens": "لا توجد شاشات للإرسال إليها بعد. أضف واحدة في «الشاشات».",
+  "admin.sendPhoto.unreachable": "تعذّرت قراءة الشاشات. حاول مرة أخرى بعد قليل."
+}
