@@ -14,7 +14,7 @@ import * as trivia from './trivia.js';
 export const VIEWS = { quiz, trivia, sketch, photos };
 
 /** The options whose values are said in words (`games.setup.<key>.<value>`); the rest are numbers. */
-const WORDED = new Set(['subject', 'words', 'answers', 'ask']);
+const WORDED = new Set(['subject', 'words', 'answers', 'ask', 'mix', 'ages']);
 
 /** The words of each option's choices (the server says the values). */
 export function optionWords(key, value) {

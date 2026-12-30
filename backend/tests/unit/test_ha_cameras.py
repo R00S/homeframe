@@ -26,6 +26,7 @@ from homeframe.ha.cameras import (
     master_codecs,
     next_part,
     parse_playlist,
+    picture_time,
     relay_playlist,
     start_part,
 )
@@ -170,6 +171,43 @@ def test_a_still_is_read_with_the_servers_token_and_shared_for_a_moment() -> Non
     assert seen[0].url.path == "/api/camera_proxy/camera.demo_camera"
     assert seen[0].url.params["height"] == "360"
     assert seen[0].headers["authorization"] == "Bearer server-token"
+
+
+def test_a_still_says_when_it_was_read_from_home_assistant(monkeypatch: pytest.MonkeyPatch) -> None:
+    """#382: the TV says how old a still is; without an integration's own time,
+    it is when this server read it, kept with it for the screens that share it."""
+    service = _service(lambda r: httpx.Response(200, content=b"jpeg",
+                                                headers={"content-type": "image/jpeg"}))
+    monkeypatch.setattr(ha_cameras.time, "time", lambda: 1767225600.5)
+    assert _run(service.still_taken("camera.demo_camera")) == (b"jpeg", "image/jpeg", 1767225600.5)
+    monkeypatch.setattr(ha_cameras.time, "time", lambda: 1767225600.9)
+    # the same read, a moment later: the same time
+    assert _run(service.still_taken("camera.demo_camera"))[2] == 1767225600.5
+    assert service.fetches == 1
+
+
+def test_a_still_takes_the_time_its_integration_says_it_was_taken() -> None:
+    states = [dict(STATES[1], attributes=dict(STATES[1]["attributes"],
+                                              last_capture="2026-12-01T08:00:00+00:00"))]
+    service = _service(lambda r: httpx.Response(200, content=b"jpeg",
+                                                headers={"content-type": "image/jpeg"}),
+                       FakeHA(states=states))
+    assert _run(service.still_taken("camera.demo_camera"))[2] == 1796112000.0
+    # and the old answer is unchanged
+    assert _run(service.still("camera.demo_camera")) == (b"jpeg", "image/jpeg")
+
+
+def test_a_pictures_time_is_read_from_seconds_milliseconds_or_iso_and_nothing_else() -> None:
+    assert picture_time({"last_capture": 1798617600}) == 1798617600.0
+    assert picture_time({"snapshot_time": 1798617600000}) == 1798617600.0
+    assert picture_time({"image_last_updated": "2026-12-30T08:00:00Z"}) == 1798617600.0
+    # no zone is UTC, as Home Assistant writes its times
+    assert picture_time({"last_snapshot": "2026-12-30T08:00:00"}) == 1798617600.0
+    assert picture_time({"last_capture": "soon", "snapshot_time": "1798617600"}) == 1798617600.0
+    for attributes in ({}, None, {"last_capture": True}, {"last_capture": ""},
+                       {"last_updated": "2026-12-30T08:00:00Z"}, {"last_capture": -5},
+                       {"last_capture": float("inf")}, {"last_capture": "nan"}):
+        assert picture_time(attributes) is None, attributes
 
 
 def test_a_camera_home_assistant_does_not_have_is_never_read() -> None:

@@ -128,8 +128,11 @@ export function phoneLeave(items = [], personId = '', now = new Date()) {
   return { lead: lines.filter((l) => l.lead).map(as), rest: lines.filter((l) => !l.lead).map(as) };
 }
 
-/** A camera picture's refresh while the page is in view (the live picture is a tap away). */
-const CAMERA_REFRESH_MS = 10_000;
+/** A camera picture's refresh while the page is in view (the live picture is a
+ *  tap away). The window's own tick (window.js `snapTick`), so the picture the
+ *  phone shows is the very URL the window's stills already fetched: on its own
+ *  ten seconds, every camera was fetched twice as the page opened. */
+const CAMERA_REFRESH_MS = 15_000;
 
 /** The phone layout for a board: its context and its sections, in order. */
 export function phoneLayout(config = {}) {

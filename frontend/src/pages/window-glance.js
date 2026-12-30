@@ -314,16 +314,16 @@ export function installGlance(w) {
 
   async function refreshForecast() {
     const weatherId = idOf(config.weather) ?? w.live.dashboard?.chrome?.weather_entity ?? houseWeather(w.live.states);
-    try {
-      w.hourly = await w.live.api?.getForecast?.(weatherId, 'hourly') ?? [];
-    } catch {
-      w.hourly = [];
-    }
-    try {
-      w.daily = await w.live.api?.getForecast?.(weatherId, 'daily') ?? [];
-    } catch {
-      w.daily = [];
-    }
+    // Both at once: one after the other, the day's high and low came a round
+    // trip after the hours, and the weather line was drawn twice.
+    const read = async (type) => {
+      try {
+        return await w.live.api?.getForecast?.(weatherId, type) ?? [];
+      } catch {
+        return [];
+      }
+    };
+    [w.hourly, w.daily] = await Promise.all([read('hourly'), read('daily')]);
     paintLines(w.live.states);
   }
 

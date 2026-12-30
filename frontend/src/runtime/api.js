@@ -10,6 +10,7 @@ import { previewPins } from './preview-pins.js';
 import { withBase } from '../core/base.js';
 import { refusalWords } from '../core/access.js';
 import { FOLLOWS, screenForecast } from '../core/weather-units.js';
+import { featureOn } from '../core/features.js';
 
 /** The Homeframe Android app's page (a WebView says `; wv)`): the only screen
  *  with sound levels of its own. A false yes only asks a question the server
@@ -274,6 +275,8 @@ export function createApi() {
      * `[{ title, emoji, days, date }]`, soonest first; [] when none or unreadable.
      */
     async countdowns() {
+      // A feature the house switched off is not asked about (core/features.js).
+      if (!featureOn('countdowns')) return [];
       try {
         const body = await getJson('/api/standalone/countdowns/next');
         return Array.isArray(body?.countdowns) ? body.countdowns : [];
@@ -288,6 +291,7 @@ export function createApi() {
      * on the day; null otherwise, with none set, or when it cannot be read.
      */
     async trashDay() {
+      if (!featureOn('trash_day')) return null;
       try {
         const body = await getJson('/api/standalone/trash/next');
         return body?.trash ?? null;
@@ -302,6 +306,7 @@ export function createApi() {
      * the feature off, nothing to say, or when it cannot be read.
      */
     async air() {
+      if (!featureOn('air_quality')) return [];
       try {
         const body = await getJson('/api/air/now');
         return Array.isArray(body?.air) ? body.air : [];
@@ -344,6 +349,8 @@ export function createApi() {
      * known; `{ on: false }` with the feature off; null when it cannot be read.
      */
     async energyNow() {
+      // What the server answers with the feature off (energy/service.py FEATURE).
+      if (!featureOn('energy_screens')) return { on: false };
       try {
         return (await getJson('/api/energy/now')) ?? null;
       } catch {
