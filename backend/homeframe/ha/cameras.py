@@ -46,6 +46,7 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
+import math
 import re
 import time
 from collections.abc import AsyncIterator, Iterable
@@ -437,10 +438,12 @@ def picture_time(attributes: Any) -> float | None:
                 if when.tzinfo is None:
                     when = when.replace(tzinfo=UTC)
                 at = when.timestamp()
+        if at is None or not math.isfinite(at):
+            continue
         # milliseconds, as some integrations write it
-        if at is not None and at > 1e11:
+        if at > 1e11:
             at /= 1000.0
-        if at is not None and at > 0:
+        if at > 0:
             return at
     return None
 

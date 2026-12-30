@@ -205,7 +205,8 @@ def test_a_pictures_time_is_read_from_seconds_milliseconds_or_iso_and_nothing_el
     assert picture_time({"last_snapshot": "2026-12-30T08:00:00"}) == 1798617600.0
     assert picture_time({"last_capture": "soon", "snapshot_time": "1798617600"}) == 1798617600.0
     for attributes in ({}, None, {"last_capture": True}, {"last_capture": ""},
-                       {"last_updated": "2026-12-30T08:00:00Z"}, {"last_capture": -5}):
+                       {"last_updated": "2026-12-30T08:00:00Z"}, {"last_capture": -5},
+                       {"last_capture": float("inf")}, {"last_capture": "nan"}):
         assert picture_time(attributes) is None, attributes
 
 
