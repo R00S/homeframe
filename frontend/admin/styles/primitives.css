@@ -804,8 +804,8 @@ button.hda-chip[aria-pressed='true'] { background: var(--color-accent); color: v
 /* Skeleton rows while a page loads (ad.tsx Skeleton): the shape of the list
    that is coming, breathing faintly, instead of a blank or a spinner. */
 .hda-skeleton-wrap { display: block; min-width: 0; }
-/* A page's chunk that is fetched while you wait (lib/lazyPage.tsx): the rows
-   only show past a short wait, so a quick load never flashes them. */
+/* The rows only show past a short wait (a page's chunk, a list on its way),
+   so a quick load never flashes them. */
 .hda-skeleton-wrap[data-wait] { animation: hda-fade-in var(--dur-short) var(--ease-out) 180ms both; }
 .hda-skeleton { display: grid; gap: var(--space-xs); margin: 0; padding: 0; list-style: none; }
 .hda-skeleton__row {
