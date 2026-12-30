@@ -69,6 +69,12 @@ const ADMIN_DIR = resolve(import.meta.dirname, '../../backend/homeframe/web/admi
 // list motion's FLIP behind core/list-change.js, and the Alarms sheet's styles
 // with its code (pages/alarms-sheet.css): 283.5 KB to 276.6 KB, about 15 KB of
 // headroom. The number stays where it was.
+// Then the Now Playing card (7.0 KB) and its sheet (1.6 KB) became start-up
+// as module and style preloads (tools/runtime-chunks.js preloadFirst): every
+// window face already waited for them before it was shown
+// (pages/window-reveal.js), a round trip after the board drew. Fetched beside
+// the bundle, a cold kitchen board showed about 350 ms sooner on the Wi-Fi and
+// CPU of a Pi (December 2026): 278.2 KB to 286.7 KB, 5.3 KB of headroom.
 const BUDGET_BYTES = 292 * 1024;
 
 // The admin's whole JS and CSS, gzipped: loaded at once by a browser on a
@@ -210,6 +216,26 @@ for (const file of vendored) {
   console.log(`  vendored, on demand: ${file.replace(OUT_DIR + '/', '')}`);
 }
 if (counted.length === 0) failures.push('index.html names no script or stylesheet: the budget would count nothing');
+
+// How many files the screens' code comes in (tools/runtime-chunks.js). Every
+// part a screen loads on demand is fetched ahead a few seconds after the first
+// paint, so each file is a request behind every board's boot (a second one
+// through a sign-in proxy): left to Rollup it was 231 scripts, 52 of them
+// fetched in a chain by the kitchen board on every cold load (December 2026).
+// Grouped, 54 in all (the languages' words, and what only some screens use,
+// included). A new part that is not in a group adds a file: put it in one, or
+// raise this with the reason.
+const RUNTIME_SCRIPTS_CAP = 64;
+const scripts = code.filter((f) => extname(f) === '.js');
+console.log(`  ${'SCRIPTS'.padEnd(34)} ${''.padStart(9)}   ${String(scripts.length).padStart(9)} (cap ${RUNTIME_SCRIPTS_CAP})`);
+if (scripts.length > RUNTIME_SCRIPTS_CAP) {
+  failures.push(`The runtime is ${scripts.length} script files, over the cap of ${RUNTIME_SCRIPTS_CAP}: group the new on-demand parts (tools/runtime-chunks.js)`);
+}
+// The Now Playing card the window face waits for (pages/window-reveal.js)
+// arrives with the start-up bundle, not a round trip after the board drew.
+if (!/<link rel="modulepreload"[^>]*href="\.\/assets\/runtime-[\w-]+\.js"/.test(indexHtml)) {
+  failures.push('index.html names no module preload: the window face would wait a round trip for its Now Playing card (tools/runtime-chunks.js preloadFirst)');
+}
 
 if (total > BUDGET_BYTES) {
   failures.push(`Runtime bundle is ${kb(total)} gzipped, over the ${kb(BUDGET_BYTES)} budget`);

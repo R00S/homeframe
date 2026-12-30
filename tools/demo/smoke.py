@@ -682,6 +682,48 @@ def webkit_checks(pw, base, out: Path, checks: Checks, errors, outside, origin) 
     browser.close()
 
 
+# A frame sampler for the board's first seconds (load_checks): what the root
+# holds each frame it changes. An init script, so the demo's CSP (no eval)
+# does not apply.
+FRAME_WATCH = """
+(() => {
+  const t0 = performance.now();
+  const frames = (window.__frames = []);
+  let last = '';
+  const sample = () => {
+    const root = document.getElementById('hd-root');
+    const text = root ? (root.innerText || '').trim().length : 0;
+    const drawn = Boolean(document.querySelector('.hd-canvas > *'));
+    const held = document.documentElement.classList.contains('hd-win-assembling');
+    const key = `${text > 20}|${drawn}|${held}`;
+    if (key !== last) { frames.push({ t: Math.round(performance.now() - t0), text, drawn, held }); last = key; }
+    if (performance.now() - t0 < 12000) requestAnimationFrame(sample);
+  };
+  requestAnimationFrame(sample);
+})();
+"""
+
+# The longest a board may take to be on the glass in the check's container
+# (three CPUs at reduced weight): it is about 1 s there; this only catches a
+# start that has gone badly wrong, not a slow runner.
+FIRST_PAINT_BUDGET_MS = 8000
+
+
+def load_checks(page: Page, device: str, checks: Checks) -> None:
+    """The board's start, as somebody looking at it sees it: once the
+    board is on the glass it stays there (no frame goes back to an empty or
+    held page while the parts load behind it), and it came within the budget."""
+    frames = page.evaluate("() => window.__frames || []")
+    shown = next((i for i, f in enumerate(frames) if f["text"] > 20 and f["drawn"] and not f["held"]), None)
+    checks.check(shown is not None and frames[shown]["t"] <= FIRST_PAINT_BUDGET_MS,
+                 f"{device}: the board is on the glass within {FIRST_PAINT_BUDGET_MS} ms "
+                 f"({frames[shown]['t'] if shown is not None else 'never'} ms)")
+    if shown is None:
+        return
+    gone = [f for f in frames[shown + 1:] if f["text"] <= 20 or not f["drawn"] or f["held"]]
+    checks.check(not gone, f"{device}: no blank or held frame after the board showed ({gone[:3]})")
+
+
 def main(site: Path, out: Path) -> int:
     global SITE  # noqa: PLW0603 - the landing checks read the built site's themes.json
     SITE = str(site)
@@ -699,6 +741,7 @@ def main(site: Path, out: Path) -> int:
         for device, (w, h) in sizes.items():
             ctx = browser.new_context(viewport={"width": w, "height": h})
             page = ctx.new_page()
+            page.add_init_script(FRAME_WATCH)
             watch(page, origin, errors, outside)
             board = "kitchen-window" if device == "tablet" else "livingroom-window"
             page.goto(f"{base}/demo/dashboards/{board}?as={device}&theme=artifact&device="
@@ -721,6 +764,7 @@ def main(site: Path, out: Path) -> int:
             checks.check(not [m for m in misses if not m.startswith("GET ")],
                          f"{device}: no refused change while booting ({misses[:5]})")
             page.screenshot(path=str(out / f"screen-{device}.png"))
+            load_checks(page, device, checks)
             if device == "wall":
                 # A tap, the whole way: the light tile's tap goes over the socket to
                 # the stand-in house (#332: a tap switches the tile's lights), and the
