@@ -19,6 +19,8 @@ import hashlib
 import html
 import json
 import re
+from functools import lru_cache
+from pathlib import Path
 from urllib.parse import quote
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
@@ -86,6 +88,49 @@ def root_assets(html: str, prefix: str = "") -> str:
     if prefix:
         html = html.replace("<head>", f'<head><meta name="hf-base" content="{prefix}">', 1)
     return html
+
+
+@lru_cache(maxsize=4)
+def _font_files(manifest: Path, mtime: float) -> dict[str, str]:
+    try:
+        data = json.loads(manifest.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return {str(k): str(v) for k, v in data.items() if isinstance(v, str) and v.startswith("assets/")}
+
+
+def font_preloads(ctx: AppContext, panel) -> str:
+    """`<link rel="preload">` for the faces of the theme this screen wears
+    (themes/derive.py `fonts`), from the build's `fonts.json`
+    (frontend/tools/runtime-chunks.js `fontManifest`). Left to the stylesheet,
+    a face is asked for only once text set in it is laid out: after the
+    script, the hello and the first mount (Geist at ~1.7 s on the kitchen
+    wall, 2026-12-30). Nothing where the theme cannot be read or the build
+    has no manifest: the faces load as before."""
+    manifest = ctx.settings.resolved_runtime_dir / "fonts.json"
+    try:
+        files = _font_files(manifest, manifest.stat().st_mtime)
+    except OSError:
+        return ""
+    try:
+        if panel is not None and getattr(ctx, "permissions", None) is not None and any(
+            policy.profile == "simple" for policy in ctx.permissions.policies_for(f"panel:{panel.id}")
+        ):
+            faces = ctx.themes.compiled("clear").get("fonts") or []
+        else:
+            faces = ctx.themes.for_panel(
+                panel_id=panel.id if panel is not None else None,
+                room_id=getattr(panel, "room_id", None) if panel is not None else None,
+            ).get("fonts") or []
+    except Exception:  # noqa: BLE001 - a theme that cannot be read preloads nothing
+        log.debug("font_preloads_unavailable", panel=getattr(panel, "id", None))
+        return ""
+    links = [
+        f'<link rel="preload" as="font" type="font/woff2" crossorigin href="./{files[face]}">'
+        for face in dict.fromkeys(faces)
+        if face in files
+    ]
+    return "".join(f"{link}\n  " for link in links)
 
 
 def runtime_available(settings: Settings | None = None) -> bool:
@@ -386,7 +431,7 @@ def serve_runtime(
     prefix = ingress_path(request.scope)
     boot_src = f"{prefix}/pages/wall-boot.js?v={build_id(ctx.settings)}"
     boot = f'<script src="{boot_src}"></script>\n  </head>'
-    html = html.replace("</head>", boot, 1)
+    html = html.replace("</head>", font_preloads(ctx, panel) + boot, 1)
     html = root_assets(html, prefix)
 
     response = HTMLResponse(html)

@@ -604,3 +604,29 @@ def test_a_message_for_everyone_shows_on_every_screen_and_is_audited(admin_clien
     assert [m["text"] for m in pushed(house.office)] == ["Leaving in 5", "Dinner's ready"]
     audited = [e for e in house.ctx.audit.tail(20) if e["action"] == "automation.notify_person"]
     assert [e["outcome"] for e in audited] == ["ok"]
+
+
+def test_a_full_hello_carries_the_first_states_and_the_messages(admin_client, house) -> None:
+    """`?hello=2` (core/connection.js): the page reads its first states and its
+    messages from the hello, so nothing is read beside it and its first draw is
+    final; without it, the hello and a states frame as before."""
+    message = admin_client.post("/api/messages", json={"person": "Sam", "text": "Dinner at six"}).json()[
+        "message"
+    ]
+    headers = {"X-Panel-Token": house.kitchen_token}
+    with without_session(admin_client) as raw:
+        with raw.websocket_connect("/ws/panel?dashboard_id=kitchen-window&hello=2", headers=headers) as ws:
+            hello = ws.receive_json()
+            assert hello["type"] == "hello"
+            assert isinstance(hello["states"], dict)
+            assert [m["id"] for m in hello["messages"]] == [message["id"]]
+            alone = raw.get("/api/messages/here", headers=headers).json()["messages"]
+            assert hello["messages"] == alone
+            # No states frame after it: the next frame is whatever comes next,
+            # and a refresh still answers with one.
+            ws.send_json({"type": "refresh"})
+            assert ws.receive_json()["type"] == "states"
+        with raw.websocket_connect("/ws/panel?dashboard_id=kitchen-window", headers=headers) as ws:
+            hello = ws.receive_json()
+            assert "states" not in hello and "messages" not in hello
+            assert ws.receive_json()["type"] == "states"

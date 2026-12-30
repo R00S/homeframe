@@ -8,6 +8,7 @@
 
 import { bootRuntime, registerBuiltinWidgets } from '../src/runtime/index.js';
 import { prefetchParts } from '../src/core/lazy.js';
+import { readsTogether } from '../src/runtime/api.js';
 
 /**
  * The service worker keeps the board up when the server is not (see
@@ -147,6 +148,8 @@ if (config.surface === 'send') {
     // as fatal as a boot that throws, and used to be even quieter — it happened
     // before `bootRuntime` was ever called.
     registerBuiltinWidgets();
+    // The board's reads made in the same moment go as one request (runtime/api.js).
+    readsTogether();
     bootRuntime({
       mountPoint,
       dashboardId,

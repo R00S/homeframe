@@ -172,6 +172,12 @@ export function installMenu(w) {
    * grid opens on is recent (STALE_AFTER_MS); never at rest. */
   const STILLS_EVERY_MS = 2 * 60 * 1000;
   const STILLS_RETRY_MS = 30 * 1000;
+  /* Not before anybody is at the screen (pages/window-intent.js), and kept
+   * fresh only while somebody has used it lately: an untouched wall fetched
+   * every camera every two minutes all day for a grid nobody opened
+   * (six stills, ~400 KB, 2026-12-30). After a touch it is fresh again. */
+  const STILLS_AFTER_TOUCH_MS = 15 * 60 * 1000;
+  let stillsIntent = null;
   let stillsAt = 0;
   let stopStills = null;
   let stillsTimer = null;
@@ -185,6 +191,15 @@ export function installMenu(w) {
     // two minutes up), not on the next idle tick.
     // Nor while the page is hidden: nobody can open the grid then.
     if (isResting() || gridOpen || globalThis.document?.hidden) return armStillsIn(STILLS_RETRY_MS);
+    if (w.intent && !w.intent.on) {
+      stillsIntent ??= w.intent.whenOn(() => {
+        stillsIntent = null;
+        armStills();
+      });
+      return undefined;
+    }
+    const touched = w.live.activity?.lastInputAt?.() ?? Date.now();
+    if (stillsAt && Date.now() - touched > STILLS_AFTER_TOUCH_MS) return armStillsIn(STILLS_RETRY_MS);
     const left = STILLS_EVERY_MS - (Date.now() - stillsAt);
     if (left > 0) return armStillsIn(left);
     stillsAt = Date.now();
@@ -212,6 +227,8 @@ export function installMenu(w) {
   // otherwise have its own wait replaced by this one's, back and forth.
   w.releaseStills = () => {
     stillsGone = true;
+    stillsIntent?.();
+    stillsIntent = null;
     if (typeof stopStills === 'function') stopStills();
     stopStills = null;
     clearTimeout(stillsTimer);

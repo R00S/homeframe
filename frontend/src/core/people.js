@@ -16,6 +16,7 @@
  */
 
 import { withBase } from '../core/base.js';
+import { readFetch } from './reads.js';
 
 let cache = null;
 // Every record in the server's order, kid profiles and people kept by Homeframe
@@ -63,7 +64,7 @@ export function onPeopleLoaded(listener) {
   return () => listeners.delete(listener);
 }
 
-export function loadPeople(fetcher = fetch) {
+export function loadPeople(fetcher = readFetch) {
   if (cache) return Promise.resolve(cache);
   if (inFlight) return inFlight;
 

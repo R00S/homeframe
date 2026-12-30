@@ -33,7 +33,8 @@ export function createParking({ root, keep, activity }) {
   function nextDirty() {
     for (const key of keep.keys().reverse()) {
       const page = keep.peek(key);
-      if (page?.dirty && !page.shown && mounted(page)) return page;
+      // Not one parked unrendered for want of anybody here (window-intent.js).
+      if (page?.dirty && !page.shown && mounted(page) && !page.frame.overlay.classList.contains('is-ahead')) return page;
     }
     return null;
   }
@@ -108,7 +109,8 @@ export function createParking({ root, keep, activity }) {
     if (priming?.page === page) endPrime();
     page.forget?.();
     page.shown = true;
-    overlay.classList.remove('is-priming');
+    overlay.classList.remove('is-priming', 'is-ahead');
+    page.releasePictures?.();
   }
 
   function primeLater() {
@@ -122,8 +124,13 @@ export function createParking({ root, keep, activity }) {
   function primeNext() {
     stopPrime = null;
     // At rest the window draws only what is seen (faces/rest-gate.css): waking
-    // asks again (pages/window.js).
+    // asks again (pages/window.js). Hidden, nothing is drawn at all: asked
+    // again once shown.
     if (isResting()) return;
+    if (globalThis.document?.hidden) {
+      globalThis.document.addEventListener('visibilitychange', primeLater, { once: true });
+      return;
+    }
     const page = nextDirty();
     if (!page) return;
     page.dirty = false;

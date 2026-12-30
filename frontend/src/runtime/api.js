@@ -7,7 +7,8 @@
  */
 
 import { previewPins } from './preview-pins.js';
-import { withBase } from '../core/base.js';
+import { basePath, withBase } from '../core/base.js';
+import { setReader } from '../core/reads.js';
 import { refusalWords } from '../core/access.js';
 import { FOLLOWS, screenForecast } from '../core/weather-units.js';
 import { featureOn } from '../core/features.js';
@@ -39,16 +40,21 @@ async function httpError(response) {
   } catch {
     // Not JSON, or no body at all: the status line is the whole story.
   }
+  return errorFrom(response.status, body);
+}
+
+/** `httpError`'s error from a status and its body (a batched read's, below). */
+function errorFrom(status, body) {
   const detail = body?.detail && typeof body.detail === 'object' ? body.detail : null;
   // The server's own words when it gave some (a string `detail` is FastAPI's plain
   // HTTPException), else words for a person: "503 Service Unavailable" under the
   // recipe search was a status line on a kitchen wall (uicrawl, 2026-10-29).
   const said = typeof body?.detail === 'string' ? body.detail : null;
-  const plain = response.status >= 500 ? 'Not answering right now' : 'That did not work';
+  const plain = status >= 500 ? 'Not answering right now' : 'That did not work';
   const message = refusalWords(detail ?? body) ?? detail?.error ?? body?.error ?? said ?? plain;
   return Object.assign(new Error(message), {
     code: detail?.code ?? body?.code,
-    status: response.status,
+    status,
     // What the refusal is about (an intercom's `name`, `notified`), for words in the screen's language.
     detail,
   });
@@ -59,7 +65,16 @@ export async function getJson(path, params = {}, timeoutMs = DEFAULT_TIMEOUT_MS)
   for (const [key, value] of Object.entries(params)) {
     if (value !== undefined && value !== null) url.searchParams.set(key, String(value));
   }
+  // An API read made with others in the same moment goes in one request
+  // (readsTogether below); one allowed longer than the server waits for a
+  // batched read goes on its own, as before.
+  if (batch.on && timeoutMs <= BATCH_LONGEST_MS && /^\/api\//.test(path) && !path.startsWith(BATCH_PATH)) {
+    return batched(`${path.split('?')[0]}${url.search}`, url, timeoutMs);
+  }
+  return fetchJson(url, timeoutMs);
+}
 
+async function fetchJson(url, timeoutMs) {
   // A panel must never hang on a slow backend; the dialog shows "unavailable"
   // instead of a spinner that never resolves.
   const controller = new AbortController();
@@ -87,6 +102,168 @@ export async function getJson(path, params = {}, timeoutMs = DEFAULT_TIMEOUT_MS)
     }
   } finally {
     clearTimeout(timer);
+  }
+}
+
+/* --- reads together ---------------------------------------------------------
+ *
+ * A wall's board makes about thirty small reads as it starts (the alerts, the
+ * notes, the forecast, the calendar, the brief...), in a few waves of six to
+ * fifteen: on HTTP/1.1 six at a time, the rest queued, and on a warm load they
+ * were nearly every request the page made (31 of a kitchen wall's 33,
+ * 2026-12-30). Reads asked for in the same moment are sent together, as one
+ * `GET /api/batch` (backend core/batch.py), and each is answered as it would
+ * have been on its own, as soon as the server has it (one line each). A read
+ * the batch cannot carry (`x`: not JSON, too big) is fetched on its own, and
+ * so is every read once the server says it has no batch (an older server
+ * behind a newer page): nothing a caller sees changes but the request count.
+ *
+ * Off until the runtime's entry turns it on (runtime/main.js): the tests and
+ * the admin make their reads as before.
+ */
+const BATCH_PATH = '/api/batch';
+/** A wave's reads come over a few tasks: gathered until none has come for this long… */
+export const BATCH_QUIET_MS = 8;
+/** …and never held longer than this after the first. */
+export const BATCH_MAX_WAIT_MS = 30;
+/** The server's limit (core/batch.py MAX_ITEMS), and a URL short enough for any proxy. */
+const BATCH_MAX_ITEMS = 32;
+const BATCH_MAX_URL = 6000;
+/** The server's wait for one read (core/batch.py ITEM_TIMEOUT_S). */
+const BATCH_LONGEST_MS = 30_000;
+
+const batch = { on: false, broken: false, queue: [], quiet: null, deadline: null };
+
+/** Reads made together go in one request (above); `false` turns it off. */
+export function readsTogether(on = true) {
+  batch.on = Boolean(on) && typeof fetch === 'function' && typeof TextDecoder === 'function';
+  setReader(batch.on ? readTogether : null);
+}
+
+/** `fetch` for core/reads.js: a plain API read goes with the others, answered as a Response. */
+function readTogether(input, init = {}) {
+  const method = String(init?.method ?? 'GET').toUpperCase();
+  if (typeof input !== 'string' || method !== 'GET' || typeof Response !== 'function') return fetch(input, init);
+  const base = basePath();
+  const path = base && input.startsWith(`${base}/`) ? input.slice(base.length) : input;
+  if (!/^\/api\//.test(path) || path.startsWith(BATCH_PATH) || batch.broken) return fetch(input, init);
+  const url = new URL(input, window.location.origin);
+  const json = { 'content-type': 'application/json' };
+  return batched(path, url, DEFAULT_TIMEOUT_MS).then(
+    (body) => new Response(JSON.stringify(body ?? null), { status: 200, headers: json }),
+    (error) => {
+      // A refusal is the server's answer, as fetch would have handed it back;
+      // no answer at all is fetch's own failure.
+      if (error?.status >= 400) return new Response(JSON.stringify({ detail: error.detail ?? error.message }), { status: error.status, headers: json });
+      throw new TypeError(error?.message ?? 'Failed to fetch');
+    },
+  );
+}
+
+function batched(item, url, timeoutMs) {
+  if (batch.broken) return fetchJson(url, timeoutMs);
+  return new Promise((resolve, reject) => {
+    const entry = { item, url, timeoutMs, settled: false, resolve, reject };
+    // The caller's own clock, as a read on its own has.
+    entry.timer = setTimeout(() => settle(entry, null, timeoutError()), timeoutMs);
+    batch.queue.push(entry);
+    clearTimeout(batch.quiet);
+    batch.quiet = setTimeout(flush, BATCH_QUIET_MS);
+    batch.deadline ??= setTimeout(flush, BATCH_MAX_WAIT_MS);
+  });
+}
+
+function settle(entry, value, error) {
+  if (entry.settled) return;
+  entry.settled = true;
+  clearTimeout(entry.timer);
+  if (error) entry.reject(error);
+  else entry.resolve(value);
+}
+
+/** One read on its own, settling its waiting caller. */
+function alone(entry) {
+  if (entry.settled || entry.alone) return;
+  entry.alone = true;
+  fetchJson(entry.url, entry.timeoutMs).then((value) => settle(entry, value), (error) => settle(entry, null, error));
+}
+
+function flush() {
+  clearTimeout(batch.quiet);
+  clearTimeout(batch.deadline);
+  batch.quiet = null;
+  batch.deadline = null;
+  const entries = batch.queue.splice(0);
+  if (entries.length === 1 || batch.broken) {
+    entries.forEach(alone);
+    return;
+  }
+  // In requests of at most BATCH_MAX_ITEMS reads and BATCH_MAX_URL characters.
+  let group = [];
+  let length = 0;
+  for (const entry of entries) {
+    const part = `p=${encodeURIComponent(entry.item)}&`.length;
+    if (group.length && (group.length >= BATCH_MAX_ITEMS || length + part > BATCH_MAX_URL)) {
+      sendBatch(group);
+      group = [];
+      length = 0;
+    }
+    group.push(entry);
+    length += part;
+  }
+  if (group.length === 1) alone(group[0]);
+  else if (group.length) sendBatch(group);
+}
+
+async function sendBatch(entries) {
+  const query = entries.map((entry) => `p=${encodeURIComponent(entry.item)}`).join('&');
+  const url = new URL(`${withBase(BATCH_PATH)}?${query}`, window.location.origin);
+  const longest = Math.max(...entries.map((entry) => entry.timeoutMs));
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), longest);
+  try {
+    const response = await fetch(url, {
+      credentials: 'same-origin',
+      signal: controller.signal,
+      headers: { Accept: 'application/x-ndjson' },
+    });
+    if (!response.ok) {
+      // No batch here (an older server, a proxy that refuses it): every read
+      // on its own from now on.
+      if (response.status === 404 || response.status === 405) batch.broken = true;
+      throw new Error(`batch ${response.status}`);
+    }
+    const take = (line) => {
+      if (!line.trim()) return;
+      const answer = JSON.parse(line);
+      const entry = entries[answer.i];
+      if (!entry || entry.settled) return;
+      if (answer.x || typeof answer.s !== 'number') alone(entry);
+      else if (answer.s >= 200 && answer.s < 300) settle(entry, answer.b);
+      else settle(entry, null, errorFrom(answer.s, answer.b));
+    };
+    const decoder = new TextDecoder();
+    let rest = '';
+    const reader = response.body?.getReader?.();
+    if (reader) {
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        rest += decoder.decode(value, { stream: true });
+        const lines = rest.split('\n');
+        rest = lines.pop();
+        lines.forEach(take);
+      }
+    } else {
+      rest = await response.text();
+    }
+    rest.split('\n').forEach(take);
+  } catch {
+    // The batch broke (the network, a half answer): what it did not answer
+    // is asked for on its own, each with what is left of its own time.
+  } finally {
+    clearTimeout(timer);
+    entries.forEach(alone);
   }
 }
 

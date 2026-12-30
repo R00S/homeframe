@@ -139,7 +139,13 @@ export function el(tag, options = {}) {
   }
 
   if (options.attrs) {
-    for (const [name, value] of Object.entries(options.attrs)) {
+    // `loading` before `src`: an image told its source while it is still eager
+    // starts fetching then and there, detached or not, and `loading: 'lazy'`
+    // a line later does not call it back (a kept page's posters and covers,
+    // fetched behind a board nobody had touched, 2026-12-30).
+    const entries = Object.entries(options.attrs);
+    if ('loading' in options.attrs) entries.sort(([a], [b]) => (b === 'loading') - (a === 'loading'));
+    for (const [name, value] of entries) {
       if (value === null || value === undefined || value === false) continue;
       if (isDangerousAttribute(name)) continue;
 

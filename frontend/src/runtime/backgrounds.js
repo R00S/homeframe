@@ -21,6 +21,7 @@ import { refreshGlass } from '../core/glass.js';
 import { isResting, onWake, restFace } from '../core/rest.js';
 import { isDetailOpen } from '../detail/screen.js';
 import { withBase } from '../core/base.js';
+import { readFetch } from '../core/reads.js';
 
 /** How often the night variant is re-checked. A minute is plenty. */
 const VARIANT_INTERVAL_MS = 60_000;
@@ -490,7 +491,8 @@ export class BackgroundHost {
     };
     const load = async () => {
       try {
-        const response = await fetch(
+        // With the board's other reads of the moment (core/reads.js).
+        const response = await readFetch(
           withBase(`/api/wallpapers?albums=${encodeURIComponent(albums.join(','))}`),
           { credentials: 'same-origin', headers: { Accept: 'application/json' } },
         );

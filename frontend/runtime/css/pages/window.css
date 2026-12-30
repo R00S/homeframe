@@ -707,6 +707,10 @@ html.hd-win-assembling .hd-backdrop { opacity: 0 !important; }
    change, not a page laid out from nothing (230 ms on the desk Pi 3), and
    no parked sheet costs the software compositor anything per frame. */
 :root[data-tier='low'] .hd-win__overlay.is-parked { content-visibility: hidden; }
+/* Built ahead before anybody was at the screen (pages/window-intent.js):
+   parked the same way, so its lazy pictures (recipes, covers, posters) wait
+   for a touch instead of downloading behind an untouched board. */
+.hd-win__overlay.is-parked.is-ahead { content-visibility: hidden; }
 /* A kept sheet opened from somewhere with no Back to go to (window-open.js keptFrame). */
 .hd-win__back[hidden] { display: none; }
 

@@ -33,7 +33,8 @@
  */
 
 import { createHash } from 'node:crypto';
-import { sep } from 'node:path';
+import { readdirSync, readFileSync } from 'node:fs';
+import { resolve, sep } from 'node:path';
 
 /** Group name -> the part modules in it (paths under frontend/src/). */
 export const GROUPS = {
@@ -196,6 +197,36 @@ export function groupSheets() {
           delete bundle[`assets/${name}`];
         }
       }
+    },
+  };
+}
+
+/**
+ * Which hashed file each bundled face became (`fonts.json` beside index.html):
+ * `{"geist": "assets/runtime-….woff2", …}`, named as the themes name them
+ * (backend themes/schema.py FONTS). The server reads it to preload the faces
+ * of the theme a screen wears in the page it builds (api/runtime.py): a face
+ * is otherwise asked for only once text set in it is laid out, after the
+ * script, the hello and the first mount (Geist at ~1.7 s on the kitchen wall,
+ * 2026-12-30). Matched by content, so a rename of the hashed name is followed.
+ */
+export function fontManifest({ dir = resolve(import.meta.dirname, '../runtime/fonts') } = {}) {
+  return {
+    name: 'homeframe-font-manifest',
+    apply: 'build',
+    generateBundle(_options, bundle) {
+      const faces = new Map();
+      for (const name of readdirSync(dir)) {
+        const match = name.match(/^(.+)-(latin|arabic)\.woff2$/);
+        if (match) faces.set(readFileSync(resolve(dir, name)).toString('base64'), match[1]);
+      }
+      const manifest = {};
+      for (const file of Object.values(bundle)) {
+        if (file.type !== 'asset' || !file.fileName.endsWith('.woff2')) continue;
+        const id = faces.get(Buffer.from(file.source).toString('base64'));
+        if (id) manifest[id] = file.fileName;
+      }
+      this.emitFile({ type: 'asset', fileName: 'fonts.json', source: `${JSON.stringify(manifest, null, 1)}\n` });
     },
   };
 }

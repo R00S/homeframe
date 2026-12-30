@@ -201,6 +201,9 @@ async def panel_websocket(
         # A browser on a phone-sized glass (#240): the phones' arrangement.
         # A paired screen is what it paired as, whatever its page says.
         glass="phone" if panel is None and websocket.query_params.get("glass") == "phone" else None,
+        # A page that reads its first states and its messages from the hello
+        # (`?hello=2`, core/connection.js): one frame, and no read beside it.
+        full_hello=websocket.query_params.get("hello") == "2",
     )
     log.info(
         "panel_connected",
