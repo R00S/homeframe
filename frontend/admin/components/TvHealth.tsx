@@ -36,7 +36,11 @@ const EVENT_LABEL: Record<string, string> = {
   migrated: 'admin.tvHealth.event.migrated',
   migration_rolled_back: 'admin.tvHealth.event.migrationRolledBack',
   migration_old_kept: 'admin.tvHealth.event.migrationOldKept',
+  camera_video: 'admin.tvHealth.event.cameraVideo',
 };
+
+/** Event kinds whose detail is worth a line: a crash's first line, why a camera's video didn't start. */
+const DETAILED = new Set(['crash', 'camera_video']);
 
 /** An event's words, from the catalog; a kind it does not know as it is. */
 function eventLabel(kind: string): string {
@@ -91,7 +95,7 @@ function TvDay({ tv }: { tv: TvHealthInfo }) {
           {tv.last_events.slice().reverse().map((event, index) => (
             <li key={`${event.ts}-${index}`}>
               <time>{when(event.ts)}</time> {eventLabel(event.kind)}
-              {event.detail && event.kind === 'crash' ? `: ${event.detail.split('\n')[0]}` : ''}
+              {event.detail && DETAILED.has(event.kind) ? `: ${event.detail.split('\n')[0]}` : ''}
             </li>
           ))}
         </ol>

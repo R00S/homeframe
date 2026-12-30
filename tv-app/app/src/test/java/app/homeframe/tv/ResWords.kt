@@ -13,7 +13,8 @@ import org.w3c.dom.Element
 class ResWords(private val tag: String = "") : Say {
     private class Catalog(val strings: Map<String, String>, val plurals: Map<String, Map<String, String>>, val arrays: Map<String, List<String>>)
 
-    private val own = if (tag.isEmpty()) null else read("values-$tag")
+    // a region as Android's folders name it: en-GB is values-en-rGB
+    private val own = if (tag.isEmpty()) null else read("values-" + tag.replace(Regex("-([A-Z]{2})$"), "-r$1"))
     private val base = read("values")
     private val locale = if (tag.isEmpty()) Locale.US else Locale.forLanguageTag(tag)
 

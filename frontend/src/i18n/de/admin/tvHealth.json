@@ -15,6 +15,7 @@
   "admin.tvHealth.event.migrated": "Zur neuen TV-App gewechselt",
   "admin.tvHealth.event.migrationRolledBack": "Wechsel zur neuen TV-App fehlgeschlagen (wieder auf der alten)",
   "admin.tvHealth.event.migrationOldKept": "Die alte TV-App konnte nicht entfernt werden",
+  "admin.tvHealth.event.cameraVideo": "Das Live-Video einer Kamera ist nicht gestartet",
   "admin.tvHealth.chip.offline": "Offline",
   "admin.tvHealth.chip.healthy": "In Ordnung",
   "admin.tvHealth.chip.look": "Sollte angesehen werden",

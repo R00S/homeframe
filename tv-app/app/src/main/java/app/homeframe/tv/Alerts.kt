@@ -187,6 +187,9 @@ object Alerts {
             return
         }
         playing?.transportControls?.pause()
+        // the screensaver ends first: its window is above every app, and the camera would open
+        // behind it (#379; CamerasActivity ends it too, for the other ways in)
+        ScreensaverExit.end(ctx)
         ctx.startActivity(Intent(ctx, CamerasActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             .putExtra("camera", camera).putExtra("resume", playing?.packageName))
     }
@@ -564,11 +567,18 @@ object CameraPip {
             val held = door.collectAsState().value
             val rows = if (held != null) ChipLogic.replyRows(held) else emptyList()
             var pictureFocused by remember { mutableStateOf(false) }
+            // a Home Assistant camera's live video, tried again when it doesn't start (#378)
+            val live = rememberLiveVideo(camera)
+            val gaveUp = CameraUrls.fromHa(camera) && live.state.gaveUp
             Box(Modifier.fillMaxSize().clip(RoundedCornerShape(20.dp)).background(Color.Black)
                 .border(2.dp, Color.White.copy(alpha = .25f), RoundedCornerShape(20.dp))
                 .onKeyEvent { e ->
                     val k = e.key
                     when {
+                        // live video isn't available: OK on the picture tries again, Back closes
+                        gaveUp && pictureFocused && (k == Key.DirectionCenter || k == Key.Enter) -> {
+                            if (e.type == KeyEventType.KeyUp) live.tryAgain(); true
+                        }
                         // Back from anywhere in it; OK only on the picture (on a reply, OK says it)
                         k == Key.Back || k == Key.Escape || (pictureFocused && (k == Key.DirectionCenter || k == Key.Enter)) -> {
                             if (e.type == KeyEventType.KeyUp) close(ctx); true
@@ -583,16 +593,15 @@ object CameraPip {
                     .spokenTarget(camName(camera)).focusable()) {
                     key(camera) {
                         var suffix by remember { mutableStateOf("_tv") }
-                        // a Home Assistant camera whose video would not start: its still
-                        var stillsOnly by remember { mutableStateOf(false) }
-                        val stream = if (stillsOnly) null else CameraUrls.stream(cfg.camera_stream_base, camera, suffix)
+                        val stream = CameraUrls.stream(cfg.camera_stream_base, camera, suffix)
                         val still = CameraUrls.snapshot(cfg.camera_snapshot_base, camera, 720)
-                        // a Home Assistant camera (no Frigate): its still, a few times a second
-                        if (stream == null && still != null && CameraUrls.fromHa(camera))
-                            Snapshot(still, Modifier.fillMaxSize(), androidx.compose.ui.layout.ContentScale.Fit)
-                        else if (stream == null) CameraMessage(noCameraConnection(), Modifier.fillMaxSize())
+                        if (stream == null) CameraMessage(noCameraConnection(), Modifier.fillMaxSize())
+                        // a Home Assistant camera (no Frigate): its still until a frame plays, and says
+                        // so while it starts, or that live video isn't available
+                        else if (CameraUrls.fromHa(camera))
+                            HaLiveVideo(camera, stream, still, audio = true, live = live, modifier = Modifier.fillMaxSize(), compact = true)
                         else CameraStream(stream, Modifier.fillMaxSize(), audio = true, fit = true,
-                            still = still, onFail = { if (CameraUrls.fromHa(camera)) stillsOnly = true else if (suffix == "_tv") suffix = "_main" })
+                            still = still, onFail = { if (suffix == "_tv") suffix = "_main" })
                     }
                 }
                 Row(Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -604,7 +613,12 @@ object CameraPip {
                     PipReplies(held, rows, firstReply, focus, Modifier.align(Alignment.BottomStart)
                         .padding(start = 20.dp, end = 20.dp, bottom = 64.dp))
                 }
-                T(stringResource(if (rows.isNotEmpty()) R.string.door_pip_hint else R.string.hint_ok_back_close), 16,
+                T(stringResource(when {
+                    gaveUp && rows.isNotEmpty() -> R.string.door_pip_hint_try_again
+                    gaveUp -> R.string.pip_hint_try_again
+                    rows.isNotEmpty() -> R.string.door_pip_hint
+                    else -> R.string.hint_ok_back_close
+                }), 16,
                     Color.White.copy(alpha = .7f), modifier = Modifier.align(Alignment.BottomEnd).padding(20.dp)
                     .clip(RoundedCornerShape(50)).background(Color.Black.copy(alpha = .55f)).padding(14.dp, 5.dp))
             }

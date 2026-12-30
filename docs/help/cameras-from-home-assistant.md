@@ -40,6 +40,7 @@ Homeframe reads Home Assistant's cameras with the connection it already has, and
 - **"Camera not found"**: the camera was removed or renamed in Home Assistant. Pick it again in the board or doorbell settings.
 - **"Home Assistant unreachable"**: the Homeframe server cannot reach Home Assistant right now. It tries again on its own.
 - **A picture every second instead of video**: Home Assistant can't stream that camera here. In Home Assistant, check the camera's live view.
+- **"Live video isn't available" on the TV** (full screen or the doorbell window): the TV tried to start the camera's video for about a minute and it never played. The picture it shows is the camera's last saved one, which for a battery camera can be the last time it saw something. Press OK to try again. Why it failed is in the admin under **Screens**, then **Device health**, in **TV check-in**: **Show recent events** on that TV lists "A camera's live video didn't start" with the reason. In Home Assistant, check that the camera's own live view plays.
 - **WebRTC never starts, then HLS plays**: the screen couldn't reach Home Assistant's go2rtc directly (another network or VLAN, a firewall on its WebRTC port, 8555 by default). Video still plays, a few seconds later.
 - **No Talk button**: Home Assistant doesn't say this camera takes sound, two-way audio is off in Home Assistant's Labs, or this screen isn't allowed to call.
 - **Video stops after a few seconds**: Home Assistant's stream ended. Check Home Assistant's log for "stream" errors from that camera.

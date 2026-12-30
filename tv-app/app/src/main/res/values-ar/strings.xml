@@ -132,8 +132,13 @@
     <string name="cameras_sound_on">الصوت يعمل</string>
     <string name="cameras_hint_mute">"◀ ▶  تبديل الكاميرا     OK  كتم الصوت     رجوع  كل الكاميرات"</string>
     <string name="cameras_hint_unmute">"◀ ▶  تبديل الكاميرا     OK  إلغاء كتم الصوت     رجوع  كل الكاميرات"</string>
+    <string name="cameras_hint_try_again">"◀ ▶  تبديل الكاميرا     OK  إعادة المحاولة     رجوع  كل الكاميرات"</string>
     <string name="cameras_reconnecting">جارٍ إعادة الاتصال…</string>
     <string name="cameras_connecting">جارٍ الاتصال…</string>
+    <string name="cameras_starting">جارٍ بدء الفيديو المباشر…</string>
+    <string name="cameras_no_live">الفيديو المباشر غير متاح</string>
+    <string name="cameras_last_picture">هذه آخر صورة محفوظة من الكاميرا.</string>
+    <string name="cameras_ok_try_again">"OK  إعادة المحاولة"</string>
     <string name="cameras_cant_reach">تعذّر الوصول إلى الكاميرا</string>
     <string name="cameras_recent">النشاط الأخير</string>
     <string name="cameras_nothing_seen">لم يُرصد شيء مؤخرًا</string>
@@ -172,6 +177,8 @@
     <string name="door_test">تجربة: %1$s</string>
     <string name="door_kind">جرس الباب</string>
     <string name="door_pip_hint">"للأسفل  قل عند الباب  ·  OK أو رجوع  إغلاق"</string>
+    <string name="pip_hint_try_again">"OK  إعادة المحاولة  ·  رجوع  إغلاق"</string>
+    <string name="door_pip_hint_try_again">"للأسفل  قل عند الباب  ·  OK  إعادة المحاولة  ·  رجوع  إغلاق"</string>
     <!-- إشعار الاتصال (HubService.kt) -->
     <string name="notify_channel">الاتصال بمنزلك</string>
     <string name="notify_channel_desc">يظهر ما دام Homeframe متصلًا بخادم Homeframe لديك.</string>
