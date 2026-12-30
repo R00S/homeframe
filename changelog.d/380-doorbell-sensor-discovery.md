@@ -1,1 +1,0 @@
-- **Doorbell discovery (#380):** ignore `sound` and `occupancy` binary sensors and crying/dog/pet/sound detection sensors, and prefer entities ending in a doorbell word when a doorbell device exposes multiple sensors.
