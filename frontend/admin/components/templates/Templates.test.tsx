@@ -292,7 +292,7 @@ describe('the phone app layouts (Design → Templates)', () => {
     expect(screen.getByText('Home · Cameras')).toBeTruthy();
     const [samReset, alexReset] = screen.getAllByRole('button', { name: 'Reset' });
     expect((alexReset as HTMLButtonElement).disabled).toBe(true);
-    fireEvent.click(samReset);
+    fireEvent.click(samReset!);
     await waitFor(() => expect(mocks.resetAppLayout).toHaveBeenCalledWith('person_sam'));
     expect(await screen.findByText(/app is back to the default/)).toBeTruthy();
   });
