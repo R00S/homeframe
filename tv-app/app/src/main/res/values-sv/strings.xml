@@ -753,7 +753,6 @@
         <item quantity="one">%1$d syssla kvar innan TV</item>
         <item quantity="other">%1$d sysslor kvar innan TV</item>
     </plurals>
-    <!-- Words added on main after this translation; Swedish drafts to check. -->
     <string name="wifi_title">Gäst-wifi</string>
     <string name="wifi_loading">Ett ögonblick</string>
     <string name="wifi_none">Wifi är inte konfigurerat än: fråga din värd.</string>
@@ -789,7 +788,6 @@
     <string name="cameras_ok_try_again">"OK  försök igen"</string>
     <string name="pip_hint_try_again">"OK  försök igen  ·  Tillbaka  stäng"</string>
     <string name="door_pip_hint_try_again">"Ner  säg vid dörren  ·  OK  försök igen  ·  Tillbaka  stäng"</string>
-    <!-- #382: Swedish drafts to check -->
     <string name="cameras_last_picture_from">Det här är kamerans senast sparade bild, från %1$s.</string>
     <string name="cameras_picture_now">nyss</string>
     <plurals name="cameras_picture_minutes">

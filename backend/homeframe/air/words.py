@@ -6,7 +6,8 @@ brief's spoken sentence (`spoken`). The wall screens say their own lines
 
 German is machine-drafted, informal "du", like the rest of the German
 catalogs; Japanese and Chinese (Simplified and Traditional) are machine
-translations (docs/TRANSLATING.md). A language without an entry says English.
+translations (docs/TRANSLATING.md); the Swedish is native Swedish, informal
+"du". A language without an entry says English.
 """
 
 from __future__ import annotations
@@ -256,6 +257,46 @@ WORDS: dict[str, dict[str, str]] = {
         "uv_very_high": "很強",
         "uv_extreme": "極強",
         "stop": "。",
+    },
+    "sv": {
+        "outdoor_title": "Luften utomhus är ohälsosam",
+        "outdoor_message": "Luftkvalitetsindex {aqi}. Stäng fönstren och håll dem stängda tills vidare.",
+        "indoor_title": "{room}: luften är dålig",
+        "indoor_title_house": "Luften inomhus är dålig",
+        "indoor_open": "Luftkvalitetsindex {aqi}. Öppna ett fönster eller sätt på en fläkt för att vädra.",
+        "indoor_shut": (
+            "Luftkvalitetsindex {aqi}. Luften ute är också dålig: håll fönstren stängda och "
+            "sätt på en luftrenare om du har en."
+        ),
+        "outdoor_moderate": "Luftkvaliteten är måttlig",
+        "outdoor_sensitive": "Luften är dålig för känsliga grupper",
+        "outdoor_unhealthy": "Luften är ohälsosam, håll fönstren stängda",
+        "outdoor_very_unhealthy": "Luften är mycket ohälsosam, håll fönstren stängda",
+        "outdoor_hazardous": "Luften är farlig, stanna inne och håll fönstren stängda",
+        "aqi": "{line} · AQI {aqi}",
+        "indoor": "Luften inomhus är dålig",
+        "indoor_room": "{room}: luften är dålig",
+        "stuffy": "Instängt inomhus, öppna ett fönster",
+        "stuffy_room": "{room}: instängt, öppna ett fönster",
+        "damp": "Fuktigt inomhus ({humidity} %), öppna ett fönster",
+        "damp_room": "{room}: fuktigt ({humidity} %), öppna ett fönster",
+        "dry": "Torr luft inomhus ({humidity} %), sätt på en luftfuktare",
+        "dry_room": "{room}: torr luft ({humidity} %), sätt på en luftfuktare",
+        "pollen": "{kind} {level} i dag",
+        "pollen_tree": "Trädpollen",
+        "pollen_grass": "Gräspollen",
+        "pollen_weed": "Örtpollen",
+        "pollen_any": "Pollen",
+        "pollen_moderate": "måttlig",
+        "pollen_high": "hög",
+        "pollen_very_high": "mycket hög",
+        "uv": "UV {level}{value}, använd solskydd",
+        "uv_value": " ({uv})",
+        "uv_moderate": "måttlig",
+        "uv_high": "hög",
+        "uv_very_high": "mycket hög",
+        "uv_extreme": "extrem",
+        "stop": ".",
     },
 }
 

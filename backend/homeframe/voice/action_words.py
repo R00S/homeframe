@@ -765,6 +765,22 @@ WORDS: dict[str, dict[str, str]] = {
         # Said back when a grant by voice is given (voice/grant.py).
         "grant.doneUse": "Okej, {name} får använda {place} i {duration}, till {time}.",
         "grant.doneCan": "Okej, {name} får {words} i {duration}, till {time}.",
+        # Pausing a kid's internet by voice (#345, voice/internet.py).
+        "internet.off": "Internettiden är inte påslagen.",
+        "internet.notKnown": "Bara en vuxen jag känner igen kan pausa internet med rösten.",
+        "internet.noDevices": "{name} har inga enheter för internettid än.",
+        "internet.tooLong": (
+            "Med rösten kan en paus vara högst ett dygn. Lämna tiden tom för att "
+            "pausa tills du sätter på det igen."
+        ),
+        "internet.failed": "Jag kunde inte göra det.",
+        "internet.paused": "Okej, {name}s internet är pausat tills du sätter på det igen.",
+        "internet.pausedFor": "Okej, {name}s internet är pausat i {duration}, till {time}.",
+        "internet.resumed": "Okej, {name}s internet är tillbaka.",
+        "internet.resumedOver": (
+            "Okej, {name}s internet är inte längre pausat, men deras internettid är "
+            "slut för i dag."
+        ),
         "duration.hour": "{count} timme",
         "duration.hours": "{count} timmar",
         "duration.minute": "{count} minut",

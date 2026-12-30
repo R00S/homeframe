@@ -296,7 +296,7 @@ def _leave(stage: str = "soon") -> dict:
             "start_ms": int((at + timedelta(minutes=25)).timestamp() * 1000)}
 
 
-def test_the_tv_chip_in_english_german_and_arabic() -> None:
+def test_the_tv_chip_in_english_german_arabic_and_swedish() -> None:
     title, message = words.chip(_leave(), "en-US", hour12=True, zone=TZ)
     assert (title, message) == ("Alex: leave by 8:35 am", "Dentist at 9 am · 25 min drive")
     assert words.chip(_leave("now"), "en-US", hour12=True, zone=TZ)[0] == "Alex: time to leave"
@@ -305,6 +305,8 @@ def test_the_tv_chip_in_english_german_and_arabic() -> None:
     title, message = words.chip(_leave("now"), "ar-EG", hour12=False, zone=TZ)
     assert title == "\u2068Alex\u2069: حان وقت المغادرة"
     assert "٢٥" in message and "\u2068Dentist\u2069" in message
+    title, message = words.chip(_leave(), "sv-SE", hour12=False, zone=TZ)
+    assert (title, message) == ("Alex: gå senast 08:35", "Dentist kl. 09:00 · 25 min med bil")
     # A language the TV app does not speak: English.
     assert words.chip(_leave("now"), "ja-JP", hour12=False, zone=TZ)[0] == "Alex: time to leave"
 

@@ -352,6 +352,7 @@ def test_the_tvs_line_says_the_most_timely_thing_in_its_language() -> None:
         "en", {"car": {"done": True, "name": "Model 3"}, "hint": {"kind": "solar"}}
     ) == ("Model 3 is done charging")
     assert words.tv_line("de-DE", {"car": {"done": True}}) == "Das Auto ist fertig geladen"
+    assert words.tv_line("sv-SE", {"car": {"done": True}}) == "Bilen har laddat klart"
     assert words.tv_line("en", {"hint": {"kind": "cheap"}}).endswith("power is cheap now")
     assert words.tv_line("en", {"today": {"band": "more", "percent": 30}}) == (
         "Using more power than usual today (+30%)"
