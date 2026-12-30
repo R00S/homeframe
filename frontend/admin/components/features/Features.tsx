@@ -21,7 +21,8 @@ import { inSentence, NeedLine } from './DependencyBadge';
 import { featureName, featureSummary, featureWhere, soloNote } from './names';
 import { TurnOn } from './TurnOn';
 import { hiddenStandalone, isStandalone, refreshFeatures, useFeatures } from './useFeatures';
-import { t } from '../../../src/core/i18n.js';
+import { hasMessage, t } from '../../../src/core/i18n.js';
+import { answers } from '../../lib/wordMatch';
 
 type Feedback = { tone: 'ok' | 'error' | 'busy'; message: string } | null;
 
@@ -177,6 +178,12 @@ function FeatureRow({ feature, onStatus, onFlip, focused, standalone = false }: 
   );
 }
 
+/** The everyday words a feature is found by besides its own (`admin.featureWords.<id>`), if it has any. */
+function featureWords(id: string): string[] {
+  const key = `admin.featureWords.${id}`;
+  return hasMessage(key) ? t(key).split(',') : [];
+}
+
 /** `focus`: a feature's id from its link (`#/features/<id>`, as Home writes it). */
 export function Features({ focus }: { focus?: string } = {}) {
   const catalog = useFeatures();
@@ -193,12 +200,16 @@ export function Features({ focus }: { focus?: string } = {}) {
 
   // Not memoized: a language's words arriving redraws the page (hooks/useAdminWords.ts),
   // and a search matches what the row says as well as the English.
+  // A sentence works too ("someone at the door", lib/wordMatch.ts): every
+  // word it is a search for is in the row's words or the feature's own
+  // (`admin.featureWords.<id>`).
   const needle = query.trim().toLowerCase();
-  const shown = (catalog?.features ?? []).filter((feature) => (
-    !hiddenStandalone(catalog, feature)
-    && (!needle || `${featureName(feature)} ${featureSummary(feature)} ${feature.name} ${feature.summary}`
-      .toLowerCase().includes(needle))
-  ));
+  const shown = (catalog?.features ?? []).filter((feature) => {
+    if (hiddenStandalone(catalog, feature)) return false;
+    if (!needle) return true;
+    const text = `${featureName(feature)} ${featureSummary(feature)} ${feature.name} ${feature.summary}`;
+    return text.toLowerCase().includes(needle) || answers(needle, text, featureWords(feature.id));
+  });
 
   return (
     <>

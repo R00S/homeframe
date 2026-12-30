@@ -50,5 +50,7 @@
   "admin.engine.reason.why.unavailable": "الذكاء الاصطناعي غير متاح",
   "admin.engine.reason.why.noAnswer": "لم يُجب الذكاء الاصطناعي",
   "admin.engine.reason.extra.announced": "أُعلن عنه",
-  "admin.engine.reason.extra.pushed": "أُرسل إلى الهاتف"
+  "admin.engine.reason.extra.pushed": "أُرسل إلى الهاتف",
+  "admin.engine.reason.boardUnpublished": "لوحتها غير منشورة",
+  "admin.engine.reason.pageMissing": "لا تحتوي لوحتها على هذه الصفحة"
 }

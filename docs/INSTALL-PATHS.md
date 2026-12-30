@@ -16,7 +16,7 @@ You get boards for each room, alerts (locks, garage, leaks, smoke, offline scree
 
 **Homeframe + one screen**, no Home Assistant at all ([Without Home Assistant](STANDALONE.md)):
 
-1. Homeframe with `docker compose up -d` ([INSTALL.md](INSTALL.md)); answer **No, not yet** to "Do you use Home Assistant?" in the guided setup.
+1. Homeframe with `docker compose up -d` ([INSTALL.md](INSTALL.md)); answer **I don't use it** to "Do you use Home Assistant?" in the guided setup.
 2. Settings → Calendars & weather: your town ([Weather without Home Assistant](help/weather-open-meteo.md)) and your calendars' links ([Calendar links](help/calendar-links.md)).
 3. One screen, as above.
 

@@ -250,6 +250,8 @@ describe('jump to by everyday words (#358)', () => {
     ['night', '#/design/night'],
     ['password', '#/account'],
     ['kid', '#/people/permissions'],
+    // A plain sentence (release review): its words, not the whole of it.
+    ['someone at the door', '#/automations/moments'],
   ];
   it.each(lands)('"%s" lands on %s', (word, hash) => {
     window.location.hash = '#/home';
@@ -269,6 +271,21 @@ describe('jump to by everyday words (#358)', () => {
     expect(jumpScore({ ...target, keywords: ['children'] }, 'chil')).toBe(3);
     expect(jumpScore(target, 'skid')).toBe(2);
     expect(jumpScore(target, 'zebra')).toBe(0);
+  });
+
+  it('reads a plain sentence as its words (release review)', () => {
+    const none = () => undefined;
+    const bell = { group: 'Pages', label: 'The doorbell', keywords: ['doorbell', 'door', 'someone', 'visitor'], onPick: none };
+    expect(jumpScore(bell, 'someone at the door')).toBeGreaterThan(2);
+    expect(jumpScore(bell, 'the doorbells')).toBe(4);
+    // Every word must answer, and words that say nothing find nothing.
+    expect(jumpScore(bell, 'someone at the garage')).toBe(0);
+    expect(jumpScore(bell, 'at the')).toBe(0);
+    const found = jumpMatches([
+      { group: 'Pages', label: 'Trash day', keywords: ['trash'], onPick: none },
+      bell,
+    ], 'someone is at the door');
+    expect(found.map((target) => target.label)).toEqual(['The doorbell']);
   });
 
   it('puts the group with the best answer first', () => {

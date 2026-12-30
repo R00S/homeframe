@@ -38,7 +38,7 @@ from homeframe.games.contract import Game, Seat, Table
 from homeframe.games.photos import PhotoTrivia, photo_questions
 from homeframe.games.quiz import KidsQuiz
 from homeframe.games.sketch import Sketch
-from homeframe.games.trivia import Facts, HouseholdTrivia, gather, questions
+from homeframe.games.trivia import Facts, HouseholdTrivia, gather, make_questions
 
 log = get_logger(__name__)
 
@@ -362,7 +362,8 @@ class Games:
             if any(p.guest for p in session.players.values()) or session.guest_screen:
                 raise GameError("members_only", 403)
             facts = self.facts(session)
-            if not questions(facts, 1, random.Random(0)):  # noqa: S311
+            if not make_questions(facts, {**session.options, "count": 1},
+                                  random.Random(0)):  # noqa: S311
                 raise GameError("no_questions")
         if session.rules.manifest.photos:
             pool = self.pools.known(session.host) or []

@@ -131,9 +131,18 @@ Today the one place a shared screen knows who it is, is their voice
 | --- | --- |
 | A wall, tablet or e-ink screen (its own sign-in key) | the screen's |
 | A TV (Homeframe for TV) | the TV's |
-| A person signed in on a phone or a browser | the person's (an account linked to nobody: Admin for an admin account, Adult otherwise) |
+| A person signed in on a phone or a browser | the person's; an account linked to nobody has a profile of its own, chosen when it is added (Adult, Kid or Guest) and listed under Permissions |
 | Visitors on your Wi-Fi seeing the guest board without signing in | the profile you give **Visitors on your Wi-Fi** (Guest until you choose) |
 | Home Assistant, rules, the automation API | none: they are the house's own configuration and keep their own scopes ([AUTOMATION-API.md](AUTOMATION-API.md)) |
+
+**An account linked to nobody** (a sign-in that is no `person.*` in Home
+Assistant) has its own profile. **Rooms & people → Add a person** asks Adult,
+Kid or Guest, with Adult already chosen. It is listed under **Permissions**
+like anybody, and changed there. Linking the account to a person later hands
+its profile to that person when the person has none yet; unlinking keeps the
+person's profile as the account's own. Accounts made before 0.4.1 get the
+profile they already had, written down at start: Adult, Admin for an admin
+account, or Kid when the identity provider says so.
 
 A **Guest** profile can end. Pick its last day when you assign it; once that
 day is over the screen (or person) can do nothing at all and says "Guest access has
@@ -860,6 +869,9 @@ One record, `permissions`, in the configuration store (and in backups):
   "voice_speaker_entity": "input_text.voice_last_speaker"
 }
 ```
+
+An account linked to nobody is under `people` as `account_<user id>`, and is
+stored even when it is Adult (`"account_jo": {"profile": "adult"}`).
 
 With #126 an assignment can also carry a person's own `rooms`
 (`"person_mia": {"profile": "kid", "rooms": ["mia_bedroom"]}`) and an Adult

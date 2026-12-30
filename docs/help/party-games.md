@@ -42,7 +42,15 @@ Pick how many questions and what to practice when you open it. Each child plays 
 
 ### Household trivia
 
-Quick questions about your own house, such as "Which room has the most lights?", "Who did the most chores this week?" or "Which month is Robin's birthday?". There's no outside question set. Everyone answers on their phone at the same time, and faster right answers score more.
+Quick questions about your own house, such as "Which room has the most lights?", "Who did the most chores this week?" or "Which month is Robin's birthday?", general-knowledge questions, or both mixed. Everyone answers on their phone at the same time, and faster right answers score more.
+
+When you open it, pick:
+
+- **Questions from:** **House and general** (the default: every other question is a general one, and if the house runs short, general questions fill in), **Your house** only, or **General knowledge** only.
+- **General questions for:** **Kids** for the easy ones, or **Whole family** to add harder ones.
+- **Questions:** how many.
+
+The general questions come with Homeframe, so nothing is downloaded during a game. They're a family-friendly selection of a few hundred questions from the [Open Trivia Database](https://opentdb.com) (animals, science, geography, math, art, sports, cartoons, vehicles and general knowledge), shared under the [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) license. Homeframe picked them, fixed a few typos and changed the spelling to US English. Each general question shows where it came from under it on the shared screen. They're in English whatever the house's language.
 
 Household trivia is for the family only. Guests can't join it, and a screen set up for guests doesn't offer it. The questions only use what everyone playing is allowed to see. A room that one player's profile doesn't reach is never asked about.
 

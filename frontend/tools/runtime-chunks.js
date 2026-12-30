@@ -34,7 +34,8 @@
 
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
-import { resolve, sep } from 'node:path';
+import { dirname, resolve, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 /** Group name -> the part modules in it (paths under frontend/src/). */
 export const GROUPS = {
@@ -67,14 +68,24 @@ export const GROUPS = {
   pages: ['pages/kitchen-pages.js', 'pages/window-phone.js', 'pages/window-extras.js'],
 };
 
-// The source tree, wherever the frontend is checked out: the image builds it in
-// /build (deploy/Dockerfile), not under a frontend/ folder, and matching
-// `/frontend/src/` there grouped nothing (231 scripts in the image, 2026-12-30).
-const SRC = `${resolve(import.meta.dirname, '../src')}${sep}`;
-const WORDS = /[\\/]i18n[\\/]([A-Za-z-]+)[\\/]([\w-]+)\.json$/;
+// The source folder, wherever the tree sits: the image build copies frontend/ to
+// /build, so a path need not contain "frontend" at all.
+const SRC_DIR = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'src');
 
-/** `manualChunks` for the runtime build: the groups above, and each language's part words. */
-export function runtimeChunks() {
+/** A pattern for a language's part words under the source folder `src`. */
+function wordsPattern(src) {
+  const escaped = src.split(/[\\/]/).map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('[\\\\/]');
+  return new RegExp(`${escaped}i18n[\\\\/]([A-Za-z-]+)[\\\\/]([\\w-]+)\\.json$`);
+}
+
+/**
+ * `manualChunks` for the runtime build: the groups above, and each language's
+ * part words. `src` is the source folder, found from this file's own place by default (the
+ * image build copies frontend/ to /build, so no path need contain "frontend").
+ */
+export function runtimeChunks({ src = SRC_DIR } = {}) {
+  const SRC = src.endsWith(sep) ? src : src + sep;
+  const WORDS = wordsPattern(SRC);
   const named = new Map();
   for (const [group, files] of Object.entries(GROUPS)) {
     for (const file of files) named.set(file.split('/').join(sep), group);

@@ -632,5 +632,12 @@
   "window.climate.nowSmall": "現在 {temp}°",
   "time.justNow": "たった今",
   "time.soon": "まもなく",
-  "time.never": "なし"
+  "time.never": "なし",
+  "window.tile.messagesNone": "なし",
+  "window.tile.messagesNote": "今はメッセージがありません。管理画面や電話から送ったメッセージがここに表示されます。",
+  "window.tile.notSetUp": "未設定",
+  "window.tile.setupNote.weather": "天気は管理画面の Settings → Calendars & weather で追加します。",
+  "window.tile.setupNote.calendar": "カレンダーは管理画面の Settings → Calendars & weather で追加します。",
+  "window.tile.setupNote.photos": "写真は管理画面の Design → Pictures で追加します。",
+  "window.tile.setupNote.other": "管理画面で設定します。"
 }

@@ -56,7 +56,8 @@ export interface HouseStatus {
   gone_devices?: GoneDevice[];
   /** `total` is every screen listed, `setup` the ones still being set up among them (#357); `working` counts asleep ones. */
   counts: { total: number; working: number; attention: number; setup: number };
-  ha: { configured: boolean; connected: boolean };
+  /** `standalone`: the house said No to Home Assistant (absent from an older server). */
+  ha: { configured: boolean; connected: boolean; standalone?: boolean };
 }
 
 export const statusApi = {

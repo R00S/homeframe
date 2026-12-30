@@ -39,6 +39,9 @@ const TILE_ICON = {
   camera: 'camera', page: 'list', timer: 'timer', entity: 'sensor', pets: 'food',
   sensor: 'sensor', switch: 'switch', lock: 'lock', appliance: 'autorenew', power: 'power', vacuum: 'vacuum',
   alarm: 'shieldHome', energy: 'flash', live_tv: 'mediaPlayer', wifi: 'wifi', packages: 'package',
+  // A house without Home Assistant (core/starter.py `standalone_tiles`): a part
+  // of the wall's own (the shopping list), its messages, and what is not set up.
+  open: 'list', messages: 'textBox', setup: 'helpCircle',
 };
 
 /** A binary sensor's two states in words, by its class (tiles for any device). */
@@ -318,7 +321,16 @@ export function tileValue(tile, states, ctx = {}) {
       if (tile.status_entity) return statusValue(tile, states?.[tile.status_entity], tile.status_entity);
       return { value: tile.value ?? tr('window.tile.set') };
     case 'page':
+    case 'open':
       return { value: tile.value ?? tr('window.tile.openPage') };
+    case 'messages': {
+      // How many messages wait for this screen (window-messages.js).
+      const count = Number(ctx.messages) || 0;
+      return { value: count ? String(count) : tr('window.tile.messagesNone') };
+    }
+    case 'setup':
+      // Something the house has not set up yet: its tap says where.
+      return { value: tr('window.tile.notSetUp') };
     default: {
       return { value: stateWords(list[0]) };
     }
@@ -559,7 +571,7 @@ export function installTiles(w) {
       // An appliance's memory (it ran, it finished, somebody tapped "Done") outlives a reload.
       const appliance = t.tile.kind === 'appliance' ? t.tile.entity : null;
       t.memory ??= appliance ? keptMemory(appliance) : {};
-      const v = holdThroughGap(t, tileValue(t.tile, states, { frigate: w.live.frigate, speakers: w.speakers(), snapTick: w.snapTick, pets: w.pets, energy: w.energy, energyNow: w.energyNow, liveTv: w.liveTv, memory: t.memory }));
+      const v = holdThroughGap(t, tileValue(t.tile, states, { frigate: w.live.frigate, speakers: w.speakers(), snapTick: w.snapTick, pets: w.pets, energy: w.energy, energyNow: w.energyNow, liveTv: w.liveTv, memory: t.memory, messages: w.messageEntries?.().length ?? 0 }));
       if (appliance) keepMemory(appliance, t.memory);
       // Quiet until it matters: a washer that finished, a door left unlocked, the alarm going off.
       t.node.classList.toggle('is-attention', Boolean(v.attention));

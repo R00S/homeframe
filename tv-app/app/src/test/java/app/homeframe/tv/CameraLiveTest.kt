@@ -120,6 +120,35 @@ class CameraLiveTest {
         assertEquals("Live-Video ist nicht verfügbar", ResWords("de").s(R.string.cameras_no_live))
     }
 
+    /** #382: the still's age, from the hub's X-Picture-Taken. */
+    @Test fun `the last saved picture says how old it is`() {
+        val en = ResWords()
+        val t = 1_798_617_600L
+        assertEquals("This is the camera's last saved picture.", PictureAge.line(en, null, t))
+        assertEquals("This is the camera's last saved picture, from a moment ago.", PictureAge.line(en, t, t + 59))
+        // a TV clock behind the hub's
+        assertEquals("a moment ago", PictureAge.age(en, t, t - 300))
+        assertEquals("1 minute ago", PictureAge.age(en, t, t + 60))
+        assertEquals("59 minutes ago", PictureAge.age(en, t, t + 3599))
+        assertEquals("This is the camera's last saved picture, from 2 hours ago.", PictureAge.line(en, t, t + 2 * 3600 + 1800))
+        assertEquals("1 hour ago", PictureAge.age(en, t, t + 3600))
+        assertEquals("1 day ago", PictureAge.age(en, t, t + 86_400))
+        assertEquals("3 days ago", PictureAge.age(en, t, t + 3 * 86_400))
+        assertEquals("Das ist das zuletzt gespeicherte Bild der Kamera, aufgenommen vor 2 Stunden.",
+            PictureAge.line(ResWords("de"), t, t + 2 * 3600))
+        assertEquals("vor 1 Minute", PictureAge.age(ResWords("de"), t, t + 60))
+        val ar = ResWords("ar")
+        assertEquals("منذ ساعتين", PictureAge.age(ar, t, t + 2 * 3600))
+        assertTrue(PictureAge.line(ar, t, t + 5 * 86_400).startsWith("هذه آخر صورة"))
+        assertTrue(PictureAge.line(ResWords("en-GB"), t, t + 120).endsWith("from 2 minutes ago."))
+    }
+
+    @Test fun `the header is a time or nothing`() {
+        assertEquals("X-Picture-Taken", PictureAge.HEADER)
+        assertEquals(1_798_617_600L, PictureAge.parse(" 1798617600 "))
+        for (h in listOf(null, "", "soon", "0", "-5", "1798617600.5")) assertNull(h, PictureAge.parse(h))
+    }
+
     /** The full-screen camera's LIVE is drawn only for LiveLabel.LIVE, and no Home Assistant camera goes
      *  to stills for good after one error (the `stillsOnly` that was #378). */
     @Test fun `the screens use the policy`() {

@@ -65,5 +65,10 @@
   "admin.accounts.guest.savedOff": "Saved — phones that are not signed in are refused.",
   "admin.accounts.unsaved.edit": "{name}’s account",
   "admin.accounts.unsaved.create": "the new account",
-  "admin.accounts.unsaved.guest": "the guest board"
+  "admin.accounts.unsaved.guest": "the guest board",
+  "admin.accounts.field.profile": "What they may do",
+  "admin.accounts.field.profileHint": "An adult can use everything, locks and the alarm too. A kid or a guest can’t use locks, the alarm or the garage door. Change it later under Permissions.",
+  "admin.accounts.profile.adult": "Adult",
+  "admin.accounts.profile.kid": "Kid",
+  "admin.accounts.profile.guest": "Guest"
 }

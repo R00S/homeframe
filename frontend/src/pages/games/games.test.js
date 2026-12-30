@@ -277,6 +277,34 @@ describe('the games\' own views', () => {
     expect(locked.textContent).toContain('Waiting for the others');
     expect(trivia.questionText({ kind: 'unknown' })).toBe('');
   });
+
+  it('a general trivia question shows its own text, in its language, credited under it', () => {
+    const q = {
+      n: 2, of: 8, kind: 'general', params: {}, text: 'How many legs do butterflies have?', lang: 'en',
+      options: ['4', '6', '8', '2'], months: false, left: 9,
+      credit: { source: 'Open Trivia Database', url: 'https://opentdb.com', license: 'CC BY-SA 4.0' },
+    };
+    const shared = trivia.shared({ phase: 'question', q, answered: [], gained: {} }, ctx());
+    const ask = shared.querySelector('.hd-games__ask');
+    expect(ask.textContent).toBe('How many legs do butterflies have?');
+    expect(ask.getAttribute('lang')).toBe('en');
+    expect(shared.querySelector('.hd-games__answer').getAttribute('lang')).toBe('en');
+    expect(shared.querySelector('.hd-games__credit').textContent)
+      .toBe('Question from the Open Trivia Database (opentdb.com), CC BY-SA 4.0');
+    const phone = trivia.phone({ phase: 'question', q, mine: null }, ctx());
+    expect(phone.querySelector('.hd-games__ask').textContent).toBe('How many legs do butterflies have?');
+    // A household question has no credit and no language of its own.
+    const house = trivia.shared({ phase: 'question', q: { ...q, kind: 'roomCount', text: undefined, credit: undefined }, answered: [], gained: {} }, ctx());
+    expect(house.querySelector('.hd-games__credit')).toBeNull();
+    expect(house.querySelector('.hd-games__ask').hasAttribute('lang')).toBe(false);
+  });
+
+  it('trivia setup words: where the questions come from and who the general ones are for', async () => {
+    const { optionWords, optionLabel } = await import('./catalog.js');
+    expect(optionLabel('mix')).toBe('Questions from');
+    expect(optionWords('mix', 'general')).toBe('General knowledge');
+    expect(optionWords('ages', 'kids')).toBe('Kids');
+  });
 });
 
 describe('the socket', () => {

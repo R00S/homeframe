@@ -38,7 +38,7 @@ You need a server, one screen and about ten minutes. You do not need Home Assist
 
 1. **Look first, if you like.** Run the demo with `docker run --rm -p 8080:8080 ghcr.io/homeframe/homeframe-demo`, then open `http://localhost:8080/admin` and sign in as `demo` with the password `homeframe-demo`. It is the real server with a made-up family. See [Try the demo](../DEMO.md).
 2. **Install the server** on an always-on machine with Docker, as in [Install the server](../INSTALL.md), then open `http://<server>:8080/admin` and make your account.
-3. **Answer "No, not yet"** when the guided setup asks whether you use Home Assistant. Add your weather town and your calendars' links. The steps are in [Without Home Assistant](../STANDALONE.md).
+3. **Answer "I don't use it"** when the guided setup asks whether you use Home Assistant. Add your weather town and your calendars' links. The steps are in [Without Home Assistant](../STANDALONE.md).
 4. **Add a screen.** On any tablet, phone or laptop, open `http://<server>:8080/pair` in its browser. It shows a code. In the admin, go to Screens, then Add a screen, type the code and press **Pair**. The screen shows its board straight away. See [Add a screen](../ADD-A-SCREEN.md).
 
 For a screen worth hanging on the wall, see [Hardware guide](../help/hardware-guide.md) and [Raspberry Pi wall screens](../help/raspberry-pi.md).

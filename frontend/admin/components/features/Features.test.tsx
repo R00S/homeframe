@@ -128,6 +128,20 @@ describe('Features', () => {
     expect(screen.queryByRole('listitem', { name: 'Whole-home music' })).toBeNull();
   });
 
+  it('finds a feature from a plain sentence, by its everyday words (release review)', () => {
+    _setFeatures({ ...CATALOG, features: [...CATALOG.features, feature({
+      id: 'camera_popups', name: 'Camera popups', needs: [],
+      summary: 'When a person or a package is at a camera, it pops up on the screens and TVs in rooms where someone is.',
+    })] });
+    render(<Features />);
+    fireEvent.change(screen.getByLabelText('Find a feature'), { target: { value: 'someone at the door' } });
+    expect(screen.getByRole('listitem', { name: 'Camera popups' })).toBeTruthy();
+    expect(screen.queryByRole('listitem', { name: 'Weather' })).toBeNull();
+    // Words that say nothing find nothing.
+    fireEvent.change(screen.getByLabelText('Find a feature'), { target: { value: 'the of at' } });
+    expect(screen.queryByRole('listitem', { name: 'Camera popups' })).toBeNull();
+  });
+
   it('keeps a row switched on where it was, with its walk-through open', async () => {
     render(<Features />);
     const music = screen.getByRole('listitem', { name: 'Whole-home music' });

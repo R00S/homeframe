@@ -537,12 +537,14 @@ export function createServer({ capture, base = '', device = 'wall', clock = () =
     end: () => music.api.musicModeEnd(),
   };
 
+  // The catalog in both forms the capture holds (the admin reads ?slim=true).
   function feature(id, body) {
-    const list = http['/api/features']?.body?.features;
-    const item = list?.find((f) => f.id === id);
-    if (!item) return json({ detail: 'No such feature' }, 404);
-    if (typeof body.enabled === 'boolean') item.enabled = body.enabled;
-    return json(item);
+    const items = ['/api/features', '/api/features?slim=true']
+      .map((key) => http[key]?.body?.features?.find((f) => f.id === id))
+      .filter(Boolean);
+    if (!items.length) return json({ detail: 'No such feature' }, 404);
+    if (typeof body.enabled === 'boolean') for (const item of items) item.enabled = body.enabled;
+    return json({ id, enabled: items[0].enabled });
   }
 
   function addScreen(body) {

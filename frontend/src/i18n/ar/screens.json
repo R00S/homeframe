@@ -690,5 +690,12 @@
   "link.refused.why": "لا يسمح الموقع بعرضه إلا داخل صفحاته. افتحه في متصفح على هاتف أو حاسوب، أو غيّر إعدادات الموقع لتسمح لصفحات أخرى بعرضه.",
   "link.address": "العنوان",
   "link.haName": "Home Assistant",
-  "link.refused.help": "تشرح المساعدة «الروابط المخصصة» ما الذي يجب تغييره لصفحة من {app}."
+  "link.refused.help": "تشرح المساعدة «الروابط المخصصة» ما الذي يجب تغييره لصفحة من {app}.",
+  "window.tile.messagesNone": "لا شيء",
+  "window.tile.messagesNote": "لا رسائل الآن. تظهر هنا الرسائل المرسلة من لوحة الإدارة أو من هاتف.",
+  "window.tile.notSetUp": "غير مُعد",
+  "window.tile.setupNote.weather": "أضف الطقس من لوحة الإدارة، في الإعدادات ← التقويمات والطقس.",
+  "window.tile.setupNote.calendar": "أضف تقويمًا من لوحة الإدارة، في الإعدادات ← التقويمات والطقس.",
+  "window.tile.setupNote.photos": "أضف صورًا من لوحة الإدارة، في التصميم ← الصور.",
+  "window.tile.setupNote.other": "أعدّ هذا من لوحة الإدارة."
 }

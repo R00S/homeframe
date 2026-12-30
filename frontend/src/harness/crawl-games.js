@@ -2,7 +2,7 @@
  * A made-up game for the UI crawl's page (crawl-harness.js), in place of the
  * game socket (pages/games/io.js): the games to pick, a lobby with two
  * players who joined, each game under way (the Kids' quiz, Household
- * trivia, a drawing being guessed, a photo's year), and the scores. Nothing
+ * trivia's general question with its credit, a drawing being guessed, a photo's year), and the scores. Nothing
  * leaves the page. What it answers has the shapes the server's views have
  * (backend games/sessions.py shared_view).
  */
@@ -11,7 +11,7 @@ import { encodePoint } from '../pages/games/ink.js';
 
 const GAMES = [
   { id: 'quiz', offered: true, options: { subject: ['both', 'math', 'spelling'], count: [10, 5, 15], level: [2, 1, 3, 4] } },
-  { id: 'trivia', offered: true, options: { count: [8, 5, 12] } },
+  { id: 'trivia', offered: true, options: { mix: ['both', 'house', 'general'], ages: ['family', 'kids'], count: [8, 5, 12] } },
   { id: 'sketch', offered: true, options: { words: ['family', 'kids'], answers: ['type', 'pick'], seconds: [80, 60, 100], rounds: [1, 2, 3] } },
   { id: 'photos', offered: true, options: { count: [8, 5, 12], ask: ['both', 'year', 'place'] } },
 ];
@@ -47,8 +47,11 @@ function view(game, players) {
     return { phase: 'question', answered: ['p1'], gained: {}, empty: false,
       q: { n: 3, of: 8, kind: 'year', params: {}, options: [2016, 2017, 2018, 2019], months: false, left: 11, photo: 0 } };
   }
+  // A general question (the longer text, and the set's credit under it), as a mixed game asks one.
   return { phase: 'question', answered: ['p1'], gained: {}, empty: false,
-    q: { n: 1, of: 8, kind: 'mostLights', params: {}, options: ['Kitchen', 'Living room', 'Office', 'Garage'], months: false, left: 14 } };
+    q: { n: 1, of: 8, kind: 'general', params: {}, text: 'Which car tire manufacturer is famous for its "Eagle" brand of tires, and is the official tire supplier of NASCAR?',
+      lang: 'en', options: ['Goodyear', 'Pirelli', 'Bridgestone', 'Michelin'], months: false, left: 14,
+      credit: { source: 'Open Trivia Database', url: 'https://opentdb.com', license: 'CC BY-SA 4.0' } } };
 }
 
 /** A stand-in for gameSocket: answers the screen's messages as the server would. */

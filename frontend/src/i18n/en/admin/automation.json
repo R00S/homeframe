@@ -206,7 +206,7 @@
   "admin.automation.alerts.live.hint": "Exactly what the walls are showing at this moment — the honest check on the rules below.",
   "admin.automation.alerts.live.unread": "Could not read what the walls show right now: {error}",
   "admin.automation.alerts.live.none": "Nothing is wrong.",
-  "admin.automation.alerts.rules": "Rules",
+  "admin.automation.alerts.rules": "Your alerts",
   "admin.automation.alerts.rules.hint": "Every one is a state and a duration — “unlocked” is somebody coming in, “unlocked for ten minutes” is a door that was left.",
   "admin.automation.alerts.add": "Add an alert",
   "admin.automation.alerts.empty": "No alert rules yet",

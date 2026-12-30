@@ -45,5 +45,6 @@
   "admin.rooms.new": "New room",
   "admin.rooms.new.placeholder": "Kitchen",
   "admin.rooms.adding": "Adding…",
-  "admin.rooms.add": "Add room"
+  "admin.rooms.add": "Add room",
+  "admin.rooms.list.title": "Your rooms"
 }

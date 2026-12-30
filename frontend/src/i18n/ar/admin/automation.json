@@ -206,7 +206,7 @@
   "admin.automation.alerts.live.hint": "ما تعرضه شاشات الجدران في هذه اللحظة بالضبط — الفحص الصادق للقواعد أدناه.",
   "admin.automation.alerts.live.unread": "تعذّرت قراءة ما تعرضه شاشات الجدران الآن: {error}",
   "admin.automation.alerts.live.none": "لا مشكلة.",
-  "admin.automation.alerts.rules": "القواعد",
+  "admin.automation.alerts.rules": "تنبيهاتك",
   "admin.automation.alerts.rules.hint": "كل واحدة حالة ومدة — «غير مقفل» يعني أن أحدًا يدخل، و«غير مقفل لعشر دقائق» باب تُرك.",
   "admin.automation.alerts.add": "أضف تنبيهًا",
   "admin.automation.alerts.empty": "لا قواعد تنبيه بعد",

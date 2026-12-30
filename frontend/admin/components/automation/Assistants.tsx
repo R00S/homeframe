@@ -61,7 +61,7 @@ export function Assistants({ state, reload }: { state: AutomationKeys | null; re
     >
       {on ? (
         <>
-          <ol className="m-0 grid max-w-(--measure) gap-xs ps-lg text-sm text-ink-2">
+          <ol className="m-0 grid max-w-(--measure) list-decimal gap-xs ps-lg text-sm text-ink-2">
             <li>{t('admin.automation.assistants.step.server')}</li>
             <li>{t('admin.automation.assistants.step.signIn')}</li>
             <li>{t('admin.automation.assistants.step.keyInstead')}</li>

@@ -21,6 +21,9 @@ import cameraWidget from '../widgets/camera.js';
 import mediaCenterWidget, { mediaCenterPart } from '../widgets/media-center-lazy.js';
 import musicWidget, { musicPart } from './music-lazy.js';
 import { idsOf, isTvTile, snapshotFor } from './window-common.js';
+
+/** What a "not set up yet" tile can be about (core/starter.py `standalone_tiles`). */
+const SETUP_WHAT = ['weather', 'calendar', 'photos'];
 import { mediaSheet, roomName } from './window-media.js';
 import { createKeep, currentTier, keepCap, parking, prebuilds } from './window-keep.js';
 import { createParking, detachOverlay } from './window-park.js';
@@ -142,6 +145,23 @@ export function installOpen(w) {
     }
     if (tile.kind === 'page') {
       if (tile.page) w.live.navigate?.(tile.page);
+      return;
+    }
+    if (tile.kind === 'open') {
+      // A part of the wall's own, as the menu opens it ("shopping").
+      if (tile.path) w.openPath?.(tile.path);
+      return;
+    }
+    if (tile.kind === 'messages') {
+      // The messages are on the attention card; none waiting, it says so.
+      if (w.messageEntries?.().length) w.openAttention?.();
+      else w.showNote?.(t('window.tile.messagesNote'), 'info');
+      return;
+    }
+    if (tile.kind === 'setup') {
+      // Not set up yet: where in the admin it is done. Nothing to change here.
+      const what = SETUP_WHAT.includes(tile.what) ? tile.what : 'other';
+      w.showNote?.(t(`window.tile.setupNote.${what}`), 'info');
       return;
     }
     if (tile.kind === 'wifi') {

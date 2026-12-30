@@ -1,8 +1,11 @@
 /**
  * Household trivia's two views (backend games/trivia.py): the question, the
  * four answers and the clock on the shared screen; four buttons on each phone.
- * The question is said here from its kind (`games.trivia.q.<kind>`); the
- * answers are the house's own names, or month numbers said as months.
+ * A household question is said here from its kind (`games.trivia.q.<kind>`);
+ * its answers are the house's own names, or month numbers said as months. A
+ * general question (`kind` "general") comes with its own text, in its own
+ * language (`lang`), and the question set's credit, shown under it: the set is
+ * CC BY-SA 4.0, which asks for the source and the license wherever it shows.
  */
 
 import { el } from '../../core/dom.js';
@@ -14,8 +17,21 @@ const KINDS = new Set(['mostLights', 'lightsIn', 'mostChores', 'mostPoints', 'bi
 
 /** The question in the screen's words; '' for a kind this screen does not know. */
 export function questionText(q) {
+  if (q?.kind === 'general') return typeof q.text === 'string' ? q.text : '';
   if (!q || !KINDS.has(q.kind)) return '';
   return t(`games.trivia.q.${q.kind}`, q.params ?? {});
+}
+
+/** A general question's language, for its text and answers ('' for the screen's own). */
+const langOf = (q) => (q?.kind === 'general' && typeof q.lang === 'string' ? q.lang : null);
+
+/** Where a general question came from, in the screen's words; null for a household one. */
+export function credit(q) {
+  const c = q?.kind === 'general' ? q.credit : null;
+  if (!c) return null;
+  return hg.note('p', { class: 'hd-games__credit', attrs: { dir: 'auto' }, text: t('games.trivia.credit', {
+    source: c.source ?? '', site: String(c.url ?? '').replace(/^https?:\/\//, ''), license: c.license ?? '',
+  }) });
 }
 
 /** An answer as it is shown: a month by its name, a number in the screen's digits. */
@@ -36,7 +52,7 @@ export function answers(q, { mine = null, onPick = null, text = answerText } = {
         mine === i ? 'is-mine' : null];
       const children = [
         el('span', { class: 'hd-games__mark', attrs: { 'aria-hidden': 'true' }, text: MARKS[i] }),
-        el('span', { class: 'hd-games__answer', attrs: { dir: 'auto' }, text: text(q, option) }),
+        el('span', { class: 'hd-games__answer', attrs: { dir: 'auto', lang: langOf(q) }, text: text(q, option) }),
       ];
       if (!onPick) return el('li', { class: cls, children });
       return el('button', {
@@ -66,9 +82,10 @@ export function shared(view, ctx) {
     : hg.sub('p', { text: t('games.trivia.answered', { count: view.answered?.length ?? 0, total }) });
   return hg.trivia('div', { children: [
     head,
-    hg.ask('h3', { text: questionText(q) }),
+    hg.ask('h3', { attrs: { dir: 'auto', lang: langOf(q) }, text: questionText(q) }),
     answers(q),
     who,
+    credit(q),
   ] });
 }
 
@@ -77,7 +94,7 @@ export function phone(view, ctx) {
   if (!q) return hg.mine('div');
   const parts = [
     hg.sub('p', { text: t('games.trivia.question', { n: q.n, of: q.of }) }),
-    hg.ask('p', { text: questionText(q) }),
+    hg.ask('p', { attrs: { dir: 'auto', lang: langOf(q) }, text: questionText(q) }),
     answers(q, { mine: view.mine ?? null, onPick: (i) => ctx.send({ choice: i, n: q.n }) }),
   ];
   let said = null;

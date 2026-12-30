@@ -176,6 +176,7 @@ WORDS: dict[str, dict[str, str]] = {
         # pages/unsupported.html, character for character; another language's
         # takes its place when the page is served (tests/unit/test_page_words.py).
         "pair_title": "Pair this screen",
+        "login_wall": "This is a wall screen: show a code",
         "pair_new": "new screen",
         "pair_sub": (
             "In the admin, open <strong>Screens → Add a screen</strong> and type this code "
@@ -335,6 +336,7 @@ WORDS: dict[str, dict[str, str]] = {
         "basic_battery_low": "منخفضة",
         "basic_battery_ok": "طبيعية",
         "pair_title": "إقران هذه الشاشة",
+        "login_wall": "هذه شاشة حائط: اعرض رمزًا",
         "pair_new": "شاشة جديدة",
         "pair_sub": (
             "في الإدارة، افتح <strong>الشاشات ← إضافة شاشة</strong> واكتب هذا الرمز "
@@ -487,6 +489,7 @@ WORDS: dict[str, dict[str, str]] = {
         "basic_battery_low": "电量低",
         "basic_battery_ok": "正常",
         "pair_title": "配对此屏幕",
+        "login_wall": "这是墙面屏幕：显示代码",
         "pair_new": "新屏幕",
         "pair_sub": (
             "在管理页中打开<strong>屏幕 → 添加屏幕</strong>，然后在<strong"
@@ -643,6 +646,7 @@ WORDS: dict[str, dict[str, str]] = {
         "basic_battery_low": "電量低",
         "basic_battery_ok": "正常",
         "pair_title": "配對此螢幕",
+        "login_wall": "這是牆面螢幕：顯示代碼",
         "pair_new": "新螢幕",
         "pair_sub": (
             "在管理頁中開啟<strong>螢幕 → 新增螢幕</strong>，然後在<strong"
@@ -801,6 +805,7 @@ WORDS: dict[str, dict[str, str]] = {
         "basic_battery_low": "残りわずか",
         "basic_battery_ok": "正常",
         "pair_title": "この画面をペアリング",
+        "login_wall": "これは壁の画面です：コードを表示",
         "pair_new": "新しい画面",
         "pair_sub": (
             "管理画面で<strong>画面 → 画面を追加</strong>を開き、<strong"
@@ -971,6 +976,7 @@ WORDS: dict[str, dict[str, str]] = {
         "basic_battery_low": "Schwach",
         "basic_battery_ok": "Normal",
         "pair_title": "Diesen Bildschirm koppeln",
+        "login_wall": "Das ist ein Wandbildschirm: Code anzeigen",
         "pair_new": "neuer Bildschirm",
         "pair_sub": (
             "Öffne in der Verwaltung <strong>Bildschirme → Bildschirm hinzufügen</strong> und gib "
@@ -1131,6 +1137,7 @@ WORDS: dict[str, dict[str, str]] = {
         "basic_battery_low": "Lågt",
         "basic_battery_ok": "Normalt",
         "pair_title": "Parkoppla den här skärmen",
+        "login_wall": "Det här är en väggskärm: visa en kod",
         "pair_new": "ny skärm",
         "pair_sub": (
             "Öppna <strong>Skärmar → Lägg till skärm</strong> i admin och skriv den här "

@@ -285,5 +285,6 @@
   "admin.permissions.grants.endedRevoked": "{name}: {what}, ended early {time}",
   "admin.permissions.grants.endedExpired": "{name}: {what}, ran out {time}",
   "admin.permissions.unsavedWhat": "who can do what",
-  "admin.permissions.grants.unsavedWhat": "the access you were giving"
+  "admin.permissions.grants.unsavedWhat": "the access you were giving",
+  "admin.permissions.accountOnly": "Signs in as {id}, linked to nobody in Home Assistant"
 }

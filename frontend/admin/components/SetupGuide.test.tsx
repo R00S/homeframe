@@ -57,6 +57,15 @@ vi.mock('../api', () => {
       me: vi.fn(),
       standalone: vi.fn(),
       setStandaloneMode: vi.fn(),
+      listDashboards: vi.fn(),
+      pairWaitingList: vi.fn(),
+      pairLookup: vi.fn(),
+      pairClaim: vi.fn(),
+      saveRoom: vi.fn(),
+      testDoorbell: vi.fn(),
+      sendMessage: vi.fn(),
+      starterPreview: vi.fn(),
+      makeStarter: vi.fn(),
     },
   };
 });
@@ -79,6 +88,8 @@ import { registerCatalog } from '../../src/core/i18n.js';
 import adminWords from '../../src/i18n/en/admin';
 import { haProblem } from './Connections';
 import { plainError, SetupGuide } from './SetupGuide';
+import { tvHub } from '../tvhub';
+import type { PanelInfo } from '../api';
 
 const mocked = api as unknown as Record<keyof typeof api, ReturnType<typeof vi.fn>>;
 registerCatalog('en', adminWords);
@@ -105,6 +116,32 @@ function SOLO(mode: 'unset' | 'standalone' | 'full') {
   };
 }
 
+/**
+ * A screen added by code in a browser, as `Panel.public()` sends it a few
+ * seconds after the board opened there: the page's own hello and nothing
+ * from an agent, because a browser has none.
+ */
+function BROWSER_SCREEN(patch: Partial<PanelInfo> = {}): PanelInfo {
+  return {
+    id: 'hall', name: 'Hall', room_id: null, dashboard_id: null, has_token: true,
+    token_created_at: '2026-12-29T18:00:00+00:00',
+    online: false, last_seen: null, agent_last_seen: null,
+    browser_last_seen: '2026-12-29T18:00:04+00:00', personal_last_seen: null,
+    ...patch,
+  } as PanelInfo;
+}
+
+const KITCHEN = { id: 'kitchen', name: 'Kitchen', occupancy_sources: [], board_id: null };
+const OFFICE = { id: 'office', name: 'Office', occupancy_sources: [], board_id: null };
+
+/** The kitchen's starter board, as the server previews it (api/starter.py). */
+const STARTER = {
+  scope: 'room', room: { id: 'kitchen', name: 'Kitchen' }, board_id: 'kitchen-window', kind: 'kitchen', template: 'kitchen',
+  tiles: [{ kind: 'light', label: 'Lights' }], scenes: [], notes: [],
+  house: { weather: true, calendars: 1, people: 2, doors: 1, cameras: 0 },
+  state: 'starter', current_board: 'kitchen-window', choice: 'starter', accepted: true, can_make: true,
+};
+
 function progress(patch: Partial<SetupProgress> = {}): SetupProgress {
   return { current_step: 'welcome', steps: {}, started_at: null, updated_at: null, finished_at: null, ...patch };
 }
@@ -129,6 +166,10 @@ beforeEach(() => {
   mocked.getMealie.mockResolvedValue({ configured: false, base_url: '', has_token: false });
   mocked.listRooms.mockResolvedValue({ rooms: [] });
   mocked.listPanels.mockResolvedValue({ panels: [] });
+  mocked.listDashboards.mockResolvedValue({ dashboards: [] });
+  mocked.pairWaitingList.mockResolvedValue({ waiting: [] });
+  mocked.listUsers.mockResolvedValue({ users: [] });
+  mocked.starterPreview.mockResolvedValue(STARTER);
 });
 
 afterEach(() => {
@@ -160,9 +201,11 @@ describe('resuming', () => {
     // The Immich section is the Connections page's own.
     expect(screen.getByRole('region', { name: 'Immich' })).toBeTruthy();
     // The step list says where this is.
-    const current = screen.getByRole('button', { name: /Connections/ });
+    // The step list says where this is: among the extras, after the first screen.
+    const current = screen.getByRole('button', { name: /^More/ });
     expect(current.getAttribute('aria-current')).toBe('step');
-    expect(heading().textContent).toMatch(/2 of 7/);
+    expect(heading().textContent).toMatch(/5 of 11/);
+    expect(screen.getByRole('heading', { level: 2, name: 'More, when you want it' })).toBeTruthy();
   });
 
   it('still opens, from the top, when the saved place cannot be read', async () => {
@@ -192,13 +235,13 @@ describe('as a Home Assistant add-on', () => {
     mocked.getRoomImport.mockResolvedValue({ areas: [], registry_synced: true });
   });
 
-  it('Start passes over Home Assistant to Rooms, which shows as done', async () => {
+  it('Start passes over Home Assistant to the first room, and Home Assistant shows as done', async () => {
     render(<SetupGuide />);
     await waitFor(() => expect(mocked.getHaConnection).toHaveBeenCalled());
     expect(screen.getByRole('button', { name: /Home Assistant/ }).textContent).toMatch(/\(done\)/);
     fireEvent.click(button('Start'));
-    await waitFor(() => expect(heading().textContent).toBe('Rooms'));
-    expect(mocked.saveSetupProgress).toHaveBeenCalledWith({ current_step: 'rooms', steps: { welcome: 'done' } });
+    await waitFor(() => expect(heading().textContent).toBe('Your first room'));
+    expect(mocked.saveSetupProgress).toHaveBeenCalledWith({ current_step: 'room', steps: { welcome: 'done' } });
   });
 
   it('still opens from the step list, with nothing to fill in', async () => {
@@ -238,7 +281,7 @@ describe('the Home Assistant step', () => {
     await waitFor(() => expect(button('Next').disabled).toBe(false));
     expect(mocked.saveHa).toHaveBeenCalledWith('http://ha.local:8123', 'tok');
     fireEvent.click(button('Next'));
-    await waitFor(() => expect(heading().textContent).toBe('Rooms'));
+    await waitFor(() => expect(heading().textContent).toBe('Your first room'));
   });
 
   it('lets an already-connected house straight through', async () => {
@@ -294,8 +337,8 @@ describe('optional steps', () => {
     expect(mocked.saveSetupProgress).toHaveBeenCalledWith({ current_step: 'immich', steps: { frigate: 'skipped' } });
   });
 
-  it('every step after Home Assistant but Done offers Skip', async () => {
-    for (const step of ['rooms', 'people', 'have', 'frigate', 'immich', 'media', 'music', 'mqtt', 'mealie', 'pictures', 'screen'] as const) {
+  it('every step after the room but Done offers Skip', async () => {
+    for (const step of ['screen', 'board', 'try', 'rooms', 'people', 'have', 'frigate', 'immich', 'media', 'music', 'mqtt', 'mealie', 'pictures'] as const) {
       mocked.getSetupProgress.mockResolvedValue(progress({ current_step: step }));
       mocked.getRoomImport.mockResolvedValue({ areas: [], registry_synced: true });
       mocked.listPeople.mockResolvedValue({ people: [] });
@@ -307,11 +350,13 @@ describe('optional steps', () => {
     }
   });
 
-  it('First screen makes no board silently: a room gets its starter when a screen goes in it', async () => {
-    mocked.getSetupProgress.mockResolvedValue(progress({ current_step: 'screen' }));
+  it('the screen step makes no board silently', async () => {
+    mocked.getSetupProgress.mockResolvedValue(progress({ current_step: 'screen', room: 'kitchen' }));
+    mocked.listRooms.mockResolvedValue({ rooms: [KITCHEN] });
     render(<SetupGuide />);
-    expect(await screen.findByText(/shows you a starter board for it/)).toBeTruthy();
+    expect(await screen.findByText((_, el) => el?.tagName === 'P' && /^On the Kitchen screen, open .*\/pair in its browser/.test(el.textContent ?? ''))).toBeTruthy();
     expect(mocked.makeStarterBoards).not.toHaveBeenCalled();
+    expect(mocked.makeStarter).not.toHaveBeenCalled();
   });
 
   it('What do you have? ticks what was found, saves on Next and asks only for what was ticked', async () => {
@@ -371,7 +416,7 @@ describe('starting over', () => {
     }));
     const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
     render(<SetupGuide />);
-    await waitFor(() => expect(heading().textContent).toBe('Pictures'));
+    await waitFor(() => expect(heading().textContent).toMatch(/^Pictures/));
 
     fireEvent.click(button('Start setup over'));
     await waitFor(() => expect(confirm).toHaveBeenCalled());
@@ -389,49 +434,165 @@ describe('starting over', () => {
   });
 });
 
-describe('the summary', () => {
-  it('says what is connected from the live records, and links what was skipped', async () => {
-    mocked.getSetupProgress.mockResolvedValue(progress({
-      current_step: 'done', started_at: 'x', finished_at: 'y',
-      steps: { frigate: { state: 'skipped', at: 'x' }, immich: { state: 'done', at: 'x' }, rooms: { state: 'done', at: 'x' } },
-    }));
-    mocked.haStatus.mockResolvedValue({ configured: true, connected: true, state: 'connected', ha_version: '2026.10.1' });
-    mocked.getMqtt.mockResolvedValue({ configured: true, connected: true, connection: null });
+describe('Done', () => {
+  it('says the screen works by its room, offers one idea, and the rest when wanted', async () => {
+    mocked.getSetupProgress.mockResolvedValue(progress({ current_step: 'done', started_at: 'x', finished_at: 'y', room: 'kitchen' }));
+    mocked.listRooms.mockResolvedValue({ rooms: [KITCHEN] });
+    mocked.listPanels.mockResolvedValue({ panels: [BROWSER_SCREEN({ room_id: 'kitchen' })] });
     render(<SetupGuide />);
-    const summary = await screen.findByRole('list', { name: 'Setup summary' });
-    const row = (label: string) => within(summary).getByText(label).closest('li')!;
-    expect(row('Home Assistant').textContent).toMatch(/Connected/);
-    expect(row('MQTT').textContent).toMatch(/Connected/);
-    // Passed over, it is still one to do: optional, never "skipped" (#332).
-    expect(row('Frigate').textContent).toMatch(/Optional/);
-    expect(within(row('Frigate')).getByRole('link', { name: 'Set up later' }).getAttribute('href')).toBe('#/settings');
-    // Marked done but never connected: passed over, so not "Connected".
-    expect(row('Immich').textContent).toMatch(/Not set up/);
-    expect(row('Rooms').textContent).toMatch(/Done/);
+    expect(await screen.findByText("You're set up. The Kitchen screen works, and it will keep working if you stop here.")).toBeTruthy();
+    expect(screen.getByText('One idea for next: give the kids their own chores.')).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Show me' }).getAttribute('href')).toBe('#/household/chores');
+    fireEvent.click(button('Not now'));
+    expect(screen.queryByText(/One idea for next/)).toBeNull();
+    // The rest of setup, each a step to open: Home Assistant's, not the no-Home-Assistant one.
+    for (const name of ['Other rooms', 'People and accounts', 'What do you have?', 'Pictures']) {
+      expect(button(`Set up ${name}`)).toBeTruthy();
+    }
+    expect(screen.queryByRole('button', { name: 'Set up Calendars & weather' })).toBeNull();
+    fireEvent.click(button('Set up What do you have?'));
+    await waitFor(() => expect(heading().textContent).toMatch(/^What do you have/));
+    expect(mocked.saveSetupProgress).toHaveBeenLastCalledWith({ current_step: 'have' });
   });
 
-  it('First screen is done once there is a screen, not when its step was passed over', async () => {
-    mocked.getSetupProgress.mockResolvedValue(progress({ current_step: 'done', steps: { screen: { state: 'done', at: 'x' } } }));
-    const first = render(<SetupGuide />);
-    const row = async () => within(await screen.findByRole('list', { name: 'Setup summary' })).getByText('First screen').closest('li')!;
-    expect((await row()).textContent).toMatch(/Not set up/);
-    expect(within(await row()).getByRole('link', { name: 'Add a screen' }).getAttribute('href')).toBe('#/screens/add');
-    first.unmount();
-    mocked.listPanels.mockResolvedValue({ panels: [{ id: 'hall', name: 'Hall' }] });
-    render(<SetupGuide />);
-    expect((await row()).textContent).toMatch(/Done/);
-  });
-
-  it('without Home Assistant it lists the steps that house was asked, not rooms and people', async () => {
+  it('without Home Assistant, the rest is that house\'s own: calendars and weather, not rooms and people', async () => {
     mocked.standalone.mockResolvedValue(SOLO('standalone'));
-    mocked.getSetupProgress.mockResolvedValue(progress({ current_step: 'done', steps: { sources: { state: 'done', at: 'x' } } }));
+    mocked.getSetupProgress.mockResolvedValue(progress({ current_step: 'done', finished_at: 'y' }));
     render(<SetupGuide />);
-    await waitFor(() => {
-      const summary = screen.getByRole('list', { name: 'Setup summary' });
-      expect(within(summary).getByText('Calendars & weather').closest('li')!.textContent).toMatch(/Done/);
-      expect(within(summary).queryByText('Rooms')).toBeNull();
-      expect(within(summary).queryByText('People and accounts')).toBeNull();
+    await waitFor(() => expect(button('Set up Calendars & weather')).toBeTruthy());
+    expect(screen.queryByRole('button', { name: 'Set up Other rooms' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Set up People and accounts' })).toBeNull();
+    // No screen yet: it says so, rather than naming a room.
+    expect(screen.getByText(/You're set up. Add a screen whenever you like/)).toBeTruthy();
+  });
+});
+
+describe('the way to the first screen (release review)', () => {
+  it('in order: Welcome, Home Assistant, the room, the screen, its board, Try it, Done', async () => {
+    mocked.getSetupProgress.mockResolvedValue(progress({ current_step: 'ha' }));
+    render(<SetupGuide />);
+    const steps = await screen.findByRole('navigation', { name: 'Setup steps' });
+    await waitFor(() => expect(within(steps).getAllByRole('button').map((b) => b.textContent)).toEqual([
+      '1. Welcome', '2. Home Assistant', '3. Room', '4. Screen', '5. Board', '6. Try it', '7. Done',
+    ]));
+  });
+
+  it('the room: one tap on Next, the kitchen chosen already, and kept for the steps after', async () => {
+    mocked.getSetupProgress.mockResolvedValue(progress({ current_step: 'room' }));
+    mocked.listRooms.mockResolvedValue({ rooms: [OFFICE, KITCHEN] });
+    render(<SetupGuide />);
+    const kitchen = await screen.findByRole('radio', { name: 'Kitchen' }) as HTMLInputElement;
+    await waitFor(() => expect(kitchen.checked).toBe(true));
+    // No Skip: the screen needs its room. The rest can come first, for somebody with everything ready.
+    expect(screen.queryByRole('button', { name: 'Skip' })).toBeNull();
+    expect(button('Connect my systems now')).toBeTruthy();
+    await waitFor(() => expect(button('Next').disabled).toBe(false));
+    fireEvent.click(button('Next'));
+    await waitFor(() => expect(heading().textContent).toBe('Your first screen'));
+    expect(mocked.saveSetupProgress).toHaveBeenCalledWith({ current_step: 'screen', steps: { room: 'done' }, room: 'kitchen' });
+  });
+
+  it('the room: a house with no rooms names one, and it is made', async () => {
+    mocked.getSetupProgress.mockResolvedValue(progress({ current_step: 'room' }));
+    mocked.saveRoom.mockResolvedValue({ ...KITCHEN });
+    render(<SetupGuide />);
+    const name = await screen.findByRole('textbox', { name: /^Room name/ });
+    expect(button('Next').disabled).toBe(true);
+    fireEvent.change(name, { target: { value: 'Kitchen' } });
+    await waitFor(() => expect(button('Next').disabled).toBe(false));
+    fireEvent.click(button('Next'));
+    await waitFor(() => expect(mocked.saveRoom).toHaveBeenCalledWith('kitchen', { name: 'Kitchen', occupancy_sources: [] }));
+    await waitFor(() => expect(heading().textContent).toBe('Your first screen'));
+  });
+
+  it('the room: Connect my systems now goes to What do you have?, and its last step comes back to the room', async () => {
+    mocked.getSetupProgress.mockResolvedValue(progress({ current_step: 'room' }));
+    mocked.listRooms.mockResolvedValue({ rooms: [KITCHEN] });
+    mocked.saveHave.mockResolvedValue({ chosen: [], turned_on: [], steps: [] });
+    render(<SetupGuide />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Connect my systems now' }));
+    await waitFor(() => expect(heading().textContent).toMatch(/^What do you have/));
+    fireEvent.click(button('Next'));
+    await waitFor(() => expect(heading().textContent).toMatch(/^Pictures/));
+    fireEvent.click(button('Next'));
+    await waitFor(() => expect(heading().textContent).toBe('Your first room'));
+  });
+
+  it('the screen: a browser first, and a screen showing a code is one Set it up away', async () => {
+    mocked.getSetupProgress.mockResolvedValue(progress({ current_step: 'screen', room: 'kitchen' }));
+    mocked.listRooms.mockResolvedValue({ rooms: [KITCHEN] });
+    mocked.pairWaitingList.mockResolvedValue({ waiting: [{
+      kind: 'browser', kind_label: 'A browser', label: 'Kitchen tablet', code: 'ACD3FG', address: '192.0.2.4',
+      expires_in: 600, shown: true, invite: null,
+    }] });
+    mocked.pairLookup.mockResolvedValue({
+      kind: 'browser', kind_label: 'A browser', label: 'Kitchen tablet', address: '192.0.2.4', expires_in: 600,
+      setup_key: false, relayed: false, screen_url: null, use: 'room',
     });
+    render(<SetupGuide />);
+    const card = await screen.findByRole('button', { name: /^Set up .*Kitchen tablet/ });
+    fireEvent.click(card);
+    await waitFor(() => expect(mocked.pairLookup).toHaveBeenCalledWith('ACD-3FG'));
+    // Its room is the one chosen, so the screen is named for it: nothing to choose or type.
+    const room = await screen.findByRole('combobox', { name: 'Room' }) as HTMLSelectElement;
+    expect(room.value).toBe('kitchen');
+    await waitFor(() => expect((screen.getByPlaceholderText('Hall screen') as HTMLInputElement).value).toBe('Kitchen screen'));
+    // The board is the next step: no starter board here.
+    expect(screen.queryByRole('button', { name: 'Use this board' })).toBeNull();
+  });
+
+  it('the board: the screen\'s ready-made board, kept or swapped', async () => {
+    mocked.getSetupProgress.mockResolvedValue(progress({ current_step: 'board', room: 'kitchen', screen: 'hall' }));
+    mocked.listRooms.mockResolvedValue({ rooms: [KITCHEN] });
+    mocked.listPanels.mockResolvedValue({ panels: [BROWSER_SCREEN({ room_id: 'kitchen' })] });
+    render(<SetupGuide />);
+    expect(await screen.findByText(/The Kitchen screen starts with a ready-made board/)).toBeTruthy();
+    await waitFor(() => expect(mocked.starterPreview).toHaveBeenCalledWith('kitchen', 'starter'));
+    expect(await screen.findByRole('button', { name: 'Start blank' })).toBeTruthy();
+  });
+
+  it('Try it with Home Assistant: one button rings this screen alone, with no doorbell needed', async () => {
+    mocked.haStatus.mockResolvedValue({ configured: true, connected: true, state: 'connected', ha_version: '2026.10.1' });
+    mocked.getSetupProgress.mockResolvedValue(progress({ current_step: 'try', room: 'kitchen', screen: 'hall' }));
+    mocked.listRooms.mockResolvedValue({ rooms: [KITCHEN] });
+    mocked.listPanels.mockResolvedValue({ panels: [BROWSER_SCREEN({ room_id: 'kitchen' })] });
+    mocked.testDoorbell.mockResolvedValue({ rang: 1, screens: ['hall'], camera: null, place: 'the front door', skipped: [] });
+    render(<SetupGuide />);
+    expect(await screen.findByText('Your Kitchen screen is ready.')).toBeTruthy();
+    expect(screen.getByText('Try it. Press the button and look at the screen.')).toBeTruthy();
+    fireEvent.click(button('Ring a test doorbell'));
+    await waitFor(() => expect(mocked.testDoorbell).toHaveBeenCalledWith({ silent: false, tvs: false, screen: 'hall' }));
+    expect(await screen.findByText(/It's ringing/)).toBeTruthy();
+    fireEvent.click(button('Finish'));
+    await waitFor(() => expect(heading().textContent).toBe('Done'));
+  });
+
+  it('Try it with no ring: says why, in words', async () => {
+    mocked.getSetupProgress.mockResolvedValue(progress({ current_step: 'try', room: 'kitchen', screen: 'hall' }));
+    mocked.listRooms.mockResolvedValue({ rooms: [KITCHEN] });
+    mocked.listPanels.mockResolvedValue({ panels: [BROWSER_SCREEN({ room_id: 'kitchen' })] });
+    mocked.testDoorbell.mockResolvedValue({ rang: 0, screens: [], camera: null, place: '', skipped: [{ screen: 'hall', name: 'Hall', why: 'quiet' }] });
+    render(<SetupGuide />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Ring a test doorbell' }));
+    expect(await screen.findByText("The screen didn't ring: it's in its night.")).toBeTruthy();
+  });
+
+  it('Try it without Home Assistant: Dinner\'s ready, or words of your own, on this screen', async () => {
+    mocked.standalone.mockResolvedValue(SOLO('standalone'));
+    mocked.getSetupProgress.mockResolvedValue(progress({ current_step: 'try', room: 'kitchen', screen: 'hall' }));
+    mocked.listRooms.mockResolvedValue({ rooms: [KITCHEN] });
+    mocked.listPanels.mockResolvedValue({ panels: [BROWSER_SCREEN({ room_id: 'kitchen' })] });
+    mocked.sendMessage.mockResolvedValue({ ok: true, message: {} });
+    render(<SetupGuide />);
+    expect(await screen.findByText('Say something to it.')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Ring a test doorbell' })).toBeNull();
+    fireEvent.click(button("Dinner's ready"));
+    await waitFor(() => expect(mocked.sendMessage).toHaveBeenCalledWith({ room: 'kitchen', screens: ['hall'], text: "Dinner's ready", hours: 1 }));
+    fireEvent.click(button('Type your own'));
+    fireEvent.change(screen.getByRole('textbox', { name: 'What the screen says' }), { target: { value: 'Shoes on!' } });
+    fireEvent.click(button('Send'));
+    await waitFor(() => expect(mocked.sendMessage).toHaveBeenLastCalledWith({ room: 'kitchen', screens: ['hall'], text: 'Shoes on!', hours: 1 }));
+    expect(await screen.findByText('Sent. Look at the screen.')).toBeTruthy();
   });
 });
 
@@ -456,17 +617,19 @@ describe('without Home Assistant', () => {
     });
   });
 
-  it('No says what is lost, needs no connection, and asks for calendars and weather instead of rooms', async () => {
+  it('No says what is lost, needs no connection, and goes on to the first room', async () => {
     render(<SetupGuide />);
     await waitFor(() => expect(heading().textContent).toBe('Home Assistant'));
     expect(button('Next').disabled).toBe(true);
-    fireEvent.click(screen.getByRole('button', { name: 'No, not yet' }));
+    fireEvent.click(screen.getByRole('button', { name: "I don't use it" }));
     await waitFor(() => expect(mocked.setStandaloneMode).toHaveBeenCalledWith('standalone'));
     expect(screen.getByText(/does a lot less/)).toBeTruthy();
     expect(screen.queryByText(/long-lived access token/)).toBeNull();
     await waitFor(() => expect(button('Next').disabled).toBe(false));
     fireEvent.click(button('Next'));
-    // Rooms and People come from Home Assistant: passed over.
+    await waitFor(() => expect(heading().textContent).toBe('Your first room'));
+    // The rest, for somebody with it all ready: calendars and weather instead of rooms and people.
+    fireEvent.click(await screen.findByRole('button', { name: 'Connect my systems now' }));
     await waitFor(() => expect(heading().textContent).toMatch(/What do you have/));
     // Nothing about what Home Assistant has, to somebody who said there is none.
     await screen.findByText(/turn anything on later/);
@@ -480,7 +643,7 @@ describe('without Home Assistant', () => {
     mocked.standalone.mockResolvedValue(SOLO('standalone'));
     render(<SetupGuide />);
     await waitFor(() => expect(button('Next').disabled).toBe(false));
-    expect(screen.getByRole('button', { name: 'No, not yet' }).getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByRole('button', { name: "I don't use it" }).getAttribute('aria-pressed')).toBe('true');
     fireEvent.click(screen.getByRole('button', { name: 'Yes, connect it' }));
     await waitFor(() => expect(mocked.setStandaloneMode).toHaveBeenCalledWith('full'));
     expect(button('Next').disabled).toBe(true);
@@ -501,19 +664,19 @@ describe('first-time review (#332)', () => {
   it('one title says where you are, counting only the steps this house is asked', async () => {
     mocked.getSetupProgress.mockResolvedValue(progress({ current_step: 'ha' }));
     render(<SetupGuide />);
-    // With Home Assistant, Calendars & weather is not one of its steps: 9, not 10.
-    expect(await screen.findByRole('heading', { level: 2, name: 'Step 2 of 9' })).toBeTruthy();
+    // The way to the first screen: seven steps; the rest come after Done.
+    expect(await screen.findByRole('heading', { level: 2, name: 'Step 2 of 7' })).toBeTruthy();
     expect(screen.queryByRole('heading', { name: 'Guided setup' })).toBeNull();
     expect(screen.queryByRole('button', { name: /Calendars & weather/ })).toBeNull();
   });
 
   it('a step passed over says optional in the step list, not skipped', async () => {
-    mocked.getSetupProgress.mockResolvedValue(progress({ current_step: 'pictures', steps: { rooms: { state: 'skipped', at: 'x' } } }));
+    mocked.getSetupProgress.mockResolvedValue(progress({ current_step: 'done', steps: { screen: { state: 'skipped', at: 'x' } } }));
     render(<SetupGuide />);
     const steps = await screen.findByRole('navigation', { name: 'Setup steps' });
-    const rooms = within(steps).getByRole('button', { name: /Rooms/ });
-    expect(rooms.textContent).toMatch(/optional/);
-    expect(rooms.textContent).not.toMatch(/skipped/);
+    const first = within(steps).getByRole('button', { name: /Screen/ });
+    expect(first.textContent).toMatch(/optional/);
+    expect(first.textContent).not.toMatch(/skipped/);
   });
 
   it('First screen finishes only once a screen has connected, and its cards keep a way back', async () => {
@@ -528,7 +691,10 @@ describe('first-time review (#332)', () => {
       expect(window.sessionStorage.getItem('homeframe.guide.return')).toBe('1');
       expect(mocked.saveSetupProgress).not.toHaveBeenCalledWith(expect.objectContaining({ current_step: 'done' }));
 
-      mocked.listPanels.mockResolvedValue({ panels: [{ id: 'hall', name: 'Hall', online: true, last_seen: 'x' }] });
+      // What a screen added by code in a browser really reports: only the
+      // page says hello (`browser_last_seen`); there is no agent, so
+      // `online` and `last_seen` stay empty.
+      mocked.listPanels.mockResolvedValue({ panels: [BROWSER_SCREEN()] });
       await vi.advanceTimersByTimeAsync(5500);
       expect(await screen.findByText('Hall is connected.')).toBeTruthy();
       await waitFor(() => expect(button('Next').disabled).toBe(false));

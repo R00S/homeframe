@@ -29,11 +29,23 @@ log = get_logger(__name__)
 PROGRESS_RECORD_ID = "setup_progress"
 ROOM_IMPORT_RECORD_ID = "room_import"
 
-# The wizard's steps, in order. The six connections are steps of their own so
+# The wizard's steps, in order. First the few that end with a screen reacting
+# (release review, Dec 29): Home Assistant or not, one room, the screen in it,
+# its ready-made board, a try, Done. Then the rest, each asked for when wanted
+# after Done ("More, when you want it") or straight from the room step
+# ("Connect my systems now"): the other rooms, people, what the house has and
+# its connections, pictures. The six connections are steps of their own so
 # each can be skipped on its own; the admin groups them under one heading.
 STEP_IDS: tuple[str, ...] = (
     "welcome",
     "ha",
+    # The first screen's room: one of Home Assistant's areas, or one named here.
+    "room",
+    "screen",
+    "board",
+    "try",
+    "done",
+    # Home Assistant's other areas, ticked to be rooms.
     "rooms",
     "people",
     "have",
@@ -48,8 +60,6 @@ STEP_IDS: tuple[str, ...] = (
     "mqtt",
     "mealie",
     "pictures",
-    "screen",
-    "done",
 )
 
 StepState = Literal["done", "skipped"]
@@ -66,6 +76,10 @@ class SetupProgress(BaseModel):
     started_at: str | None = None
     updated_at: str | None = None
     finished_at: str | None = None
+    #: The first screen's room and the screen itself (room and panel ids), so
+    #: the board and the try ring the screen the guide set up, after a reload too.
+    room: str | None = None
+    screen: str | None = None
     #: Open the guide the next time the admin's Home is shown: the first account
     #: made by signing in through Home Assistant (auth/ingress.py), which never
     #: saw the first-run form that leads into the guide (#296). Any save clears it.
@@ -106,6 +120,8 @@ class SetupProgressStore:
         marks: dict[str, StepState | None] | None = None,
         finished: bool | None = None,
         open_on_arrival: bool = False,
+        room: str | None = None,
+        screen: str | None = None,
     ) -> SetupProgress:
         """Merge a change in. The server stamps every time, so two browsers
         agree on when a step was done. `None` for a mark clears it. Every save
@@ -115,6 +131,11 @@ class SetupProgressStore:
         now = _now()
         if current_step is not None:
             progress.current_step = current_step
+        # "" forgets the one kept; None leaves it.
+        if room is not None:
+            progress.room = room or None
+        if screen is not None:
+            progress.screen = screen or None
         for step, state in (marks or {}).items():
             if state is None:
                 progress.steps.pop(step, None)

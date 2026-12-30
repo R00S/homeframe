@@ -74,26 +74,28 @@ name or IP address.
    password of at least 12 characters. This account is the admin. Nobody else
    can create one — the page closes for good once it exists.
 2. **Guided setup** opens next (it lives under **Settings → System → Run setup again** if you
-   ever want it again):
-   - **Home Assistant** — type the address and paste a long-lived access token
-     (in Home Assistant: your name at the bottom of the sidebar → **Security** →
-     **Long-lived access tokens** → **Create token**). Press **Test**, then
-     **Save**. No Home Assistant? Answer **No, not yet** to the question
-     above the form ([Without Home Assistant](STANDALONE.md)).
-     *Find it* asks the network for Home Assistant; from inside Docker it often
-     finds nothing, so typing the address is normal.
-   - **Rooms** — your Home Assistant areas, ticked to become rooms.
-   - **People** — say which person is you, and give others a sign-in for their
-     phone if you like.
-   - **Connections** — Frigate, Immich, Plex and Overseerr, Music Assistant,
-     MQTT, Mealie. Each is optional: press **Skip** for any you do not have.
-   - **Pictures** — an album of photos for screens to show when resting.
-   - **First screen** — see [ADD-A-SCREEN.md](ADD-A-SCREEN.md) or
+   ever want it again). It gets one screen working first:
+   - **Home Assistant** — type its address and press **Sign in with Home Assistant**.
+     (A long-lived access token also works: **Use a long-lived token instead**.)
+     No Home Assistant? Answer **I don't use it** to the question above the form
+     ([Without Home Assistant](STANDALONE.md)). *Find it* asks the network for
+     Home Assistant; from inside Docker it often finds nothing, so typing the
+     address is normal.
+   - **Your first room** — the room the first screen is in. Have everything ready?
+     **Connect my systems now** does the connections first.
+   - **Your first screen** — open `http://<server>:8080/pair` in the screen's
+     browser. It shows a code and appears in the guide: press **Set it up**. A
+     Pi, the tablet app or a TV: see [ADD-A-SCREEN.md](ADD-A-SCREEN.md) or
      [ADD-A-TV.md](ADD-A-TV.md).
+   - **Its board** — a ready-made board from what is in the room. Keep it, or start blank.
+   - **Try it** — with Home Assistant, **Ring a test doorbell** rings that screen; without
+     it, **Dinner's ready** puts a message on it.
 
-When the guide reaches **First screen** it gives every room a starter
-**board** — what that room's screens show, built from what Home Assistant has
-in it. Change any of them later under **Rooms → a room → Tiles & scenes**.
+After **Done**, the rest is there when you want it, each step optional: other
+rooms (your Home Assistant areas), people and their sign-ins, **What do you
+have?** with its connections (Frigate, Immich, Plex and Overseerr, Music
+Assistant, MQTT, Mealie), and pictures. Change any board later under
+**Rooms → a room → Tiles & scenes**.
 
 ## Ports
 

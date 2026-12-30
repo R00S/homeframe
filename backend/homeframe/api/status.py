@@ -134,7 +134,10 @@ def document(request: Any, ctx: AppContext) -> dict[str, Any]:
     return {
         "screens": listed,
         "counts": ss.counts(s["status"]["state"] for s in listed),
-        "ha": {"configured": ctx.ha_config.is_configured, "connected": ctx.ha.is_connected},
+        # `standalone`: the house answered No to Home Assistant (docs/STANDALONE.md),
+        # so not having one is not a problem to report.
+        "ha": {"configured": ctx.ha_config.is_configured, "connected": ctx.ha.is_connected,
+               "standalone": ctx.mode() == "standalone"},
         # Published boards that name a device Home Assistant no longer has (#357).
         "gone_devices": checker.rows() if (checker := getattr(ctx, "board_devices", None)) else [],
     }

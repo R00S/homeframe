@@ -30,6 +30,10 @@
        provider (Settings → Network & sign-in). The password form above is
        always here: it is the way in when the provider is down. -->
   <p class="sso" id="sso" hidden><a class="sso-link" id="sso-link" href="/api/auth/oidc/login">Sign in with single sign-on</a></p>
+  <!-- Shown by the server when a screen's page sent this browser here
+       (`next` is /panel or a board): a wall or tablet that lost its key is
+       paired again by code, never signed in as a person. -->
+  <p class="sso" id="wall" hidden><a class="sso-link" href="/pair">This is a wall screen: show a code</a></p>
   <p class="hint">
     Forgotten it? On the server:<br>
     <code>docker exec -it homeframe python -m homeframe.adminctl reset &lt;user&gt;</code>

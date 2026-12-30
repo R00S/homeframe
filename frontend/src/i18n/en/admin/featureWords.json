@@ -1,0 +1,10 @@
+{
+  "admin.featureWords.camera_popups": "doorbell, door, someone at the door, someone, visitor, person, ring, front door",
+  "admin.featureWords.doorbell_from_automations": "doorbell, door, someone at the door, someone, visitor, ring, front door",
+  "admin.featureWords.send_photo": "photo from my phone, picture, share, camera roll, phone",
+  "admin.featureWords.todo_lists": "shopping list, groceries, grocery, to-do, todo, list, board",
+  "admin.featureWords.security_pin": "lock, garage, alarm, unlock, code, pin",
+  "admin.featureWords.kids": "child, children, kid, son, daughter, family",
+  "admin.featureWords.household_report": "monitoring, monitor, uptime, usage, report",
+  "admin.featureWords.calendar": "calendar, kitchen, schedule, appointments, events, family calendar"
+}

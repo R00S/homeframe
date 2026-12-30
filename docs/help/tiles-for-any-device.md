@@ -1,3 +1,7 @@
+---
+keywords: [in the list, not in the list, missing, lock, switch, sensor, device, entity, list]
+---
+
 # Tiles for any device
 
 Put any device from Home Assistant on a board: a temperature, a switch, a lock, the washer, a plug's power, the robot vacuum, the alarm. Homeframe picks the tile that suits it, and you can change it.
@@ -64,6 +68,6 @@ A board's row holds six tiles. Add more, up to 24, and the rest go on a second p
 
 ## Common problems
 
-- **The device is not in the list**: the list leaves out buttons, events and anything else that has no state worth a tile. If it is a sensor, check that Home Assistant has not disabled or hidden it.
+- **The device is not in the list** (a lock, a switch, a sensor): the list leaves out buttons, events and anything else that has no state worth a tile. Check that Home Assistant has not disabled or hidden it. A lock or the alarm is also left out on a Kid or Guest screen's board: see [Who can use them](#who-can-use-them).
 - **The washer never says Done**: check which sensor you picked. A plug's energy sensor (kWh) only counts up. Pick its power sensor (W) instead.
 - **"That device is not in Home Assistant any more"**: it was renamed or removed. Pick it again from the list.

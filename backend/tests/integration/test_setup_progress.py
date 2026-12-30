@@ -65,7 +65,28 @@ def test_progress_starts_empty(client: TestClient) -> None:
     assert body["current_step"] == "welcome"
     assert body["steps"] == {}
     assert body["started_at"] is None and body["finished_at"] is None
-    assert body["step_ids"][0] == "welcome" and body["step_ids"][-1] == "done"
+    # The steps that end with a screen reacting come first, then the rest (release review).
+    assert body["step_ids"][:7] == ["welcome", "ha", "room", "screen", "board", "try", "done"]
+    assert {"rooms", "people", "have", "frigate", "pictures"} <= set(body["step_ids"][7:])
+    assert body["room"] is None and body["screen"] is None
+
+
+def test_progress_keeps_the_first_screen_and_its_room(client: TestClient) -> None:
+    headers = admin(client)
+    body = client.put(
+        "/api/setup/progress",
+        json={"current_step": "board", "room": "kitchen", "screen": "kitchen-screen"},
+        headers=headers,
+    ).json()
+    assert (body["room"], body["screen"]) == ("kitchen", "kitchen-screen")
+    # Left out, they stay; "" forgets one.
+    body = client.put("/api/setup/progress", json={"current_step": "try"}, headers=headers).json()
+    assert (body["room"], body["screen"]) == ("kitchen", "kitchen-screen")
+    body = client.put("/api/setup/progress", json={"screen": ""}, headers=headers).json()
+    assert (body["room"], body["screen"]) == ("kitchen", None)
+    # Starting over forgets them with the rest of the place.
+    body = client.delete("/api/setup/progress", headers=headers).json()
+    assert body["room"] is None and body["screen"] is None
 
 
 def test_progress_needs_an_admin(client: TestClient) -> None:

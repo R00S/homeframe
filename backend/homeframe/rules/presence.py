@@ -198,6 +198,11 @@ class PresenceResolver:
         # away switch (api/admin_test.py), for that account only and for a
         # few minutes. Never consulted for anyone else.
         self._forced: dict[str, tuple[bool, float]] = {}
+        # panel id -> (board, the panel's own answer when it was sent there):
+        # a board a rule or the automation API sent the wall to, for a time or
+        # until its own answer moves (`hold`). Reconnecting onto it (the page
+        # navigates there) must not send it straight back.
+        self._held: dict[str, tuple[str, str | None]] = {}
         self._monotonic = time.monotonic
 
     # --- resolution (pure reads) -------------------------------------------
@@ -456,6 +461,29 @@ class PresenceResolver:
         change can tell "moved" from "already there" without guessing."""
         self._shown[key] = dashboard_id
 
+    def hold(self, panel_id: str, dashboard_id: str) -> None:
+        """A rule or the automation API sent this wall to `dashboard_id`: it
+        stays there until released (its time is up) or until the wall's own
+        answer changes (its board, its room, its presence rules)."""
+        panel = self._panels.get(panel_id)
+        base = self.resolve_for_panel(panel) if panel is not None else None
+        self._held[panel_id] = (dashboard_id, base)
+        self._shown[panel_id] = dashboard_id
+
+    def release(self, panel_id: str) -> None:
+        self._held.pop(panel_id, None)
+
+    def held_board(self, panel: Panel) -> str | None:
+        """The board this wall was sent to and still holds, or None. A hold
+        whose wall's own answer has moved since is over."""
+        held = self._held.get(panel.id)
+        if held is None:
+            return None
+        if self.resolve_for_panel(panel) != held[1]:
+            self._held.pop(panel.id, None)
+            return None
+        return held[0]
+
     def note_panel_viewer(self, panel_id: str, person: str, seconds: float) -> None:
         """Frigate recognized `person` (a `person.*` entity) at this wall: it
         is the wall's viewer for `seconds` (rules/looking.py)."""
@@ -573,6 +601,10 @@ class PresenceResolver:
         moved = 0
         for panel in self._panels.list():
             if panel.id not in self._shown:
+                continue
+            if self.held_board(panel) is not None:
+                # Sent to a board for a while, and its own answer is the same:
+                # it stays where it was sent.
                 continue
             resolved = self.resolve_for_panel(panel)
             if resolved and resolved != self._shown[panel.id]:

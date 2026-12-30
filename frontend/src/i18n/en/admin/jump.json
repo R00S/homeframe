@@ -113,5 +113,9 @@
   "admin.jump.uses.where.screen.brightness": "sets its brightness",
   "admin.jump.uses.where.screen.wake": "wakes it",
   "admin.jump.keys.ctrl": "Ctrl",
-  "admin.jump.keys.shift": "Shift"
+  "admin.jump.keys.shift": "Shift",
+  "admin.jump.doorbell.label": "The doorbell",
+  "admin.jump.doorbell.where": "Automations → Ready-made",
+  "admin.jump.doorbell.words": "doorbell, door, someone at the door, someone, visitor, ring, knock, front door",
+  "admin.jump.stopWords": "a, about, an, and, are, at, be, can, could, do, does, for, from, get, how, i, if, in, into, is, isnt, it, its, me, my, of, on, or, our, out, the, their, there, this, to, up, us, want, was, we, what, when, where, which, who, why, will, with, would, you, your"
 }

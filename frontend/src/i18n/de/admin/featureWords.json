@@ -1,0 +1,10 @@
+{
+  "admin.featureWords.camera_popups": "türklingel, klingel, tür, jemand an der tür, jemand, besuch, person, haustür",
+  "admin.featureWords.doorbell_from_automations": "türklingel, klingel, tür, jemand an der tür, jemand, besuch, haustür",
+  "admin.featureWords.send_photo": "foto vom handy, bild, teilen, fotos, handy",
+  "admin.featureWords.todo_lists": "einkaufsliste, einkauf, lebensmittel, aufgaben, liste, board",
+  "admin.featureWords.security_pin": "schloss, garage, alarm, aufschließen, code, pin",
+  "admin.featureWords.kids": "kind, kinder, sohn, tochter, familie",
+  "admin.featureWords.household_report": "überwachung, monitoring, laufzeit, nutzung, bericht",
+  "admin.featureWords.calendar": "kalender, küche, termine, ereignisse, familienkalender"
+}

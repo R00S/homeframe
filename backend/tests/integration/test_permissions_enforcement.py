@@ -649,3 +649,93 @@ def test_an_approved_scene_runs_from_a_kid_screen_until_home_assistant_changes_i
     assert second["result"]["code"] == "not_permitted"
     assert "scene.movie_night" not in second["tiles"]
     assert len(ha.service_calls) == 1
+
+
+# --- an account linked to nobody has a profile of its own ---------------------
+
+
+def _person_row(page: dict, key: str) -> dict:
+    return next(row for row in page["matrix"]["rows"] if row["key"] == f"person:{key}")
+
+
+@pytest.mark.adversarial
+def test_an_account_linked_to_nobody_is_held_to_the_profile_it_was_given(house, ha) -> None:
+    """Add a person asks Adult, Kid or Guest. A Kid account that is nobody in
+    Home Assistant was Adult (it could open the front door from its phone);
+    it is a Kid now, on every road."""
+    admin, _ = house
+    made = admin.post("/api/users", json={
+        "id": "mia", "name": "Mia", "password": "a-long-enough-password",
+        "dashboard_id": "kitchen", "profile": "kid"})
+    assert made.status_code == 201, made.text
+    assert made.json()["profile"] == "kid"
+    permissions = ctx_of(admin).permissions
+    assert permissions.get().people["account_mia"].profile == "kid"
+    assert [p.profile for p in permissions.policies_for("user:mia")] == ["kid"]
+    with without_session(admin) as phone:
+        assert phone.post("/api/auth/login", json={
+            "username": "mia", "password": "a-long-enough-password"}).status_code == 200
+        with phone.websocket_connect("/ws/panel?dashboard_id=kitchen") as ws:
+            hello_of(ws)
+            results = [((d, s, t, x), call(ws, d, s, t, x, i))
+                       for i, (d, s, t, x) in enumerate(SENSITIVE_CALLS + UNCHECKABLE_CALLS, 1)]
+    assert_refused(results, ha)
+
+
+def test_every_account_is_listed_under_permissions(house) -> None:
+    """The admin's own account and a new Adult account, both linked to nobody,
+    are rows with their profile, said on the record (Adult included)."""
+    admin, _ = house
+    assert admin.post("/api/users", json={
+        "id": "jo", "name": "Jo", "password": "a-long-enough-password"}).status_code == 201
+    ctx_of(admin).permissions.settle_accounts()
+    page = admin.get("/api/permissions").json()
+    people = {person["id"]: person for person in page["people"]}
+    assert people["account_jo"]["account"] == "jo" and people["account_jo"]["name"] == "Jo"
+    assert people["account_admin"]["admin"] is True
+    assert _person_row(page, "account_jo")["profile"] == "adult"
+    assert _person_row(page, "account_admin")["profile"] == "admin"
+    assert page["config"]["people"]["account_jo"]["profile"] == "adult"
+    # Changed on the page like anybody's, and saved as the page sends it.
+    assign(admin, people={**page["config"]["people"], "account_jo": {"profile": "guest"}})
+    assert [p.profile for p in ctx_of(admin).permissions.policies_for("user:jo")] == ["guest"]
+
+
+def test_accounts_from_before_are_given_the_profile_they_already_had(house) -> None:
+    """On upgrade every account linked to nobody gets its profile written:
+    what it could do the day before (Adult; Admin for an admin; Kid when the
+    identity provider said so), so nothing changes but that it is listed."""
+    admin, _ = house
+    ctx = ctx_of(admin)
+    # Made the way 0.4.0 made them: no profile anywhere.
+    ctx.users.create("old", "Old phone", "a-long-enough-password", role="viewer")
+    ctx.users.create_external("kiddo", "Kiddo", oidc_subject="sub-1", oidc_profile="kid")
+    assert "account_old" not in ctx.permissions.get().people
+    written = ctx.permissions.settle_accounts()
+    assert sorted(written) == ["account_admin", "account_kiddo", "account_old"]
+    people = ctx.permissions.get().people
+    assert (people["account_old"].profile, people["account_admin"].profile,
+            people["account_kiddo"].profile) == ("adult", "admin", "kid")
+    # Sam is linked to a person: Sam's profile is the person's, as before.
+    assert "account_sam" not in people
+    assert ctx.permissions.settle_accounts() == []
+
+
+def test_linking_or_unlinking_an_account_keeps_what_it_may_do(house) -> None:
+    admin, _ = house
+    ctx = ctx_of(admin)
+    assert admin.post("/api/users", json={
+        "id": "mia", "name": "Mia", "password": "a-long-enough-password",
+        "profile": "kid"}).status_code == 201
+    # Linked to a person with no profile yet: the person is the Kid now.
+    assert admin.patch("/api/users/mia", json={"person_entity_id": "person.mia"}).status_code == 200
+    people = ctx.permissions.get().people
+    assert "account_mia" not in people and people["person_mia"].profile == "kid"
+    assert [p.profile for p in ctx.permissions.policies_for("user:mia")] == ["kid"]
+    # Unlinked again: still a Kid, as an account of its own.
+    assert admin.patch("/api/users/mia", json={"person_entity_id": None}).status_code == 200
+    assert ctx.permissions.get().people["account_mia"].profile == "kid"
+    assert [p.profile for p in ctx.permissions.policies_for("user:mia")] == ["kid"]
+    # Deleted: its profile goes with it.
+    assert admin.delete("/api/users/mia").status_code == 200
+    assert "account_mia" not in ctx.permissions.get().people

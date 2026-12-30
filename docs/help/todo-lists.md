@@ -1,3 +1,7 @@
+---
+keywords: [shopping list, shopping list on the board, groceries, grocery list, to-do, todo, board, kitchen screen]
+---
+
 # Shopping and to-do lists
 
 The shopping list on the kitchen screen, with check-off and add, and a meal plan's ingredients sent to it.
