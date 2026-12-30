@@ -479,6 +479,9 @@ class ProgressRequest(BaseModel):
     # step id → "done" | "skipped", or null to clear the mark.
     steps: dict[str, StepState | None] = Field(default_factory=dict)
     finished: bool | None = None
+    # The first screen's room and the screen (ids); "" forgets the one kept.
+    room: str | None = Field(default=None, max_length=128)
+    screen: str | None = Field(default=None, max_length=128)
 
 
 def _progress_out(ctx: AppContext) -> dict:
@@ -525,7 +528,11 @@ def put_progress(
     for step in body.steps:
         _known_step(step)
     ctx.setup_progress.update(
-        current_step=body.current_step, marks=body.steps, finished=body.finished
+        current_step=body.current_step,
+        marks=body.steps,
+        finished=body.finished,
+        room=body.room,
+        screen=body.screen,
     )
     return _progress_out(ctx)
 

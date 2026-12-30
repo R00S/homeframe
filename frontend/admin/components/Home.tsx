@@ -132,7 +132,7 @@ export function opensGuide(setup: SetupProgress | null | undefined): boolean {
 export function concerns(state: HouseState, now = Date.now()): Concern[] {
   const list: Concern[] = [];
   if (state.haStandalone && state.haConfigured === false) {
-    // "No, not yet" to Home Assistant: its absence is the house's choice.
+    // "I don't use it" to Home Assistant: its absence is the house's choice.
   } else if (state.haConfigured === false) {
     list.push({
       key: 'ha', tone: 'alert', title: t('admin.home.ha.connect.title'),

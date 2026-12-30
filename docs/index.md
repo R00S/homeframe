@@ -3,33 +3,30 @@ hide:
   - navigation
 ---
 
-# Homeframe
+# One home for all the screens in your house.
 
-**The family's screens for your home: wall panels, tablets, TVs, phones and
-e-ink, run from Home Assistant or on their own. Self-hosted, free and open
-source.**
+Put your home on a tablet, a TV, a wall or a phone. Each screen shows what its room needs: the calendar, the lights, who's at the door.
 
-Homeframe turns Raspberry Pi touchscreens, old tablets, phones, Android TVs
-and e-ink displays into calm screens for your house. Each one shows the room
-it is in (lights, blinds, music, cameras), the family's day (calendar, chores,
-meals), photos when nobody is using it, and a really dark screen at night. One
-small server drives them all, and you set everything up from a web page. No
-subscription, no account, no YAML.
+<p class="hf-demo-cta">
+  <a class="md-button md-button--primary hf-demo-button" href="demo/?device=wall&amp;room=kitchen&amp;time=day&amp;event=doorbell">Ring the doorbell in the live demo</a>
+</p>
+
+Nothing to install, and nothing you do leaves your browser.
+
+- **Someone's at the door.** Every awake screen shows it. One tap says "I'll get it".
+- **Kids and guests can touch it.** Give their screen a Kid or Guest profile and it can't open a lock, the garage or a door.
+- **The family's day is on the wall.** Calendar, chores, shopping list and photos.
+
+**Already run Home Assistant?** Homeframe finds it, you sign in, and your areas become rooms. No token to copy.
+**No Home Assistant?** You still get the calendar, weather, chores, lists and photos. You need a computer at home that stays on, such as a Raspberry Pi, a mini PC or a NAS.
+
+[Install Homeframe](INSTALL.md){ .md-button }
+[Getting started](help/getting-started.md){ .md-button }
+[Run the demo yourself](DEMO.md){ .md-button }
 
 ![Five screens of one made-up house: the living room TV in music mode, the kitchen wall with the morning's weather and calendar, the bedside clock, a phone, and the hall's e-ink board](media/hero.png)
 
-<p class="hf-demo-cta">
-  <a class="md-button md-button--primary hf-demo-button" href="demo/">Try the live demo</a>
-</p>
-
-[Get started](help/getting-started.md){ .md-button }
-[Run the demo yourself](DEMO.md){ .md-button }
-[Install the server](INSTALL.md){ .md-button }
-
-The live demo runs in your browser: the real wall, tablet, phone and TV
-screens and the admin, on a made-up family's house. Nothing to install, and
-nothing you do leaves your browser. Or go straight to a moment:
-<a href="demo/?device=wall&amp;room=kitchen&amp;time=day&amp;event=doorbell">ring the doorbell</a> ·
+In the live demo, go straight to a moment:
 <a href="demo/?device=tablet&amp;room=kitchen&amp;time=day&amp;event=music">music in every room</a> ·
 <a href="demo/?device=bedside&amp;room=bedroom&amp;time=night">the bedside at night</a> ·
 <a href="demo/?device=tv&amp;time=evening">the TV</a> ·

@@ -4,7 +4,7 @@ All of these start in the admin under **Screens → Add a screen**. For a TV, se
 [ADD-A-TV.md](ADD-A-TV.md).
 
 **Boards.** A screen shows a board: its own, or its room's. The guided setup
-gives every room a starter board when it reaches **First screen**; change one
+shows your first screen's room its ready-made board, to keep or start blank; change one
 under **Rooms & people → Rooms → Window**. A room added later gets one the same
 way (open its **Window**, press **Create and publish**).
 
