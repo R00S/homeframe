@@ -401,7 +401,10 @@ def landing_checks(browser, base, out: Path, checks: Checks, errors, outside, or
     page.screenshot(path=str(out / "first-0.png"))
     frame = frame_of(page)
     page.locator("[data-first=doorbell]").click()
-    checks.check(has(frame_of(page), ".hd-intercom__door-cam", 8000), "first tap: Ring the doorbell puts the door's camera on the screen")
+    # The ring opens the kitchen afresh: the frame to look in is the new one.
+    page.wait_for_timeout(1500)
+    wait_ready(page)
+    checks.check(has(frame_of(page), ".hd-intercom__door-cam", 12000), "first tap: Ring the doorbell puts the door's camera on the screen")
     page.screenshot(path=str(out / "first-doorbell.png"))
     frame = frame_of(page)
     frame.evaluate("() => { window.__firstTap = 1; }")

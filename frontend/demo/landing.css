@@ -273,6 +273,11 @@ select {
   min-height: 0;
   min-width: 0;
 }
+/* Each part keeps its own row: with the first-tap strip hidden (setup, build)
+   the stage must not slide up into its auto-height row. */
+.stage-wrap > .first { grid-row: 1; }
+.stage-wrap > .stage { grid-row: 2; }
+.stage-wrap > .happen { grid-row: 3; }
 
 .stage {
   --wall: #c6ccc4;
