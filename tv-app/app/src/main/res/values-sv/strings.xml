@@ -753,4 +753,33 @@
         <item quantity="one">%1$d syssla kvar innan TV</item>
         <item quantity="other">%1$d sysslor kvar innan TV</item>
     </plurals>
+    <!-- Words added on main after this translation; Swedish drafts to check. -->
+    <string name="wifi_title">Gäst-wifi</string>
+    <string name="wifi_loading">Ett ögonblick</string>
+    <string name="wifi_none">Wifi är inte konfigurerat än: fråga din värd.</string>
+    <string name="wifi_network">Nätverk</string>
+    <string name="wifi_password">Lösenord</string>
+    <string name="wifi_scan">Rikta telefonens kamera mot koden för att ansluta.</string>
+    <string name="wifi_ask">Ingen kamera? Fråga efter lösenordet.</string>
+    <string name="wifi_code">Kod för att ansluta till wifi</string>
+    <string name="wifi_hidden">Nätverket är dolt: på en dator lägger du till det med dess namn.</string>
+    <string name="games_title">Spel</string>
+    <string name="games_opening">Öppnar spel…</string>
+    <string name="games_failed">Spelen kunde inte öppnas. Försök igen om en stund.</string>
+    <string name="library_tab_next_up">Nästa</string>
+    <string name="library_tab_favorites">Favoriter</string>
+    <string name="library_tab_on">%1$s · %2$s</string>
+    <string name="library_install_app">Installera appen %1$s på den här tv:n för att öppna den</string>
+    <string name="library_mark_failed">Kunde inte nå %1$s</string>
+    <string name="library_open_app">Öppna %1$s</string>
+    <string name="search_in_library">I %1$s</string>
+    <string name="search_nothing_in_library">Inget i %2$s för ”%1$s”</string>
+    <string name="settings_library_rows">Rader från Jellyfin och Emby</string>
+    <string name="twitch_row">Live nu på Twitch</string>
+    <string name="twitch_live_mark">LIVE</string>
+    <plurals name="twitch_watching">
+        <item quantity="one">%1$d tittar</item>
+        <item quantity="other">%1$d tittar</item>
+    </plurals>
+    <string name="settings_twitch_live">Twitch: raden Live nu</string>
 </resources>
