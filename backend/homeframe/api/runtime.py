@@ -96,7 +96,9 @@ def _font_files(manifest: Path, mtime: float) -> dict[str, str]:
         data = json.loads(manifest.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return {}
-    return {str(k): str(v) for k, v in data.items() if isinstance(v, str) and v.startswith("assets/")}
+    return {
+        str(k): str(v) for k, v in data.items() if isinstance(v, str) and v.startswith("assets/")
+    }
 
 
 def font_preloads(ctx: AppContext, panel) -> str:
@@ -113,15 +115,21 @@ def font_preloads(ctx: AppContext, panel) -> str:
     except OSError:
         return ""
     try:
-        if panel is not None and getattr(ctx, "permissions", None) is not None and any(
-            policy.profile == "simple" for policy in ctx.permissions.policies_for(f"panel:{panel.id}")
-        ):
-            faces = ctx.themes.compiled("clear").get("fonts") or []
+        permissions = getattr(ctx, "permissions", None)
+        policies = (
+            permissions.policies_for(f"panel:{panel.id}")
+            if panel is not None and permissions is not None
+            else []
+        )
+        if any(policy.profile == "simple" for policy in policies):
+            # A Simple screen wears high contrast (api/panel_ws/hello.py `_theme`).
+            theme = ctx.themes.compiled("clear")
         else:
-            faces = ctx.themes.for_panel(
+            theme = ctx.themes.for_panel(
                 panel_id=panel.id if panel is not None else None,
                 room_id=getattr(panel, "room_id", None) if panel is not None else None,
-            ).get("fonts") or []
+            )
+        faces = theme.get("fonts") or []
     except Exception:  # noqa: BLE001 - a theme that cannot be read preloads nothing
         log.debug("font_preloads_unavailable", panel=getattr(panel, "id", None))
         return ""

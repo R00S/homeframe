@@ -39,12 +39,19 @@ def settings(tmp_path: Path) -> Settings:
 
 
 def _published(admin: AdminClient) -> None:
-    assert admin.put("/api/dashboards/kitchen-window", json=window_board("kitchen-window")).status_code in (200, 201)
-    assert admin.post("/api/dashboards/kitchen-window/publish", params={"force": True}).status_code == 200
+    assert admin.put(
+        "/api/dashboards/kitchen-window", json=window_board("kitchen-window")
+    ).status_code in (200, 201)
+    assert (
+        admin.post("/api/dashboards/kitchen-window/publish", params={"force": True}).status_code
+        == 200
+    )
 
 
 def _preloaded(html: str) -> list[str]:
-    return re.findall(r'<link rel="preload" as="font" type="font/woff2" crossorigin href="/(assets/[^"]+)">', html)
+    return re.findall(
+        r'<link rel="preload" as="font" type="font/woff2" crossorigin href="/(assets/[^"]+)">', html
+    )
 
 
 def test_the_page_preloads_the_faces_of_the_theme_it_wears(admin_client: AdminClient) -> None:
@@ -56,10 +63,12 @@ def test_the_page_preloads_the_faces_of_the_theme_it_wears(admin_client: AdminCl
     assert page.status_code == 200, page.text
     assert _preloaded(page.text) == [FILES[face] for face in dict.fromkeys(faces)]
     # In the head, before the page's own scripts.
-    assert page.text.index("rel=\"preload\" as=\"font\"") < page.text.index("</head>")
+    assert page.text.index('rel="preload" as="font"') < page.text.index("</head>")
 
 
-def test_without_a_manifest_nothing_is_preloaded(admin_client: AdminClient, settings: Settings) -> None:
+def test_without_a_manifest_nothing_is_preloaded(
+    admin_client: AdminClient, settings: Settings
+) -> None:
     (settings.resolved_runtime_dir / "fonts.json").unlink()
     _published(admin_client)
     page = admin_client.get("/dashboards/kitchen-window")

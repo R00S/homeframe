@@ -90,7 +90,13 @@ def test_what_a_line_cannot_carry_is_fetched_on_its_own() -> None:
     assert json.loads(_line(0, 200, json_type, b'{"a":\n1}')) == {"i": 0, "s": 200, "b": {"a": 1}}
     assert json.loads(_line(1, 204, [], b"")) == {"i": 1, "s": 204, "b": None}
     # Not JSON, a redirect, a cookie the batch's headers cannot carry, no answer at all.
-    assert json.loads(_line(2, 200, [(b"content-type", b"image/jpeg")], b"\xff\xd8")) == {"i": 2, "x": 1}
+    assert json.loads(_line(2, 200, [(b"content-type", b"image/jpeg")], b"\xff\xd8")) == {
+        "i": 2,
+        "x": 1,
+    }
     assert json.loads(_line(3, 307, [(b"location", b"/x")], b"")) == {"i": 3, "x": 1}
-    assert json.loads(_line(4, 200, [*json_type, (b"set-cookie", b"a=b")], b"{}")) == {"i": 4, "x": 1}
+    assert json.loads(_line(4, 200, [*json_type, (b"set-cookie", b"a=b")], b"{}")) == {
+        "i": 4,
+        "x": 1,
+    }
     assert json.loads(_line(5, None, [], None)) == {"i": 5, "x": 1}

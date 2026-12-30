@@ -610,12 +610,12 @@ def test_a_full_hello_carries_the_first_states_and_the_messages(admin_client, ho
     """`?hello=2` (core/connection.js): the page reads its first states and its
     messages from the hello, so nothing is read beside it and its first draw is
     final; without it, the hello and a states frame as before."""
-    message = admin_client.post("/api/messages", json={"person": "Sam", "text": "Dinner at six"}).json()[
-        "message"
-    ]
+    sent = admin_client.post("/api/messages", json={"person": "Sam", "text": "Dinner at six"})
+    message = sent.json()["message"]
     headers = {"X-Panel-Token": house.kitchen_token}
+    full = "/ws/panel?dashboard_id=kitchen-window&hello=2"
     with without_session(admin_client) as raw:
-        with raw.websocket_connect("/ws/panel?dashboard_id=kitchen-window&hello=2", headers=headers) as ws:
+        with raw.websocket_connect(full, headers=headers) as ws:
             hello = ws.receive_json()
             assert hello["type"] == "hello"
             assert isinstance(hello["states"], dict)

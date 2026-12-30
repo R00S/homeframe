@@ -24,6 +24,7 @@ one that sets a cookie (the batch's headers have already gone). The runtime
 then fetches it the ordinary way. Lines are gzip-compressed with a flush after
 each, when the page takes gzip, so they still arrive one by one.
 """
+
 from __future__ import annotations
 
 import asyncio
@@ -47,7 +48,14 @@ _ITEM = re.compile(r"^/api/[A-Za-z0-9._~!$&'()*+,;=:@%/-]*(\?[\x21-\x7e]*)?$")
 # Request headers a read does not take from the batch: the answer is read
 # whole and carried as JSON (no encoding, no ranges), and a conditional
 # answer (304) would be an empty body.
-_DROP = {b"accept", b"accept-encoding", b"range", b"if-none-match", b"if-modified-since", b"content-length"}
+_DROP = {
+    b"accept",
+    b"accept-encoding",
+    b"range",
+    b"if-none-match",
+    b"if-modified-since",
+    b"content-length",
+}
 
 
 def _item(raw: str) -> tuple[str, bytes] | None:
@@ -72,7 +80,9 @@ def _json_type(headers: list[tuple[bytes, bytes]]) -> bool:
     return False
 
 
-def _line(index: int, status: int | None, headers: list[tuple[bytes, bytes]], body: bytes | None) -> bytes:
+def _line(
+    index: int, status: int | None, headers: list[tuple[bytes, bytes]], body: bytes | None
+) -> bytes:
     """One read's line of the answer."""
     if status is None or body is None:
         return b'{"i":%d,"x":1}\n' % index
@@ -84,7 +94,11 @@ def _line(index: int, status: int | None, headers: list[tuple[bytes, bytes]], bo
         return b'{"i":%d,"x":1}\n' % index
     # A newline in JSON is only ever whitespace (one inside a string is
     # escaped), so the body stays one line and stays the same value.
-    return b'{"i":%d,"s":%d,"b":%s}\n' % (index, status, body.replace(b"\r", b" ").replace(b"\n", b" "))
+    return b'{"i":%d,"s":%d,"b":%s}\n' % (
+        index,
+        status,
+        body.replace(b"\r", b" ").replace(b"\n", b" "),
+    )
 
 
 class BatchMiddleware:
@@ -101,14 +115,22 @@ class BatchMiddleware:
         if scope.get("method") not in ("GET", "HEAD"):
             await _plain(send, 405, b'{"detail":"Method Not Allowed"}', [(b"allow", b"GET")])
             return
-        raw = [value for key, value in parse_qsl(scope.get("query_string", b"").decode("latin-1"), keep_blank_values=True) if key == "p"]
+        raw = [
+            value
+            for key, value in parse_qsl(
+                scope.get("query_string", b"").decode("latin-1"), keep_blank_values=True
+            )
+            if key == "p"
+        ]
         items = [_item(value) for value in raw]
         if not items or len(items) > MAX_ITEMS or any(item is None for item in items):
             await _plain(send, 400, b'{"detail":"A batch names 1 to 32 API reads"}')
             return
         await self._serve(scope, receive, send, items)  # type: ignore[arg-type]
 
-    async def _serve(self, scope: Scope, receive: Receive, send: Send, items: list[tuple[str, bytes]]) -> None:
+    async def _serve(
+        self, scope: Scope, receive: Receive, send: Send, items: list[tuple[str, bytes]]
+    ) -> None:
         gzip = b"gzip" in _header(scope, b"accept-encoding")
         headers = [
             (b"content-type", b"application/x-ndjson"),
@@ -123,12 +145,16 @@ class BatchMiddleware:
 
         async def one(index: int, path: str, query: bytes) -> None:
             try:
-                status, out_headers, body = await asyncio.wait_for(self._read(scope, path, query, done), self._timeout)
+                status, out_headers, body = await asyncio.wait_for(
+                    self._read(scope, path, query, done), self._timeout
+                )
             except TimeoutError:
                 await lines.put(b'{"i":%d,"s":504,"b":{"detail":"No answer in time"}}\n' % index)
                 return
             except Exception:  # noqa: BLE001 - one read failing is that read's 500, not the batch's
-                await lines.put(b'{"i":%d,"s":500,"b":{"detail":"Internal Server Error"}}\n' % index)
+                await lines.put(
+                    b'{"i":%d,"s":500,"b":{"detail":"Internal Server Error"}}\n' % index
+                )
                 return
             await lines.put(_line(index, status, out_headers, body))
 
@@ -141,9 +167,15 @@ class BatchMiddleware:
                 return
             for _ in items:
                 line = await lines.get()
-                chunk = compressor.compress(line) + compressor.flush(zlib.Z_SYNC_FLUSH) if compressor else line
+                chunk = (
+                    compressor.compress(line) + compressor.flush(zlib.Z_SYNC_FLUSH)
+                    if compressor
+                    else line
+                )
                 await send({"type": "http.response.body", "body": chunk, "more_body": True})
-            await send({"type": "http.response.body", "body": compressor.flush() if compressor else b""})
+            await send(
+                {"type": "http.response.body", "body": compressor.flush() if compressor else b""}
+            )
         finally:
             done.set()
             for task in tasks:
@@ -151,7 +183,11 @@ class BatchMiddleware:
             await asyncio.gather(*tasks, return_exceptions=True)
 
     async def _read(
-        self, scope: Scope, path: str, query: bytes, done: asyncio.Event,
+        self,
+        scope: Scope,
+        path: str,
+        query: bytes,
+        done: asyncio.Event,
     ) -> tuple[int | None, list[tuple[bytes, bytes]], bytes | None]:
         """One read through the application, as its own GET; its status, headers and body."""
         sub: dict = {
@@ -206,10 +242,18 @@ def _header(scope: Scope, name: bytes) -> bytes:
     return b""
 
 
-async def _plain(send: Callable[[Message], Awaitable[None]], status: int, body: bytes, extra: list | None = None) -> None:
-    await send({
-        "type": "http.response.start",
-        "status": status,
-        "headers": [(b"content-type", b"application/json"), (b"content-length", str(len(body)).encode()), *(extra or [])],
-    })
+async def _plain(
+    send: Callable[[Message], Awaitable[None]], status: int, body: bytes, extra: list | None = None
+) -> None:
+    await send(
+        {
+            "type": "http.response.start",
+            "status": status,
+            "headers": [
+                (b"content-type", b"application/json"),
+                (b"content-length", str(len(body)).encode()),
+                *(extra or []),
+            ],
+        }
+    )
     await send({"type": "http.response.body", "body": body})
