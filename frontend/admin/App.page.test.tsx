@@ -31,6 +31,9 @@ vi.mock('./api', () => {
   return {
     ApiError: MockApiError,
     SIGNED_OUT_EVENT: 'hadash:signed-out',
+    // The TVs' own endpoint table (tvhub.ts), read by the Screens page: pending too.
+    request: () => new Promise(() => undefined),
+    requestForm: () => new Promise(() => undefined),
     // Anything else the pages ask for stays pending, as a slow server would.
     api: new Proxy(answers, { get: (target, key: string) => target[key] ?? (() => new Promise(() => undefined)) }),
   };
