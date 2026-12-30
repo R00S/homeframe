@@ -101,7 +101,14 @@ RUNTIME_GETS = [
 #: warmNext): they wait for somebody at the screen (pages/window-intent.js),
 #: and the capture never touches one (its screen state is part of the
 #: capture), so asked for directly with each screen's session ({panel}: its id).
+#: The reads whose answer is the screen's own ("here": the brief, alerts and
+#: notes of its room) are asked here too, as the first screen, so the fixture
+#: keeps the first screen's answer every time. Left to the page, a loaded
+#: runner sometimes had the first screen's answer come after its page closed,
+#: and the next screen's brief (another room, another shape) was kept: the
+#: drift check flipped on `/api/brief/here .brief.people` (2026-12-30).
 PANEL_GETS = [
+    "/api/brief/here", "/api/alerts/live", "/api/notes/here",
     "/api/media/recent?limit=12", "/api/media/youtube", "/api/messages/here",
     "/api/panels/{panel}/av/levels", "/api/alarms/sleep/{panel}",
 ]
