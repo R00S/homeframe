@@ -1109,15 +1109,35 @@ class Permissions:
         # What the Doors sheet says under the doors (the runtime's `access.<ask>`).
         ask = "ask_adult" if any(p.profile == "kid" for p in policies) else "not_here"
         no_cameras = any(not policy.cameras for policy in policies)
+        # A Guest is not shown the doors at all, not even as status
+        # (permissions/boards.py): not a lock, the alarm, a garage door, a
+        # gate or a door, on any board.
+        guest = any(policy.profile == "guest" for policy in policies)
 
         def gone(entity_id: Any) -> bool:
-            return isinstance(entity_id, str) and blocked(policies, entity_id, self.facts)
+            if not isinstance(entity_id, str):
+                return False
+            if guest and "." in entity_id and is_sensitive(entity_id, self.facts(entity_id)):
+                return True
+            return blocked(policies, entity_id, self.facts)
 
         for page in out.get("pages") or []:
+            if guest:
+                page["widgets"] = [
+                    widget for widget in page.get("widgets") or []
+                    if not (isinstance(widget.get("config"), dict)
+                            and any(gone(widget["config"].get(key))
+                                    for key in ("entity", "entity_id")))
+                ]
             for widget in page.get("widgets") or []:
                 config = widget.get("config")
                 if not isinstance(config, dict):
                     continue
+                if guest:
+                    config.pop("locks", None)
+                    car = config.get("car")
+                    if isinstance(car, dict):
+                        car.pop("remote_start", None)
                 if widget.get("type") == "window" and no_doors:
                     locks = config.get("locks")
                     if isinstance(locks, list):
@@ -1135,6 +1155,8 @@ class Permissions:
                 for key, value in list(config.items()):
                     if key != "locks":
                         config[key] = _without(value, gone)
+                if guest:
+                    widget["config"] = _unnamed(config, gone)
         for key in ("ambient", "chrome"):
             if isinstance(out.get(key), dict):
                 out[key] = _without(out[key], gone)
@@ -1288,6 +1310,19 @@ class _NoAudit:
 
     def __getattr__(self, name: str) -> Any:
         return getattr(self._inner, name)
+
+
+def _unnamed(value: Any, gone: Any, depth: int = 0) -> Any:
+    """`value` with every key whose value is a hidden entity's id removed
+    (a car's `"lock": "lock.car"`), walked as `_without` walks."""
+    if depth > 10:
+        return value
+    if isinstance(value, dict):
+        return {key: _unnamed(item, gone, depth + 1) for key, item in value.items()
+                if not (isinstance(item, str) and gone(item))}
+    if isinstance(value, list):
+        return [_unnamed(item, gone, depth + 1) for item in value]
+    return value
 
 
 def _without(value: Any, gone: Any, depth: int = 0) -> Any:
