@@ -6,8 +6,8 @@ Native review is welcome: change the string in the matching JSON file (keep
 the {placeholders} and the ICU structure) and open a pull request, or open an
 issue naming the id. See docs/TRANSLATING.md, "Machine-translated languages".
 
-The screens and word tables one folder up are native Swedish. The language
-picker does not mark Swedish "machine-translated": that marker is read only
-at the root of the language folder (frontend/tools/i18n-languages.js), which
-would mark the native screens too. Delete this file once a native speaker has
-reviewed the admin catalogs.
+The screens and word tables one folder up are native Swedish. This marker in
+`admin/` marks only the admin surface (`machineAdmin` in the languages
+manifest): the admin's person-language picker says "machine-translated",
+while the house and screen pickers stay native. Delete this file once a
+native speaker has reviewed the admin catalogs.

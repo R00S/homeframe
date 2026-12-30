@@ -199,14 +199,15 @@ describe('PIN', () => {
 });
 
 describe('Language', () => {
-  it('marks machine-translated languages in the person picker, and not Swedish', async () => {
+  it('marks machine-translated languages in the person picker, including the Swedish admin catalogs', async () => {
     render(<Account />);
     const select = (await screen.findByRole('combobox', { name: 'Your language' })) as HTMLSelectElement;
     await waitFor(() => expect(select.disabled).toBe(false));
     const option = (tag: string) => [...select.options].find((o) => o.value === tag)!;
     expect(option('de').textContent).toMatch(/machine-translated/);
     expect(option('sv').textContent).toMatch(/svenska/);
-    expect(option('sv').textContent).not.toMatch(/machine-translated/);
+    // The screens are native Swedish; only the admin catalogs are machine-drafted.
+    expect(option('sv').textContent).toMatch(/machine-translated/);
   });
 });
 
