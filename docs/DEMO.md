@@ -292,6 +292,11 @@ in `frontend/src/i18n/en/demo.json`, through `t()` like the product's.
 - **The bedside** is the bedroom's bedside face; at **Night** the screen gets
   the window's own night the way the admin's "test the night face" gives it
   (a `preview` directive), so the clock is the deep red one.
+- **Try it: one tap**, three big buttons over the screen, so a first visit's
+  first tap does something: **Ring the doorbell**, **Switch the kitchen
+  lights** (the house answers as Home Assistant would, and the board's Kitchen
+  lights tile follows, with no reload) and **Send the kitchen a note**. Each
+  shows on the kitchen's wall at once.
 - **Make something happen** (`shim/events.js`): the doorbell (a call from the
   door, with the front door's camera on its card and **I'll get it**; the
   camera is a few seconds of a made-up porch, moving, `pictures.js`), a timer running out (the
@@ -315,12 +320,12 @@ in `frontend/src/i18n/en/demo.json`, through `t()` like the product's.
 - **Build a board:** the admin's room editor (Rooms → Tiles & scenes) works in
   memory; Publish changes and the room's board on a wall, a tablet and a phone
   beside it reloads with it.
-- **The tour** (`landing/tour.js`): on a first visit, nine short notes, each
+- **The tour** (`landing/tour.js`): one press away (**Take the tour**), nine short notes, each
   pinned to a real element (the screen, a tile in it, a switch) and placed
   again every frame, so they never drift. It is the pitch in a minute: the
   room at a glance, the doorbell, Dinner's ready, the family's chores, the TV,
   the night, the phone, adding a screen, and making it yours. Skip or
-  Escape ends it for good (localStorage); **Take the tour** starts it again.
+  Escape ends it; `?tour=N` opens step N.
 - **The time of day:** a first visit opens at **Day** whatever the hour (a
   visitor at night would otherwise meet a dark screen), with one line under
   the switch pointing at **Night**; **Now** follows the visitor's clock.
@@ -336,7 +341,7 @@ in `frontend/src/i18n/en/demo.json`, through `t()` like the product's.
   | `ha` | `1` (with Home Assistant), `0` (without) |
   | `text` | `standard`, `large`, `larger` (the screen's text size) |
   | `tour` | a tour step, from 1 |
-  | `event` | `doorbell`, `dinner`, `chores`, `morning`, `timer`, `music`, `night`, `reminder`, `weather`, `note`: starts it once the screen is up |
+  | `event` | `doorbell`, `lights`, `dinner`, `chores`, `morning`, `timer`, `music`, `night`, `reminder`, `weather`, `note`: starts it once the screen is up |
   | `tv`, `eink`, `setup` | `web`; `4`; `pair`, `ha`, `have`, `starter` |
 
   The first demo's `phase=` and `solo=1` still work.
@@ -349,7 +354,9 @@ in `frontend/src/i18n/en/demo.json`, through `t()` like the product's.
 
 `tools/demo/smoke.py` serves the build as Pages does, with no network, and
 fails on a page error, a refused change while booting, or any request that
-leaves the page. It checks each board on its own, then the landing page: the
+leaves the page. It checks each board on its own, then the landing page: a
+first visit (three big buttons above the fold, no tour in the way, and each
+first tap seen on the kitchen's wall), the
 tour (it starts, points at a real element, has a link per step, ends), the
 links (a deep link opens its view, Copy link gives it, `ha=0`, a theme with no
 reload), every screen (the bedside night face, the TV app's screens and its

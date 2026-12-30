@@ -20,6 +20,9 @@
  *             no frame, the landing page presses it (ON_SCREEN below)
  *   chores    the family's chore chart, opened from the screen's menu
  *   morning   the board's morning brief, whatever the hour
+ *   lights    the kitchen's lights switched, on if they were off and off if
+ *             they were on: the house answers as Home Assistant would, and
+ *             the board's Kitchen lights tile follows (server.js `fire`)
  *   okwake    an ok-to-wake clock for a child's room (#136): the rest the
  *             server sends a screen with one (rules/screen.py), on a made-up
  *             schedule a visitor can watch through: the moon now, the sun
@@ -169,7 +172,7 @@ export function eventFrames(name, { captured = null, notes = [], now = Date.now(
 }
 
 /** The events a visitor can start, in the order the landing page offers them. */
-export const EVENTS = ['doorbell', 'dinner', 'chores', 'morning', 'timer', 'music', 'night', 'okwake', 'reminder', 'weather', 'note'];
+export const EVENTS = ['doorbell', 'lights', 'dinner', 'chores', 'morning', 'timer', 'music', 'night', 'okwake', 'reminder', 'weather', 'note'];
 
 /**
  * The ones a person starts on the screen itself, so the landing page does it
@@ -178,3 +181,12 @@ export const EVENTS = ['doorbell', 'dinner', 'chores', 'morning', 'timer', 'musi
  * brief (`?morning=1`, runtime/preview-pins.js).
  */
 export const ON_SCREEN = ['dinner', 'chores', 'morning'];
+
+/**
+ * The three a first-time visitor is offered above the screen (landing.js
+ * `paintFirst`): each one tap, each seen on the kitchen's wall at once.
+ */
+export const FIRST = ['doorbell', 'lights', 'note'];
+
+/** The kitchen's lights (the kitchen board's Kitchen lights tile, demo/house.py). */
+export const KITCHEN_LIGHTS = ['light.kitchen_main', 'light.kitchen_under_cabinet'];
