@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { join } from 'node:path';
-import { GROUPS, preloadFirst, runtimeChunks } from './runtime-chunks.js';
+import { GROUPS, groupSheets, preloadFirst, runtimeChunks } from './runtime-chunks.js';
 
 const SRC = join('/repo', 'frontend', 'src');
 const at = (path) => join(SRC, ...path.split('/'));
@@ -94,5 +94,48 @@ describe('preloadFirst', () => {
 
   it('leaves the shell alone without a first group', () => {
     expect(run({})).toBe(html);
+  });
+});
+
+describe('groupSheets', () => {
+  const css = (name, source) => ({ type: 'asset', fileName: `assets/${name}`, source });
+  const js = (name, fileName, code) => ({ type: 'chunk', name, fileName, code });
+  function run(bundle) {
+    const emitted = [];
+    groupSheets().generateBundle.call({ emitFile: (file) => { emitted.push(file); bundle[file.fileName] = { type: 'asset', ...file }; } }, {}, bundle);
+    return emitted;
+  }
+
+  it("joins a group's own sheets into one file the group's code names", () => {
+    const bundle = {
+      'assets/runtime-AAAAAAAA.css': css('runtime-AAAAAAAA.css', '.a{color:red}'),
+      'assets/runtime-BBBBBBBB.css': css('runtime-BBBBBBBB.css', '.b{color:blue}'),
+      'assets/runtime-CCCCCCCC.css': css('runtime-CCCCCCCC.css', '.c{color:green}'),
+      'assets/runtime-sheets01.js': js('sheets', 'assets/runtime-sheets01.js',
+        'new URL("runtime-AAAAAAAA.css",import.meta.url);new URL("runtime-BBBBBBBB.css",import.meta.url);new URL("runtime-CCCCCCCC.css",import.meta.url)'),
+      'assets/runtime-other001.js': js('other', 'assets/runtime-other001.js', 'new URL("runtime-CCCCCCCC.css",import.meta.url)'),
+    };
+    const before = bundle['assets/runtime-sheets01.js'].code.length;
+    const [joined] = run(bundle);
+    expect(joined.source).toBe('.a{color:red}\n.b{color:blue}');
+    const name = joined.fileName.replace('assets/', '');
+    const { code } = bundle['assets/runtime-sheets01.js'];
+    expect(code.match(new RegExp(name.replace('.', '\\.'), 'g'))).toHaveLength(2);
+    // As long as before, so the source map still lines up.
+    expect(code.length).toBe(before);
+    expect(bundle['assets/runtime-AAAAAAAA.css']).toBeUndefined();
+    // Named by another file too: left as it was.
+    expect(bundle['assets/runtime-CCCCCCCC.css']).toBeDefined();
+    expect(code).toContain('runtime-CCCCCCCC.css');
+  });
+
+  it('leaves a group with one sheet, and files that are not groups, alone', () => {
+    const bundle = {
+      'assets/runtime-AAAAAAAA.css': css('runtime-AAAAAAAA.css', '.a{}'),
+      'assets/runtime-BBBBBBBB.css': css('runtime-BBBBBBBB.css', '.b{}'),
+      'assets/runtime-first001.js': js('first', 'assets/runtime-first001.js', '"runtime-AAAAAAAA.css"'),
+      'assets/runtime-loose001.js': js('loose', 'assets/runtime-loose001.js', '"runtime-BBBBBBBB.css";"runtime-AAAAAAAB.css"'),
+    };
+    expect(run(bundle)).toEqual([]);
   });
 });

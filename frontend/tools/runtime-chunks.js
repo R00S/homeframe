@@ -32,6 +32,7 @@
  * bundle instead of after the board has drawn.
  */
 
+import { createHash } from 'node:crypto';
 import { sep } from 'node:path';
 
 /** Group name -> the part modules in it (paths under frontend/src/). */
@@ -151,6 +152,50 @@ export function preloadFirst() {
         ].join('\n    ');
         return html.replace('</head>', `  ${links}\n  </head>`);
       },
+    },
+  };
+}
+
+/**
+ * A group's stylesheets, one file: each part links its own sheet as it loads
+ * (src/core/lazy.js `lazySheet`, by address, once), so a group of parts was a
+ * fetch per sheet, 18 on the kitchen's cold start. Put together in the order
+ * the group's code names them, the first part of a group to load links the
+ * group's sheet and the others find it linked. Only sheets no other file
+ * names, and only where two or more are left to join. The new name is as long
+ * as the ones it replaces, so the chunk's source map still lines up. Before
+ * the legacy copies are made (scripts/legacy-css.mjs), so the joined sheet gets
+ * one.
+ */
+export function groupSheets() {
+  return {
+    name: 'homeframe-group-sheets',
+    apply: 'build',
+    enforce: 'post',
+    generateBundle(_options, bundle) {
+      const chunks = Object.values(bundle).filter((file) => file.type === 'chunk');
+      const namedBy = new Map();
+      for (const chunk of chunks) {
+        for (const [name] of chunk.code.matchAll(/runtime-[\w-]+\.css/g)) {
+          if (!namedBy.has(name)) namedBy.set(name, new Set());
+          namedBy.get(name).add(chunk.fileName);
+        }
+      }
+      const text = (asset) => (typeof asset.source === 'string' ? asset.source : new TextDecoder().decode(asset.source));
+      for (const chunk of chunks) {
+        if (!Object.hasOwn(GROUPS, chunk.name)) continue;
+        const sheets = [...new Set([...chunk.code.matchAll(/runtime-[\w-]+\.css/g)].map(([name]) => name))]
+          .filter((name) => bundle[`assets/${name}`]?.type === 'asset' && namedBy.get(name).size === 1);
+        if (sheets.length < 2) continue;
+        const source = sheets.map((name) => text(bundle[`assets/${name}`])).join('\n');
+        const joined = `runtime-${createHash('sha256').update(source).digest('base64url').slice(0, 8)}.css`;
+        if (sheets.some((name) => name.length !== joined.length)) continue;
+        this.emitFile({ type: 'asset', fileName: `assets/${joined}`, source });
+        for (const name of sheets) {
+          chunk.code = chunk.code.replaceAll(name, joined);
+          delete bundle[`assets/${name}`];
+        }
+      }
     },
   };
 }
