@@ -6,7 +6,7 @@ to be **stable**: a person sitting on the sofa stays on the sofa, even while
 their watch's Bluetooth flips between the lounge and the bedroom above it
 every few seconds.
 
-The admin page is **Rooms & people → Where is everyone**: each person's room,
+The admin page is **People → Where is everyone**: each person's room,
 how sure it is, the reason in words, and the last day of every source on one
 time axis, so "why does it think I am upstairs?" has an answer.
 
@@ -69,12 +69,12 @@ replay below.
 
 ## Setting it up
 
-1. **Rooms** (Rooms & people → Rooms; rooms are Home Assistant's areas). For
+1. **Rooms** (rooms are Home Assistant's areas). For
    each room: its occupancy sensors, its **floor** (any label — `1`, `2`,
    `upstairs`; rooms that share one share a floor), and the Frigate
    **cameras** that look into it (a face they recognize places that person
    there). A camera can belong to a room with no sensors, such as "Outside".
-2. **People** (Rooms & people → Where is everyone → Set up). For each person:
+2. **People** (People → Where is everyone → Set up). For each person:
    - the watch's Bluetooth area sensor and, optionally, the phone's
      (Bermuda's `sensor.<device>_area`; its state is an area, matched to the
      room with that id or name — an area that is no room shows on the

@@ -49,8 +49,8 @@ Everything Homeframe can use, where it lives, and how Homeframe reaches it.
 | Sonos | Home Assistant `media_player.join` / `unjoin` | Native grouping fallback, soundbar detection | — |
 | Other speakers (Cast, AirPlay) | Home Assistant `media_player` | Alarms on speakers, resume/pause | — |
 | Harmony, Sofabaton and other hubs | Home Assistant `remote.*` | TV power with an activity | — |
-| Plex | HTTP directly, with a token (Connections → Plex) | TV Plex rows, Seasons, artwork, Watch on TV | — |
-| Jellyfin, Emby | HTTP directly, with an API key (Connections → Jellyfin or Emby) | TV library rows, TV search, Seasons (without Plex), artwork, Watch on TV | Jellyfin 10.9, Emby 4.7 |
+| Plex | HTTP directly, with a token (Settings → Connections → Plex) | TV Plex rows, Seasons, artwork, Watch on TV | — |
+| Jellyfin, Emby | HTTP directly, with an API key (Settings → Connections → Jellyfin or Emby) | TV library rows, TV search, Seasons (without Plex), artwork, Watch on TV | Jellyfin 10.9, Emby 4.7 |
 | Jellyfin or Emby in Home Assistant | Home Assistant `media_player` and browse | Media center tile | — |
 | Twitch in Home Assistant | Home Assistant's Twitch sensors, read from Homeframe's state store; stream pictures through the Homeframe server | The TVs' Live now row (`twitch_live`) | — |
 | Plex in Home Assistant | Home Assistant `media_player` and browse | Media center tile, Watch on TV for other TVs | — |
@@ -273,7 +273,7 @@ Add links to a board's menu: a Home Assistant app's own page or any site, opened
 - **Tier:** Optional · **Shows on:** wall, tablet, phone
 - **Without Home Assistant:** Works fully
 - **Beta:** Built and tested in a browser, with the frame, its close and the "can't be shown here" message checked there; not yet used for weeks on real wall screens with Home Assistant apps. If a page will not open or a screen gets stuck on one, tell us on GitHub which page and which screen it was.
-- **Turn it on:** Features → Custom links, then Boards → a board → Settings → Links. Never switched on by an upgrade or by the setup guide.
+- **Turn it on:** Features → Custom links, then Design → Boards → a board → Settings → Links. Never switched on by an upgrade or by the setup guide.
 - **Needs:** nothing beyond Homeframe
 - **Better with:**
   - Home Assistant (`home_assistant`): Home Assistant's own sidebar pages offered as links, beside any address you type. Missing: You type each address yourself.
@@ -661,7 +661,7 @@ A Guest Wi-Fi card with a code a guest's phone joins with, on Guest screens and 
 - **Tier:** Optional · **Shows on:** wall, tablet, tv
 - **Without Home Assistant:** Works fully
 - **Beta:** The card, its code and who sees the password are tested in a browser and against recorded Home Assistant states; the code has not yet been scanned from a real wall by an iPhone and an Android phone. Tell us on GitHub if your phone does not offer to join.
-- **Turn it on:** Settings → On its own → The guests' Wi-Fi
+- **Turn it on:** Automations → Ready-made → The guests' Wi-Fi
 - **Wants:**
   - Home Assistant (`home_assistant`): A password your router changes, read from Home Assistant each time the card opens. Missing: The card uses the password typed in the admin.
 

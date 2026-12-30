@@ -84,7 +84,7 @@
   "admin.sound.voice.name.bad": "Kleinbuchstaben, Ziffern und Bindestriche, höchstens 31.",
   "admin.sound.voice.mute": "Mikrofon für den Sprachassistenten stummschalten",
   "admin.sound.voice.save": "Speichern",
-  "admin.sound.voice.saved.on": "Der Sprachassistent ist an. Füge ihn in Home Assistant unter Einstellungen → Geräte → ESPHome hinzu, sobald er gefunden wird.",
+  "admin.sound.voice.saved.on": "Der Sprachassistent ist an. Füge ihn in Home Assistant unter Einstellungen → Geräte & Dienste → ESPHome hinzu, sobald er gefunden wird.",
   "admin.sound.voice.saved.off": "Der Sprachassistent ist aus. Das Mikrofon ist geschlossen.",
   "admin.sound.voice.saved": "Gespeichert.",
   "admin.sound.voice.status.off": "Aus.",

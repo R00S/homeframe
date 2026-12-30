@@ -22,7 +22,7 @@ iPad the second; either device can be either.
   like any app: the status bar stays, the phone locks when it always does,
   and nothing is dimmed or kept awake. Links that leave your house open in
   Safari. Away from home it reaches the house through its public address, if
-  you have set one under **Settings → Network**.
+  you have set one under **Settings → Network & sign-in**.
 - **As a screen for a room** (kiosk mode). Always on and full screen: the
   room's board, the status bar hidden, the device kept from locking, night
   dimming with the rest of the house, and a hidden exit behind a PIN. Right

@@ -86,7 +86,7 @@
   "admin.sound.voice.save": "احفظ",
   "admin.sound.voice.saved": "محفوظ.",
   "admin.sound.voice.saved.off": "المساعد الصوتي مغلق. والميكروفون مغلق.",
-  "admin.sound.voice.saved.on": "المساعد الصوتي مشغّل. أضفه في Home Assistant من الإعدادات ← الأجهزة ← ESPHome حين يُعثر عليه.",
+  "admin.sound.voice.saved.on": "المساعد الصوتي مشغّل. أضفه في Home Assistant من الإعدادات ← الأجهزة والخدمات ← ESPHome حين يُعثر عليه.",
   "admin.sound.voice.second": "كلمة تنبيه ثانية",
   "admin.sound.voice.second.none": "لا شيء",
   "admin.sound.voice.status.error": "لا يعمل: {why}",

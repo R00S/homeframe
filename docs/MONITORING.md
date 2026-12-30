@@ -82,7 +82,7 @@ that is offline doesn't make `/readyz` answer 503: alert on `counts.attention`
 if you want to hear about one.
 
 `degraded` names the optional services that are set up but failing now
-(`immich`, `frigate`). Why they fail is on **Settings → Integrations**
+(`immich`, `frigate`). Why they fail is on **Settings → Connections → Integrations**
 ([Integrations and their health](INTEGRATIONS.md)).
 
 ## Examples

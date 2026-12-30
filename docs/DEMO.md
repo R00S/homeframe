@@ -166,7 +166,7 @@ against `docker run … homeframe-demo`; see `docs/images/`.
 
 To retake them: run the demo, open each page signed in (`demo` for the admin,
 `sam` for the phone at `/panel`), and for the wall open the living room
-screen's `/panel?token=…` link from Screens → Living room wall, tap once to
+screen's `/panel?token=…` link from Screens → the Living room wall, tap once to
 wake it, and capture at 1920×1080.
 
 ## In-browser demo

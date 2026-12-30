@@ -15,7 +15,7 @@ Optional.
 
 1. Set up a voice assistant in Home Assistant ([Home Assistant voice](https://www.home-assistant.io/voice_control/)), local or Home Assistant Cloud. See [Speech recognition and voice](voice-pipeline.md).
 2. Add the speaker and **put it in its room's area**. Homeframe picks the speaker by area.
-3. For intercom messages: add the server's local IP address under Settings → Network ([why](speaker-address.md)).
+3. For intercom messages: add the server's local IP address under Settings → Network & sign-in ([why](speaker-address.md)).
 
 ## How Homeframe finds it
 

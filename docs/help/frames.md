@@ -25,7 +25,7 @@ A Frame is added like any other screen; there is nothing to type on it.
 
 A Frame shows the same photos as the rest of Homeframe, from **Pictures**: your
 uploads, a shared iCloud album, picture links, and from Immich an album, your
-**favorites**, or every photo of **one person** (Pictures → *Or follow Immich
+**favorites**, or every photo of **one person** (Design → Pictures → *Or follow Immich
 favorites*, *Or follow a person*). Nothing is copied: a photo added to the album
 in Immich is on the Frame at its next look (every fifteen minutes).
 

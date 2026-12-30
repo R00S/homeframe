@@ -22,7 +22,7 @@ There is no new way to pair. Each device uses one that exists:
 
 | Way | Needs | Flow |
 |---|---|---|
-| The Homeframe tablet app, installed over ADB | **Android 9** (the app's `minSdk` is 28) and ADB over the network | [The tablet guide](TABLET-APP.md): Add a screen → Tablet |
+| The Homeframe tablet app, installed over ADB | **Android 9** (the app's `minSdk` is 28) and ADB over the network | [The tablet guide](TABLET-APP.md): Screens → Add a screen → Tablet |
 | A browser or a kiosk app on the device | A WebView of **version 93 or later** for the boards; an older one shows the [basic view](BASIC-FACE.md) | Pairing by code (`/pair`), or [a kiosk app](ADOPT-KIOSKS.md) |
 | A TRMNL client on an e-reader | A Kindle or Kobo that can run one | [E-ink](E-INK.md#a-kindle-or-kobo): Screens → E-ink → Add a Kindle or Kobo |
 

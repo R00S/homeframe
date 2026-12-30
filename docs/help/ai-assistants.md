@@ -4,7 +4,7 @@ Homeframe can be driven from outside Home Assistant: a script, Node-RED, a webho
 
 ## Make a key
 
-1. Settings → **API and assistants** → **New key**.
+1. Settings → Advanced → **API and assistants** → **New key**.
 2. Name it for where it is used ("Node-RED", "Claude on the laptop"), so you can revoke it on its own later.
 3. Tick what it may do. A new key can read, put things on the screens and keep the lists. TVs and music, and deleting, are off until you tick them.
 4. Copy the key. It is shown once: Homeframe keeps only a fingerprint of it.
@@ -18,7 +18,7 @@ Some services can only call a URL. Tick **Webhook** when you make a key (or late
 ## Connect an AI assistant
 
 1. Features → **AI assistants** → turn it on. It is off on every new and upgraded Homeframe, and nothing turns it on but you.
-2. Settings → **API and assistants** → **Copy the address**. It is Homeframe's address followed by `/api/mcp`.
+2. Settings → Advanced → **API and assistants** → **Copy the address**. It is Homeframe's address followed by `/api/mcp`.
 3. In the assistant, add a remote MCP server (some call it a custom connector) and paste the address. Leave any key or secret fields empty.
 4. The assistant opens Homeframe in your browser. Sign in as an admin if you are asked to.
 5. Homeframe shows who wants to connect: the assistant's name, where it comes from, and where your browser is sent back to. Check that it is the assistant you just set up.
@@ -33,10 +33,10 @@ Over plain `http://`, an assistant can only connect at an address on your home n
 
 ### Where the assistant runs matters
 
-- **An assistant on the web or on your phone** (the assistant's own servers call Homeframe) can only reach a Homeframe that has a public https name. Set one up first ([Remote access](remote-access.md)) and make sure the name is under Settings → Network → **Names this server answers to**; then use that name in step 2.
+- **An assistant on the web or on your phone** (the assistant's own servers call Homeframe) can only reach a Homeframe that has a public https name. Set one up first ([Remote access](remote-access.md)) and make sure the name is under Settings → Network & sign-in → **Names this server answers to**; then use that name in step 2.
 - **An assistant on your own computer** (a desktop or command-line app at home) can use Homeframe's home address. Some of these apps insist on https even at home; if yours refuses the address, use the public name, or a key (below).
 
-- **Behind a reverse proxy**, set Settings → Network → **Reverse proxy address** ([Remote access](remote-access.md)). Without it every visitor looks like the proxy to Homeframe, so one misbehaving visitor's limit on sign-in attempts is everybody's. An assistant that is already connected keeps working either way.
+- **Behind a reverse proxy**, set Settings → Network & sign-in → **Reverse proxy address** ([Remote access](remote-access.md)). Without it every visitor looks like the proxy to Homeframe, so one misbehaving visitor's limit on sign-in attempts is everybody's. An assistant that is already connected keeps working either way.
 - **A name in another alphabet** is not accepted in an assistant's own address or return address; such a name must be given in its `xn--` form. This keeps a look-alike name off the page where you approve.
 
 ### If it cannot sign in by itself
@@ -53,7 +53,7 @@ Some assistants only take a key. Make one (above), and in the assistant add the 
 
 An assistant cannot change a board. If you tick **Propose board changes** on its key (it is off for a new key), it can suggest a change to a board's tiles: add a tile, take one off, move or resize one, or point one at something else, with a short reason.
 
-Nothing changes on any screen. The next time you open that board (Boards → the board), it says **An assistant proposed changes**, with what would change and why:
+Nothing changes on any screen. The next time you open that board (Design → Boards → the board), it says **An assistant proposed changes**, with what would change and why:
 
 - **Review** puts the changes in your draft, so you can look at them in the preview and change anything. Publish when you are happy, or use Undo.
 - **Publish** puts them on the screens. It is a normal publish: History has the version before, and **Roll back** puts it back.
