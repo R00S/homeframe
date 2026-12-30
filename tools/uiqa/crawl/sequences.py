@@ -273,10 +273,22 @@ GAME_AT = r"""((want) => {
 def _game(game: str, state: str):
     keys = {"game": f"game-{game}", "open": "open", "start": "start",
             "next": "finish" if game == "quiz" else "next"}
-    taps = [(f"{TOP} [data-key='{keys[step]}']", 0.9) for step in GAME_STEPS[state]]
+    taps = []
+    for step in GAME_STEPS[state]:
+        sel = f"{TOP} [data-key='{keys[step]}']"
+        taps += [_into_view(sel), (sel, 0.9)]
     # No title to end on: the sheet's says "Games" in the screen's language.
     probe = GAME_AT % (TOP, json.dumps(f"{game}:{GAME_PHASE[state]}"))
-    return ([(MORE, 1.0), (entry("games"), 1.8), *taps], [], {"where": None, "probe": probe, "record": True})
+    return ([(MORE, 1.0), _into_view(entry("games")), (entry("games"), 1.8), *taps], [],
+            {"where": None, "probe": probe, "record": True})
+
+
+def _into_view(sel: str):
+    # A finger scrolls the sheet to what it taps: on a phone-sized glass the
+    # House sheet's Games entry and a game's Next sit below the fold. "nearest"
+    # leaves a button already on the glass where it is.
+    return js("window.__hfScrollBy = performance.now(); "
+              f"document.querySelector({json.dumps(sel)})?.scrollIntoView({{block: 'nearest'}})", 0.5)
 
 
 GAME_SEQUENCES = {f"games:{state}:{game}": _game(game, state)
