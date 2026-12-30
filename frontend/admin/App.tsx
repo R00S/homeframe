@@ -24,7 +24,7 @@ import { useShowIds } from './lib/showIds';
 import { installUnsavedGuard } from './hooks/useUnsavedGuard';
 import { SettingsSection } from './components/Settings';
 import { wearFace } from './components/HouseAppearance';
-import { PageHead, SECTIONS, SectionTabs, Shell, useSection, useSubRoute, type JumpTarget, type Vitals } from './components/Shell';
+import { PageHead, SECTIONS, SectionTabs, Shell, useNavigating, useSection, useSubRoute, type JumpTarget, type Vitals } from './components/Shell';
 import { isWindowBoard } from './lib/boards';
 import { HouseStatusContext, oneNeedingAttention, screenWord } from './lib/houseStatus';
 import { rowId, spotlight } from './lib/spotlight';
@@ -102,9 +102,11 @@ export function App() {
   const [current, setCurrent] = useState<Dashboard | null>(null);
   const [error, setError] = useState<string | null>(null);
   // Which rail section is showing, from the URL hash.
-  const [section, setSection, sectionPending] = useSection();
+  const [section, setSection] = useSection();
   // The rest of the hash: the section's tab, or a drill-down inside it.
-  const [route, go, routePending] = useSubRoute(section);
+  const [route, go] = useSubRoute(section);
+  // A move waiting for its page's code: the page on screen stays, marked busy.
+  const navigating = useNavigating();
   // Names everywhere; ids beside them only with "Show ids" on (#359).
   const withIds = useShowIds();
   // Every page opens at its top (#356): a section, a tab or an item's page.
@@ -380,7 +382,7 @@ export function App() {
       vitals={vitals}
       jumpTargets={jumpTargets}
       loadJumpTargets={loadJumpTargets}
-      busy={sectionPending || routePending}
+      busy={navigating}
     >
       <ConfirmHost />
         <UndoHost />
@@ -391,9 +393,9 @@ export function App() {
         {!drilled && <PageHead title={meta.label} hint={meta.hint} />}
         {!drilled && <SectionTabs section={meta} value={tab} onChange={go} />}
         {/* One boundary for every page loaded on demand (lib/lazyPage.tsx). A
-            move between pages is a transition (useSection), so a page whose code
-            is still on its way leaves the last one on screen rather than this
-            fallback; only an address opened straight onto such a page shows it. */}
+            move between pages waits for the next page's code with the last one
+            on screen (Shell.tsx navigate), so only an address opened straight
+            onto such a page shows this fallback. */}
         <Suspense fallback={<Skeleton />}>
         {editingId ? (
           current?.id === editingId ? (

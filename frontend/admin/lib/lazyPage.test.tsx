@@ -1,14 +1,14 @@
 /**
  * Moving between pages never blanks the main area (December 2026): a page
- * whose code is still on its way leaves the page on screen until it is in (a
- * transition, components/Shell.tsx useSection), with no fallback rows and no
+ * whose code is still on its way leaves the page on screen, marked busy, until
+ * it is in (components/Shell.tsx navigate), with no fallback rows and no
  * hidden main between; a page whose code is here draws at once; and a link
  * pointed at fetches its page's code ahead (installIntentPrefetch).
  */
 import { act, render, screen } from '@testing-library/react';
 import { Suspense, type ReactElement } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { useSection } from '../components/Shell';
+import { useNavigating, useSection } from '../components/Shell';
 import { addressReady, installIntentPrefetch, lazyPage, prefetchAddress } from './lazyPage';
 
 let arrive: () => void = () => {};
@@ -18,7 +18,8 @@ const load = vi.fn(() => new Promise<() => ReactElement>((resolve) => {
 const Chores = lazyPage(load, /^\/household(\/|$)/);
 
 function App() {
-  const [section, , busy] = useSection();
+  const [section] = useSection();
+  const busy = useNavigating();
   return (
     <main id="hda-main" aria-busy={busy || undefined}>
       <Suspense fallback={<p>Loading rows</p>}>

@@ -26,7 +26,7 @@
  * full-screen camera.
  */
 
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useTransition } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { Blocks, CircleHelp, DoorOpen, Ellipsis, House, Monitor, Palette, Search, Settings as SettingsIcon, Sofa, Users, Zap, type LucideIcon } from 'lucide-react';
 import { isOn, useFeatures } from './features/useFeatures';
 import { openHelp } from './help/HelpSheet';
@@ -40,7 +40,7 @@ import { openShortcuts, typingIn } from './Shortcuts';
 import type { DeviceUse } from '../api';
 import type { EntityInfo } from '../types';
 import { highlightArrival, slideIn } from '../lib/motion';
-import { addressReady } from '../lib/lazyPage';
+import { addressReady, loadAddress } from '../lib/lazyPage';
 import { setSurface, t } from '../../src/core/i18n.js';
 // The admin's words (docs/TRANSLATING.md); the screens' are bundled with
 // core/i18n.js. English bundles the rail's, signing in's and a few more; the
@@ -244,32 +244,57 @@ function sectionFromHash(): string {
  * within it: `#/settings/backup` is the Settings area's Backups tab,
  * `#/screens/tv/office` the office TV's page.
  */
-/**
- * A move to the address now in the hash. To a page whose code is here
- * (lib/lazyPage.tsx addressReady), drawn at once; to one whose code is on its
- * way, a transition: the page on screen stays, whole, until the next one is
- * ready, rather than the main area going blank or to placeholder rows in
- * between (December 2026).
- */
-function navigate(start: (move: () => void) => void, move: () => void): void {
-  if (addressReady(window.location.hash.replace(/^#/, ''))) move();
-  else start(move);
+/** Moves waiting for their page's code, and who hears when that changes (`useNavigating`). */
+let waiting = 0;
+const waitListeners = new Set<() => void>();
+function setWaiting(change: number): void {
+  waiting += change;
+  for (const listener of [...waitListeners]) listener();
 }
 
-export function useSubRoute(section: string): [string[], (path: string) => void, boolean] {
+/**
+ * A move to the address now in the hash. To a page whose code is here
+ * (lib/lazyPage.tsx addressReady), drawn at once. To one whose code is on its
+ * way, the code first: the page on screen stays, whole and marked busy, until
+ * the next one is ready, and only then does the admin change page, rather than
+ * the main area going blank or to placeholder rows in between (December 2026).
+ * A later move wins: one overtaken while it waited is dropped.
+ */
+function navigate(move: () => void): void {
+  const address = window.location.hash.replace(/^#/, '');
+  if (addressReady(address)) {
+    move();
+    return;
+  }
+  setWaiting(1);
+  void loadAddress(address).then(() => {
+    if (window.location.hash.replace(/^#/, '') === address) move();
+  }).finally(() => setWaiting(-1));
+}
+
+/** Whether a move is waiting for its page's code: the page on screen is marked busy. */
+export function useNavigating(): boolean {
+  const [, heard] = useReducer((n: number) => n + 1, 0);
+  useEffect(() => {
+    waitListeners.add(heard);
+    return () => { waitListeners.delete(heard); };
+  }, []);
+  return waiting > 0;
+}
+
+export function useSubRoute(section: string): [string[], (path: string) => void] {
   const read = () => hashSegments().slice(1);
   const [route, setRoute] = useState(read);
-  const [pending, startRoute] = useTransition();
   useEffect(() => {
-    const onHash = () => navigate(startRoute, () => setRoute(read()));
+    const onHash = () => navigate(() => setRoute(read()));
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
   const go = useCallback((path: string) => {
     window.location.hash = `#/${section}${path ? `/${path}` : ''}`;
-    navigate(startRoute, () => setRoute(path.split('/').filter(Boolean)));
+    navigate(() => setRoute(path.split('/').filter(Boolean)));
   }, [section]);
-  return [route, go, pending];
+  return [route, go];
 }
 
 /**
@@ -279,25 +304,24 @@ export function useSubRoute(section: string): [string[], (path: string) => void,
  * document from `/admin` — a real path would 404 on reload, which is exactly when
  * somebody most wants the page they were on.
  */
-export function useSection(): [string, (id: string) => void, boolean] {
+export function useSection(): [string, (id: string) => void] {
   const [section, setSectionState] = useState(sectionFromHash);
-  // Moving to a page whose code is on its way is a transition (`navigate`).
-  const [pending, startSection] = useTransition();
+  // A page whose code is on its way waits for it on screen (`navigate`).
 
   useEffect(() => {
     // Back and forward have to work. Without this the browser's own buttons move
     // the URL and leave the screen behind, which is worse than having no routing.
-    const onHash = () => navigate(startSection, () => setSectionState(sectionFromHash()));
+    const onHash = () => navigate(() => setSectionState(sectionFromHash()));
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
 
   const setSection = useCallback((id: string) => {
     window.location.hash = `#/${id}`;
-    navigate(startSection, () => setSectionState(id));
+    navigate(() => setSectionState(id));
   }, []);
 
-  return [section, setSection, pending];
+  return [section, setSection];
 }
 
 /** What the band says about the house. Anything unknown is simply not shown. */

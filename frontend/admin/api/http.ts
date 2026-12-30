@@ -108,8 +108,9 @@ const reading = new Map<string, Promise<unknown>>();
  * read `/api/rooms` eight times in fourteen moves, `/api/people` six, and a
  * page and the band each read `/api/panels` one after another. A list read
  * again within KEEP_MS is answered from here, without a request. Only these
- * lists: a poll of something live (a console, a pairing code, now playing)
- * always asks the server. Any write makes every kept answer stale, and so does
+ * lists: a poll of something live (a console, a pairing code, now playing),
+ * the setup guide's progress and anything else changed outside the admin's
+ * own writes always asks the server. Any write makes every kept answer stale, and so does
  * the admin's event stream saying the house changed (hooks/useAdminEvents.ts).
  *
  * A stale answer is still what `peekRead` gives, so a page shows what it
@@ -117,9 +118,12 @@ const reading = new Map<string, Promise<unknown>>();
  */
 export const KEEP_MS = 60_000;
 const KEPT = new RegExp('^/api/(' + [
-  'rooms', 'people', 'people/pets', 'profiles', 'dashboards', 'themes', 'groups', 'groups/suggested', 'cover-limits',
-  'ha/areas', 'ha/groups', 'ha/status', 'integrations', 'features', 'calendar-feed', 'ignored', 'server/ports', 'server/ha-place',
-  'setup/progress', 'setup/have', 'panels', 'tv-hub/tvs', 'tv-hub/health', 'frigate/cameras', 'intercom', 'connections/documents',
+  // Changed only through the admin (each write here, or Activity's event for
+  // one elsewhere, makes them stale), or by a screen (the status event).
+  'rooms', 'people', 'people/pets', 'profiles', 'dashboards', 'themes', 'groups', 'cover-limits', 'calendar-feed', 'ignored',
+  'integrations', 'intercom', 'panels', 'tv-hub/tvs', 'tv-hub/health',
+  // Home Assistant's areas and groups, and Frigate's cameras: a minute behind at most.
+  'ha/areas', 'ha/groups', 'frigate/cameras',
 ].map((path) => path.replace('/', '\\/')).join('|') + ')$');
 const kept = new Map<string, { at: number; value: unknown }>();
 

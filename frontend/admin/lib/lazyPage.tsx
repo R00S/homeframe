@@ -11,10 +11,11 @@
  * main.tsx). Fetching every page ahead once the admin showed was twenty-odd
  * requests on each visit for pages most visits never open (December 2026).
  *
- * Moving to a page whose code is still on its way is a transition
- * (components/Shell.tsx useSection, `addressReady`): the page on screen stays
- * until it is in, with no blank and no placeholder rows between. A move to a
- * page that is here is drawn at once, as any other. Only an address opened
+ * A move to a page whose code is still on its way waits for it before the
+ * admin changes page (components/Shell.tsx `navigate`, `loadAddress`): the
+ * page on screen stays, marked busy, until the next one's code is in, with no
+ * blank and no placeholder rows between. A move to a page that is here is
+ * drawn at once, as any other. Only an address opened
  * straight onto such a page shows App's one Suspense fallback (skeleton rows,
  * after a short wait). A failed fetch is forgotten: the next visit asks again.
  */
@@ -51,6 +52,12 @@ export function prefetchAddress(address: string): void {
   for (const page of pages) {
     if (page.at.test(address)) void page.load().catch(() => undefined);
   }
+}
+
+/** Fetch the code of every page shown at `address`; settles when it is all here (or failed). */
+export function loadAddress(address: string): Promise<void> {
+  return Promise.all(pages.filter((page) => page.at.test(address)).map((page) => page.load().catch(() => undefined)))
+    .then(() => undefined);
 }
 
 /** Whether every page shown at `address` has its code here: a move there draws at once, with nothing to wait for. */
