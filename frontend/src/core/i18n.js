@@ -295,29 +295,35 @@ export function onWordsWanted(listener) {
 }
 
 /**
- * Fetch every part `tag` reads from that is not here yet, one after another
- * (each through `wait`, an idle moment by default): what an admin does once
- * it shows, so a page opened later has its words already.
+ * Fetch every part `tag` reads from that is not here yet, `atOnce` at a time
+ * (one after another by default; each through `wait`, an idle moment by
+ * default): what an admin does once it shows, so a page opened later has its
+ * words already.
  *
  * @param {string} [tag]
  * @param {(next: () => void) => void} [wait]
+ * @param {number} [atOnce]
  * @returns {Promise<void>}
  */
-export function prefetchCatalogParts(tag = locale, wait = (next) => setTimeout(next, 0)) {
+export function prefetchCatalogParts(tag = locale, wait = (next) => setTimeout(next, 0), atOnce = 1) {
   const queue = [];
   for (const name of chainFor(tag)) {
     for (const load of parts.get(name)?.values() ?? []) {
       if (!started.has(load)) queue.push([name, load]);
     }
   }
-  return new Promise((resolve) => {
+  const lane = () => new Promise((resolve) => {
     const next = () => {
       const item = queue.shift();
-      if (!item) { resolve(); return; }
+      if (!item) { resolve(undefined); return; }
+      // Asked for by a page meanwhile: on its way already.
+      if (started.has(item[1])) { next(); return; }
       wait(() => { void fetchPart(item[0], item[1], false).finally(next); });
     };
     next();
   });
+  const lanes = Math.max(1, Math.min(atOnce, queue.length || 1));
+  return Promise.all(Array.from({ length: lanes }, lane)).then(() => undefined);
 }
 
 /**

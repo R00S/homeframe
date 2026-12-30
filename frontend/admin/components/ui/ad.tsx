@@ -390,9 +390,12 @@ export function Note({ tone = 'default', children, className }: { tone?: 'defaul
 /**
  * Skeleton rows while a page or a list loads (#373): the shape of what is
  * coming instead of a blank or a spinner. The words ("Loading…", or the
- * page's own) are kept for a screen reader, as a status.
+ * page's own) are kept for a screen reader, as a status. The rows show only
+ * past a short wait, so a list that comes back at once never flashes them:
+ * shown at once, every page's first draw blinked rows on and off as you moved
+ * around the admin. `wait={false}` shows them at once.
  */
-export function Skeleton({ rows = 3, label, wait = false }: { rows?: number; label?: ReactNode; /** Shown only past a short wait (a page's chunk on its way). */ wait?: boolean }) {
+export function Skeleton({ rows = 3, label, wait = true }: { rows?: number; label?: ReactNode; /** Shown only past a short wait (180 ms). */ wait?: boolean }) {
   return (
     <div className="hda-skeleton-wrap" role="status" aria-live="polite" data-wait={wait ? '' : undefined}>
       <span className="hda-sr-only">{label ?? t('admin.table.loading')}</span>

@@ -47,15 +47,30 @@ def admin_available(settings: Settings) -> bool:
     return (admin_dir(settings) / "index.html").is_file()
 
 
+#: Every file under `/admin-assets/` is named by its content (vite.admin.config.js:
+#: `admin-[name]-[hash]`), so a name never changes what it holds: the browser
+#: keeps it and does not ask again. `index.html` (no-store, above) names the new
+#: files after an update. Without this the admin's ~480 scripts (its pages and
+#: its words, fetched as you go) were asked for again on every visit.
+IMMUTABLE = "public, max-age=31536000, immutable"
+
+
 def mount_admin_assets(app, settings: Settings) -> None:
     from fastapi.staticfiles import StaticFiles
+
+    class HashedFiles(StaticFiles):
+        def file_response(self, *args, **kwargs):
+            response = super().file_response(*args, **kwargs)
+            if response.status_code in (200, 304):
+                response.headers["Cache-Control"] = IMMUTABLE
+            return response
 
     # Mount the asset subdirectory only. Mounting the whole build output would
     # serve `index.html` through a static route, which has no auth dependency —
     # quietly undoing the check on `/admin` above.
     assets = admin_dir(settings) / "admin-assets"
     if assets.is_dir():
-        app.mount("/admin-assets", StaticFiles(directory=assets), name="admin-assets")
+        app.mount("/admin-assets", HashedFiles(directory=assets), name="admin-assets")
 
 
 @router.get("/", include_in_schema=False, response_model=None)

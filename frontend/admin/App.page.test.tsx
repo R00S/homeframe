@@ -31,6 +31,9 @@ vi.mock('./api', () => {
   return {
     ApiError: MockApiError,
     SIGNED_OUT_EVENT: 'hadash:signed-out',
+    // The TVs' own endpoint table (tvhub.ts), read by the Screens page: pending too.
+    request: () => new Promise(() => undefined),
+    requestForm: () => new Promise(() => undefined),
     // Anything else the pages ask for stays pending, as a slow server would.
     api: new Proxy(answers, { get: (target, key: string) => target[key] ?? (() => new Promise(() => undefined)) }),
   };
@@ -97,5 +100,28 @@ describe('every page opens at its top (#356)', () => {
       window.dispatchEvent(new HashChangeEvent('hashchange'));
     });
     await waitFor(() => expect(scrolled).toHaveBeenCalledWith(0, 0));
+  });
+});
+
+describe('moving between pages keeps the admin around them', () => {
+  it('keeps the same menu, never hidden, and asks for nothing the whole admin already read', async () => {
+    const { api } = (await import('./api')) as unknown as { api: Record<string, ReturnType<typeof vi.fn>> };
+    window.innerWidth = 1280;
+    window.location.hash = '#/home';
+    render(<App />);
+    const rail = await screen.findByRole('navigation', { name: 'Areas' });
+    const main = document.getElementById('hda-main')!;
+    // The reads the admin makes once, at sign-in (a page may read the boards list for itself: Rooms does).
+    const reads = () => [api.me, api.listProfiles, api.getAppearance].map((read) => read!.mock.calls.length);
+    const once = reads();
+    for (const hash of ['#/screens', '#/design', '#/rooms', '#/people', '#/settings', '#/home']) {
+      act(() => { window.location.hash = hash; window.dispatchEvent(new HashChangeEvent('hashchange')); });
+      await waitFor(() => expect(screen.getByRole('navigation', { name: 'Areas' }).querySelector('[aria-current="page"]')?.getAttribute('href')).toBe(hash));
+      // The same menu and the same page column, not drawn again.
+      expect(screen.getByRole('navigation', { name: 'Areas' })).toBe(rail);
+      expect(document.getElementById('hda-main')).toBe(main);
+      for (let node: HTMLElement | null = rail; node; node = node.parentElement) expect(node.style.visibility, hash).not.toBe('hidden');
+    }
+    expect(reads()).toEqual(once);
   });
 });

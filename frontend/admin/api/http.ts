@@ -95,6 +95,17 @@ async function failure(response: Response, path: string): Promise<ApiError> {
   return new ApiError(message, response.status, detail);
 }
 
+/**
+ * The reads on their way, by address: a page whose parts each read the same
+ * list as they are drawn (People and its rows both asking for `/api/people`,
+ * Settings' connections twice) sends one request, and each caller gets its own
+ * copy of the answer to change as it likes. Only while the request is out:
+ * an answer is never kept, so a poll always asks the server; and a write
+ * forgets the reads on their way, so a read after a save never shares an
+ * answer from before it.
+ */
+const reading = new Map<string, Promise<unknown>>();
+
 /** The JSON request every endpoint goes through. Exported for the modules
  *  that keep their own endpoint table beside this one (`tvhub.ts`). */
 export async function request<T>(
@@ -110,6 +121,26 @@ export async function request<T>(
     else url.searchParams.set(key, String(value));
   }
 
+  if (method !== 'GET' || body !== undefined) {
+    reading.clear();
+    return send<T>(method, url, path, body);
+  }
+  const key = url.href;
+  const out = reading.get(key);
+  if (out) return out.then(copy) as Promise<T>;
+  const read = send<T>(method, url, path, body).finally(() => {
+    if (reading.get(key) === read) reading.delete(key);
+  });
+  reading.set(key, read);
+  return read;
+}
+
+/** A second caller's own copy of a shared answer (the first caller has the original). */
+function copy<T>(value: T): T {
+  return value === undefined || value === null ? value : structuredClone(value);
+}
+
+async function send<T>(method: string, url: URL, path: string, body: unknown): Promise<T> {
   const response = await fetch(url, {
     method,
     credentials: 'same-origin',
@@ -134,6 +165,7 @@ export async function request<T>(
  * whole point of a multipart body. Same CSRF header, same error shape.
  */
 export async function requestForm<T>(method: string, path: string, form: FormData): Promise<T> {
+  reading.clear();
   const response = await fetch(withBase(path), {
     method,
     credentials: 'same-origin',
@@ -156,6 +188,7 @@ export async function requestBytes<T>(
   body: Blob,
   params?: Record<string, string>,
 ): Promise<T> {
+  reading.clear();
   const url = new URL(withBase(path), window.location.origin);
   for (const [key, value] of Object.entries(params ?? {})) url.searchParams.set(key, value);
   const response = await fetch(url, {
@@ -185,6 +218,7 @@ export function requestUpload<T>(
   form: FormData,
   onProgress?: (fraction: number) => void,
 ): Promise<T> {
+  reading.clear();
   return new Promise<T>((resolve, reject) => {
     const xhr = new XMLHttpRequest();
     xhr.open(method, withBase(path));
