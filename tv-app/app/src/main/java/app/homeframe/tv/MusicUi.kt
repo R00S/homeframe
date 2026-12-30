@@ -72,7 +72,7 @@ fun MusicScreen(look: Look, activity: HomeActivity) {
         // Left from the pane comes back to the tab showing, never to whichever tab is nearest (Left
         // from the playlists' top row landed on Now playing, which swapped the pane away, 2026-11-27)
         Column(Modifier.width(260.dp).fillMaxHeight().background(if (look.themed) look.glassFill else Color.Black.copy(alpha = .35f))
-            .focusProperties { enter = { tabReqs[tab] ?: FocusRequester.Default } }.focusGroup()
+            .focusProperties { enter = { tabReqs[tab]?.ifAttached() ?: FocusRequester.Default } }.focusGroup()
             .padding(start = SAFE_X - 40.dp, top = SAFE_Y, end = 16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)) {
             T(stringResource(R.string.music_title), 34, look.text, FontWeight.Light, Modifier.padding(start = 12.dp, bottom = 18.dp))
@@ -86,7 +86,7 @@ fun MusicScreen(look: Look, activity: HomeActivity) {
                     if (access.full) "search" to stringResource(R.string.music_tab_search) else if (access.canAdd) "search" to stringResource(R.string.music_tab_add) else null)) {
                 Surface(onClick = { if (id == "mode") { if (modeOn) activity.screen.value = "music_mode" else startMenu = true } else tab = id },
                     modifier = Modifier.fillMaxWidth().then(if (id == "now") Modifier.focusRequester(firstTab) else Modifier)
-                        .focusRequester(tabReqs.getOrPut(id) { FocusRequester() })
+                        .focusAnchor(tabReqs.getOrPut(id) { FocusRequester() })
                         .then(if (id == "mode") Modifier.spokenButton(spoken(label)) else Modifier.spokenTab(tab == id))
                         .onFocusChanged { if (it.isFocused && id != "mode") focusTab = id },
                     shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(12.dp)),

@@ -51,9 +51,13 @@ class BoardPagesTest {
         assertEquals(listOf("page:0", "page:1"), pages.indices.map { BoardPages.tabKey(it) })
         HomeFocus.pagesAt = 1
         HomeFocus.rowAbovePlex = false
+        val tab = HomeFocus.req(BoardPages.tabKey(1))
         try {
-            assertTrue(HomeFocus.aboveTabs() === HomeFocus.req(BoardPages.tabKey(1)))
-        } finally { HomeFocus.pagesAt = null }
+            // only once the tab is drawn (#377: a destination on nothing throws from the key press)
+            assertTrue(HomeFocus.aboveTabs() !== tab)
+            FocusAnchors.attach(tab)
+            assertTrue(HomeFocus.aboveTabs() === tab)
+        } finally { HomeFocus.pagesAt = null; FocusAnchors.detach(tab) }
     }
 
     @Test fun `the pages come in the tv's config`() {

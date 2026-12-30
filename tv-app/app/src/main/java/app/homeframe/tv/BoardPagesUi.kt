@@ -136,7 +136,7 @@ fun PagesRow(pages: List<BoardPage>, look: Look, states: Map<String, EntityState
  */
 @OptIn(ExperimentalComposeUiApi::class)
 private fun Modifier.pageTabs(lit: () -> FocusRequester): Modifier = this
-    .focusProperties { enter = { lit() } }
+    .focusProperties { enter = { lit().ifAttached() } }
     .rowEdges(right = false)
 
 /**

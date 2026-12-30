@@ -173,7 +173,7 @@ fun SearchScreen(look: Look, activity: HomeActivity) {
             // the highlight can always go back to the box (DPAD-7: Back on the keyboard, then Back leaves)
             Box(Modifier.weight(1f)) {
             Surface(onClick = { if (Keyboards.useBuiltIn(ctx)) grid = true else typing = true }, modifier = Modifier.fillMaxWidth().focusRequester(box).onFocusChanged { boxFocused = it.isFocused }
-                .focusProperties { down = if (searched.isEmpty() && recent.isNotEmpty()) firstRecent else FocusRequester.Default },
+                .focusProperties { down = if (searched.isEmpty() && recent.isNotEmpty()) firstRecent.ifAttached() else FocusRequester.Default },
                 shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(16.dp)),
                 colors = ClickableSurfaceDefaults.colors(containerColor = look.ink.copy(alpha = .08f), contentColor = look.text,
                     focusedContainerColor = look.ink, focusedContentColor = look.onInk),
@@ -222,7 +222,7 @@ fun SearchScreen(look: Look, activity: HomeActivity) {
                 Section(stringResource(R.string.search_recent), look) {
                     // its ends hold (Right off "Clear" went up to the speaker button)
                     LazyRow(Modifier.rowEdges(), horizontalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(4.dp)) {
-                        itemsIndexed(recent) { i, r -> HeroButton(r, look, if (i == 0) Modifier.focusRequester(firstRecent) else Modifier) { go(r) } }
+                        itemsIndexed(recent) { i, r -> HeroButton(r, look, if (i == 0) Modifier.focusAnchor(firstRecent) else Modifier) { go(r) } }
                         // the one way to get rid of a search you don't want offered again
                         item { HeroButton(stringResource(R.string.search_clear), look) { Search.clearRecent(); recent = emptyList(); runCatching { box.requestFocus() } } }
                     }

@@ -368,7 +368,7 @@ fun HomeScreen(cfg: TvConfig, look: Look, activity: HomeActivity, visible: Boole
             if (showHero) {
                 // the preview's buttons: Down goes to the tab row under them, Up and Left go nowhere
                 // (nothing is there; Up used to jump across to the right column)
-                Box(Modifier.weight(1f).fillMaxHeight().onFocusChanged { heroFocus = it.hasFocus }.focusRequester(HomeFocus.heroReq)
+                Box(Modifier.weight(1f).fillMaxHeight().onFocusChanged { heroFocus = it.hasFocus }.focusAnchor(HomeFocus.heroReq)
                     .focusProperties { exit = { d -> when (Rtl.asLtr(d, rtl)) {
                         FocusDirection.Down -> HomeFocus.tabTarget()
                         FocusDirection.Up, FocusDirection.Left -> FocusRequester.Cancel
@@ -397,7 +397,7 @@ fun HomeScreen(cfg: TvConfig, look: Look, activity: HomeActivity, visible: Boole
                         Enter(3) { AtHome(cfg, look, states, guest, max = arr.people) }
                     }
                     Spacer(Modifier.height(arr.gapSmall.dp))
-                    Enter(5) { QuickActions(cfg, look, states, Modifier.focusRequester(HomeFocus.quickReq)) { activity.screen.value = "music" } }
+                    Enter(5) { QuickActions(cfg, look, states, Modifier.focusAnchor(HomeFocus.quickReq)) { activity.screen.value = "music" } }
                     // a temporary grant to this TV (#150): how long it has left, by what it gives
                     Enter(5) { GrantChips(look) }
                     // who's watching and their TV time (#344), on a TV that asks
@@ -936,7 +936,9 @@ private fun NewInPlexRow(look: Look, s: EntityState?, tabItems: Map<String, List
     SideEffect { HomeFocus.activeTab = tab }
     DisposableEffect(Unit) { onDispose { HomeFocus.activeTab = null } }
     val rowState = androidx.compose.foundation.lazy.rememberLazyListState()
-    val mem = remember(rowState) { RowMemory(rowState) }
+    // Per tab: a title in two tabs keeps its item key but is "poster:<tab>:<key>" in each, so the
+    // last tab's tile would be returned while the new tab's is drawn: a destination on nothing (#377)
+    val mem = remember(rowState, t) { RowMemory(rowState) }
     LazyRow(Modifier.fillMaxWidth().height(196.dp).rowEdges(up = { HomeFocus.tabTarget() }, enter = { mem.enter() }), state = rowState,
         horizontalArrangement = Arrangement.spacedBy(14.dp),
         contentPadding = PaddingValues(vertical = 12.dp, horizontal = SAFE_X), verticalAlignment = Alignment.CenterVertically) {

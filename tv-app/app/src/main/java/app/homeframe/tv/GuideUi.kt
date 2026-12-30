@@ -16,7 +16,6 @@ import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.*
@@ -81,15 +80,15 @@ fun GuideScreen(look: Look) {
         val all = pages
         when {
             // nothing to press: the words hold the highlight, as the lists page does
-            reads == 0 -> T(stringResource(R.string.guide_loading), 24, look.sub, modifier = Modifier.focusRequester(tab).focusable())
-            all == null -> T(stringResource(R.string.guide_unavailable), 24, look.sub, modifier = Modifier.focusRequester(tab).focusable())
-            all.isEmpty() -> T(stringResource(R.string.guide_none), 24, look.sub, modifier = Modifier.focusRequester(tab).focusable())
+            reads == 0 -> T(stringResource(R.string.guide_loading), 24, look.sub, modifier = Modifier.focusAnchor(tab).focusable())
+            all == null -> T(stringResource(R.string.guide_unavailable), 24, look.sub, modifier = Modifier.focusAnchor(tab).focusable())
+            all.isEmpty() -> T(stringResource(R.string.guide_none), 24, look.sub, modifier = Modifier.focusAnchor(tab).focusable())
             else -> Row(Modifier.fillMaxSize()) {
                 LazyColumn(state = tabs, modifier = Modifier.width(300.dp).fillMaxHeight()) {
                     items(all, key = { it.id }) { e ->
                         GuideTab(e, look, selected = e.id == chosen,
-                            modifier = (if (e.id == chosen) Modifier.focusRequester(tab) else Modifier)
-                                .focusProperties { end = text }) { toPage = false; chosen = e.id }
+                            modifier = (if (e.id == chosen) Modifier.focusAnchor(tab) else Modifier)
+                                .focusProperties { end = text.ifAttached() }) { toPage = false; chosen = e.id }
                     }
                 }
                 Spacer(Modifier.width(28.dp))
@@ -98,7 +97,7 @@ fun GuideScreen(look: Look) {
                     val links = page?.links.orEmpty()
                     if (links.isNotEmpty()) LazyRow(Modifier.padding(top = 14.dp)) {
                         items(links, key = { it.page }) { l ->
-                            GuideButton(l.label, look, Modifier.focusProperties { up = text }) { toPage = true; chosen = l.page }
+                            GuideButton(l.label, look, Modifier.focusProperties { up = text.ifAttached() }) { toPage = true; chosen = l.page }
                         }
                     }
                 }
@@ -132,7 +131,7 @@ private fun GuideText(page: GuidePage?, reading: Boolean, look: Look, focus: Foc
     val shape = RoundedCornerShape(look.r(20))
     LazyColumn(state = list, modifier = modifier.fillMaxWidth().glass(look)
         .border(look.ring(2.dp), if (focused) look.accent else Color.Transparent, shape)
-        .focusRequester(focus).focusProperties { start = back }.onFocusChanged { focused = it.isFocused }
+        .focusAnchor(focus).focusProperties { start = back.ifAttached() }.onFocusChanged { focused = it.isFocused }
         .onPreviewKeyEvent { e ->
             val step = when (e.key) { Key.DirectionDown -> 1; Key.DirectionUp -> -1; else -> 0 }
             // at the end, Down goes on to the links; at the top there is nothing above

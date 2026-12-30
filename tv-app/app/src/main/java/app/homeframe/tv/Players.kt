@@ -2,6 +2,11 @@ package app.homeframe.tv
 
 import android.content.Context
 import androidx.annotation.OptIn
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.DefaultRenderersFactory
@@ -68,9 +73,46 @@ object Players {
         groups.any { it.first == androidx.media3.common.C.TRACK_TYPE_VIDEO } &&
             groups.none { it.first == androidx.media3.common.C.TRACK_TYPE_AUDIO && it.second }
 
+    /**
+     * What a player on a screen does as its screen goes behind another and comes back (#377): stopped
+     * (Media3's stop() lets go of everything it has buffered, the stream and its decoders) once the
+     * screen can't be seen, prepared again when it can. null: nothing to do. The morning brief's clip
+     * kept looping, and a camera grid kept every tile's stream, behind a Live TV channel, so two or
+     * more players held buffers in one app heap (OutOfMemoryError on ExoPlayer:Playback, a Shield,
+     * 2026-12-25).
+     */
+    fun onScreen(event: androidx.lifecycle.Lifecycle.Event): Boolean? = when (event) {
+        androidx.lifecycle.Lifecycle.Event.ON_STOP -> false
+        androidx.lifecycle.Lifecycle.Event.ON_START -> true
+        else -> null
+    }
+
     /** A debug build logs the player's tracks and decoders (Media3's EventLogger): which sound it picked, and with what. */
     @OptIn(UnstableApi::class)
     fun logged(player: ExoPlayer): ExoPlayer = player.apply {
         if (BuildConfig.DEBUG) addAnalyticsListener(androidx.media3.exoplayer.util.EventLogger("Players"))
+    }
+}
+
+/**
+ * Stops [players] while their screen is behind another and starts them again when it is back
+ * ([Players.onScreen]). The screen's own lifecycle: an activity's, or the alert overlay's.
+ */
+@Composable
+fun StopWhileHidden(vararg players: Player?) {
+    val owner = LocalLifecycleOwner.current
+    val list = players.filterNotNull()
+    DisposableEffect(owner, *players) {
+        val watch = LifecycleEventObserver { _, e ->
+            when (Players.onScreen(e)) {
+                false -> list.forEach { it.stop() }
+                // prepare() does nothing to a player that is already prepared (the first ON_START,
+                // delivered as the observer is added); after stop() it opens the same stream again
+                true -> list.forEach { it.prepare() }
+                null -> Unit
+            }
+        }
+        owner.lifecycle.addObserver(watch)
+        onDispose { owner.lifecycle.removeObserver(watch) }
     }
 }
