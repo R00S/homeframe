@@ -134,3 +134,56 @@ def test_the_catalog_says_which_features_need_a_connection(admin_client: AdminCl
     admin_client.put("/api/features/meal_plan", json={"enabled": False})
     deps = {d["id"]: d for d in admin_client.get("/api/features").json()["dependencies"]}
     assert "meal_plan" not in deps["mealie"]["required_by"]
+
+
+def _hydrate(body: dict) -> dict:
+    """What the admin's client does with the slim form (admin/api/features.ts)."""
+    by_id = {
+        d["id"]: {k: v for k, v in d.items() if k not in ("used_by", "required_by")}
+        for d in body["dependencies"]
+    }
+    for f in body["features"]:
+        for n in f["needs"]:
+            if "dependency_id" in n:
+                n["dependency"] = by_id[n.pop("dependency_id")]
+    return body
+
+
+def test_the_slim_catalog_names_each_dependency_once(admin_client: AdminClient) -> None:
+    import gzip
+
+    full = admin_client.get("/api/features")
+    slim = admin_client.get("/api/features?slim=true")
+    body = slim.json()
+    needs = [n for f in body["features"] for n in f["needs"]]
+    # One or the other, never both; most needs say only an id.
+    assert all(("dependency" in n) != ("dependency_id" in n) for n in needs)
+    assert sum("dependency_id" in n for n in needs) > len(needs) // 2
+    # Filled in from the top-level list it is the full form, exactly.
+    assert _hydrate(body) == full.json()
+    assert len(slim.content) < len(full.content) * 0.8
+    assert len(gzip.compress(slim.content)) < len(gzip.compress(full.content))
+
+
+def test_a_need_its_feature_checks_itself_is_sent_whole(
+    admin_client: AdminClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from homeframe.api import features as api
+    from homeframe.features.gates import NeedState
+
+    real = api.need_state
+
+    def differs(probe, need, deps):  # type: ignore[no-untyped-def]
+        ns = real(probe, need, deps)
+        if need.ids[0] == "music_assistant":
+            from dataclasses import replace
+
+            return NeedState(need, replace(ns.best, message="checked by the feature"))
+        return ns
+
+    monkeypatch.setattr(api, "need_state", differs)
+    body = admin_client.get("/api/features?slim=true").json()
+    music = next(f for f in body["features"] if f["id"] == "music_mode")
+    need = next(n for n in music["needs"] if n["ids"][0] == "music_assistant")
+    assert "dependency_id" not in need
+    assert need["dependency"]["message"] == "checked by the feature"
