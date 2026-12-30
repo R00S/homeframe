@@ -88,8 +88,8 @@ const BUDGET_BYTES = 292 * 1024;
 // so the admin's at-once total is 646 KB. Split a file per feature they were
 // fetched anyway within seconds of every visit (about 150 requests, ~900 KB
 // over the wire with each request's overhead), and a page opened before its
-// file was hidden until it came. Measured: a cold load from 186 requests to
-// about 30, the same words in one.
+// file was hidden until it came. Measured on a throttled link: a cold load
+// from 186 requests (164 scripts) to 25 (3 scripts), finished in 1.5 s, not 4.5.
 const ADMIN_BUDGET_BYTES = 680 * 1024;
 // One chunk the admin fetches later: a page (lib/lazyPage.tsx) or a part of a
 // language's catalog.
