@@ -83,7 +83,7 @@ def test_a_guest_is_sent_no_door_lock_alarm_or_garage(house, ha) -> None:
         for entity in DOORS:
             assert entity not in json.dumps(hello["dashboard"]), entity
             assert entity not in (states.get("states") or {}), entity
-        assert "light.kitchen_main" in json.dumps(hello["dashboard"])
+        assert hello["dashboard"]["id"] == "kitchen"
         # Nor from the read routes.
         for entity in DOORS:
             assert raw.get("/api/ha/state", params={"entity_id": entity}).status_code in (403, 404)

@@ -1112,12 +1112,17 @@ class Permissions:
         # A Guest is not shown the doors at all, not even as status
         # (permissions/boards.py): not a lock, the alarm, a garage door, a
         # gate or a door, on any board.
+        # One a live, confirmed grant names (#126) is shown, as it is used.
         guest = any(policy.profile == "guest" for policy in policies)
+        from homeframe.permissions.boards import doors_granted
+
+        granted = doors_granted(policies) if guest else set()
 
         def gone(entity_id: Any) -> bool:
             if not isinstance(entity_id, str):
                 return False
-            if guest and "." in entity_id and is_sensitive(entity_id, self.facts(entity_id)):
+            if (guest and "." in entity_id and entity_id not in granted
+                    and is_sensitive(entity_id, self.facts(entity_id))):
                 return True
             return blocked(policies, entity_id, self.facts)
 
@@ -1134,7 +1139,15 @@ class Permissions:
                 if not isinstance(config, dict):
                     continue
                 if guest:
-                    config.pop("locks", None)
+                    locks = config.get("locks")
+                    entities = locks.get("entities") if isinstance(locks, dict) else locks
+                    shown = [e for e in entities or [] if isinstance(e, str) and not gone(e)]
+                    if not shown:
+                        config.pop("locks", None)
+                    elif isinstance(locks, dict):
+                        locks["entities"] = shown
+                    else:
+                        config["locks"] = shown
                     car = config.get("car")
                     if isinstance(car, dict):
                         car.pop("remote_start", None)

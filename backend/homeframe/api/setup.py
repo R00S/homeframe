@@ -25,7 +25,7 @@ from datetime import UTC, datetime
 
 from anyio import to_thread
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
-from fastapi.responses import RedirectResponse
+from fastapi.responses import JSONResponse, RedirectResponse
 from pydantic import BaseModel, Field
 
 from homeframe.api.revision import admin_edit
@@ -56,6 +56,9 @@ class CreateAdminRequest(BaseModel):
     username: str = Field(min_length=1, max_length=64, pattern=r"^[a-zA-Z0-9][a-zA-Z0-9_-]*$")
     display_name: str = Field(default="", max_length=128)
     password: str = Field(min_length=1, max_length=1024)
+    #: The one-time code from the server's log (auth/setup_code.py): asked
+    #: for only from outside the home network.
+    setup_code: str | None = Field(default=None, max_length=64)
 
 
 class HAConnectionRequest(BaseModel):
@@ -83,29 +86,54 @@ def _refuse_if_addon(ctx: AppContext) -> None:
 
 
 @router.get("/status")
-def setup_status(ctx: AppContext = Depends(get_context)) -> dict:
-    """Unauthenticated: the SPA must know whether to show the wizard at all.
+def setup_status(request: Request, ctx: AppContext = Depends(get_context)) -> dict:
+    """Unauthenticated: the SPA must know whether to show the wizard at all,
+    and whether its form asks for the setup code (`code_needed`).
 
-    Reports only booleans — no hostnames, no usernames.
+    Reports only booleans — no hostnames, no usernames, never the code.
     """
+    from homeframe.auth import setup_code
+
+    first = ctx.is_first_run
     return {
-        "setup_complete": not ctx.is_first_run,
+        "setup_complete": not first,
         "ha_configured": ctx.ha_config.is_configured,
+        "code_needed": first and setup_code.needs_code(request, ctx),
     }
 
 
-@router.post("/admin", status_code=status.HTTP_201_CREATED)
+#: What the first-run form is told when the code is missing or wrong.
+_CODE_WORDS = {
+    "setup_code_needed": "Type the setup code from the server's log.",
+    "setup_code_wrong": "That setup code isn't right. Check the server's log.",
+    "rate_limited": "Too many wrong setup codes. Try again in a few minutes.",
+}
+
+
+@router.post("/admin", status_code=status.HTTP_201_CREATED, response_model=None)
 def create_admin(
     body: CreateAdminRequest,
     request: Request,
     response: Response,
     ctx: AppContext = Depends(get_context),
-) -> dict:
+) -> dict | JSONResponse:
     if not ctx.is_first_run:
         # Closed permanently once an admin exists. Not "denied for now".
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail="Setup has already been completed",
+        )
+    # From outside the home network, the code in the server's log too
+    # (auth/setup_code.py): whoever reaches the port first is not enough.
+    from homeframe.auth import setup_code
+
+    refusal = setup_code.check(request, ctx, body.setup_code)
+    if refusal is not None:
+        # `code` beside the words, as the PIN's refusals have it.
+        return JSONResponse(
+            status_code=(status.HTTP_429_TOO_MANY_REQUESTS if refusal == "rate_limited"
+                         else status.HTTP_403_FORBIDDEN),
+            content={"detail": _CODE_WORDS[refusal], "code": refusal},
         )
     try:
         user = ctx.users.create(

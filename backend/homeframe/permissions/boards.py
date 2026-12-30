@@ -91,17 +91,27 @@ def may_open(ctx: Any, user: Any, board_id: str) -> bool:
     return allowed is None or board_id in allowed
 
 
+def doors_granted(policies: list) -> set[str]:
+    """The doors a live, confirmed grant names (#126): a Guest given the front
+    door for the sitter's stay sees and uses that one."""
+    return {entity for policy in policies for rule in getattr(policy, "grants", ())
+            if rule.sensitive for entity in rule.entities}
+
+
 def hidden_from(ctx: Any, caller: str):
     """`hidden(entity_id) -> bool` for this caller: a Guest's locks, alarm,
-    garage doors, gates and doors; None when nothing is hidden."""
-    if not is_guest(ctx, caller):
+    garage doors, gates and doors, but for one a grant names; None when
+    nothing is hidden."""
+    policies = _policies(ctx, caller)
+    if not any(getattr(policy, "profile", "") == "guest" for policy in policies):
         return None
+    granted = doors_granted(policies)
     permissions = getattr(ctx, "permissions", None)
     facts = permissions.facts if permissions is not None else (lambda _entity: None)
 
     def hidden(entity_id: Any) -> bool:
-        return isinstance(entity_id, str) and "." in entity_id and is_sensitive(
-            entity_id, facts(entity_id))
+        return (isinstance(entity_id, str) and "." in entity_id and entity_id not in granted
+                and is_sensitive(entity_id, facts(entity_id)))
 
     return hidden
 

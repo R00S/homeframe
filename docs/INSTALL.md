@@ -70,12 +70,20 @@ Assistant and the screens are working too, see [Monitoring](MONITORING.md).
 
 ## 3. Open the admin
 
+Do this right after starting it. Until the first account exists, whoever
+reaches the port first can make it, so don't open the port to the internet or
+a reverse proxy before then.
+
 Go to **http://&lt;server&gt;:8080/admin**, where `<server>` is the machine's
 name or IP address.
 
 1. **Welcome** asks for the first account: a username, your name, and a
    password of at least 12 characters. This account is the admin. Nobody else
-   can create one — the page closes for good once it exists.
+   can create one — the page closes for good once it exists. Opened from
+   outside your home network, the form also asks for a **setup code**: the
+   server prints it in its log when it starts with no account
+   (`docker logs homeframe`, or `docker compose logs homeframe`), and a restart
+   prints a new one.
 2. **Guided setup** opens next (it lives under **Settings → System → Run setup again** if you
    ever want it again). It gets one screen working first:
    - **Home Assistant** — type its address and press **Sign in with Home Assistant**.

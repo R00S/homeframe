@@ -120,6 +120,10 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         first_run=ctx.is_first_run,
     )
     _log_local_time(ctx)
+    # No account yet: the setup code, where `docker logs` shows it.
+    from homeframe.auth import setup_code
+
+    setup_code.announce(ctx)
     # Onto the one rule for which board a screen shows, once, before anything
     # is served (rules/board_migrate.py).
     from homeframe.rules import board_migrate
