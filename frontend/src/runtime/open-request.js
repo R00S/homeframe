@@ -12,8 +12,10 @@
 
 export const OPEN_EVENT = 'homeframe-open';
 
-/** The window's routes a request may open (backend voice/actions.py `WALL_VIEW`). */
-export const OPENABLE = new Set(['calendar', 'weather', 'shopping']);
+/** The window's routes a request may open: what voice opens (backend voice/actions.py
+ *  `WALL_VIEW`), and the chore chart and Find music, which a goal's try on the
+ *  admin's Home opens (backend api/admin_test.py `GOAL_OPENS`). */
+export const OPENABLE = new Set(['calendar', 'weather', 'shopping', 'chores', 'music']);
 
 /** "Close that" (#241): the server's `close` directive, passed on the same way. */
 export const CLOSE_EVENT = 'homeframe-close';

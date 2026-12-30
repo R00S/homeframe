@@ -17,6 +17,7 @@ const mocks = vi.hoisted(() => ({
   screenNow: vi.fn(),
   setScreen: vi.fn(),
   endScreenHold: vi.fn(),
+  unlockPin: vi.fn(),
 }));
 vi.mock('../../api', async (importOriginal) => {
   const real = await importOriginal<typeof import('../../api')>();
@@ -34,6 +35,16 @@ beforeEach(() => {
 });
 
 describe('the screen right now', () => {
+  it('says how long its PIN pad waits, and Unlock ends it', async () => {
+    mocks.screenNow.mockResolvedValue({ target: 'awake', night: false, held_until: null, pin_locked_for: 600 });
+    mocks.unlockPin.mockResolvedValue({ target: 'awake', night: false, held_until: null, pin_locked_for: 0 });
+    render(<ScreenNowRow panel={FRAME} />);
+    expect((await screen.findByText(/PIN pad is waiting/)).textContent).toContain('10 minutes left');
+    fireEvent.click(screen.getByRole('button', { name: 'Unlock' }));
+    await waitFor(() => expect(mocks.unlockPin).toHaveBeenCalledWith('photo-frame'));
+    await waitFor(() => expect(screen.queryByText(/PIN pad is waiting/)).toBeNull());
+  });
+
   it('turns a sleeping screen on and shows the hold with End now', async () => {
     mocks.setScreen.mockResolvedValue({ target: 'awake', night: true, held_until: HELD });
     render(<ScreenNowRow panel={FRAME} />);

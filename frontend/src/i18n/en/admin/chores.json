@@ -569,5 +569,10 @@
   "admin.chores.internet.note.title": "What each router can block",
   "admin.chores.internet.note.col.router": "Router",
   "admin.chores.internet.note.col.can": "What it can and can't do",
-  "admin.chores.internet.note.everywhere": "With any router: a phone on mobile data, a neighbor's Wi-Fi or a VPN isn't stopped, and a device that changes its Wi-Fi address may slip out until you add it again."
+  "admin.chores.internet.note.everywhere": "With any router: a phone on mobile data, a neighbor's Wi-Fi or a VPN isn't stopped, and a device that changes its Wi-Fi address may slip out until you add it again.",
+  "admin.chores.adjust.whyHint": "Shown in the history, so everyone sees why the points changed.",
+  "admin.chores.streak.show.hint": "Shows each kid's streak beside their points on the chart.",
+  "admin.chores.chore.hint": "Chores the family sees on the chart, each with who does it and when.",
+  "admin.chores.routine.hint": "A routine is a list of steps a kid checks off, like getting ready for bed.",
+  "admin.chores.reward.hint": "What kids can spend their points on."
 }

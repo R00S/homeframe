@@ -268,11 +268,16 @@ select {
 
 .stage-wrap {
   display: grid;
-  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(0, 1fr) auto;
   grid-template-columns: minmax(0, 1fr);
   min-height: 0;
   min-width: 0;
 }
+/* Each part keeps its own row: with the first-tap strip hidden (setup, build)
+   the stage must not slide up into its auto-height row. */
+.stage-wrap > .first { grid-row: 1; }
+.stage-wrap > .stage { grid-row: 2; }
+.stage-wrap > .happen { grid-row: 3; }
 
 .stage {
   --wall: #c6ccc4;
@@ -688,6 +693,40 @@ select {
 .scene[data-view='build'] .split--build { grid-row: 1; }
 .scene[data-view='setup'] .split { grid-row: 2; }
 
+/* --- the first tap: three big buttons over the screen ---------------------- */
+
+.first {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--line);
+  background: var(--rail);
+}
+.first[hidden] { display: none; }
+.first h2 { margin: 0; font-size: 15px; font-weight: 700; color: var(--ink); }
+.first-row { display: flex; flex-wrap: wrap; gap: 10px; min-width: 0; }
+.first-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 18px 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--amber);
+  background: var(--amber);
+  color: #1a1206;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.first-button:hover { filter: brightness(1.08); }
+.first-button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.first-button .happen-icon { background: #1a120626; }
+.first-button .happen-icon::before { background: #1a1206; }
+
 /* --- something happens ---------------------------------------------------- */
 
 .happen {
@@ -741,6 +780,7 @@ select {
 .happen-icon--music::before { border-radius: 0 0 50% 50%; inset: 6px 8px 5px; }
 .happen-icon--dinner::before { border-radius: 0 0 50% 50%; inset: 9px 5px 6px; }
 .happen-icon--chores::before { border-radius: 1px; inset: 6px 7px 8px 6px; background: transparent; border: solid var(--amber); border-width: 0 0 3px 3px; transform: rotate(-45deg); }
+.happen-icon--lights::before { inset: 4px 6px 7px; border-radius: 50% 50% 40% 40%; }
 .happen-icon--morning::before { border-radius: 50% 50% 0 0; inset: 8px 5px 8px; }
 
 .note-form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; flex-basis: 100%; }
@@ -954,7 +994,7 @@ select {
 
 /* The recordings: no controls, the screen and its caption alone. */
 html[data-stage-only] .top, html[data-stage-only] .rail, html[data-stage-only] .foot,
-html[data-stage-only] .happen, html[data-stage-only] .stage-tools, html[data-stage-only] .setup-help,
+html[data-stage-only] .happen, html[data-stage-only] .first, html[data-stage-only] .stage-tools, html[data-stage-only] .setup-help,
 html[data-stage-only] .toast { display: none; }
 html[data-stage-only] body { display: block; }
 html[data-stage-only] .layout { display: block; height: 100vh; }
@@ -1009,6 +1049,9 @@ html[data-tight] .caption small { font-size: 0.6em; }
   .happen { padding: 10px 14px; }
   .happen-row { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; }
   .happen-button { flex: none; }
+  .first { padding: 10px 14px; }
+  .first-row { width: 100%; }
+  .first-button { flex: 1 1 0; min-width: 0; justify-content: center; padding: 0 12px; font-size: 15px; }
   .split { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 0.8fr) minmax(0, 1.2fr); }
   .split--build { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1.1fr) minmax(0, 1fr); }
   .scene[data-view='setup'] .stage, .stage[data-view='setup'], .stage[data-view='build'] { height: 92svh; }

@@ -336,11 +336,11 @@ function BriefEditor({ initial, people, rooms, nameOf, onPersonSaved, onBack, on
 
       <div className="hda-split">
         <form className="hda-split__main" onSubmit={(event) => { event.preventDefault(); void save(); }}>
-          <FieldGroup legend={t('admin.brief.edit.legend')}>
+          <FieldGroup legend={t('admin.brief.edit.legend')} hint={t('admin.brief.edit.hint')}>
             <Field label={t('admin.brief.edit.name')}>
               <Input value={draft.name} maxLength={64} onChange={(event) => { const name = event.target.value; edit((b) => ({ ...b, name })); }} />
             </Field>
-            <Field label={t('admin.brief.edit.on')} inline as="div">
+            <Field label={t('admin.brief.edit.on')} inline as="div" hint={t('admin.brief.edit.onHint')}>
               <Switch checked={draft.on} label={t('admin.brief.edit.on')} onChange={(on) => edit((b) => ({ ...b, on }))} />
             </Field>
             <Field label={t('admin.brief.edit.who')} as="div" hint={t('admin.brief.edit.whoHint')}>
@@ -477,7 +477,7 @@ function When({ draft, edit, nameOf }: { draft: Brief; edit: Edit; nameOf: (enti
           <Input type="time" value={draft.when.end} onChange={(event) => { const end = event.target.value; setWhen({ end }); }} />
         </Field>
       </div>
-      <Field label={t('admin.brief.when.days')} as="div">
+      <Field label={t('admin.brief.when.days')} as="div" hint={t('admin.brief.when.daysHint')}>
         <Segmented
           label={t('admin.brief.when.days')}
           value={draft.when.days}
@@ -503,7 +503,7 @@ function When({ draft, edit, nameOf }: { draft: Brief; edit: Edit; nameOf: (enti
               {triggerLine(trigger) ? <span className="hda-dim hda-small"> {triggerLine(trigger)}</span> : null}
             </span>
             {trigger.kind === 'time' ? (
-              <Field label={t('admin.brief.when.at')}>
+              <Field label={t('admin.brief.when.at')} hint={t('admin.brief.when.atHint')}>
                 <Input type="time" value={trigger.at ?? ''} onChange={(event) => { const at = event.target.value; setTrigger(index, { at }); }} />
               </Field>
             ) : (
@@ -522,7 +522,7 @@ function When({ draft, edit, nameOf }: { draft: Brief; edit: Edit; nameOf: (enti
         ))}
       </ul>
       <div className="hda-brief__add">
-        <Field label={t('admin.brief.when.addStart')}>
+        <Field label={t('admin.brief.when.addStart')} hint={t('admin.brief.when.addStartHint')}>
           <Select value={adding} onChange={(event) => setAdding(event.target.value as BriefTriggerKind)}>
             {(Object.keys(TRIGGER_KEY) as BriefTriggerKind[]).map((kind) => <option key={kind} value={kind}>{triggerLabel(kind)}</option>)}
           </Select>
@@ -629,7 +629,7 @@ function SpeaksFor({ draft, rooms, onChange }: { draft: Brief; rooms: RoomInfo[]
 function Where({ draft, edit, rooms }: { draft: Brief; edit: Edit; rooms: RoomInfo[] }) {
   const setWhere = (patch: Partial<Brief['where']>) => edit((b) => ({ ...b, where: { ...b.where, ...patch } }));
   return (
-    <FieldGroup legend={t('admin.brief.where.legend')}>
+    <FieldGroup legend={t('admin.brief.where.legend')} hint={t('admin.brief.where.hint')}>
       <Check label={t('admin.brief.where.screens')} checked={draft.where.screens} onChange={(event) => setWhere({ screens: event.target.checked })} />
       {draft.where.screens ? (
         <Field label={t('admin.brief.where.onlyRooms')} as="div" hint={t('admin.brief.where.onlyRoomsHint')}>
@@ -642,7 +642,7 @@ function Where({ draft, edit, rooms }: { draft: Brief; edit: Edit; rooms: RoomIn
         onChange={(event) => setWhere({ tv_minutes: event.target.checked ? 120 : null })}
       />
       {draft.where.tv_minutes !== null ? (
-        <Field label={t('admin.brief.where.tvMinutes')} className="max-w-48">
+        <Field label={t('admin.brief.where.tvMinutes')} className="max-w-48" hint={t('admin.brief.where.tvMinutesHint')}>
           <Input type="number" min={5} max={480} value={draft.where.tv_minutes} onChange={(event) => setWhere({ tv_minutes: Number(event.target.value) || 5 })} />
         </Field>
       ) : null}
@@ -653,7 +653,7 @@ function Where({ draft, edit, rooms }: { draft: Brief; edit: Edit; rooms: RoomIn
             <RoomChecks rooms={rooms} label={t('admin.brief.where.speakerRooms')} value={draft.where.speaker_rooms} onChange={(speaker_rooms) => setWhere({ speaker_rooms, speak_for: keepSpeakFor(draft.where.speak_for, speaker_rooms) })} />
           </Field>
           <SpeaksFor draft={draft} rooms={rooms} onChange={(speak_for) => setWhere({ speak_for })} />
-          <Field label={t('admin.brief.where.otherwise')}>
+          <Field label={t('admin.brief.where.otherwise')} hint={t('admin.brief.where.otherwiseHint')}>
             <Select value={draft.where.default_room ?? ''} onChange={(event) => setWhere({ default_room: event.target.value || null })}>
               <option value="">{t('admin.brief.where.nowhere')}</option>
               {rooms.map((room) => <option key={room.id} value={room.id}>{room.name}</option>)}
@@ -720,7 +720,7 @@ function BriefPreviewPane({ brief, version, nameOf }: { brief: Brief; version: n
     <div className="hda-brief__preview">
       {choices.length ? (
         <>
-          <Field label={t('admin.brief.preview.showOn')}>
+          <Field label={t('admin.brief.preview.showOn')} hint={t('admin.brief.preview.showOnHint')}>
             <Select value={shown?.id ?? ''} onChange={(event) => setScreenId(event.target.value)}>
               {choices.map((panel) => <option key={panel.id} value={panel.id}>{panel.name}</option>)}
             </Select>
@@ -738,7 +738,7 @@ function BriefPreviewPane({ brief, version, nameOf }: { brief: Brief; version: n
         <p className="hda-dim hda-small">{t('admin.brief.preview.noScreen')}</p>
       )}
       {brief.people.length > 1 ? (
-        <Field label={t('admin.brief.preview.whose')} as="div">
+        <Field label={t('admin.brief.preview.whose')} as="div" hint={t('admin.brief.preview.whoseHint')}>
           <Segmented label={t('admin.brief.preview.whose')} value={person ?? ''} options={brief.people.map((p) => ({ value: p, label: nameOf(p) }))} onChange={(p) => setPerson(p)} />
         </Field>
       ) : null}

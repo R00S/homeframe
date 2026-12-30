@@ -96,7 +96,7 @@ Tunarr's direct mode passes each movie's own sound on: TrueHD, DTS, DTS-HD or
 E-AC-3, changing from program to program on one channel. Media3 can't read
 TrueHD out of an MPEG-TS stream at all, and most TVs have no DTS decoder. So
 with **Convert channel sound so every TV can play it** on (Settings →
-Connections → Tunarr; on unless turned off, and only where the server has
+Settings → Connections → Tunarr; on unless turned off, and only where the server has
 ffmpeg), a Tunarr channel's `stream` is this server's:
 
 - `GET /api/tv/live/sound/<id>.m3u8?t=<device token>`: Tunarr's playlist with

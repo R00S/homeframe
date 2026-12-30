@@ -204,7 +204,7 @@ the server is run; none of these needs changing on a normal install. A
 | `HOMEFRAME_TRUSTED_LOCAL_CIDRS`, `HOMEFRAME_ALLOWED_HOSTS`, `HOMEFRAME_TRUSTED_PROXY_IPS`, `HOMEFRAME_ALLOWED_EMBED_HOSTS`, `HOMEFRAME_COOKIE_SECURE`, `HOMEFRAME_SESSION_MAX_AGE_SECONDS`, `HOMEFRAME_SCAN_CIDRS` | Starting values only: **Settings → Network & sign-in** replaces them |
 | `HOMEFRAME_IMAGE`, `HOMEFRAME_REPOSITORY`, `HOMEFRAME_INSTALL`, `HOMEFRAME_UPDATES_DIR` | What the image is and where its releases are, for **Settings → System → Updates**; set by the release image ([Updating Homeframe](help/server-updates.md)) |
 | `HOMEFRAME_CRASH_REPORT_DSN` | Optional, for self-hosters: a Sentry DSN that **Send anonymous crash summaries** may send to. Unset, nothing is sent ([Reporting a problem](help/report-a-problem.md)) |
-| `IMMICH_URL`, `IMMICH_KEY_FILE`, `HUB_LAN_URL`, `HA_TV_TOKEN_FILE` | From the old TV hub, copied in once (Connections → Immich, Settings → Network & sign-in → TVs) and then unused |
+| `IMMICH_URL`, `IMMICH_KEY_FILE`, `HUB_LAN_URL`, `HA_TV_TOKEN_FILE` | From the old TV hub, copied in once (Settings → Connections → Immich, Settings → Network & sign-in → TVs) and then unused |
 
 The TV hub's hand-made `bridge-token` and `activity-webhook` files are copied
 into **Settings → Network & sign-in → TVs** the same way, once.

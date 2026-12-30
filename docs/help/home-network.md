@@ -13,6 +13,6 @@ Only for those features. Until it is set, nobody gets in without an account, whi
 
 ## What to set up, and where
 
-Settings → Network → **Home network**: your network's range, in CIDR notation, as your router shows it (often the first three parts of your devices' addresses followed by `.0/24`). Add each VLAN that should count as home.
+Settings → Network & sign-in → **Home network**: your network's range, in CIDR notation, as your router shows it (often the first three parts of your devices' addresses followed by `.0/24`). Add each VLAN that should count as home.
 
 If Homeframe is behind a reverse proxy, also set the proxy's address ([Remote access](remote-access.md)), or every visitor looks like they are at home.

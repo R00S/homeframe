@@ -39,7 +39,7 @@ export function HelpLink({ article, children, className }: { article: string; ch
   );
 }
 
-type Row = { name: string; title: string; line: string; group?: string };
+type Row = { name: string; title: string; line: string; group?: string; part?: string };
 
 export function HelpHost() {
   const [open, setOpen] = useState(false);
@@ -82,18 +82,20 @@ export function HelpHost() {
     return () => { live = false; window.clearTimeout(timer); };
   }, [query]);
 
-  const rows: Row[] = results ?? index.map((entry) => ({ name: entry.name, title: entry.title, line: entry.summary, group: entry.group ?? '' }));
+  const rows: Row[] = results ?? index.map((entry) => ({ name: entry.name, title: entry.title, line: entry.summary, group: entry.group ?? '', part: entry.part ?? '' }));
   // The index by task (#358): each heading of docs/help/index.md over its articles,
   // in the index's order; search results are one list, best first.
-  const grouped: Array<{ title: string; rows: Row[] }> = [];
+  // In three parts, Start, Do and Look up (the index's ## headings), when the server says them.
+  const grouped: Array<{ title: string; part: string; rows: Row[] }> = [];
   if (!results) {
     for (const row of rows) {
       const title = row.group || t('admin.help.group.more');
       const last = grouped[grouped.length - 1];
       if (last && last.title === title) last.rows.push(row);
-      else grouped.push({ title, rows: [row] });
+      else grouped.push({ title, part: row.part ?? '', rows: [row] });
     }
   }
+  const parted = grouped.some((group) => group.part);
   const list = (items: Row[], label: string) => (
     <ul className="hda-help__list" aria-label={label}>
       {results && results.length === 0 ? (
@@ -142,12 +144,17 @@ export function HelpHost() {
           ) : (
             results ? list(rows, t('admin.help.results')) : (
               <div className="hda-help__groups">
-                {grouped.map((group) => (
-                  <section key={group.title} className="hda-help__group">
-                    <h3 className="hda-help__grouphead">{group.title}</h3>
-                    {list(group.rows, group.title)}
-                  </section>
-                ))}
+                {grouped.map((group, index) => {
+                  const Head = parted ? 'h4' : 'h3';
+                  const newPart = parted && group.part && group.part !== grouped[index - 1]?.part;
+                  return (
+                    <section key={group.title} className="hda-help__group">
+                      {newPart ? <h3 className="hda-help__parthead">{group.part}</h3> : null}
+                      <Head className="hda-help__grouphead">{group.title}</Head>
+                      {list(group.rows, group.title)}
+                    </section>
+                  );
+                })}
               </div>
             )
           )}

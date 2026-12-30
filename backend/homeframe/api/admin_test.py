@@ -18,6 +18,14 @@ thing takes, and nothing else:
   home) for `seconds`, and its open phone is rerouted as a real departure
   would; every other account, and the person, are untouched.
 
+- `POST /api/admin/test/goal/{goal}` — the try at the end of a goal on the
+  admin's Home (components/goals/Goals.tsx): something real on the open
+  screens now. `kids`, `calendar` and `music` open the chore chart, the
+  calendar or Find music on every open screen (the `open` directive voice
+  uses, runtime/open-request.js); `cameras` pops a camera up on them;
+  `photos` shows a photo from the library on them, as Show a photo now does;
+  `tv` puts a hello chip on every TV. Says which screens and TVs it reached.
+
 Nothing here locks, opens, arms, announces or plays a sound on a speaker.
 Every call is logged with who made it.
 """
@@ -222,3 +230,77 @@ async def test_presence(
     sent = ctx.presence_switch.push() if ctx.presence_switch is not None else 0
     log.info("admin_test_presence", by=admin.id, user=user.id, away=body.away, seconds=body.seconds)
     return {"board": choice.board_id, "rerouted": sent}
+
+
+#: The goals whose try opens one of the screen's own sheets (runtime/open-request.js OPENABLE).
+GOAL_OPENS = {"kids": "chores", "calendar": "calendar", "music": "music"}
+GoalId = Literal["kids", "calendar", "music", "cameras", "photos", "tv"]
+
+
+async def _a_camera(ctx: AppContext) -> str:
+    """The first camera the house has: Frigate's, else Home Assistant's; "" for none."""
+    frigate = getattr(ctx, "frigate", None)
+    try:
+        for camera in (frigate.cached_cameras() if frigate is not None else None) or []:
+            return str(camera.name)
+    except Exception:  # noqa: BLE001 - no Frigate is no Frigate camera
+        log.debug("goal_try_no_frigate")
+    try:
+        from homeframe.ha.cameras import cameras_of
+
+        for camera in await cameras_of(ctx).cameras():
+            if camera.entity_id:
+                return str(camera.entity_id)
+    except Exception:  # noqa: BLE001 - no Home Assistant is no cameras
+        log.debug("goal_try_no_ha_cameras")
+    return ""
+
+
+async def _a_photo() -> str:
+    """A photo the household has in the library (its own albums first, the samples last)."""
+    from homeframe.pictures import send
+
+    for album in send.pick_albums(everything=False):
+        try:
+            page = await send.pick_photos(album["id"], everything=False, limit=1)
+        except LookupError:
+            continue
+        if page["photos"]:
+            return str(page["photos"][0]["ref"])
+    return ""
+
+
+@router.post("/goal/{goal}")
+async def test_goal(
+    goal: GoalId,
+    ctx: AppContext = Depends(get_context),
+    admin: User = Depends(require_admin),
+) -> dict:
+    screens: list[str] = []
+    tvs: list[str] = []
+    if goal in GOAL_OPENS:
+        directive = {"type": "open", "path": GOAL_OPENS[goal]}
+        screens = [p.id for p in ctx.panels.list() if ctx.directives.send(p.id, dict(directive))]
+    elif goal == "cameras":
+        camera = await _a_camera(ctx)
+        if not camera:
+            raise HTTPException(status.HTTP_409_CONFLICT, "No camera found yet")
+        shown = set(ctx.house.display({"what": "camera", "camera": camera, "rooms": ["all"],
+                                       "seconds": 30, "title": "Try it"}))
+        screens = sorted(shown & ctx.directives.connected_panels)
+    elif goal == "photos":
+        from homeframe.pictures import send
+
+        ref = await _a_photo()
+        if not ref:
+            raise HTTPException(status.HTTP_409_CONFLICT, "No photos in the library yet")
+        out = await send.show(ctx, ref, target=send.parse_target("everywhere"),
+                              sender=admin.name, seconds=30)
+        screens, tvs = list(out.get("walls") or []), list(out.get("tvs") or [])
+    else:
+        data = {"key": TV_TEST_PREFIX + "info", "kind": "info", "title": "Hello from Homeframe",
+                "message": "Sent from the admin to try the TVs", "camera": "", "seconds": 20,
+                "actions": []}
+        tvs = await _tv_send("all", {"action": "show_alert", "data": data})
+    log.info("admin_test_goal", by=admin.id, goal=goal, screens=screens, tvs=tvs)
+    return {"goal": goal, "screens": screens, "tvs": tvs}

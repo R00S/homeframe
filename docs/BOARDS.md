@@ -76,11 +76,11 @@ A board can split its tiles into pages the household names (Home, Cameras, Kids,
 - **On the basic face** (`backend/homeframe/panels/basic_face.py`, `pages/basic.js`): the model's `pages` are `[{name, keys}]`, up to `MAX_SHOWN_TILES` a page; the page draws a row of buttons over the tiles and goes back to Home after five minutes untouched.
 - **In a shared file** (`Layout.pages`, `backend/homeframe/packages/schema.py`; `share_pages` and `adopt_pages`, `packages/arrangement.py`): each page's name, icon and tiles by role (a copy by its shared name). A tile the file does not carry leaves its page; the page stays. An install, and a room's window made from the installed template, puts them on the importer's tiles. A file with pages asks for `PAGES_FLOOR`.
 - **Not yet.** Homeframe for TV and the e-ink pictures draw the board's tiles as one set.
-- **In the editor.** Boards → a board → Arrange tiles → **Named pages** (`frontend/admin/components/BoardNamedPages.tsx`): add, rename, reorder and remove pages, pick each one's picture and tiles, tabs or a rail. Arrange mode's preview posts the unsaved pages with the arrangement (`named_pages` in the preview message, `frontend/src/runtime/preview-arrange.js`).
+- **In the editor.** Design → Boards → a board → Arrange tiles → **Named pages** (`frontend/admin/components/BoardNamedPages.tsx`): add, rename, reorder and remove pages, pick each one's picture and tiles, tabs or a rail. Arrange mode's preview posts the unsaved pages with the arrangement (`named_pages` in the preview message, `frontend/src/runtime/preview-arrange.js`).
 
 ## Arranged by the household (#121)
 
-Arrange mode (Boards → a board → **Arrange tiles**, `frontend/admin/components/BoardArrange.tsx`) lets a household reorder, size (S, M, L), pin and hide tiles, give a tile a rule for when it shows, and duplicate a tile (the copy is the same tile drawn again under its own key, `arrange.copies`, with its own size, pin, place and rule). The help article is [Arranging a board](help/arranging-boards.md).
+Arrange mode (Design → Boards → a board → **Arrange tiles**, `frontend/admin/components/BoardArrange.tsx`) lets a household reorder, size (S, M, L), pin and hide tiles, give a tile a rule for when it shows, and duplicate a tile (the copy is the same tile drawn again under its own key, `arrange.copies`, with its own size, pin, place and rule). The help article is [Arranging a board](help/arranging-boards.md).
 
 ### The layer
 
@@ -168,7 +168,7 @@ A board can hold up to `MAX_CUSTOM_LINKS` (12) links (`Dashboard.links`, `backen
 
 - **Served** in the hello only while the opt-in `custom_links` feature is on (`api/panel_ws/hello.py`); a Kid or Guest screen gets only the links ticked for it (`permissions/service.py board_for`).
 - **On a screen** they are the last entries of the house menu (`frontend/src/pages/window-menu.js`, `data-entry="link-<id>"`, `?nav=house/link:<id>`), on walls, tablets and the phone face. A press loads `pages/window-link.js`, which opens a detail screen (`detail/screen.js`: Back, the corner close, Escape, the system Back, the surface arbiter) with the page in a sandboxed frame (`LINK_SANDBOX`: scripts, same origin, forms, modals, storage access on a tap; no top navigation, popups or downloads; no referrer). First it asks `GET /api/links/framing` (`api/custom_links.py`, `core/framing.py`), which reads the page's own `X-Frame-Options` and `frame-ancestors` and answers whether this screen's origin may frame it; a refusal draws a message with the address instead of the browser's error. The page asks to stay awake (`data-hd-awake`), since taps inside it never reach the screen.
-- **In the editor:** Boards → a board → Settings → **Links** (`frontend/admin/components/BoardLinks.tsx`), with Home Assistant's sidebar pages offered from `GET /api/links/ha-panels`.
+- **In the editor:** Design → Boards → a board → Settings → **Links** (`frontend/admin/components/BoardLinks.tsx`), with Home Assistant's sidebar pages offered from `GET /api/links/ha-panels`.
 - **Not on** Homeframe for TV, the e-ink pictures or the basic view.
 
 ## Saving, publishing and history

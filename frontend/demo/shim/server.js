@@ -16,7 +16,7 @@ import { createHouse } from './house.js';
 import { createQueues } from './queues.js';
 import { COVERS, coverArt, slug } from './pictures.js';
 import { calendarEvents, eventsBetween, forecast, shifter, sunUp } from './time.js';
-import { eventFrames } from './events.js';
+import { KITCHEN_LIGHTS, eventFrames } from './events.js';
 import { hear, read, tell, write } from './shared.js';
 import { deviceLocales, t } from '../../src/core/i18n.js';
 import { createMeals } from './meals.js';
@@ -597,8 +597,16 @@ export function createServer({ capture, base = '', device = 'wall', clock = () =
   let notes = copy(http['/api/notes/here']?.body?.notes ?? []);
   const pushAlerts = () => pushAll({ type: 'alerts', alerts: copy(liveAlerts) });
 
-  /** Something happens in the house: `doorbell`, `timer`, `reminder`, `weather`, `note`, `music`. */
+  /** Something happens in the house: `doorbell`, `lights`, `timer`, `reminder`, `weather`, `note`, `music`. */
   async function fire(name, { text = '' } = {}) {
+    if (name === 'lights') {
+      // The kitchen's lights, switched as a tap on their tile would: all on, or all off when any is on.
+      const ids = KITCHEN_LIGHTS.filter((id) => house.states[id]);
+      if (!ids.length) return false;
+      const on = ids.some((id) => house.states[id].state === 'on');
+      house.call('light', on ? 'turn_off' : 'turn_on', { entity_id: ids }, {});
+      return on ? 'off' : 'on';
+    }
     if (name === 'music') {
       // A new playlist everywhere, as music mode starts it (docs/MUSIC-MODE.md).
       const playlists = library().shelves.playlists;

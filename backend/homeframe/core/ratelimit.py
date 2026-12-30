@@ -82,32 +82,3 @@ class RateLimiter:
                 return 0
             return max(1, int(bucket[0] + self._window - now) + 1)
 
-
-class FailureLockout:
-    """A limit on *failures* over several windows at once (wrong PINs).
-
-    `limits` is `((count, seconds), ...)`: a key is locked while any window
-    already holds `count` failures. Only a failure is recorded (`failed`);
-    a success clears the key (`reset`). `locked_for` is how long until the
-    key may try again, in whole seconds, 0 when it may now.
-    """
-
-    def __init__(self, limits: tuple[tuple[int, float], ...]) -> None:
-        self._limiters = [RateLimiter(count, seconds) for count, seconds in limits]
-
-    def locked_for(self, key: str, *, now: float | None = None) -> int:
-        return max(
-            (limiter.retry_after(key, now=now) for limiter in self._limiters
-             if not limiter.allows(key, now=now)),
-            default=0,
-        )
-
-    def failed(self, key: str, *, now: float | None = None) -> int:
-        """Record one failure; how long the key is now locked for (0: not)."""
-        for limiter in self._limiters:
-            limiter.check(key, now=now)
-        return self.locked_for(key, now=now)
-
-    def reset(self, key: str) -> None:
-        for limiter in self._limiters:
-            limiter.reset(key)

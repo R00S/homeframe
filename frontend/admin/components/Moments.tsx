@@ -128,7 +128,7 @@ export function Moments() {
   return (
     <>
       <Section id="moments" title={t('admin.moments.title')} hint={t('admin.moments.hint')}>
-        <FieldGroup legend={t('admin.moments.doorbell.title')}>
+        <FieldGroup legend={t('admin.moments.doorbell.title')} hint={t('admin.moments.doorbell.hint')}>
         <Check label={t('admin.moments.doorbell.on')} checked={form.doorbell}
           onChange={(event) => set('doorbell', event.target.checked)} />
         {overview.doorbell_left_to_house ? (
@@ -141,7 +141,7 @@ export function Moments() {
           <div key={bell.entity_id} className="hda-moments__bell">
             <Check label={`${bell.name} · ${bell.says}`} checked={!only.size || only.has(bell.entity_id)}
               onChange={(event) => toggleBell(bell.entity_id, event.target.checked)} />
-            <Field label={t('admin.moments.doorbell.camera')} htmlFor={`moments-camera-${bell.entity_id}`}>
+            <Field label={t('admin.moments.doorbell.camera')} htmlFor={`moments-camera-${bell.entity_id}`} hint={t('admin.moments.doorbell.cameraHint')}>
               <Select id={`moments-camera-${bell.entity_id}`}
                 value={form.doorbell_cameras[bell.entity_id] ?? '@found'}
                 onChange={(event) => {
@@ -277,23 +277,23 @@ export function Moments() {
         </div>
 
         </FieldGroup>
-        <FieldGroup legend={t('admin.moments.dinner.title')}>
+        <FieldGroup legend={t('admin.moments.dinner.title')} hint={t('admin.moments.dinner.hint')}>
         <Check label={t('admin.moments.dinner.on')} checked={form.dinner}
           onChange={(event) => set('dinner', event.target.checked)} />
-        <Field label={t('admin.moments.dinner.text')} htmlFor="moments-dinner-text">
+        <Field label={t('admin.moments.dinner.text')} htmlFor="moments-dinner-text" hint={t('admin.moments.dinner.textHint')}>
           <Input id="moments-dinner-text" maxLength={120} value={form.dinner_text}
             onChange={(event) => set('dinner_text', event.target.value)} />
         </Field>
 
         </FieldGroup>
-        <FieldGroup legend={t('admin.moments.guest.title')}>
+        <FieldGroup legend={t('admin.moments.guest.title')} hint={t('admin.moments.guest.hint')}>
         <Check label={t('admin.moments.guest.lights')} checked={form.guest_lights}
           onChange={(event) => set('guest_lights', event.target.checked)} />
         <Check label={t('admin.moments.guest.wifi')} checked={form.guest_wifi}
           onChange={(event) => set('guest_wifi', event.target.checked)} />
 
         </FieldGroup>
-        <FieldGroup legend={t('admin.moments.morning.title')}>
+        <FieldGroup legend={t('admin.moments.morning.title')} hint={t('admin.moments.morning.hint')}>
         <Check label={t('admin.moments.morning.wake')} checked={form.morning_wake}
           onChange={(event) => set('morning_wake', event.target.checked)} />
         <Check label={t('admin.moments.morning.wakeNext')} checked={form.morning_wake_next} disabled={!form.morning_wake}
@@ -306,7 +306,7 @@ export function Moments() {
         ) : null}
         <Check label={t('admin.moments.morning.kitchen')} checked={form.morning_kitchen}
           onChange={(event) => set('morning_kitchen', event.target.checked)} />
-        <Field label={t('admin.moments.morning.kitchenRoom')} htmlFor="moments-kitchen">
+        <Field label={t('admin.moments.morning.kitchenRoom')} htmlFor="moments-kitchen" hint={t('admin.moments.morning.kitchenRoomHint')}>
           <Select id="moments-kitchen" value={form.kitchen_room} onChange={(event) => set('kitchen_room', event.target.value)}>
             <option value="">{overview.kitchen && !form.kitchen_room
               ? t('admin.moments.morning.kitchenFound', { room: overview.rooms.find((r) => r.id === overview.kitchen)?.name ?? overview.kitchen })
@@ -328,7 +328,7 @@ export function Moments() {
             </Field>
             {form.morning_lights_off !== 'never' ? (
               <>
-                <Field label={t('admin.moments.morning.lightsOffMinutes')} htmlFor="moments-lights-off-minutes">
+                <Field label={t('admin.moments.morning.lightsOffMinutes')} htmlFor="moments-lights-off-minutes" hint={t('admin.moments.morning.lightsOffMinutesHint')}>
                   <Input id="moments-lights-off-minutes" type="number" min={1} max={120} value={form.morning_lights_off_minutes}
                     onChange={(event) => set('morning_lights_off_minutes', Math.min(120, Math.max(1, Math.round(Number(event.target.value)) || 1)))} />
                 </Field>

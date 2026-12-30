@@ -50,6 +50,21 @@ describe('the help sheet', () => {
     expect(screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual(['Start here', 'Set up a screen', 'More']);
   });
 
+  it('puts the groups under their part: Start, Do and Look up', async () => {
+    mocks.helpArticles.mockResolvedValue({ articles: [
+      { name: 'getting-started', title: 'Getting started', summary: 'First.', group: 'Start here', part: 'Start' },
+      { name: 'raspberry-pi', title: 'Raspberry Pi', summary: 'A Pi.', group: 'Set up a screen', part: 'Do' },
+      { name: 'weather', title: 'Weather', summary: 'Sun.', group: 'Show the day', part: 'Do' },
+      { name: 'server-updates', title: 'Updating Homeframe', summary: 'New.', group: 'Keep it running', part: 'Look up' },
+    ] });
+    render(<HelpHost />);
+    act(() => openHelp());
+    await screen.findByRole('list', { name: 'Set up a screen' });
+    expect(screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual(['Start', 'Do', 'Look up']);
+    expect(screen.getAllByRole('heading', { level: 4 }).map((h) => h.textContent)).toEqual(
+      ['Start here', 'Set up a screen', 'Show the day', 'Keep it running']);
+  });
+
   it("numbers an article's steps", async () => {
     render(<><HelpHost /><HelpLink article="music-assistant">About it</HelpLink></>);
     fireEvent.click(screen.getByRole('link', { name: 'About it' }));

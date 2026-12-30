@@ -28,6 +28,12 @@ export const SYSTEM_READS = [
   '/api/screen-software', '/api/household-report', '/api/problem-report/settings',
 ] as const;
 
+/** Settings → Network & sign-in (Network, OidcSignIn, ProxySignIn, PinLockout, TvLink). */
+export const NETWORK_READS = [
+  '/api/setup/network', '/api/setup/oidc', '/api/setup/proxy-sign-in', '/api/admin/pin-lockout',
+  '/api/tv-hub/connection',
+] as const;
+
 /** Household → Chores (components/Chores.tsx and its parts). */
 export const CHORES_READS = [
   '/api/chores/setup', '/api/chores/ledger?limit=50', '/api/chores/suggestions', '/api/chores/sensors',

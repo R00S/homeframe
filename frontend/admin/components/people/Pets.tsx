@@ -110,7 +110,7 @@ export function Pets() {
               <Input value={draft.name} maxLength={40} placeholder="Biscuit"
                 onChange={(event) => setDraft({ ...draft, name: event.target.value })} />
             </Field>
-            <Field label={t('admin.pets.species')}>
+            <Field label={t('admin.pets.species')} hint={t('admin.pets.speciesHint')}>
               <Select value={draft.species} onChange={(event) => setDraft({ ...draft, species: event.target.value as PetSpecies })}>
                 {SPECIES.map((species) => (
                   <option key={species} value={species}>{t('admin.chores.house.species', { species })}</option>

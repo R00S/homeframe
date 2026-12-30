@@ -36,7 +36,7 @@ its built-in, or leaves that button out.
 | What | How Homeframe does it | Needs |
 | --- | --- | --- |
 | Lights, covers, locks, speakers, climate on any screen | Service calls on its own connection | The entities |
-| A TV's one-press buttons (room lights, 10-minute timer, pets fed, lock up, close the garage, laundry seen, Goodnight and lights-off countdowns, a scene, a script, turn this TV off) | The server, from the TV's own entities (Screens → TVs → the TV's buttons and *House entities*) | Those entities; nothing for "turn this TV off" (ADB) |
+| A TV's one-press buttons (room lights, 10-minute timer, pets fed, lock up, close the garage, laundry seen, Goodnight and lights-off countdowns, a scene, a script, turn this TV off) | The server, from the TV's own entities (Screens → the TV → Buttons and *House entities*) | Those entities; nothing for "turn this TV off" (ADB) |
 | A TV's music card: join, leave, move the music here | `media_player.join` / `unjoin`, Music Assistant's `transfer_queue` | Music Assistant |
 | A TV's sleep timer | Kept by the server, which turns the TV off when it runs out | Nothing |
 | "Continue … in the bedroom?" on a TV | The server passes each TV's activity to the others | Nothing |
@@ -512,7 +512,7 @@ timer is started and finished straight away.
 
 The TVs' Plex rows (New, Continue, This week, Watchlist, Leaving soon,
 Downloading), the Plex part of their search, and the watched / hide menu come
-from the Plex server set in Connections → Plex. Homeframe builds the rows
+from the Plex server set in Settings → Connections → Plex. Homeframe builds the rows
 itself (every 10 minutes, New every 15) and keeps the last good ones while Plex
 is away. Turn the row on per TV (the TV editor's *Plex row*).
 
@@ -528,7 +528,7 @@ is away. Turn the row on per TV (the TV editor's *Plex row*).
   `tv_plex_search` / `tv_plex_action` script is set (Hide is kept in
   Homeframe's data folder). A script of yours still wins.
 
-A publisher of your own is optional. Connections → Plex → *Plex rows from*:
+A publisher of your own is optional. Settings → Connections → Plex → *Plex rows from*:
 
 | Setting | Who fills the rows |
 | --- | --- |

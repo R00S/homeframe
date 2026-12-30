@@ -13,7 +13,7 @@ No. Homeframe's own sign-in works on its own. If your sign-in service speaks Ope
 ## What to set up, and where
 
 1. Set up [Authelia](https://www.authelia.com/integration/proxies/introduction/), Authentik or oauth2-proxy in front of Homeframe, configured to send the signed-in user's name in a header (usually `Remote-User`).
-2. In Homeframe: Settings → Network → **Sign in through your proxy**: the proxy's address, the header name, and which proxy user is which Homeframe account (and whether they may open the admin).
+2. In Homeframe: Settings → Network & sign-in → **Sign in through your proxy**: the proxy's address, the header name, and which proxy user is which Homeframe account (and whether they may open the admin).
 
 Homeframe only trusts the header from the proxy's address, and removes it from everyone else.
 

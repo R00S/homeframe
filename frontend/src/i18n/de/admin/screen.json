@@ -298,5 +298,7 @@
   "admin.screen.textSize.savedHouse": "{name} zeigt Text jetzt in der Größe des Hauses.",
   "admin.screen.diagnostics.health": "Wie es ihm geht und was er über sich meldet, neben allen anderen Bildschirmen:",
   "admin.screen.diagnostics.healthLink": "Gerätezustand",
-  "admin.screen.board.edit": "Bearbeiten, was er zeigt"
+  "admin.screen.board.edit": "Bearbeiten, was er zeigt",
+  "admin.screen.now.pinLocked": "Sein PIN-Feld wartet nach zu vielen falschen PINs: noch {time}.",
+  "admin.screen.now.pinUnlock": "Entsperren"
 }

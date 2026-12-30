@@ -143,5 +143,18 @@
   "admin.brief.log.title": "What it would have said",
   "admin.brief.log.matched": "{count, plural, one {Matched Home Assistant on {matched} of # morning.} other {Matched Home Assistant on {matched} of # mornings.}}",
   "admin.brief.log.none": "No briefs yet from either side.",
-  "admin.brief.log.empty": "Nothing yet. A line appears the next time one of its mornings starts."
+  "admin.brief.log.empty": "Nothing yet. A line appears the next time one of its mornings starts.",
+  "admin.brief.edit.hint": "A short summary of the day, shown and spoken for the people it's for.",
+  "admin.brief.edit.onHint": "Off keeps the brief, but it never starts on its own.",
+  "admin.brief.when.daysHint": "The days it starts on its own.",
+  "admin.brief.when.atHint": "The time it starts.",
+  "admin.brief.when.addStartHint": "Another way for it to start, like a time of day.",
+  "admin.brief.where.hint": "Where the brief shows and is spoken.",
+  "admin.brief.where.tvMinutesHint": "How long it stays on a TV before the TV goes back.",
+  "admin.brief.where.otherwiseHint": "Where it plays when nobody's room is known.",
+  "admin.brief.preview.showOnHint": "The screen this preview is drawn for.",
+  "admin.brief.preview.whoseHint": "Whose day the preview shows.",
+  "admin.brief.commutes.placeHint": "The place, as you'd say it.",
+  "admin.brief.commutes.sensorHint": "A Home Assistant travel time sensor for the drive there.",
+  "admin.brief.commutes.wordsHint": "An event with one of these words puts this place first."
 }

@@ -23,6 +23,7 @@ from homeframe.alerts.watcher import AlertWatcher
 from homeframe.auth.oidc import FlowSigner, OidcClient, OidcStore
 from homeframe.auth.oidc_logout import COLLECTION as OIDC_LOGOUT_COLLECTION
 from homeframe.auth.oidc_logout import OidcLogoutStore
+from homeframe.auth.pin_lockout import PinLockoutStore
 from homeframe.auth.proxy_signin import ProxySignInStore
 from homeframe.auth.sessions import SessionManager
 from homeframe.auth.users import USERS_COLLECTION, USERS_SCHEMA_VERSION, UserStore
@@ -422,6 +423,9 @@ class AppContext:
             max_calls=settings.service_call_max_per_minute,
             window_seconds=60.0,
         )
+        # How long a screen waits after too many wrong PINs: the admin's
+        # setting, read at each wrong PIN (auth/pin_lockout.py).
+        services.pin_tries.settings = PinLockoutStore(store).get
         # Resync the registry after every (re)connect, so an HA restart or a
         # rename never leaves the entity picker holding a stale snapshot, and
         # re-establish the scoped entity subscription so panels keep updating
