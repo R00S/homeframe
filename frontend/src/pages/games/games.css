@@ -30,6 +30,7 @@
 .hd-games__big { margin: 0; font-size: 1.3rem; font-weight: 600; }
 .hd-games__note { margin: 0; color: var(--hd-text); }
 .hd-games__note.is-error { font-weight: 600; }
+.hd-games__note.hd-games__credit { color: var(--hd-text-dim); font-size: 0.85em; }
 .hd-games__status { margin: 0; color: var(--hd-text-dim); }
 
 .hd-games__btn,
