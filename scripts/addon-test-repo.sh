@@ -46,6 +46,8 @@ dest="$(cd "$dest" && pwd)"
 # working tree's untracked files or data).
 git -C "$src" archive --format=tar "$sha" \
   backend frontend agent docs/help deploy/entrypoint.sh deploy/Dockerfile .dockerignore \
+  tv-app/app/src/main/res tv-app/tablet/src/main/res \
+  tv-app/tablet/src/main/assets/gesture_recognizer.task \
   LICENSE NOTICE THIRD_PARTY_NOTICES.md \
   | tar -x -C "$dest/homeframe"
 mv "$dest/homeframe/deploy/Dockerfile" "$dest/homeframe/Dockerfile"
