@@ -1,7 +1,7 @@
 - **The admin loads and moves like a normal page:** a page no longer opens
   blank for half a second while its words load. Each language's admin words
   are one file now, loaded with the admin, so a first visit makes about 25
-  requests instead of 186 and is done in about 1.2 seconds instead of 4.5 on a
+  requests instead of 186 and is done in about 1.5 seconds instead of 5 on a
   remote link. A page whose code isn't loaded yet keeps the last page on screen
   until it is ready (no blank, no placeholder rows), and its code is fetched
   when you point at or focus its link instead of all at start. Device pickers
