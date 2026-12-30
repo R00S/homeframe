@@ -108,7 +108,8 @@ describe('moving between pages keeps the admin around them', () => {
     render(<App />);
     const rail = await screen.findByRole('navigation', { name: 'Areas' });
     const main = document.getElementById('hda-main')!;
-    const reads = () => [api.me, api.listDashboards, api.listProfiles, api.getAppearance].map((read) => read.mock.calls.length);
+    // The reads the admin makes once, at sign-in (a page may read the boards list for itself: Rooms does).
+    const reads = () => [api.me, api.listProfiles, api.getAppearance].map((read) => read!.mock.calls.length);
     const once = reads();
     for (const hash of ['#/screens', '#/design', '#/rooms', '#/people', '#/settings', '#/home']) {
       act(() => { window.location.hash = hash; window.dispatchEvent(new HashChangeEvent('hashchange')); });
