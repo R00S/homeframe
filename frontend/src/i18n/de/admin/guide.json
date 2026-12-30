@@ -117,12 +117,12 @@
   "admin.guide.ha.signIn": "Gib die Adresse deines Home Assistant ein (oder drücke {find}) und dann {signIn}. Home Assistant bittet dich, dich dort anzumelden, und bringt dich hierher zurück.",
   "admin.guide.savedAsYouGo": "Dein Fortschritt wird laufend gespeichert.",
   "admin.guide.stepOptional": "optional",
-  "admin.guide.done.optional": "Optional",
   "admin.guide.backToSetup": "Zurück zur Einrichtung",
   "admin.guide.screen.introBack": "Was ist dein erster Bildschirm? Jeder öffnet die Seite, auf der du ihn hinzufügst, mit einem Link zurück hierher. Dieser Schritt ist fertig, sobald sich der Bildschirm verbunden hat.",
   "admin.guide.screen.connected": "{name} ist verbunden.",
   "admin.guide.screen.waiting": "Noch hat sich kein Bildschirm verbunden. Diese Seite prüft alle paar Sekunden; überspringe den Schritt, wenn du später einen hinzufügst.",
   "admin.guide.screen.nextWaits": "Weiter geht, sobald sich ein Bildschirm verbunden hat",
   "admin.guide.stepName.media_server": "Jellyfin oder Emby",
-  "admin.guide.adds.media_server": "Was du von deinem eigenen Server schauen kannst: Neu, Weiterschauen und Als Nächstes auf den TVs, Suche und Auf dem TV ansehen."
+  "admin.guide.adds.media_server": "Was du von deinem eigenen Server schauen kannst: Neu, Weiterschauen und Als Nächstes auf den TVs, Suche und Auf dem TV ansehen.",
+  "admin.guide.done.skipped": "Übersprungen"
 }

@@ -684,5 +684,12 @@
   "link.refused.why": "Die Website lässt sich nur von ihren eigenen Seiten zeigen. Öffne sie im Browser auf einem Handy oder Computer, oder ändere die Einstellungen der Website, damit andere Seiten sie zeigen dürfen.",
   "link.address": "Adresse",
   "link.haName": "Home Assistant",
-  "link.refused.help": "Die Hilfe „Eigene Links“ sagt, was du bei einer {app}-Seite ändern musst."
+  "link.refused.help": "Die Hilfe „Eigene Links“ sagt, was du bei einer {app}-Seite ändern musst.",
+  "window.tile.messagesNone": "Keine",
+  "window.tile.messagesNote": "Gerade keine Nachrichten. Nachrichten aus dem Admin oder vom Handy erscheinen hier.",
+  "window.tile.notSetUp": "Nicht eingerichtet",
+  "window.tile.setupNote.weather": "Füge das Wetter im Admin hinzu, unter Einstellungen → Kalender & Wetter.",
+  "window.tile.setupNote.calendar": "Füge einen Kalender im Admin hinzu, unter Einstellungen → Kalender & Wetter.",
+  "window.tile.setupNote.photos": "Füge Fotos im Admin hinzu, unter Design → Bilder.",
+  "window.tile.setupNote.other": "Richte das im Admin ein."
 }

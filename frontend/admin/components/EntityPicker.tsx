@@ -336,7 +336,8 @@ export function EntityPicker({
                 {withIds ? <span className="hda-picker__id" data-advanced="">{entityId}</span> : null}
               </span>
             </span>
-            <Chip tone="plain" className="hda-picker__domain">{domain}</Chip>
+            {/* What kind of thing it is, in words ("Speaker", not "media_player"). */}
+            <Chip tone="plain" className="hda-picker__domain">{kindName(domain)}</Chip>
           </button>
           {members.length > 0 && (
             <button
@@ -445,7 +446,7 @@ export function EntityPicker({
 
           <p className="hda-picker__meta" role="status">
             {t('admin.picker.matches', { count: matches.length })}
-            {lastSearchMs !== null && ` · ${lastSearchMs.toFixed(1)} ms`}
+            {/* How long the search took is for the budget checks (`data-search-ms`), not for people. */}
             {view === 'search' && matches.length > MAX_RENDERED && ` · ${t('admin.picker.showingFirst', { count: MAX_RENDERED })}`}
           </p>
 

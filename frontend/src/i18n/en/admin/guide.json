@@ -117,12 +117,12 @@
   "admin.guide.ha.signIn": "Enter your Home Assistant address (or press {find}), then press {signIn}. Home Assistant asks you to sign in there and brings you back here.",
   "admin.guide.savedAsYouGo": "Your place is saved as you go.",
   "admin.guide.stepOptional": "optional",
-  "admin.guide.done.optional": "Optional",
   "admin.guide.backToSetup": "Back to setup",
   "admin.guide.screen.introBack": "What is your first screen? Each opens the page that adds it, with a link back here. This step finishes once the screen has connected.",
   "admin.guide.screen.connected": "{name} is connected.",
   "admin.guide.screen.waiting": "No screen has connected yet. This page checks every few seconds; Skip if you will add one later.",
   "admin.guide.screen.nextWaits": "Next opens once a screen has connected",
   "admin.guide.stepName.media_server": "Jellyfin or Emby",
-  "admin.guide.adds.media_server": "What to watch from your own server: new, continue watching and next up on the TVs, search and Watch on TV."
+  "admin.guide.adds.media_server": "What to watch from your own server: new, continue watching and next up on the TVs, search and Watch on TV.",
+  "admin.guide.done.skipped": "Skipped"
 }

@@ -117,12 +117,12 @@
   "admin.guide.ha.signIn": "أدخل عنوان Home Assistant (أو اضغط {find})، ثم اضغط {signIn}. سيطلب منك Home Assistant تسجيل الدخول هناك ثم يعيدك إلى هنا.",
   "admin.guide.savedAsYouGo": "يُحفظ تقدّمك أولًا بأول.",
   "admin.guide.stepOptional": "اختياري",
-  "admin.guide.done.optional": "اختياري",
   "admin.guide.backToSetup": "العودة إلى الإعداد",
   "admin.guide.screen.introBack": "ما شاشتك الأولى؟ كل خيار يفتح الصفحة التي تضيفها، مع رابط للعودة إلى هنا. تنتهي هذه الخطوة عندما تتصل الشاشة.",
   "admin.guide.screen.connected": "{name} متصلة.",
   "admin.guide.screen.waiting": "لم تتصل أي شاشة بعد. تتحقق هذه الصفحة كل بضع ثوانٍ؛ اختر «تخطٍّ» إن كنت ستضيف واحدة لاحقًا.",
   "admin.guide.screen.nextWaits": "يُتاح «التالي» عندما تتصل شاشة",
   "admin.guide.stepName.media_server": "Jellyfin أو Emby",
-  "admin.guide.adds.media_server": "ما تشاهده من خادمك الخاص: الجديد ومتابعة المشاهدة والتالي على أجهزة التلفاز، والبحث و«شاهد على التلفاز»."
+  "admin.guide.adds.media_server": "ما تشاهده من خادمك الخاص: الجديد ومتابعة المشاهدة والتالي على أجهزة التلفاز، والبحث و«شاهد على التلفاز».",
+  "admin.guide.done.skipped": "تم التخطي"
 }

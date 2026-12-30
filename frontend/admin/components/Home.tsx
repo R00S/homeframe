@@ -45,6 +45,8 @@ export interface HouseState {
   haConnected: boolean | null;
   /** False on a fresh install: there is no Home Assistant to be down yet. */
   haConfigured?: boolean;
+  /** The house said No to Home Assistant: not having one is its choice, not a problem. */
+  haStandalone?: boolean;
   /** Every screen and its verdict, from /api/status. */
   screens: StatusScreen[];
   /** Published boards naming a device Home Assistant no longer has, from /api/status (#357). */
@@ -103,7 +105,7 @@ const RANK: Record<Tone, number> = { alert: 0, warn: 1, idle: 2 };
 /** Every window setting that names devices (pages/window.js and its parts), in words. */
 export const GONE_WHERE = [
   'speakers', 'locks', 'climate', 'people', 'calendars', 'weather', 'morning', 'night', 'car', 'scenes', 'rooms',
-  'cameras', 'media', 'handheld', 'lines', 'phone', 'todo',
+  'cameras', 'media', 'handheld', 'lines', 'phone', 'todo', 'ambient_light',
 ];
 
 /** Where on the board: a window setting by its words; one without words yet, or
@@ -129,7 +131,9 @@ export function opensGuide(setup: SetupProgress | null | undefined): boolean {
 
 export function concerns(state: HouseState, now = Date.now()): Concern[] {
   const list: Concern[] = [];
-  if (state.haConfigured === false) {
+  if (state.haStandalone && state.haConfigured === false) {
+    // "No, not yet" to Home Assistant: its absence is the house's choice.
+  } else if (state.haConfigured === false) {
     list.push({
       key: 'ha', tone: 'alert', title: t('admin.home.ha.connect.title'),
       detail: t('admin.home.ha.connect.detail'), href: '#/settings',
@@ -330,7 +334,7 @@ export function Home() {
   const house = useHouseStatus();
   const houseError = useHouseStatusError();
   const features = useFeatures();
-  const [state, setState] = useState<Omit<HouseState, 'screens' | 'haConnected' | 'haConfigured'> | null>(null);
+  const [state, setState] = useState<Omit<HouseState, 'screens' | 'haConnected' | 'haConfigured' | 'haStandalone'> | null>(null);
   // One read for the list's rows and the banner, so the two cannot disagree.
   const [services, setServices] = useState<IntegrationsView | null>(null);
   // Features of what "What do you have?" was answered without: not nagged about.
@@ -416,6 +420,7 @@ export function Home() {
     goneDevices: house.gone_devices ?? [],
     haConnected: house.ha.connected,
     haConfigured: house.ha.configured,
+    haStandalone: Boolean(house.ha.standalone),
   });
   const problems = list.filter((item) => item.tone !== 'idle').length;
   const { counts } = house;

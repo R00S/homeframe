@@ -285,5 +285,6 @@
   "admin.permissions.matrix.say.locks.secure": "{name} kann die Türen abschließen und das Garagentor schließen, aber nie aufschließen oder öffnen.",
   "admin.permissions.matrix.say.alarm.secure": "{name} kann die Alarmanlage scharf schalten, aber nie unscharf.",
   "admin.permissions.unsavedWhat": "wer was darf",
-  "admin.permissions.grants.unsavedWhat": "den Zugang, den du gerade gibst"
+  "admin.permissions.grants.unsavedWhat": "den Zugang, den du gerade gibst",
+  "admin.permissions.accountOnly": "Meldet sich als {id} an, mit niemandem in Home Assistant verknüpft"
 }

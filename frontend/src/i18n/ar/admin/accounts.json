@@ -65,5 +65,10 @@
   "admin.accounts.guest.savedOff": "تم الحفظ: تُرفض الهواتف غير المسجَّلة الدخول.",
   "admin.accounts.unsaved.edit": "حساب {name}",
   "admin.accounts.unsaved.create": "الحساب الجديد",
-  "admin.accounts.unsaved.guest": "لوحة الضيوف"
+  "admin.accounts.unsaved.guest": "لوحة الضيوف",
+  "admin.accounts.field.profile": "ما المسموح لهم به",
+  "admin.accounts.field.profileHint": "يمكن للبالغ استخدام كل شيء، بما في ذلك الأقفال والإنذار. لا يمكن للطفل أو الضيف استخدام الأقفال أو الإنذار أو باب المرآب. يمكنك تغييره لاحقًا من الأذونات.",
+  "admin.accounts.profile.adult": "بالغ",
+  "admin.accounts.profile.kid": "طفل",
+  "admin.accounts.profile.guest": "ضيف"
 }

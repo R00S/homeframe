@@ -123,6 +123,16 @@ VISITORS_DEFAULT = "guest"
 _TIME = re.compile(r"^([01]\d|2[0-3]):[0-5]\d$")
 _SCREEN_KEY = re.compile(r"^(panel|tv):[a-z0-9][a-z0-9_-]{0,63}$|^visitors$")
 _PERSON_KEY = re.compile(r"^[a-z0-9][a-z0-9_-]{0,96}$")
+
+#: The person key of an account linked to nobody: `account_<user id>`. Its
+#: profile is stored even when it is Adult, so every account has one on the
+#: record and is listed under Permissions (docs/PERMISSIONS.md).
+ACCOUNT_PREFIX = "account_"
+
+
+def account_key(user_id: str) -> str:
+    """The person key an account linked to nobody is given a profile under."""
+    return f"{ACCOUNT_PREFIX}{user_id}"
 _ROOM = re.compile(r"^[a-z0-9][a-z0-9_-]{0,63}$")
 _SCENE = re.compile(r"^(scene|script)\.[a-z0-9_]{1,128}$")
 _ENTITY = re.compile(r"^[a-z_]+\.[a-z0-9_]{1,128}$")
@@ -390,7 +400,10 @@ class PermissionsConfig(BaseModel):
                 raise ValueError(f"{key!r} is not a person")
             if value.unknown_voice is not None:
                 raise ValueError("Unknown voices are a screen's option")
-        return {key: value for key, value in values.items() if not value.is_default}
+        # Adult is the default and not stored, except an account's: its
+        # profile is said on the record, Adult included (ACCOUNT_PREFIX).
+        return {key: value for key, value in values.items()
+                if key.startswith(ACCOUNT_PREFIX) or not value.is_default}
 
     @field_validator("overrides")
     @classmethod
