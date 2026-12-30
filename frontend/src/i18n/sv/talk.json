@@ -1,0 +1,8 @@
+{
+  "camera.talk.start": "Tala",
+  "camera.talk.stop": "Sluta tala",
+  "camera.talk.starting": "Startar…",
+  "camera.talk.on": "De hör dig",
+  "camera.talk.denied": "Tillåt mikrofonen för att tala genom den här kameran",
+  "camera.talk.failed": "Det gick inte att tala genom den här kameran"
+}

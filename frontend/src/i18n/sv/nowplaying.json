@@ -1,0 +1,20 @@
+{
+  "nowPlaying.label": "Spelar nu",
+  "nowPlaying.open": "Öppna musiken: {title}",
+  "nowPlaying.openIn": "Öppna musiken: {title}, i {where}",
+  "nowPlaying.untitled": "Spelar",
+  "nowPlaying.paused": "Pausad",
+  "nowPlaying.thisTablet": "Den här surfplattan",
+  "nowPlaying.controls": "Uppspelningskontroller",
+  "nowPlaying.play": "Spela",
+  "nowPlaying.pause": "Pausa",
+  "nowPlaying.next": "Nästa låt",
+  "nowPlaying.previous": "Föregående låt",
+  "nowPlaying.volume": "Volym i det här rummet",
+  "nowPlaying.upNext": "Härnäst",
+  "nowPlaying.showQueue": "Visa vad som är härnäst",
+  "nowPlaying.hideQueue": "Dölj vad som är härnäst",
+  "nowPlaying.thisScreen": "Den här skärmen",
+  "nowPlaying.openVideo": "Visa videon: {title}",
+  "nowPlaying.stopVideo": "Stoppa videon"
+}

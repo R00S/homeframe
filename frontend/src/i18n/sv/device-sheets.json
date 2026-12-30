@@ -1,0 +1,20 @@
+{
+  "tiles.energy.title": "Energi",
+  "tiles.energy.today": "I dag",
+  "tiles.energy.week": "Den här veckan",
+  "tiles.energy.notSetUp": "Ställ in energipanelen i Home Assistant för att se det här.",
+  "tiles.vacuum.start": "Starta",
+  "tiles.vacuum.pause": "Pausa",
+  "tiles.vacuum.dock": "Docka",
+  "tiles.vacuum.battery": "Batteri {level} %",
+  "tiles.alarm.armHome": "Larma hemma",
+  "tiles.alarm.armAway": "Larma borta",
+  "tiles.alarm.armNight": "Larma natt",
+  "tiles.alarm.armVacation": "Larma semester",
+  "tiles.alarm.disarm": "Larma av",
+  "tiles.alarm.tapAgain": "Tryck igen för att larma av",
+  "tiles.alarm.enterCode": "Ange koden",
+  "tiles.alarm.erase": "Radera en siffra",
+  "tiles.alarm.clear": "Rensa",
+  "tiles.alarm.codeFirst": "Ange koden först."
+}
