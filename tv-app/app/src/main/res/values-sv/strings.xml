@@ -789,4 +789,19 @@
     <string name="cameras_ok_try_again">"OK  försök igen"</string>
     <string name="pip_hint_try_again">"OK  försök igen  ·  Tillbaka  stäng"</string>
     <string name="door_pip_hint_try_again">"Ner  säg vid dörren  ·  OK  försök igen  ·  Tillbaka  stäng"</string>
+    <!-- #382: Swedish drafts to check -->
+    <string name="cameras_last_picture_from">Det här är kamerans senast sparade bild, från %1$s.</string>
+    <string name="cameras_picture_now">nyss</string>
+    <plurals name="cameras_picture_minutes">
+        <item quantity="one">%1$d minut sedan</item>
+        <item quantity="other">%1$d minuter sedan</item>
+    </plurals>
+    <plurals name="cameras_picture_hours">
+        <item quantity="one">%1$d timme sedan</item>
+        <item quantity="other">%1$d timmar sedan</item>
+    </plurals>
+    <plurals name="cameras_picture_days">
+        <item quantity="one">%1$d dag sedan</item>
+        <item quantity="other">%1$d dagar sedan</item>
+    </plurals>
 </resources>

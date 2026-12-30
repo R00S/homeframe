@@ -269,11 +269,11 @@ def test_without_frigate_a_tv_gets_a_home_assistant_cameras_still(admin_client, 
     asked: list[tuple[str, int | None]] = []
 
     class HACameras:
-        async def still(self, entity_id, height=None):
+        async def still_taken(self, entity_id, height=None):
             asked.append((entity_id, height))
             if entity_id != "camera.front_door":
                 raise HACameraError("Unknown camera", 404)
-            return b"jpeg-of-the-door", "image/jpeg"
+            return b"jpeg-of-the-door", "image/jpeg", 1767225600.7
 
     token = _new_tv(admin_client, "lounge")
     monkeypatch.setattr(defaults, "_frigate_config", SimpleNamespace(get=lambda: None))
@@ -283,6 +283,9 @@ def test_without_frigate_a_tv_gets_a_home_assistant_cameras_still(admin_client, 
     r = tv.get("/api/tv/frigate/camera.front_door/latest.webp?h=720",
                headers={"x-device-token": token})
     assert r.status_code == 200 and r.content == b"jpeg-of-the-door"
+    # When it was taken, for "from 2 hours ago" (#382): the picture's answer is unchanged.
+    assert r.headers["x-picture-taken"] == "1767225600"
+    assert r.headers["content-type"] == "image/jpeg"
     assert tv.get("/api/tv/frigate/camera.garage/latest.webp",
                   headers={"x-device-token": token}).status_code == 404
     assert asked == [("camera.front_door", 720), ("camera.garage", None)]

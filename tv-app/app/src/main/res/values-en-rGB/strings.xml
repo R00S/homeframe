@@ -124,6 +124,20 @@
     <string name="cameras_starting">Starting live video…</string>
     <string name="cameras_no_live">Live video isn\'t available</string>
     <string name="cameras_last_picture">This is the camera\'s last saved picture.</string>
+    <string name="cameras_last_picture_from">This is the camera\'s last saved picture, from %1$s.</string>
+    <string name="cameras_picture_now">a moment ago</string>
+    <plurals name="cameras_picture_minutes">
+        <item quantity="one">%1$d minute ago</item>
+        <item quantity="other">%1$d minutes ago</item>
+    </plurals>
+    <plurals name="cameras_picture_hours">
+        <item quantity="one">%1$d hour ago</item>
+        <item quantity="other">%1$d hours ago</item>
+    </plurals>
+    <plurals name="cameras_picture_days">
+        <item quantity="one">%1$d day ago</item>
+        <item quantity="other">%1$d days ago</item>
+    </plurals>
     <string name="cameras_ok_try_again">"OK  try again"</string>
     <string name="cameras_cant_reach">Can\'t reach the camera</string>
     <string name="cameras_recent">RECENT ACTIVITY</string>

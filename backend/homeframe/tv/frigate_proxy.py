@@ -9,7 +9,10 @@ server's own signed-in Frigate client, for a TV that presents its token.
 The paths are the ones the TV builds on any base: `<camera>/latest.webp?h=`
 and `events?limit=`. A Home Assistant camera (`camera.x`, a house without
 Frigate: ha/cameras.py) has its still here too, read with the server's Home
-Assistant token: the TV app asks here for one whatever its base.
+Assistant token: the TV app asks here for one whatever its base. Its answer
+says when the picture was taken (`X-Picture-Taken`, seconds since the epoch:
+ha/cameras.py `still_taken`), so a TV showing it instead of live video can
+say how old it is (#382); the picture itself is as it always was.
 
 Live video for a TV whose player takes only HLS (an Apple TV: no RTSP, which
 is what the Android TV app plays straight from go2rtc) is here too, whatever
@@ -38,6 +41,9 @@ from homeframe.tv import config, defaults, tv_api
 from homeframe.tv.tv_api import tv_for_token
 
 router = APIRouter(prefix=defaults.TV_FRIGATE_PATH)
+
+#: A Home Assistant camera's still: when it was taken, whole seconds since the epoch.
+PICTURE_TAKEN = "X-Picture-Taken"
 
 
 def _frigate() -> Any:
@@ -94,10 +100,12 @@ async def latest(
         if defaults._ha_cameras is None:  # noqa: SLF001
             raise HTTPException(404, "No such camera")
         try:
-            body, content_type = await defaults._ha_cameras.still(camera, height=h)  # noqa: SLF001
+            body, content_type, taken = await defaults._ha_cameras.still_taken(  # noqa: SLF001
+                camera, height=h)
         except HACameraError as exc:
             raise HTTPException(exc.status, str(exc)) from exc
-        return Response(body, media_type=content_type, headers={"Cache-Control": "no-store"})
+        return Response(body, media_type=content_type, headers={
+            "Cache-Control": "no-store", PICTURE_TAKEN: str(int(taken))})
     client = _frigate()
     # A camera Frigate has, not only the ones this TV lists: a doorbell's pop-up and
     # "show the … camera" (voice, automations) open cameras outside its grid, and

@@ -552,6 +552,8 @@ fun HaLiveVideo(camera: String, stream: String, still: String?, audio: Boolean, 
                 compact: Boolean = false) {
     val s = live.state
     val kind = when { CameraUrls.isClip(stream) -> "clip"; CameraUrls.isHls(stream) -> "HLS"; else -> "RTSP" }
+    // when the still on screen was taken (#382): the hub's X-Picture-Taken; null from an older hub
+    var taken by remember(camera) { mutableStateOf<Long?>(null) }
     Box(modifier) {
         if (s.playing) key(s.attempt) {
             CameraStream(stream, Modifier.fillMaxSize(), audio = audio, fit = true, showStatus = false, still = still,
@@ -570,7 +572,8 @@ fun HaLiveVideo(camera: String, stream: String, still: String?, audio: Boolean, 
                     live.failed()
                 }
             }
-        } else if (still != null) Snapshot(still, Modifier.fillMaxSize(), androidx.compose.ui.layout.ContentScale.Fit)
+        } else if (still != null) Snapshot(still, Modifier.fillMaxSize(), androidx.compose.ui.layout.ContentScale.Fit,
+            onTaken = { taken = it })
         else CameraMessage(noCameraConnection(), Modifier.fillMaxSize())
         LaunchedEffect(s.waiting, s.attempt) { if (s.waiting) { delay(s.nextInMs); live.update { it.next() } } }
         LaunchedEffect(s.gaveUp) {
@@ -591,7 +594,10 @@ fun HaLiveVideo(camera: String, stream: String, still: String?, audio: Boolean, 
                 T(stringResource(R.string.cameras_no_live), if (compact) 20 else 26, Color.White, FontWeight.Medium)
                 if (still != null) {
                     Spacer(Modifier.height(6.dp))
-                    T(stringResource(R.string.cameras_last_picture), if (compact) 15 else 18, Color.White.copy(alpha = .85f), maxLines = 2)
+                    // its age, said again each half minute while it shows
+                    var now by remember { mutableStateOf(System.currentTimeMillis() / 1000) }
+                    LaunchedEffect(Unit) { while (true) { delay(30_000); now = System.currentTimeMillis() / 1000 } }
+                    T(PictureAge.line(Words.say, taken, now), if (compact) 15 else 18, Color.White.copy(alpha = .85f), maxLines = 2)
                 }
                 Spacer(Modifier.height(10.dp))
                 T(stringResource(R.string.cameras_ok_try_again), if (compact) 15 else 17, Color.White.copy(alpha = .7f), FontWeight.Medium)
@@ -618,7 +624,8 @@ private val snapHttp = okhttp3.OkHttpClient.Builder().addInterceptor(DemoNet).ca
  * come is retried every few seconds, and the tile says it can't reach the camera.
  */
 @Composable
-fun Snapshot(url: String?, modifier: Modifier, scale: androidx.compose.ui.layout.ContentScale = androidx.compose.ui.layout.ContentScale.Crop) {
+fun Snapshot(url: String?, modifier: Modifier, scale: androidx.compose.ui.layout.ContentScale = androidx.compose.ui.layout.ContentScale.Crop,
+             onTaken: (Long?) -> Unit = {}) {
     // starts from the camera's last frame at any size (the grid's tile, when a camera opens full
     // screen): the first fetch takes ~1 s, an empty box until then
     val camKey = url?.substringBefore('?')
@@ -631,9 +638,10 @@ fun Snapshot(url: String?, modifier: Modifier, scale: androidx.compose.ui.layout
                     snapHttp.newCall(okhttp3.Request.Builder().url(url).build()).execute().use { r ->
                         if (!r.isSuccessful) null
                         else r.body?.bytes()?.let { android.graphics.BitmapFactory.decodeByteArray(it, 0, it.size) }
+                            ?.let { it to PictureAge.parse(r.header(PictureAge.HEADER)) }
                     }
                 }.getOrNull()
-            }
+            }?.let { (bitmap, taken) -> onTaken(taken); bitmap }
             // only tile-sized frames are kept (a full-screen one is ~8 MB)
             if (b != null) img = b.asImageBitmap().also { i -> if (b.height <= 600) camKey?.let { SnapCache.last[it] = i } }
             missed = b == null
