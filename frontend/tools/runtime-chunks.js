@@ -69,12 +69,22 @@ export const GROUPS = {
 
 // The source folder, wherever the tree sits: the image build copies frontend/ to
 // /build, so a path need not contain "frontend" at all.
-const SRC = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'src') + sep;
-const escaped = SRC.split(/[\\/]/).map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('[\\\\/]');
-const WORDS = new RegExp(`${escaped}i18n[\\\\/]([A-Za-z-]+)[\\\\/]([\\w-]+)\\.json$`);
+const SRC_DIR = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'src');
 
-/** `manualChunks` for the runtime build: the groups above, and each language's part words. */
-export function runtimeChunks() {
+/** A pattern for a language's part words under the source folder `src`. */
+function wordsPattern(src) {
+  const escaped = src.split(/[\\/]/).map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('[\\\\/]');
+  return new RegExp(`${escaped}i18n[\\\\/]([A-Za-z-]+)[\\\\/]([\\w-]+)\\.json$`);
+}
+
+/**
+ * `manualChunks` for the runtime build: the groups above, and each language's
+ * part words. `src` is the source folder, found from this file's own place by default (the
+ * image build copies frontend/ to /build, so no path need contain "frontend").
+ */
+export function runtimeChunks({ src = SRC_DIR } = {}) {
+  const SRC = src.endsWith(sep) ? src : src + sep;
+  const WORDS = wordsPattern(SRC);
   const named = new Map();
   for (const [group, files] of Object.entries(GROUPS)) {
     for (const file of files) named.set(file.split('/').join(sep), group);
