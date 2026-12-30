@@ -1,0 +1,10 @@
+{
+  "admin.featureWords.camera_popups": "جرس الباب, جرس, باب, شخص عند الباب, زائر, شخص, الباب الأمامي",
+  "admin.featureWords.doorbell_from_automations": "جرس الباب, جرس, باب, شخص عند الباب, زائر, الباب الأمامي",
+  "admin.featureWords.send_photo": "صورة من هاتفي, صورة, مشاركة, صور, هاتف",
+  "admin.featureWords.todo_lists": "قائمة التسوق, تسوق, بقالة, مهام, قائمة, لوحة",
+  "admin.featureWords.security_pin": "قفل, مرآب, إنذار, فتح القفل, رمز, pin",
+  "admin.featureWords.kids": "طفل, أطفال, ابن, ابنة, عائلة",
+  "admin.featureWords.household_report": "مراقبة, تشغيل, استخدام, تقرير",
+  "admin.featureWords.calendar": "تقويم, مطبخ, مواعيد, أحداث, تقويم العائلة"
+}

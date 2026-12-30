@@ -1,3 +1,7 @@
+---
+keywords: [monitoring, monitor, uptime, offline, health, status, screen down, is everything working]
+---
+
 # Device health
 
 **Screens**, then **Device health**, shows every screen in the house on one page: wall screens, tablets, phones, browsers, TVs and e-ink displays. It's the place to look when a screen seems wrong, and the one place to check that they're all fine.

@@ -264,6 +264,7 @@ nav:
           - Bed and sleep sensors: help/sleep-sensors.md
           - OK-to-wake clock: help/ok-to-wake.md
       - Cameras:
+          - The doorbell: help/doorbell.md
           - Cameras from Home Assistant: help/cameras-from-home-assistant.md
           - Frigate: help/frigate.md
           - go2rtc: help/go2rtc.md
@@ -286,6 +287,7 @@ nav:
           - Watch on a wall screen: help/watch-on-a-wall-screen.md
           - YouTube on wall screens: help/youtube-on-wall-screens.md
           - Send to a screen: help/send-to-a-screen.md
+          - Send a photo from your phone: help/send-a-photo.md
           - Plex rows publisher: help/plex-rows-publisher.md
           - Overseerr: help/overseerr.md
           - Immich: help/immich.md

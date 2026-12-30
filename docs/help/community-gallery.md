@@ -1,3 +1,7 @@
+---
+keywords: [export, export a board, share a board, import a board, board file, download, template, backup a board]
+---
+
 # Community gallery
 
 The gallery is a shelf of boards, themes and custom tiles that other Homeframe households shared. Each one has a picture, says what it needs, and installs the same way as a file someone sends you: Homeframe checks all of it, shows you what it holds, and changes nothing until you say so.
@@ -25,6 +29,10 @@ Turn the feature off under Features and the server never asks.
 - Pictures show the demo house only.
 - A free license: CC0 (no conditions) or CC BY (credit the author); MIT, Apache 2.0 or CC0 for a custom tile.
 - Every file passes the same checks your server makes on import before it is published.
+
+## Export a board as a file
+
+To keep a board's design, move it to another Homeframe or give it to a friend: Design → Templates → **Share…** on the board, then **Download**. You get one `.homeframe` file with the kinds of tiles, the layout and the look. It holds nothing of your home: no devices, addresses, accounts or passwords. The page shows what is in it before you download. On the other server, import it under Design → Templates → **Import a file…**, and its tiles fill in from that home's own devices. To move a whole server with every board, use a backup instead (Settings → Backups).
 
 ## Sharing your own
 

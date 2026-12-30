@@ -1,3 +1,7 @@
+---
+keywords: [limit, restrict, guest, guest account, kid account, account, permissions, what a guest can do, block, allow]
+---
+
 # Who can do what, one person at a time
 
 **People → Permissions → Everyone at a glance** shows every person and every

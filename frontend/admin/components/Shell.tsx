@@ -31,6 +31,7 @@ import { Blocks, CircleHelp, DoorOpen, Ellipsis, House, Monitor, Palette, Search
 import { isOn, useFeatures } from './features/useFeatures';
 import { openHelp } from './help/HelpSheet';
 import { JUMP_PLACES } from '../lib/jumpIndex';
+import { searchWords } from '../lib/wordMatch';
 import { deviceMatches } from '../lib/jumpDevices';
 import { loadDeviceUses } from '../lib/deviceUses';
 import { useShowIds } from '../lib/showIds';
@@ -329,6 +330,23 @@ export interface JumpTarget {
 export function jumpScore(target: JumpTarget, typed: string): number {
   const needle = typed.trim().toLocaleLowerCase();
   if (!needle) return 1;
+  const whole = phraseScore(target, needle);
+  if (whole) return whole;
+  // A sentence ("someone at the door"): each word it is a search for
+  // (lib/wordMatch.ts) must answer, and the row is as good as its weakest one.
+  const words = searchWords(needle);
+  if (!words.length || (words.length === 1 && words[0] === needle)) return 0;
+  let weakest = 4;
+  for (const word of words) {
+    const score = phraseScore(target, word);
+    if (!score) return 0;
+    weakest = Math.min(weakest, score);
+  }
+  return weakest;
+}
+
+/** `jumpScore` for one word or the whole of what was typed, as it is. */
+function phraseScore(target: JumpTarget, needle: string): number {
   const label = target.label.toLocaleLowerCase();
   const words = (target.keywords ?? []).map((word) => word.trim().toLocaleLowerCase()).filter(Boolean);
   if (label === needle || words.includes(needle)) return 4;

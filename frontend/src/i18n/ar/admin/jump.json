@@ -113,5 +113,9 @@
   "admin.jump.uses.where.screen.brightness": "يحدد سطوعها",
   "admin.jump.uses.where.screen.wake": "يوقظها",
   "admin.jump.keys.ctrl": "Ctrl",
-  "admin.jump.keys.shift": "Shift"
+  "admin.jump.keys.shift": "Shift",
+  "admin.jump.doorbell.label": "جرس الباب",
+  "admin.jump.doorbell.where": "الأتمتة → جاهزة",
+  "admin.jump.doorbell.words": "جرس الباب, جرس, باب, شخص عند الباب, زائر, رنين, طرق, الباب الأمامي",
+  "admin.jump.stopWords": "في, من, على, إلى, عن, مع, هذا, هذه, ذلك, هو, هي, أنا, لماذا, كيف, ما, ماذا, أين, متى, لا, لم, أن, إن, و, أو, ثم, عند"
 }
