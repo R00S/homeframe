@@ -45,7 +45,11 @@
 }
 .hd-win__now-art svg { width: 45%; height: 45%; opacity: .6; }
 .hd-win__now-art.has-art svg { display: none; }
-.hd-win__now-text { display: flex; flex-direction: column; min-width: 6em; max-width: 18em; }
+/* The words' column is one width, whatever they say: sized to them, Pause
+   (its "Paused ·") and the next song with a longer name moved the buttons
+   under the finger that pressed them (the Dec 27 review). Long words end in
+   an ellipsis; a narrow card shrinks the column (the rules below). */
+.hd-win__now-text { display: flex; flex-direction: column; flex: 0 1 auto; width: 18em; min-width: 6em; max-width: 18em; }
 .hd-win__now-title, .hd-win__now-sub, .hd-win__now-away { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hd-win__now-title { font-weight: 500; }
 .hd-win__now-sub, .hd-win__now-away { font-size: .85em; color: var(--hd-win-fg-a65); }

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 /* Tiles for any device (src/core/device-tiles.js): picked from a list, never
@@ -92,5 +92,18 @@ describe('adding a device to a room’s board', () => {
     expect(screen.getByText('Page 2')).toBeTruthy();
     expect(screen.getByText(/6 tiles fit on a page/)).toBeTruthy();
     expect(screen.getByText('Tiles (7/24)')).toBeTruthy();
+  });
+
+  it('hands the board editor its Publish while a pick is not published, and that publishes it', async () => {
+    // The Dec 27 review: a tile added in the board editor's Tiles tab, then the
+    // header's Publish pressed, and the screens never showed it.
+    const ref: { current: (() => Promise<void>) | null } = { current: null };
+    render(<RoomWindow roomId="kitchen" onPublished={() => undefined} publishRef={ref} />);
+    fireEvent.click(await screen.findByRole('button', { name: '+ Fan 0' }));
+    await waitFor(() => expect(ref.current).not.toBeNull());
+    await act(async () => { await ref.current!(); });
+    expect(mocks.publishRoomWindow).toHaveBeenCalledWith('kitchen', expect.objectContaining({
+      tiles: [{ key: 'lights', label: 'Kitchen lights' }, expect.objectContaining({ key: 'fan:fan.f0' })],
+    }));
   });
 });

@@ -233,6 +233,13 @@ ANDROID_UA = ("Mozilla/5.0 (Linux; Android 16; SM-X210) AppleWebKit/537.36 (KHTM
 # tiers; nothing may be cut or run sideways).
 LARGE_TEXT = {"name": "larger-text", "query": "photo=1&text=larger"}
 LARGE_EDGE = {"name": "larger-edge", "query": "photo=1&data=edge&text=larger"}
+# Larger text under a theme whose strip holds the clock, the date and the day's
+# lines on one row (Clear, roomy; Mono, dense): the weather was cut to "54°, p"
+# and the next line to its icon (the Dec 27 review). `cut`: text cut by its box
+# fails here, as on the phones (audit.js): a line goes whole or ends in an ellipsis.
+LARGE_STRIP = [{"name": f"larger-{theme}", "query": f"photo=1&text=larger&theme={theme}", "cut": True,
+                "crawl": False, "sequences": list(SEQ.BOARD_SEQUENCES)}
+               for theme in ("clear", "mono")]
 # The pseudo-locale (core/i18n.js, docs/TRANSLATING.md): every catalog
 # sentence accented and a third longer, so FIT finds what a longer language
 # would cut, and plain English on the glass is what no catalog holds yet.
@@ -324,6 +331,9 @@ PANEL5_BEDSIDE = [{"name": name, "query": f"photo=1{theme}", "crawl": False, "se
                   for name, theme in (("plain", ""), ("clear", "&theme=clear"), ("paper", "&theme=paper"))]
 # The small-glass boards and what each is judged on, in every set that names them.
 PANEL5_CROWD = [{"name": "music", "query": "photo=1&music=1", "crawl": False, "sequences": list(SEQ.SMALL_SEQUENCES)}]
+# Pause on the board's Now Playing card moves no button (sequences.py `pause-still`):
+# the kitchen's wall, its speaker playing, no walk.
+MUSIC_PAUSE = {"name": "music-pause", "query": "photo=1&music=1", "crawl": False, "sequences": list(SEQ.MUSIC_SEQUENCES)}
 # A camera on that glass (#245, sequences.py `camera-fit`): the sheet's picture whole and as
 # large as the glass allows, six cameras' chips on one row, the close and the chips under a
 # finger, the board's camera tile mostly its picture. In the stylesheet's own look and under
@@ -357,9 +367,9 @@ MATRIX = [
 SETS = {
     "fast": {"boards": ["kitchen", "phone", "livingtab", "standalone", "frame", "frame-fit", "pocket", *PANELS], "depth": 2, "steps": 45, "trace": False,
              "variants": {"*": [BASE], "kitchen": [BASE, COLD, LARGE_TEXT, PSEUDO, RTL, SCREEN_LANGUAGE, KID, GUEST_MUSIC, CHORES_HOUSE, ARRANGED, ARRANGED_RTL,
-                                                   GAMES_RTL, GAMES_LARGER],
+                                                   GAMES_RTL, GAMES_LARGER, *LARGE_STRIP, MUSIC_PAUSE],
                           "phone": [BASE, LARGE_TEXT, RTL],
-                          "livingtab": [STAGE, REDUCED, RTL, GAMES], "standalone": [BASE, FAMILY_CALENDAR, FAMILY_MONTH, FAMILY_RTL, FAMILY_LARGE],
+                          "livingtab": [STAGE, REDUCED, RTL, GAMES, *LARGE_STRIP], "standalone": [BASE, FAMILY_CALENDAR, FAMILY_MONTH, FAMILY_RTL, FAMILY_LARGE],
                           "frame": [BASE, ROTATED], "pocket": [BASE, ARRANGED, GAMES], **PANELS},
              "sequences": {"kitchen": [*SEQ.FAST, *SEQ.GAME_SEQUENCES], "phone": SEQ.PHONE_FAST}},
     # Every board in the day with a photo, the kitchen in every state of the matrix.
@@ -368,8 +378,8 @@ SETS = {
              "variants": {"*": [BASE, EDGE, STAGE, LARGE_TEXT, LARGE_EDGE, PSEUDO, REDUCED, RTL],
                           "kitchen": [*MATRIX, EDGE, COLD, STAGE, LARGE_TEXT, LARGE_EDGE, REDUCED, RTL,
                                       SCREEN_LANGUAGE, ROTATED, KID, GUEST_MUSIC, CHORES_HOUSE, ARRANGED, ARRANGED_RTL,
-                                      GAMES_RTL, GAMES_LARGER],
-                          "livingtab": [BASE, EDGE, STAGE, LARGE_TEXT, LARGE_EDGE, PSEUDO, REDUCED, RTL, GAMES],
+                                      GAMES_RTL, GAMES_LARGER, *LARGE_STRIP, MUSIC_PAUSE],
+                          "livingtab": [BASE, EDGE, STAGE, LARGE_TEXT, LARGE_EDGE, PSEUDO, REDUCED, RTL, GAMES, *LARGE_STRIP],
                           "phone": [BASE, EDGE, LARGE_TEXT, LARGE_EDGE, REDUCED, RTL, GUEST_MUSIC],
                           "phone-away": [BASE, EDGE, LARGE_TEXT, LARGE_EDGE, RTL],
                           "frame": [BASE, LARGE_TEXT, REDUCED, RTL, ROTATED],
@@ -575,7 +585,7 @@ def judge(board: str, result: dict) -> list[str]:
             fails.append(f"WARN-DROPPED {board} {key}: no room for {json.dumps(a['dropped'])[:160]}")
         if a.get("cut"):
             cut = f"{key}: cut by its box {json.dumps(a['cut'])[:160]}"
-            fails.append(f"FIT {cut}" if PROFILES.get(board, {}).get("cut") else f"WARN-CUT {board} {cut}")
+            fails.append(f"FIT {cut}" if PROFILES.get(board, {}).get("cut") or result.get("cut") else f"WARN-CUT {board} {cut}")
         if a.get("covered") and "keyboard" not in key:
             fails.append(f"FIT {key}: covered {json.dumps(a['covered'])[:160]}")
         if a.get("small"):
@@ -792,6 +802,8 @@ def crawl_board(pw, port: int, board: str, cfg: dict, out: str, log, variant: di
         result["axe_missing"] = bool(crawl.a11y and not crawl.axe)
         if variant.get("dir"):
             result["expect_dir"] = variant["dir"]
+        if variant.get("cut"):
+            result["cut"] = True
         if prof.get("fit_check"):
             result["frame_fit"] = page.evaluate(FRAME_FIT_JS)
         calls = page.evaluate("window.__crawlCalls")

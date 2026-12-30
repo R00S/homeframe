@@ -6,7 +6,7 @@
 
 import { THEMES, THEME_NAMES } from '../../src/core/theme.js';
 import { Appearance } from './Appearance';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ApiError, api, type BoardProposal, type DashboardValidation, type VersionSummary } from '../api';
 import { confirmDialog } from './ui/confirm';
 import { Button, Input, Segmented, Select, Skeleton, Status } from './ui/ad';
@@ -161,6 +161,8 @@ export function BoardEditor({
     if (next === 'tiles') setTilesSeen(true);
     window.history.replaceState(window.history.state, '', boardModeHash(boardId, next));
   };
+  /** The room's tiles not yet published (RoomWindow.tsx): the header's Publish publishes them. */
+  const roomPublish = useRef<(() => Promise<void>) | null>(null);
   /** The room published its tiles: the board here is read again unless it holds changes of its own. */
   const tilesPublished = () => {
     setDraftSaved((n) => n + 1);
@@ -220,6 +222,17 @@ export function BoardEditor({
    *  of the one on screen (a proposal from an assistant, taken without Review). */
   const publish = useCallback(async (override?: Dashboard) => {
     if (busy) return;
+    // Tiles picked in the Tiles tab and not yet published: those are what
+    // Publish means there (the board's own document does not hold them).
+    if (!override && roomPublish.current && !editor.dirty) {
+      setBusy('publish');
+      try {
+        await roomPublish.current();
+      } finally {
+        setBusy(null);
+      }
+      return;
+    }
     setBusy('publish');
     setStatus({ tone: 'busy', message: t('admin.board.publishing') });
     try {
@@ -595,7 +608,7 @@ export function BoardEditor({
               shows: picks not published yet are not dropped by a look at Arrange. */}
           {roomId && tilesSeen ? (
             <div hidden={shownMode !== 'tiles'} data-board-tiles="">
-              <RoomWindow key={`tiles-${restored}`} roomId={roomId} onPublished={tilesPublished} onDirty={setTilesDirty} />
+              <RoomWindow key={`tiles-${restored}`} roomId={roomId} onPublished={tilesPublished} onDirty={setTilesDirty} publishRef={roomPublish} />
             </div>
           ) : null}
           {shownMode === 'tiles' && roomId === undefined ? <Skeleton label={t('admin.board.tilesLoading')} /> : null}

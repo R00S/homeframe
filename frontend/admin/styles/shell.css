@@ -214,20 +214,27 @@ button.hda-rail__item { width: 100%; background: transparent; font-family: inher
 
 /* --- medium: the icon rail -------------------------------------------------------- */
 @media (max-width: 1099px) and (min-width: 768px) {
-  .hda-shell { --rail-w: 76px; }
-  .hda-rail { padding-inline: var(--space-xs); align-items: stretch; }
+  .hda-shell { --rail-w: 92px; }
+  .hda-rail { padding-inline: 4px; align-items: stretch; gap: var(--space-md); }
   .hda-wordmark { justify-content: center; padding: 0; }
   .hda-jump > kbd { display: none; }
   /* Out of sight, not out of the page: the words are the links' names (a
      screen reader read the wordmark, the account and a screens warning as
      "link", nothing more; WCAG 2.4.4, 4.1.2). */
-  .hda-wordmark > span, .hda-jump > span, .hda-rail__item > span,
+  .hda-wordmark > span, .hda-jump > span,
   .hda-rail__foot .hda-depstate > span, .hda-rail__me > span:last-child {
     position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
     overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
   }
   .hda-jump { justify-content: center; padding: 0; }
-  .hda-rail__item { justify-content: center; padding: 0; }
+  /* Each place's name under its icon, small: a touch tablet has no hover to
+     show a title, and icons alone left people guessing (#393). One line in
+     English, German and Arabic at 11 px; a longer word may take a second. */
+  .hda-rail__item { flex-direction: column; justify-content: center; gap: 3px; min-height: 50px; padding: 5px 2px; }
+  .hda-rail__item > span {
+    max-width: 100%; font-size: 11px; line-height: 1.15; font-weight: 600; letter-spacing: -0.01em;
+    text-align: center; overflow-wrap: break-word; hyphens: auto;
+  }
   .hda-rail__item .hda-count { position: absolute; top: 2px; inset-inline-end: 6px; min-width: 18px; height: 18px; padding: 0 5px; }
   .hda-rail__foot { align-items: center; padding: 0; }
 }

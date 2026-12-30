@@ -646,5 +646,6 @@
   "window.note.pinWrong": "PIN 錯誤：未變更",
   "window.note.pinLockedMinutes": "PIN 錯誤次數過多：請 {n} 分鐘後再試",
   "window.note.pinLockedHours": "PIN 錯誤次數過多：請 {n} 小時後再試",
-  "window.note.pinLocked": "PIN 錯誤次數過多：請稍後再試"
+  "window.note.pinLocked": "PIN 錯誤次數過多：請稍後再試",
+  "window.note.lightHold": "長按燈可調整亮度"
 }
