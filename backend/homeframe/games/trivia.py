@@ -1,11 +1,19 @@
-"""Household trivia: questions made from the house's own data.
+"""Trivia: questions made from the house's own data, general-knowledge
+questions, or both mixed (the host's `mix`).
 
-Which room has the most lights, how many lights the kitchen has, who did the
-most chores this week, who has the most points, which month a birthday is in,
-how many rooms the house has. No outside question set: everything comes from
+Household questions: which room has the most lights, how many lights the
+kitchen has, who did the most chores this week, who has the most points,
+which month a birthday is in, how many rooms the house has. They come from
 `Facts`, gathered here from what the players may all see (`gather`), and a
 question that the data cannot answer fairly (a tie for "the most", too few
 rooms) is never asked.
+
+General questions: a bundled selection from the Open Trivia Database
+(general_trivia.json, CC BY-SA 4.0, made by scripts/make_trivia_questions.py;
+never fetched at runtime). Their text is the set's own, in English, so a
+view carries it (`text`) with `lang` and `credit` for the screen to say where
+it came from. `ages` "kids" keeps to the set's easy questions; "family" takes
+easy and medium.
 
 Everybody gets the same question at once: the shared screen shows it with
 four answers, each phone the four buttons. Faster right answers score more.
@@ -15,10 +23,13 @@ a guest's phone could otherwise read the family's birthdays.
 
 from __future__ import annotations
 
+import json
 import random
 from collections import Counter
 from dataclasses import dataclass, field
 from datetime import date, timedelta
+from functools import cache
+from pathlib import Path
 from typing import Any
 
 from homeframe.core.logging import get_logger
@@ -129,6 +140,69 @@ MAKERS = {
 }
 
 
+#: The bundled general-knowledge set (CC BY-SA 4.0: credited wherever it is shown).
+GENERAL_FILE = Path(__file__).with_name("general_trivia.json")
+#: What the screens show under a general question.
+CREDIT = {"source": "Open Trivia Database", "url": "https://opentdb.com",
+          "license": "CC BY-SA 4.0", "license_url": "https://creativecommons.org/licenses/by-sa/4.0/"}
+
+
+@cache
+def general_set() -> tuple[dict[str, Any], ...]:
+    """Every general question in the bundled file: `q`, `a`, `wrong`, `topic`, `level`."""
+    try:
+        doc = json.loads(GENERAL_FILE.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        log.warning("trivia_general_unread", error=str(exc))
+        return ()
+    return tuple(doc.get("questions", ()))
+
+
+def general_questions(count: int, ages: str, rng: random.Random) -> list[dict[str, Any]]:
+    """Up to `count` general questions for `ages` ("kids": the easy ones; "family":
+    easy and medium), topics taken in turn so one subject does not fill the game."""
+    pool = [q for q in general_set() if ages != "kids" or q.get("level") == "kids"]
+    by_topic: dict[str, list[dict[str, Any]]] = {}
+    for q in pool:
+        by_topic.setdefault(str(q.get("topic", "")), []).append(q)
+    topics = sorted(by_topic)
+    rng.shuffle(topics)
+    for items in by_topic.values():
+        rng.shuffle(items)
+    made: list[dict[str, Any]] = []
+    while len(made) < count and any(by_topic.values()):
+        for topic in topics:
+            if by_topic[topic] and len(made) < count:
+                item = by_topic[topic].pop()
+                options = [item["a"], *item["wrong"]]
+                rng.shuffle(options)
+                made.append({"kind": "general", "params": {}, "text": item["q"],
+                             "options": options, "answer": options.index(item["a"])})
+    return made
+
+
+def make_questions(facts: Facts, options: dict[str, Any],
+                   rng: random.Random) -> list[dict[str, Any]]:
+    """A game's questions as the host set it up: `mix` "house", "general" or
+    "both" (every other one general, the rest of whichever runs short from
+    the other), `ages` for the general ones, `count` in all."""
+    count = int(options.get("count", 8))
+    mix = options.get("mix", "both")
+    ages = str(options.get("ages", "family"))
+    if mix == "house":
+        return questions(facts, count, rng)
+    if mix == "general":
+        return general_questions(count, ages, rng)
+    house = questions(facts, count // 2, rng)
+    general = general_questions(count - len(house), ages, rng)
+    made: list[dict[str, Any]] = []
+    while house or general:
+        for source in (general, house):
+            if source:
+                made.append(source.pop(0))
+    return made[:count]
+
+
 def questions(facts: Facts, count: int, rng: random.Random) -> list[dict[str, Any]]:
     """Up to `count` questions, the kinds taken in turn so one kind does not
     fill the game, no question twice."""
@@ -202,12 +276,13 @@ def gather(ctx: Any, *, rooms_allowed: set[str] | None) -> Facts:
 class HouseholdTrivia(Game):
     manifest = Manifest(
         id="trivia", min_players=1, guests=False, household_data=True,
-        options={"count": (8, 5, 12)},
+        options={"mix": ("both", "house", "general"), "ages": ("family", "kids"),
+                 "count": (8, 5, 12)},
     )
 
     def start(self, table: Table, now: float) -> dict[str, Any]:
         facts = table.facts if isinstance(table.facts, Facts) else Facts()
-        made = questions(facts, table.options["count"], table.rng)
+        made = make_questions(facts, table.options, table.rng)
         state = {"questions": made, "i": -1, "phase": "question", "until": now,
                  "answers": {}, "scores": {s.id: 0 for s in table.players},
                  "right": {s.id: 0 for s in table.players}, "gained": {}}
@@ -294,6 +369,8 @@ class HouseholdTrivia(Game):
         out = {"n": state["i"] + 1, "of": len(state["questions"]), "kind": q["kind"],
                "params": q["params"], "options": q["options"], "months": bool(q.get("months")),
                "left": max(0, round(state["until"] - now))}
+        if q["kind"] == "general":
+            out.update(text=q["text"], lang="en", credit=CREDIT)
         if state["phase"] == "reveal":
             out["answer"] = q["answer"]
         return out

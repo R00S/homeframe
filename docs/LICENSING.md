@@ -173,6 +173,28 @@ carries them already. The design is in [WALL-VOICE.md](WALL-VOICE.md).
   from each project's statement. Confirm them against the installed metadata
   on a screen before a device image that carries them is released.
 
+### Trivia questions (#355)
+
+Trivia's general-knowledge questions
+(`backend/homeframe/games/general_trivia.json`) are a selection from the
+[Open Trivia Database](https://opentdb.com), whose data is under
+[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The only
+copyleft item the policy allows (`licensing/allowlist.toml`), and only
+because it is data, not code:
+
+- **ShareAlike stays with the file.** The selection is an adaptation (filtered
+  for a family audience, HTML entities decoded, a few typos corrected, US
+  spelling), so the file is CC BY-SA 4.0 and so is any change to it. The
+  Apache-2.0 code that reads it is a separate work, not an adaptation of the
+  questions, so the ShareAlike terms do not reach it.
+- **Attribution.** Under every general question the game's screen names the
+  source, links it and names the license; THIRD_PARTY_NOTICES.md and the
+  game's help page (docs/help/party-games.md) do too; the file's `changes`
+  field says what was changed. The license is linked, not copied: CC BY-SA
+  4.0 allows a link in place of the text.
+- **Remaking it.** `scripts/make_trivia_questions.py fetch` then `build`.
+  Never fetched at runtime.
+
 ### Verdict: MIT or Apache-2.0
 
 **Nothing in the dependency set constrains the choice.** Every shipped
