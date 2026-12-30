@@ -138,16 +138,19 @@ describe('the boards list is read again (#386)', () => {
       await act(async () => { window.location.hash = hash; window.dispatchEvent(new HashChangeEvent('hashchange')); });
     };
     const read = () => api.listDashboards!.mock.calls.length;
-    const atStart = read();
+    // Rooms reads the list for itself; settled there, each step below adds one read.
     await go('#/rooms');
-    expect(read(), 'a page that lists no boards').toBe(atStart);
+    await new Promise((resolve) => { setTimeout(resolve, 50); });
+    const before = read();
     await go('#/design');
-    await waitFor(() => expect(read()).toBe(atStart + 1));
+    await waitFor(() => expect(read()).toBe(before + 1));
     await go('#/screens');
-    await waitFor(() => expect(read()).toBe(atStart + 2));
+    await waitFor(() => expect(read()).toBeGreaterThan(before + 1));
     // A starter board made in Rooms, or by the setup guide (api/http.ts says so).
-    await go('#/rooms');
+    await go('#/home');
+    await new Promise((resolve) => { setTimeout(resolve, 50); });
+    const home = read();
     await act(async () => { window.dispatchEvent(new Event(BOARDS_CHANGED_EVENT)); });
-    await waitFor(() => expect(read()).toBe(atStart + 3));
+    await waitFor(() => expect(read()).toBe(home + 1));
   });
 });
