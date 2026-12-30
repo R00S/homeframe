@@ -97,6 +97,15 @@ RUNTIME_GETS = [
     "/api/standalone/countdowns/next", "/api/standalone/trash/next", "/api/air/now", "/api/energy/now",
 ]
 
+#: What a wall's pages built ahead read (frontend pages/window-open.js
+#: warmNext): they wait for somebody at the screen (pages/window-intent.js),
+#: and the capture never touches one (its screen state is part of the
+#: capture), so asked for directly with each screen's session ({panel}: its id).
+PANEL_GETS = [
+    "/api/media/recent?limit=12", "/api/media/youtube", "/api/messages/here",
+    "/api/panels/{panel}/av/levels", "/api/alarms/sleep/{panel}",
+]
+
 #: The admin's GETs whose paths the source builds from a variable, and those a
 #: page only makes after a click: asked for directly. ({room}, {template},
 #: {panel}, {board}, {brief}, {rule}, {article} are filled from the house.)
@@ -608,6 +617,8 @@ def main(out: Path, tokens: dict[str, str]) -> int:
             # (2026-12-01); waited for, up to three ticks.
             if not rec.wait_for(page, panel_id, "screensaver", SCREEN_TICKS):
                 print(f"capture: {panel_id}: no screen state from the server in {SCREEN_TICKS:g} s")
+            for path in PANEL_GETS:
+                rec.get(page, path.replace("{panel}", panel_id))
             ctx.close()
 
         # A family member's phone, signed in.

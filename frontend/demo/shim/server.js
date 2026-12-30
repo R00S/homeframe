@@ -475,9 +475,8 @@ export function createServer({ capture, base = '', device = 'wall', clock = () =
     };
     open.add(session);
     // The first states in the hello, as the server sends them (api/panel_ws
-    // hello.py, `hello=2`); the messages read from the demo's own store.
+    // hello.py, `hello=2`), and the messages as captured with it.
     out.states = statesNow();
-    delete out.messages;
     const opening = [
       out,
       // Awake: the visitor is standing in front of it.
