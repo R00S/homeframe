@@ -297,4 +297,7 @@ def test_home_hears_when_a_published_boards_device_leaves_home_assistant(
     assert found == [{
         "board_id": "kitchen-window", "board_name": found[0]["board_name"] if found else "",
         "place": "tile", "label": "Coffee maker", "entity_id": "switch.coffee",
+        # Its key on the board, for Home's link straight to that tile's Replace with….
+        "tile_key": found[0].get("tile_key") if found else "",
     }]
+    assert found[0]["tile_key"].startswith("switch:switch.coffee")
