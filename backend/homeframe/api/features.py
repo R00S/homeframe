@@ -3,7 +3,9 @@
 - GET  /api/features            the catalog: every feature with its tier, its
                                 switch, its state and "What you need"; every
                                 dependency with its state and the features it
-                                serves; what needs attention.
+                                serves; what needs attention. ?slim=true:
+                                each need names its dependency by id
+                                (`dependency_id`) instead of repeating it.
 - PUT  /api/features/{id}       {enabled}: switch a feature on or off.
 - GET  /api/help                the help articles (title, one-line summary).
 - GET  /api/help/search?q=      the articles matching every word.
@@ -70,8 +72,20 @@ def _dep_public(reg: registry.Registry, state: detect.DependencyState) -> dict[s
     }
 
 
-def _need_public(reg: registry.Registry, ns: NeedState) -> dict[str, Any]:
+def _need_public(
+    reg: registry.Registry,
+    ns: NeedState,
+    shared: dict[str, dict[str, Any]] | None = None,
+) -> dict[str, Any]:
+    """One need. With `shared` (the slim catalog), a dependency exactly as the
+    top-level list says it is sent as its id alone; one a feature's own check
+    answered differently is still sent whole."""
     need = ns.need
+    dependency = _dep_public(reg, ns.best)
+    if shared is not None and shared.get(ns.best.id) == dependency:
+        tail: dict[str, Any] = {"dependency_id": ns.best.id}
+    else:
+        tail = {"dependency": dependency}
     return {
         "ids": list(need.ids),
         "required": need.required,
@@ -79,7 +93,7 @@ def _need_public(reg: registry.Registry, ns: NeedState) -> dict[str, Any]:
         "adds": need.adds,
         "help": need.help_article or reg.dependencies[ns.best.id].help_article,
         "satisfied": ns.satisfied,
-        "dependency": _dep_public(reg, ns.best),
+        **tail,
     }
 
 
@@ -106,10 +120,15 @@ def _words(found: Any) -> dict[str, Any]:
     return out
 
 
-def catalog(request: Request, ctx: AppContext) -> dict[str, Any]:
+def catalog(request: Request, ctx: AppContext, *, slim: bool = False) -> dict[str, Any]:
+    """The catalog. `slim`: each need names its dependency by id
+    (`dependency_id`) instead of repeating it; the top-level `dependencies`
+    list holds it once. The admin asks for this; anything else gets the full
+    form it has always read."""
     reg = registry.load()
     probe = _probe(request, ctx)
     deps = detect.dependency_states(probe, reg)
+    shared = {i: _dep_public(reg, s) for i, s in deps.items()} if slim else None
     per_feature = {
         f.id: [need_state(probe, n, deps) for n in f.needs] for f in reg.features.values()
     }
@@ -148,7 +167,7 @@ def catalog(request: Request, ctx: AppContext) -> dict[str, Any]:
                 "enabled": on,
                 "state": state,
                 "builds_on": list(f.builds_on),
-                "needs": [_need_public(reg, n) for n in needs],
+                "needs": [_need_public(reg, n, shared) for n in needs],
                 **({"problem": board} if board else {}),
             }
         )
@@ -292,8 +311,9 @@ def list_features(
     request: Request,
     ctx: AppContext = Depends(get_context),
     _admin: User = Depends(require_admin),
+    slim: bool = False,
 ) -> dict[str, Any]:
-    return catalog(request, ctx)
+    return catalog(request, ctx, slim=slim)
 
 
 class SwitchBody(BaseModel):

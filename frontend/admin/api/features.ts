@@ -52,6 +52,34 @@ export interface FeatureNeed {
   dependency: DependencyState;
 }
 
+/** A need as the slim catalog sends it: `dependency_id` names an entry of the
+ *  top-level list; a need its feature checked itself still has `dependency`. */
+type WireNeed = Omit<FeatureNeed, 'dependency'> & { dependency?: DependencyState; dependency_id?: string };
+type WireCatalog = Omit<FeatureCatalog, 'features'> & {
+  features: (Omit<FeatureInfo, 'needs'> & { needs: WireNeed[] })[];
+};
+
+/** The catalog every reader knows: each need's `dependency` filled in from the
+ *  one top-level list. A catalog in the full form (an older server, the demo)
+ *  passes through unchanged. */
+export function withDependencies(wire: WireCatalog): FeatureCatalog {
+  const byId = new Map<string, DependencyState>();
+  for (const dep of wire.dependencies ?? []) {
+    const { used_by: _usedBy, required_by: _requiredBy, ...own } = dep;
+    byId.set(dep.id, own);
+  }
+  return {
+    ...wire,
+    features: (wire.features ?? []).map((feature) => ({
+      ...feature,
+      needs: (feature.needs ?? []).map(({ dependency_id: id, dependency, ...need }) => ({
+        ...need,
+        dependency: dependency ?? { ...byId.get(id ?? '')! },
+      })),
+    })),
+  };
+}
+
 /** How much of a feature works with no Home Assistant at all (docs/STANDALONE.md). */
 export type Standalone = 'full' | 'limited' | 'no';
 
@@ -108,7 +136,8 @@ export interface HelpListing { name: string; title: string; summary: string; gro
 export interface HelpArticle { name: string; title: string; markdown: string }
 
 export const featuresApi = {
-  features: () => request<FeatureCatalog>('GET', '/api/features'),
+  // Slim: each dependency once, not once per need (the demo house: 224 KB down to 142, 42 KB gzipped to 31).
+  features: () => request<WireCatalog>('GET', '/api/features', undefined, { slim: true }).then(withDependencies),
   switchFeature: (id: string, enabled: boolean) =>
     request<{ id: string; enabled: boolean }>('PUT', `/api/features/${encodeURIComponent(id)}`, { enabled }),
   helpArticles: () => request<{ articles: HelpListing[] }>('GET', '/api/help'),
