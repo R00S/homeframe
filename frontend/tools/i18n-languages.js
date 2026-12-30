@@ -53,7 +53,7 @@ const COVERAGE_RESOLVED_ID = `\0${COVERAGE_VIRTUAL_ID}`;
  * before a listed language must catch up.
  */
 export const MIN_SCREENS = 0.75;
-/** The file whose presence says a language's catalogs are machine translations (docs/TRANSLATING.md). */
+/** The file whose presence says a language's catalogs are machine translations (docs/TRANSLATING.md); in `<tag>/admin/` it marks only the admin surface. */
 export const MACHINE_MARKER = 'MACHINE-TRANSLATED.md';
 /** Catalog files in a language's folder that are not a screen's words. */
 const NOT_SCREENS = new Set(['admin', 'demo']);
@@ -128,7 +128,9 @@ export function build(dir = I18N) {
     for (const surface of SURFACES) entry[surface] = covered(english[surface], read(dir, tag, surface));
     if (NATIVE_DIGITS[lang]) entry.digits = NATIVE_DIGITS[lang];
     // A marker file in the folder: machine-translated, no native speaker has read it yet.
+    // A marker in `<tag>/admin/` marks only the admin surface, not the screens.
     if (existsSync(join(dir, tag, MACHINE_MARKER))) entry.machine = true;
+    else if (existsSync(join(dir, tag, 'admin', MACHINE_MARKER))) entry.machineAdmin = true;
     languages[tag] = entry;
   }
   // The screens' words still in their code (#332): English in every language,
