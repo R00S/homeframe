@@ -65,6 +65,9 @@ docker compose ps          # server should say "healthy" after ~30 seconds
 curl http://localhost:8080/healthz
 ```
 
+`/healthz` answers as long as the server is running. To watch whether Home
+Assistant and the screens are working too, see [Monitoring](MONITORING.md).
+
 ## 3. Open the admin
 
 Go to **http://&lt;server&gt;:8080/admin**, where `<server>` is the machine's
