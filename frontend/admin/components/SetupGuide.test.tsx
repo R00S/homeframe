@@ -486,6 +486,7 @@ describe('the way to the first screen (release review)', () => {
     // No Skip: the screen needs its room. The rest can come first, for somebody with everything ready.
     expect(screen.queryByRole('button', { name: 'Skip' })).toBeNull();
     expect(button('Connect my systems now')).toBeTruthy();
+    await waitFor(() => expect(button('Next').disabled).toBe(false));
     fireEvent.click(button('Next'));
     await waitFor(() => expect(heading().textContent).toBe('Your first screen'));
     expect(mocked.saveSetupProgress).toHaveBeenCalledWith({ current_step: 'screen', steps: { room: 'done' }, room: 'kitchen' });
@@ -529,7 +530,7 @@ describe('the way to the first screen (release review)', () => {
       setup_key: false, relayed: false, screen_url: null, use: 'room',
     });
     render(<SetupGuide />);
-    const card = await screen.findByRole('button', { name: /Set it up/ });
+    const card = await screen.findByRole('button', { name: /^Set up .*Kitchen tablet/ });
     fireEvent.click(card);
     await waitFor(() => expect(mocked.pairLookup).toHaveBeenCalledWith('ACD-3FG'));
     // Its room is the one chosen, so the screen is named for it: nothing to choose or type.
