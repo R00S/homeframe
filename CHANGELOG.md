@@ -10,6 +10,79 @@ follow semantic versioning (docs/VERSIONING.md).
 Changes on the main branch since the last release. Each pull request a user
 would notice adds a line here; the release moves them under a new version.
 
+## [0.5.0]
+
+Security fixes: every account now has a profile you choose (Adult, Kid or
+Guest), and a wall screen that lost its key is offered a pairing code instead
+of a personal sign-in. Also: guided setup notices a browser screen, a board a
+rule sends stays put, a better start without Home Assistant, general-knowledge
+trivia, the camera picture's age on the TV, and leaner, faster screens and admin.
+
+### Security
+
+- **Every account has a profile.** Add a person now asks Adult, Kid
+  or Guest, with Adult already chosen. An account that isn't linked to anyone
+  in Home Assistant has a profile of its own and is listed under Permissions,
+  where it can be changed. Accounts made before get the profile they already
+  had, written down when Homeframe starts, so nothing changes until you change
+  it there.
+- **A wall screen that lost its key is offered its code.** The
+  sign-in page it lands on says "This is a wall screen: show a code", so it is
+  paired again instead of signed in as a person. Pairing a browser as a screen
+  signs out anyone who was signed in on it.
+
+### Changes
+
+- **General-knowledge trivia (#355):** Household trivia can now ask general-knowledge questions too, from a family-friendly selection of the Open Trivia Database (CC BY-SA 4.0) that comes with Homeframe, so nothing is downloaded during a game. When you open it, pick **Questions from** (your house and general mixed, your house only, or general knowledge only) and who the general questions are for (**Kids** for the easy ones, or the **Whole family**). Each general question credits its source on the shared screen. The general questions are in English for now.
+- **How old the camera's picture is (#382):** when a Home Assistant camera's
+  live video won't start on the TV, the line under "Live video isn't available"
+  now says how old the picture is, like "This is the camera's last saved
+  picture, from 2 hours ago." The server sends the time with each picture: the
+  time the camera says it took it, if it says, or else when the server got it
+  from Home Assistant. Older TV apps get the picture just as before.
+- **The admin loads less on a big house (#383):** a house with thousands of
+  Home Assistant devices fills the device picker in a few reads instead of one
+  per kind of device (7 instead of 47 on a house of 3,000). The feature list
+  and the device lists leave the server compressed, to about a fifth. The
+  scripts and styles of the admin and the screens are compressed once when
+  Homeframe is built (gzip and Brotli) instead of on every request, and the
+  screens' scripts are kept by the browser like the admin's. The tab icon is
+  no longer fetched again on every page.
+- **Smaller feature list for the admin (#383):** the admin's feature list now
+  sends each connection once instead of once for every feature that needs it.
+  On the demo house that's 142 KB instead of 224 KB (31 KB instead of 42 KB
+  compressed). Anything else that reads `/api/features` gets the same answer
+  as before; the short form is only sent when asked for with `?slim=true`.
+- **Guided setup sees a browser screen:** First screen turns green within a
+  few seconds of pairing a browser by its code; it waited for news only a Pi
+  or a tablet app sends. The summary at the end says Skipped for steps passed
+  over, such as Pictures or People with nothing added.
+- **A board sent by a rule or the API stays:** a wall a rule or the automation
+  API sent to another board went back to its own about two seconds later. It
+  now stays until its time is up, or until its own board changes. A rule
+  never sends a wall to a board that isn't published or to a page the board
+  doesn't have.
+- **Without Home Assistant:** after "No, not yet", Home no longer asks to
+  connect Home Assistant, and the first board has the shopping list, the
+  messages, and a button for each thing still to set up (the weather, a
+  calendar, photos), which says where in the admin to do it.
+- **Admin fixes:** Save and Publish stay in view on a long board. Home names a
+  board's light sensor when its device is gone. The AI assistants steps are
+  numbered. The device picker says what each device is in words and no longer
+  shows search timings, the Alerts list is headed "Your alerts", and Rooms no
+  longer says its heading twice.
+- **The screens start leaner:** a board's code comes in 11 files instead of
+  52 on a cold start (54 in all where there were 231), and its styles in 11
+  instead of 18, so a wall, tablet, phone or TV page makes about 50 fewer
+  requests as it starts. The Now Playing
+  card the board waits for now arrives with the page, so a board shows a little
+  sooner. Camera pictures on tiles and the Cameras page are fetched at the size
+  they are shown, about a third of the bytes, and none are fetched while the
+  page is hidden. The weather's hours and days are read together, the phone's
+  cameras share the wall's pictures instead of fetching each twice, and
+  countdowns, trash day, air quality and energy are not asked for when the
+  house has them switched off.
+
 ## [0.4.0]
 
 Fixes for the TV's doorbell camera (it ends the screensaver and only says LIVE
