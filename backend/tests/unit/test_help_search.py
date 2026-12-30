@@ -61,5 +61,6 @@ def test_front_matter_is_read_and_never_served() -> None:
 
 
 def test_plain_takes_the_markdown_out() -> None:
-    assert help_articles.plain("- **Bold** and [a link](x.md) and `code`") == "Bold and a link and code"
+    said = help_articles.plain("- **Bold** and [a link](x.md) and `code`")
+    assert said == "Bold and a link and code"
     assert help_articles.plain("1. Open **Screens → Add**") == "Open Screens → Add"
