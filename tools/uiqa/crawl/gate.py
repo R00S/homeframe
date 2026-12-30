@@ -332,7 +332,7 @@ PANEL5_BEDSIDE = [{"name": name, "query": f"photo=1{theme}", "crawl": False, "se
 # The small-glass boards and what each is judged on, in every set that names them.
 PANEL5_CROWD = [{"name": "music", "query": "photo=1&music=1", "crawl": False, "sequences": list(SEQ.SMALL_SEQUENCES)}]
 # Pause on the board's Now Playing card moves no button (sequences.py `pause-still`):
-# the kitchen's wall and the tablet, music playing, no walk.
+# the kitchen's wall, its speaker playing, no walk.
 MUSIC_PAUSE = {"name": "music-pause", "query": "photo=1&music=1", "crawl": False, "sequences": list(SEQ.MUSIC_SEQUENCES)}
 # A camera on that glass (#245, sequences.py `camera-fit`): the sheet's picture whole and as
 # large as the glass allows, six cameras' chips on one row, the close and the chips under a

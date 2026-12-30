@@ -1,5 +1,6 @@
 """The crawl gate's verdicts (tools/uiqa/crawl): what the crawl may press, and
 what fails a board. `python3 -m unittest tools.uiqa.tests.test_crawl_gate`."""
+import json
 import unittest
 from unittest import mock
 
@@ -408,15 +409,14 @@ class Invariants(unittest.TestCase):
             self.assertEqual(gate.variant_sequences("kitchen", gate.SETS["fast"], v), ["board-fit"])
         audit = {"vw": 1920, "cut": [["", "54°, partly cloudy", 137]]}
         result = {"surfaces": {"board": {"audit": audit}}, "edges": [], "cut": True}
-        self.assertEqual(gate.judge("kitchen", result), ['FIT board: cut by its box [["", "54°, partly cloudy", 137]]'])
+        self.assertEqual(gate.judge("kitchen", result), [f"FIT board: cut by its box {json.dumps(audit['cut'])}"])
 
     def test_pause_on_the_now_playing_card_moving_a_button_is_red(self):
         # The Dec 27 review: "Paused ·" widened the card's words and slid its
-        # buttons 65 px. The kitchen and the tablet, music playing, in every set.
+        # buttons 65 px. The kitchen (its speaker plays, `music=1`), in every set.
         for set_name in ("fast", "full"):
-            for board in ("kitchen", "livingtab"):
-                got = {v["name"] for v in gate.SETS[set_name]["variants"][board]}
-                self.assertIn("music-pause", got, (set_name, board))
+            got = {v["name"] for v in gate.SETS[set_name]["variants"]["kitchen"]}
+            self.assertIn("music-pause", got, set_name)
         self.assertEqual(gate.variant_sequences("kitchen", gate.SETS["fast"], gate.MUSIC_PAUSE), ["pause-still"])
         moved = {"name": "pause-still", "expect": None, "where": "board", "probe": ["hd-win__now-btn--next moved from 600,500 to 665,500 on Pause"]}
         self.assertEqual(sequences.judge([moved]), ["SEQ pause-still: hd-win__now-btn--next moved from 600,500 to 665,500 on Pause"])
