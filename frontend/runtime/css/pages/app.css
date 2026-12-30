@@ -567,6 +567,11 @@ button.hd-app__row-main:active, button.hd-app__row-main.is-pressed { background:
   .hd-app-np__controls { justify-content: flex-start; }
   .hd-app-np__extra { justify-content: flex-start; }
   .hd-app-sheet__panel { max-height: calc(100% - 12px); }
+  /* The window's own sheets (the doors, the house menu) on a short glass: their
+     title line as tall as the Close beside it, so Close never reaches the first row. */
+  .hd-win--app .hd-win__sheet > .hd-win__section:first-of-type > .hd-win__section-title {
+    min-height: calc(var(--hd-touch-min, 44px) + .4em);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
