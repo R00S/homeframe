@@ -16,11 +16,12 @@ import html
 import json
 from functools import lru_cache
 from pathlib import Path
+from typing import Any
 
-from fastapi import APIRouter, Depends, FastAPI, Response
-from fastapi.responses import HTMLResponse
+from fastapi import APIRouter, Depends, FastAPI, HTTPException, Request, Response
+from fastapi.responses import HTMLResponse, RedirectResponse
 
-from homeframe.auth.deps import get_context
+from homeframe.auth.deps import current_user, get_context
 from homeframe.core.context import AppContext
 from homeframe.core.languages import direction
 from homeframe.core.locale import house_locale
@@ -59,6 +60,17 @@ PAGE_WORDS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
          "pair_lost", "pair_too_old"),
     ),
     "login.html": (("login_wall",), ()),
+    "signed-in.html": (
+        ("me_title", "me_signed_in", "me_no_board", "me_not_admin", "me_admin_pick",
+         "me_open_board", "me_open_admin", "me_account"),
+        (),
+    ),
+    "account.html": (
+        ("acct_title", "me_signed_in", "acct_current", "acct_new", "acct_again", "acct_hint",
+         "acct_change", "me_open_board", "acct_sign_out"),
+        ("acct_short", "acct_mismatch", "acct_changed", "acct_wrong", "acct_failed",
+         "acct_offline"),
+    ),
     "unsupported.html": (
         ("old_title", "old_this", "old_sub", "old_needs", "old_newer", "old_older",
          "old_android", "old_after"),
@@ -100,6 +112,73 @@ def said_for_house(name: str, ctx: AppContext) -> str:
     except Exception:  # noqa: BLE001 - the page must be served without the record
         locale = "en-US"
     return said(name, locale)
+
+
+def _person_locale(ctx: AppContext, user: Any) -> str:
+    """The person's own language, else the house's."""
+    own = getattr(user, "locale", None)
+    if isinstance(own, str) and own:
+        return own
+    try:
+        return house_locale(ctx.appearance.get())
+    except Exception:  # noqa: BLE001 - the page must be served without the record
+        return "en-US"
+
+
+def signed_in_page(ctx: AppContext, user: Any, *, has_board: bool) -> HTMLResponse:
+    """What a person's browser gets where the API refuses them (#385): `/panel`
+    with no board of theirs yet, and `/admin` (so `/`) when they do not run
+    the house. It was the JSON refusal, raw on a phone that had just scanned
+    its invite. Without a board it looks at `/panel` again every 30 seconds,
+    so the board picked in the admin opens by itself. A 403 still: a program
+    asking with `Accept: application/json` gets the JSON as before."""
+    page = said("signed-in.html", _person_locale(ctx, user))
+    if has_board:
+        page = page.replace('id="not-admin" hidden', 'id="not-admin"', 1)
+        page = page.replace('id="board" href="/panel" hidden', 'id="board" href="/panel"', 1)
+    elif getattr(user, "role", None) == "admin":
+        # The one who runs it, at `/panel` with no board of their own: where to pick one.
+        page = page.replace('id="admin-pick" hidden', 'id="admin-pick"', 1)
+        page = page.replace('id="admin" href="/admin#/people/accounts" hidden',
+                            'id="admin" href="/admin#/people/accounts"', 1)
+    else:
+        page = page.replace('id="no-board" hidden', 'id="no-board"', 1)
+        page = page.replace(
+            "<!--__REFRESH__-->", '<meta http-equiv="refresh" content="30;url=/panel">', 1
+        )
+    page = page.replace("__NAME__", html.escape(getattr(user, "name", "") or user.id))
+    return HTMLResponse(page, status_code=403, headers={"Cache-Control": "no-store"})
+
+
+def account_page(ctx: AppContext, user: Any) -> HTMLResponse:
+    """Anyone's own account (#385): a new password and signing out, for a
+    person the admin's Account page is closed to."""
+    page = said("account.html", _person_locale(ctx, user))
+    page = page.replace("__NAME__", html.escape(getattr(user, "name", "") or user.id))
+    page = page.replace("__ID__", html.escape(user.id, quote=True))
+    return HTMLResponse(page, headers={"Cache-Control": "no-store"})
+
+
+def wants_html(request: Any) -> bool:
+    """A browser asking for a page, not a program asking for JSON."""
+    return "text/html" in (request.headers.get("accept") or "")
+
+
+@router.get("/account", response_class=HTMLResponse, response_model=None)
+def account(
+    request: Request,
+    ctx: AppContext = Depends(get_context),
+    user: Any = Depends(current_user),
+) -> Response:
+    """Your own account, whoever you are (`account_page`); signed out, the
+    sign-in form and back."""
+    if user is None:
+        if wants_html(request):
+            return RedirectResponse(
+                url="/login?next=/account", status_code=307, headers={"Cache-Control": "no-store"}
+            )
+        raise HTTPException(status_code=401, detail="Authentication required")
+    return account_page(ctx, user)
 
 
 @router.get("/pages/unsupported.html", response_class=HTMLResponse)

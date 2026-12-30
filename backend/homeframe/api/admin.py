@@ -23,7 +23,7 @@ from pathlib import Path
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
 
-from homeframe.api.pages import icon_links, page_html
+from homeframe.api.pages import icon_links, page_html, signed_in_page, wants_html
 from homeframe.auth.deps import current_user, get_context
 from homeframe.auth.ingress import ingress_path
 from homeframe.auth.users import User
@@ -126,6 +126,10 @@ def serve_admin(
             status_code=status.HTTP_401_UNAUTHORIZED, detail="Authentication required"
         )
     if user is not None and user.role != "admin":
+        # A person who does not run the house, in a browser (#385): a page
+        # that says so, with their board and their account, not the JSON.
+        if wants_html(request):
+            return signed_in_page(ctx, user, has_board=bool(user.dashboard_id))
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN, detail="Admin role required"
         )

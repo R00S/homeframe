@@ -26,7 +26,7 @@ from urllib.parse import quote
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from fastapi.responses import HTMLResponse, RedirectResponse, Response
 
-from homeframe.api.pages import PAGES_DIR, icon_links, page_html
+from homeframe.api.pages import PAGES_DIR, icon_links, page_html, signed_in_page
 from homeframe.api.panels import PANEL_TOKEN_COOKIE, _authenticate_panel
 from homeframe.api.service_worker import build_assets, mediapipe_key, service_worker_source
 from homeframe.auth.csrf import CSRF_COOKIE_NAME, generate_token
@@ -361,6 +361,10 @@ def serve_assigned(
             # Never cached: the answer changes the moment they sign in.
             response.headers["Cache-Control"] = "no-store"
             return response
+        # Signed in with no board yet (#385): a page that says so, and looks
+        # again by itself, where the new person's phone showed the JSON.
+        if user is not None and "text/html" in (request.headers.get("accept") or ""):
+            return signed_in_page(ctx, user, has_board=False)
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="A panel device token is required",
