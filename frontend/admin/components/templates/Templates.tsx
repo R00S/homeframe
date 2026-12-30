@@ -152,9 +152,7 @@ function Gallery({ go }: { go: (path: string) => void }) {
   );
 }
 
-const TAB_NAMES: Record<string, string> = {
-  home: 'Home', rooms: 'Rooms', music: 'Music', cameras: 'Cameras', security: 'Security', inbox: 'Inbox', custom: 'Own tab',
-};
+const TAB_KINDS = new Set(['home', 'rooms', 'music', 'cameras', 'security', 'inbox', 'custom']);
 
 /** The phone app's layouts: the starting ones, then each person's with a Reset. */
 function AppLayouts() {
@@ -180,7 +178,7 @@ function AppLayouts() {
     }
   };
 
-  const tabs = (kinds: { kind: string; title?: string }[]) => kinds.map((tab) => tab.title || TAB_NAMES[tab.kind] || tab.kind).join(' · ');
+  const tabs = (kinds: { kind: string; title?: string }[]) => kinds.map((tab) => tab.title || (TAB_KINDS.has(tab.kind) ? t(`admin.templates.tab.${tab.kind}`) : tab.kind)).join(' · ');
 
   return (
     <section className="grid min-w-0 gap-sm" aria-labelledby="templates-app">

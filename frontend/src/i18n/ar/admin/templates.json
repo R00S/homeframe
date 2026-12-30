@@ -15,5 +15,12 @@
   "admin.templates.appResetAsk": "إعادة ضبط تطبيق {name}؟",
   "admin.templates.appResetBody": "تعود علامات التبويب والمفضلة إلى الافتراضي، ويأخذ التطبيق ذلك عند فتحه في المرة القادمة.",
   "admin.templates.appResetDone": "عاد تطبيق {name} إلى الافتراضي.",
-  "admin.templates.appNobody": "لا أحد لديه حساب بعد."
+  "admin.templates.appNobody": "لا أحد لديه حساب بعد.",
+  "admin.templates.tab.home": "المنزل",
+  "admin.templates.tab.rooms": "الغرف",
+  "admin.templates.tab.music": "الموسيقى",
+  "admin.templates.tab.cameras": "الكاميرات",
+  "admin.templates.tab.security": "الأمان",
+  "admin.templates.tab.inbox": "الرسائل",
+  "admin.templates.tab.custom": "علامة خاصة"
 }

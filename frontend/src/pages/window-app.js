@@ -1099,7 +1099,7 @@ export function installApp(w, doc = globalThis.document, given = {}) {
       };
       const addTab = el('div', { class: 'hd-app__chips' });
       const templates = group(t('app.startOver'), info.templates.map((tpl) => row({ glyph: TAB_LOOK[tpl.tabs?.[0]]?.[0] ?? 'star', name: t(`app.template.${tpl.id}`), sub: t(`app.template.${tpl.id}.about`), open: () => resetTo(tpl.id) }).node));
-      const holder = el('div');
+      const holder = el('div', { class: 'hd-app__stack' });
       function redraw() {
         const free = info.tabKinds.filter((kind) => kind === 'custom' || !layout.tabs.some((tab) => tab.kind === kind));
         addTab.replaceChildren(...(layout.tabs.length >= info.maxTabs ? [el('p', { class: 'hd-app__hint', text: t('app.tabsFull', { count: info.maxTabs }) })] : free.map((kind) => el('button', {
@@ -1136,7 +1136,7 @@ export function installApp(w, doc = globalThis.document, given = {}) {
   /** One tab's sections in order, what can be added, and whether it opens first. */
   function editTab(id) {
     push({ title: tabTitle(layout.tabs.find((tab) => tab.id === id)), build(screen) {
-      const holder = el('div');
+      const holder = el('div', { class: 'hd-app__stack' });
       const redraw = () => {
         const tab = layout.tabs.find((each) => each.id === id);
         if (!tab) return;
@@ -1177,7 +1177,7 @@ export function installApp(w, doc = globalThis.document, given = {}) {
   /** Favorites: those pinned, in order, and a star on everything else the board has. */
   function openFavorites() {
     push({ title: t('app.section.favorites'), build(screen) {
-      const holder = el('div');
+      const holder = el('div', { class: 'hd-app__stack' });
       const redraw = () => {
         const pinned = layout.favorites ?? [];
         const list = orderList(pinned, {

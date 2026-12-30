@@ -120,7 +120,7 @@
   line-height: 1.15;
   overflow-wrap: anywhere;
 }
-.hd-app__body { display: grid; gap: 22px; align-content: start; }
+.hd-app__body, .hd-app__stack { display: grid; gap: 22px; align-content: start; min-width: 0; }
 
 .hd-app__group { display: grid; gap: 8px; min-width: 0; }
 .hd-app__group[hidden] { display: none; }
@@ -180,7 +180,7 @@ button.hd-app__row-main:active, button.hd-app__row-main.is-pressed { background:
 .hd-app__row.is-on .hd-app__row-icon { background: var(--hd-win-warm); color: var(--hd-win-solid-ink); }
 .hd-app__row-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .hd-app__row-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.hd-app__row-sub { color: var(--hd-win-fg-a66); font-size: .85em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hd-app__row-sub { color: var(--hd-win-fg-a66); font-size: .85em; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; }
 .hd-app__row-sub:empty { display: none; }
 .hd-app__chev { flex: none; color: var(--hd-win-fg-a45); display: inline-flex; }
 
@@ -342,7 +342,7 @@ button.hd-app__row-main:active, button.hd-app__row-main.is-pressed { background:
 .hd-app-np__extra { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 .hd-app-np .hd-app__empty { display: none; }
 .hd-app-np.is-empty > :not(.hd-app__empty, .hd-app-np__extra) { display: none; }
-.hd-app-np.is-empty .hd-app__empty { display: block; }
+.hd-app-np.is-empty .hd-app__empty { display: block; order: -1; }
 .hd-app-np.is-empty .hd-app-np__extra > :not(:nth-child(2)) { display: none; }
 
 /* --- the foot: the mini player over the tab bar, on every tab --- */

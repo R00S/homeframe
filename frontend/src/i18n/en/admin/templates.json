@@ -15,5 +15,12 @@
   "admin.templates.appResetAsk": "Reset {name}'s app?",
   "admin.templates.appResetBody": "Their tabs and favorites go back to the default. Their app picks it up the next time it opens.",
   "admin.templates.appResetDone": "{name}'s app is back to the default.",
-  "admin.templates.appNobody": "Nobody has an account yet."
+  "admin.templates.appNobody": "Nobody has an account yet.",
+  "admin.templates.tab.home": "Home",
+  "admin.templates.tab.rooms": "Rooms",
+  "admin.templates.tab.music": "Music",
+  "admin.templates.tab.cameras": "Cameras",
+  "admin.templates.tab.security": "Security",
+  "admin.templates.tab.inbox": "Inbox",
+  "admin.templates.tab.custom": "Own tab"
 }

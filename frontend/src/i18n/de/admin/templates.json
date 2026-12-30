@@ -15,5 +15,12 @@
   "admin.templates.appResetAsk": "Die App von {name} zurücksetzen?",
   "admin.templates.appResetBody": "Tabs und Favoriten gehen auf den Standard zurück. Die App übernimmt das beim nächsten Öffnen.",
   "admin.templates.appResetDone": "Die App von {name} ist wieder auf dem Standard.",
-  "admin.templates.appNobody": "Noch hat niemand ein Konto."
+  "admin.templates.appNobody": "Noch hat niemand ein Konto.",
+  "admin.templates.tab.home": "Zuhause",
+  "admin.templates.tab.rooms": "Räume",
+  "admin.templates.tab.music": "Musik",
+  "admin.templates.tab.cameras": "Kameras",
+  "admin.templates.tab.security": "Sicherheit",
+  "admin.templates.tab.inbox": "Nachrichten",
+  "admin.templates.tab.custom": "Eigener Tab"
 }

@@ -72,6 +72,23 @@ const CRAWL_LINKS = [
 ];
 
 /** Boards by name: the config, the device it is served to, its tier. */
+/* The starting layouts as the server has them (backend core/app_layout.py TEMPLATES;
+ * the crawl only needs its shape). */
+export const APP_TEMPLATES = {
+  home: {
+    version: 1,
+    tabs: [
+      { id: 'home', kind: 'home', sections: ['status', 'favorites', 'climate', 'quick'] },
+      { id: 'rooms', kind: 'rooms', sections: ['rooms'] },
+      { id: 'music', kind: 'music', sections: ['nowplaying', 'speakers', 'queue', 'browse'] },
+      { id: 'cameras', kind: 'cameras', sections: ['cameras'] },
+      { id: 'inbox', kind: 'inbox', sections: ['today', 'inbox'] },
+    ],
+    favorites: [],
+    first: { home: 'home', away: 'home' },
+  },
+};
+
 export const BOARDS = {
   // Its menu ends with a custom link (#339) whose page refuses to be shown
   // here (apiFor `linkFraming`): the crawl opens the message and its way back.
@@ -335,23 +352,6 @@ export function apiFor(extra = {}) {
     },
   });
 }
-
-/* The starting layouts as the server has them (backend core/app_layout.py TEMPLATES;
- * the crawl only needs its shape). */
-export const APP_TEMPLATES = {
-  home: {
-    version: 1,
-    tabs: [
-      { id: 'home', kind: 'home', sections: ['status', 'favorites', 'climate', 'quick'] },
-      { id: 'rooms', kind: 'rooms', sections: ['rooms'] },
-      { id: 'music', kind: 'music', sections: ['nowplaying', 'speakers', 'queue', 'browse'] },
-      { id: 'cameras', kind: 'cameras', sections: ['cameras'] },
-      { id: 'inbox', kind: 'inbox', sections: ['today', 'inbox'] },
-    ],
-    favorites: [],
-    first: { home: 'home', away: 'home' },
-  },
-};
 
 /** The app layout's answers (runtime/api.js appLayout), kept in the page. */
 function appApi(context) {
