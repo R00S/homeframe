@@ -26,7 +26,7 @@
  * full-screen camera.
  */
 
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { Blocks, CircleHelp, DoorOpen, Ellipsis, House, Monitor, Palette, Search, Settings as SettingsIcon, Sofa, Users, Zap, type LucideIcon } from 'lucide-react';
 import { isOn, useFeatures } from './features/useFeatures';
 import { openHelp } from './help/HelpSheet';
@@ -41,18 +41,15 @@ import { openShortcuts, typingIn } from './Shortcuts';
 import type { DeviceUse } from '../api';
 import type { EntityInfo } from '../types';
 import { highlightArrival, slideIn } from '../lib/motion';
-import { registerCatalogPartsIndex, setSurface, t } from '../../src/core/i18n.js';
+import { addressReady, loadAddress } from '../lib/lazyPage';
+import { setSurface, t } from '../../src/core/i18n.js';
 // The admin's words (docs/TRANSLATING.md); the screens' are bundled with
 // core/i18n.js. English bundles the rail's, signing in's and a few more; the
-// rest come a page's at a time (lib/adminEnglishWords.ts, hooks/useAdminWords.ts).
+// rest are one file per language, in before the first page (lib/adminEnglishWords.ts).
 import '../lib/adminEnglishWords';
 // The admin's own catalog decides its direction: a right-to-left language with
 // no admin words yet leaves the admin in English, left to right (core/i18n.js).
 setSurface('admin');
-// Other languages' admin words, one file per feature as English's, each fetched
-// the first time one of its sentences is said (hooks/useAdminWords.ts). The
-// list of them is fetched itself, before a language but English is first said.
-registerCatalogPartsIndex(() => import('../lib/adminCatalogParts'));
 
 /** A tab inside a section; `value` is its segment in the hash ('' for the first). */
 export interface SectionTab {
@@ -248,17 +245,55 @@ function sectionFromHash(): string {
  * within it: `#/settings/backup` is the Settings area's Backups tab,
  * `#/screens/tv/office` the office TV's page.
  */
+/** Moves waiting for their page's code, and who hears when that changes (`useNavigating`). */
+let waiting = 0;
+const waitListeners = new Set<() => void>();
+function setWaiting(change: number): void {
+  waiting += change;
+  for (const listener of [...waitListeners]) listener();
+}
+
+/**
+ * A move to the address now in the hash. To a page whose code is here
+ * (lib/lazyPage.tsx addressReady), drawn at once. To one whose code is on its
+ * way, the code first: the page on screen stays, whole and marked busy, until
+ * the next one is ready, and only then does the admin change page, rather than
+ * the main area going blank or to placeholder rows in between (December 2026).
+ * A later move wins: one overtaken while it waited is dropped.
+ */
+function navigate(move: () => void): void {
+  const address = window.location.hash.replace(/^#/, '');
+  if (addressReady(address)) {
+    move();
+    return;
+  }
+  setWaiting(1);
+  void loadAddress(address).then(() => {
+    if (window.location.hash.replace(/^#/, '') === address) move();
+  }).finally(() => setWaiting(-1));
+}
+
+/** Whether a move is waiting for its page's code: the page on screen is marked busy. */
+export function useNavigating(): boolean {
+  const [, heard] = useReducer((n: number) => n + 1, 0);
+  useEffect(() => {
+    waitListeners.add(heard);
+    return () => { waitListeners.delete(heard); };
+  }, []);
+  return waiting > 0;
+}
+
 export function useSubRoute(section: string): [string[], (path: string) => void] {
   const read = () => hashSegments().slice(1);
   const [route, setRoute] = useState(read);
   useEffect(() => {
-    const onHash = () => setRoute(read());
+    const onHash = () => navigate(() => setRoute(read()));
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
   const go = useCallback((path: string) => {
     window.location.hash = `#/${section}${path ? `/${path}` : ''}`;
-    setRoute(path.split('/').filter(Boolean));
+    navigate(() => setRoute(path.split('/').filter(Boolean)));
   }, [section]);
   return [route, go];
 }
@@ -272,18 +307,19 @@ export function useSubRoute(section: string): [string[], (path: string) => void]
  */
 export function useSection(): [string, (id: string) => void] {
   const [section, setSectionState] = useState(sectionFromHash);
+  // A page whose code is on its way waits for it on screen (`navigate`).
 
   useEffect(() => {
     // Back and forward have to work. Without this the browser's own buttons move
     // the URL and leave the screen behind, which is worse than having no routing.
-    const onHash = () => setSectionState(sectionFromHash());
+    const onHash = () => navigate(() => setSectionState(sectionFromHash()));
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
 
   const setSection = useCallback((id: string) => {
     window.location.hash = `#/${id}`;
-    setSectionState(id);
+    navigate(() => setSectionState(id));
   }, []);
 
   return [section, setSection];
@@ -382,6 +418,8 @@ export interface ShellProps {
   jumpTargets?: JumpTarget[];
   /** More of them read when the palette first opens: the rooms, the people, the help articles. */
   loadJumpTargets?: () => Promise<JumpTarget[]>;
+  /** The next page is on its way (its code): the page on screen stays, marked busy. */
+  busy?: boolean;
   children: React.ReactNode;
 }
 
@@ -406,6 +444,7 @@ export function Shell({
   vitals = {},
   jumpTargets = [],
   loadJumpTargets,
+  busy = false,
   children,
 }: ShellProps) {
   const current = SECTIONS.find((candidate) => candidate.id === section) ?? SECTIONS[0];
@@ -613,7 +652,7 @@ export function Shell({
         </div>
       </header>
 
-      <main className="hda-main" id="hda-main" aria-label={current.label} tabIndex={-1}>
+      <main className="hda-main" id="hda-main" aria-label={current.label} tabIndex={-1} aria-busy={busy || undefined}>
         {children}
       </main>
 

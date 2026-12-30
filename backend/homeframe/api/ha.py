@@ -68,6 +68,9 @@ def search_entities(
     # Where the page starts in the full match list (#383): the picker reads a
     # big house's entities in pages of `limit` instead of once per domain.
     offset: int = Query(default=0, ge=0),
+    # Only these entities: what a closed picker needs to name its choice,
+    # for every picker on a page in one read, without the whole list.
+    ids: list[str] | None = Query(default=None, max_length=MAX_SEARCH_LIMIT),
     ctx: AppContext = Depends(get_context),
     _admin: User = Depends(require_admin),
 ) -> dict:
@@ -77,11 +80,15 @@ def search_entities(
         area_id=area_id,
         device_id=device_id,
         device_class=device_class,
-        include_hidden=include_hidden,
-        include_disabled=include_disabled,
+        # A choice already made is named even when Home Assistant hides it now.
+        include_hidden=include_hidden or bool(ids),
+        include_disabled=include_disabled or bool(ids),
         # A picker offers Homeframe's own calendars, weather and lists too.
         include_local=True,
     )
+    if ids:
+        wanted = set(ids)
+        results = [entity for entity in results if entity.entity_id in wanted]
     return {
         "total": len(results),
         "limit": limit,

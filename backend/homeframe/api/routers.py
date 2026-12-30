@@ -35,6 +35,7 @@ NAMES: tuple[str, ...] = (
     "board_proposals",
     "brief",
     "briefs",
+    "bundle",
     "calendar_feed",
     "chores",
     "connections",

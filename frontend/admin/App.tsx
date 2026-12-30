@@ -7,7 +7,7 @@
  */
 
 import { ChangePassword } from './components/ChangePassword';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { api, ApiError, SIGNED_OUT_EVENT, type AdminUser, type DashboardSummary, type HouseStatus, type PanelInfo } from './api';
 import { ConfirmHost } from './components/ui/confirm';
 import { Skeleton } from './components/ui/ad';
@@ -16,6 +16,7 @@ import { installListMotion } from './lib/motion';
 import { usePageTop } from './lib/pageTop';
 import { useAdminEvents } from './hooks/useAdminEvents';
 import { useAdminWords } from './hooks/useAdminWords';
+import { adminWordsReady } from './lib/adminEnglishWords';
 import { HelpHost, openHelp } from './components/help/HelpSheet';
 import { ShortcutsHost } from './components/Shortcuts';
 import { DeviceUsesHost } from './components/DeviceUses';
@@ -23,17 +24,20 @@ import { useShowIds } from './lib/showIds';
 import { installUnsavedGuard } from './hooks/useUnsavedGuard';
 import { SettingsSection } from './components/Settings';
 import { wearFace } from './components/HouseAppearance';
-import { PageHead, SECTIONS, SectionTabs, Shell, useSection, useSubRoute, type JumpTarget, type Vitals } from './components/Shell';
+import { PageHead, SECTIONS, SectionTabs, Shell, useNavigating, useSection, useSubRoute, type JumpTarget, type Vitals } from './components/Shell';
 import { isWindowBoard } from './lib/boards';
 import { HouseStatusContext, oneNeedingAttention, screenWord } from './lib/houseStatus';
 import { rowId, spotlight } from './lib/spotlight';
 import type { Dashboard, DeviceProfile } from './types';
 import { BoardEditor } from './components/BoardEditor';
 import { DashboardList } from './components/Boards';
-import { SetupGuide } from './components/SetupGuide';
 import { FirstRun, SignInNotice } from './components/SignIn';
 import { applyHouseLanguage, pinLocale, setPersonalDevice, setPersonLocale } from '../src/core/locale.js';
 import { t } from '../src/core/i18n.js';
+import { lazyPage } from './lib/lazyPage';
+
+// The first-run guide: once per house, so not in every visit's first load.
+const SetupGuide = lazyPage(() => import('./components/SetupGuide').then((m) => m.SetupGuide), /^\/settings\/guide(\/|$)/);
 
 // The admin is a person's own browser: its British English counts (core/locale.js).
 setPersonalDevice();
@@ -87,7 +91,7 @@ function safeDecode(segment: string): string {
 }
 
 export function App() {
-  // The admin's words in its language, a page's at a time (hooks/useAdminWords.ts).
+  // A language's words arriving redraws the admin (hooks/useAdminWords.ts).
   useAdminWords();
   // Every page's lists show their changes (a row deleted, put back, moved), once, here (#373).
   useEffect(() => installListMotion(document.body), []);
@@ -104,6 +108,8 @@ export function App() {
   const [section, setSection] = useSection();
   // The rest of the hash: the section's tab, or a drill-down inside it.
   const [route, go] = useSubRoute(section);
+  // A move waiting for its page's code: the page on screen stays, marked busy.
+  const navigating = useNavigating();
   // Names everywhere; ids beside them only with "Show ids" on (#359).
   const withIds = useShowIds();
   // Every page opens at its top (#356): a section, a tab or an item's page.
@@ -180,7 +186,9 @@ export function App() {
   useEffect(() => {
     (async () => {
       try {
-        const { user } = await api.me();
+        // The admin's words, in beside the main bundle (index.html preloads them):
+        // nothing is drawn that would say an id.
+        const [{ user }] = await Promise.all([api.me(), adminWordsReady]);
         setPersonLocale(user.locale ?? null);
         setAccount(user);
         setAuthed(true);
@@ -194,7 +202,7 @@ export function App() {
         // Only "not signed in" is a sign-in page; anything else (the server
         // down, a 500) is said as itself below rather than as a sign-in loop.
         if (!(cause instanceof ApiError) || cause.status !== 401) throw cause;
-        const { setup_complete } = await api.setupStatus();
+        const [{ setup_complete }] = await Promise.all([api.setupStatus(), adminWordsReady]);
         setAuthed(setup_complete ? false : 'first-run');
         return;
       }
@@ -361,7 +369,7 @@ export function App() {
           </header>
           <main className="hda-wizard__main" id="hda-main">
             <h1 className="hda-h1">Set up Homeframe</h1>
-            <SetupGuide />
+            <Suspense fallback={<Skeleton />}><SetupGuide /></Suspense>
           </main>
         </div>
       </HouseStatusContext.Provider>
@@ -377,6 +385,7 @@ export function App() {
       vitals={vitals}
       jumpTargets={jumpTargets}
       loadJumpTargets={loadJumpTargets}
+      busy={navigating}
     >
       <ConfirmHost />
         <UndoHost />
@@ -386,6 +395,11 @@ export function App() {
       <div className="hda-page">
         {!drilled && <PageHead title={meta.label} hint={meta.hint} />}
         {!drilled && <SectionTabs section={meta} value={tab} onChange={go} />}
+        {/* One boundary for every page loaded on demand (lib/lazyPage.tsx). A
+            move between pages waits for the next page's code with the last one
+            on screen (Shell.tsx navigate), so only an address opened straight
+            onto such a page shows this fallback. */}
+        <Suspense fallback={<Skeleton />}>
         {editingId ? (
           current?.id === editingId ? (
             <BoardEditor
@@ -422,6 +436,7 @@ export function App() {
             onProfilesChanged={refreshProfiles}
           />
         )}
+        </Suspense>
       </div>
     </Shell>
     </HouseStatusContext.Provider>

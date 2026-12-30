@@ -22,6 +22,7 @@ import { goTo } from '../lib/utils';
 import { useCallback, useEffect, useState } from 'react';
 
 import { api, ApiError, type GroupInfo } from '../api';
+import { peekRead } from '../api/http';
 import { slugify } from '../lib/ids';
 import { Button, Chip, Empty, EmptyState, Field, Input, Select, Status, Table } from './ui/ad';
 import { AddRow, NamedList, NamedRow, RowDrawer } from './NamedRow';
@@ -177,8 +178,9 @@ function GroupRow({
 }
 
 export function Groups() {
-  const [groups, setGroups] = useState<GroupInfo[] | null>(null);
-  const [suggestions, setSuggestions] = useState<GroupInfo[]>([]);
+  // What this page showed last, at once (api/http.ts peekRead).
+  const [groups, setGroups] = useState<GroupInfo[] | null>(() => peekRead<{ groups: GroupInfo[] }>('/api/groups')?.groups ?? null);
+  const [suggestions, setSuggestions] = useState<GroupInfo[]>(() => peekRead<{ suggestions: GroupInfo[] }>('/api/groups/suggested')?.suggestions ?? []);
   const [status, setStatus] = useState<Feedback>(null);
   const [newName, setNewName] = useState('');
   const [creating, setCreating] = useState(false);

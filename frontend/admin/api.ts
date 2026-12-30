@@ -49,7 +49,7 @@ import { byoApi } from './api/byo';
 import { starterApi } from './api/starter';
 
 export {
-  SIGNED_OUT_EVENT, ApiError, StaleError, STALE_MESSAGE, isStale, ifRevision, request, requestBytes, requestForm, requestUpload,
+  SIGNED_OUT_EVENT, ApiError, StaleError, STALE_MESSAGE, isStale, ifRevision, peekRead, request, requestBytes, requestForm, requestUpload, staleReads,
 } from './api/http';
 
 export const api = {
