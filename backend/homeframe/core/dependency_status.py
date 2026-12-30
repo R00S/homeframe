@@ -37,7 +37,9 @@ logs and support reports. A message that is only an error a library gave
 from __future__ import annotations
 
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import asdict, dataclass, field
 from typing import Any
 
@@ -68,6 +70,13 @@ class DependencyStatus:
 
 
 Check = Callable[[], "DependencyStatus | list[DependencyStatus] | None"]
+
+
+#: One read's statuses, by board (`StatusBoard.snapshot`): a read that asks
+#: about every feature runs the checks once, not once per feature.
+_SNAPSHOT: ContextVar[dict[int, dict[str, DependencyStatus]] | None] = ContextVar(
+    "dependency_status_snapshot", default=None
+)
 
 
 class StatusBoard:
@@ -113,7 +122,23 @@ class StatusBoard:
         return self._pushed.get(key)
 
     def get(self, key: str) -> DependencyStatus | None:
-        return {s.key: s for s in self.all()}.get(key)
+        taken = _SNAPSHOT.get()
+        if taken is None:
+            return {s.key: s for s in self.all()}.get(key)
+        if id(self) not in taken:
+            taken[id(self)] = {s.key: s for s in self.all()}
+        return taken[id(self)].get(key)
+
+    @contextmanager
+    def snapshot(self) -> Iterator[None]:
+        """Inside, `get` reads the checks once and answers from that. GET
+        /api/features asked `get` 172 times, each running every check (the
+        screens, the speakers, the LAN's addresses): 250 ms a read (December 2026)."""
+        token = _SNAPSHOT.set({})
+        try:
+            yield
+        finally:
+            _SNAPSHOT.reset(token)
 
     def all(self) -> list[DependencyStatus]:
         out = dict(self._pushed)

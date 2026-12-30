@@ -17,7 +17,6 @@ import { tvHub, type TvInfo } from '../tvhub';
 import { isOn, useFeatures } from './features/useFeatures';
 import { DeviceHealthPage } from './health/DeviceHealthPage';
 import { ScreenList } from './Panels';
-import { AddScreen } from './screen/AddScreen';
 import { Announce, HouseRows, Updates } from './Tvs';
 import { TvHealth } from './TvHealth';
 import { TvIcons } from './TvIcons';
@@ -30,6 +29,8 @@ const Eink = lazyPage(() => import('./Eink').then((m) => m.Eink), /^\/screens\/e
 const Esp = lazyPage(() => import('./Esp').then((m) => m.Esp), /^\/screens\/esp(\/|$)/);
 const ScreenPage = lazyPage(() => import('./screen/ScreenPage').then((m) => m.ScreenPage), /^\/screens\/panel\/[^/]/);
 const TvEditor = lazyPage(() => import('./TvEditor').then((m) => m.TvEditor), /^\/screens\/tv\/[^/]/);
+// Adding a screen (each kind's pairing and setup): once per screen, not each visit.
+const AddScreen = lazyPage(() => import('./screen/AddScreen').then((m) => m.AddScreen), /^\/screens\/add(\/|$)/);
 
 /** The TVs, for the tabs that act on all of them. */
 function useTvs(): [TvInfo[], () => void] {

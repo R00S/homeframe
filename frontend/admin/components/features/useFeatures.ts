@@ -26,6 +26,11 @@ export function refreshFeatures(): Promise<FeatureCatalog | null> {
   return inflight;
 }
 
+/** The catalog last read, or null: what a page draws at once before its own read is back. */
+export function currentFeatures(): FeatureCatalog | null {
+  return cached;
+}
+
 export function useFeatures(): FeatureCatalog | null {
   const [catalog, setCatalog] = useState<FeatureCatalog | null>(cached);
   useEffect(() => {

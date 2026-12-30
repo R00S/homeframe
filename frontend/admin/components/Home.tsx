@@ -15,6 +15,7 @@ import { api, type GoneDevice, type Integration, type IntegrationsView, type Liv
 import type { AttentionItem, FeatureCatalog, FeatureInfo } from '../api/features';
 import type { HaPlace, MovedPort } from '../api/system';
 import { useFeatures } from './features/useFeatures';
+import { HOME_READS, useReadTogether } from '../api/bundles';
 import { attentionLine, featureName, featureSummary } from './features/names';
 import { setupStep, skippedSteps } from '../lib/setupSteps';
 import { needsAttention, oneNeedingAttention, statusLine, useHouseStatus, useHouseStatusError, useRefreshHouseStatus } from '../lib/houseStatus';
@@ -327,6 +328,8 @@ function browserZone(): string | undefined {
 }
 
 export function Home() {
+  // Its reads and its cards' in one request (api/bundles.ts).
+  useReadTogether(HOME_READS);
   const house = useHouseStatus();
   const houseError = useHouseStatusError();
   const features = useFeatures();

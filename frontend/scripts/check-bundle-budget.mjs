@@ -90,7 +90,21 @@ const BUDGET_BYTES = 292 * 1024;
 // over the wire with each request's overhead), and a page opened before its
 // file was hidden until it came. Measured on a throttled link: a cold load
 // from 186 requests (164 scripts) to 25 (3 scripts), finished in 1.5 s, not 4.5.
-const ADMIN_BUDGET_BYTES = 680 * 1024;
+// 680 KB to 600 KB (December 2026): the pages most visits never open (a
+// settings tab for one job, Add a screen, the first-run guide, the design
+// gallery's own pages, a household tool) are chunks fetched on intent, and the
+// QR library comes with the first code drawn: 554.2 KB at once, measured
+// (the main bundle 331 KB to 239 KB gzipped). Room for a few features, not a library.
+const ADMIN_BUDGET_BYTES = 600 * 1024;
+// What the admin's first load must not carry (each a sentence only that code
+// says): a library only some pages use, fetched when one of them draws it.
+const ADMIN_NOT_AT_ONCE = [
+  ['the QR code library (admin/lib/qr.ts)', 'too big to be stored in a QR Code'],
+];
+// What the admin's index.html may name as a modulepreload: the shared vendor
+// chunks (React; the UI kit) and English's words, all needed by every first page. A page's chunk
+// preloaded there would be fetched by every visit again.
+const ADMIN_PRELOADS = [/^admin-assets\/admin-vendor(-ui)?-[\w-]+\.js$/, /^admin-assets\/admin-words-en-[\w-]+\.js$/];
 // One chunk the admin fetches later: a page (lib/lazyPage.tsx) or a part of a
 // language's catalog.
 // 150 KB to 180 KB (#332, December 2026): the connection forms' words took
@@ -248,6 +262,9 @@ if (adminFiles.length === 0) {
   try {
     const html = readFileSync(join(ADMIN_DIR, 'index.html'), 'utf8');
     adminNamed = [...html.matchAll(/(?:src|href)="[^"]*?([^"/]+\.(?:js|css))"/g)].map((m) => m[1]);
+    for (const [, href] of html.matchAll(/<link rel="modulepreload"[^>]*href="\.\/([^"]+)"/g)) {
+      if (!ADMIN_PRELOADS.some((allowed) => allowed.test(href))) failures.push(`The admin's index.html preloads ${href}: only what every first page needs`);
+    }
   } catch { /* count everything */ }
   for (const file of adminFiles) {
     const gz = gzipSync(readFileSync(file)).length;
@@ -257,6 +274,10 @@ if (adminFiles.length === 0) {
       if (gz > cap) failures.push(`Admin on-demand chunk ${file} is ${kb(gz)} gzipped, over the ${kb(cap)} cap`);
     } else {
       adminTotal += gz;
+      const text = readFileSync(file, 'utf8');
+      for (const [what, said] of ADMIN_NOT_AT_ONCE) {
+        if (text.includes(said)) failures.push(`${what} is in the admin's first load (${file.replace(ADMIN_DIR + '/', '')}): import it where it is drawn`);
+      }
     }
     console.log(`  ${(later ? 'on demand: ' : '') + file.replace(ADMIN_DIR + '/', '').padEnd(34)} ${''.padStart(9)}   ${kb(gz).padStart(9)} gz`);
   }

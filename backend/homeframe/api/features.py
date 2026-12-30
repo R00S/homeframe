@@ -107,6 +107,12 @@ def _words(found: Any) -> dict[str, Any]:
 
 
 def catalog(request: Request, ctx: AppContext) -> dict[str, Any]:
+    board = getattr(ctx, "status", None)
+    with board.snapshot() if hasattr(board, "snapshot") else contextlib.nullcontext():
+        return _catalog(request, ctx)
+
+
+def _catalog(request: Request, ctx: AppContext) -> dict[str, Any]:
     reg = registry.load()
     probe = _probe(request, ctx)
     deps = detect.dependency_states(probe, reg)

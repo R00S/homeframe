@@ -9,7 +9,7 @@
  * through /api/features; this page holds no list of its own.
  */
 
-import { useEffect, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useRef, useState } from 'react';
 
 import { api, ApiError } from '../../api';
 import type { FeatureInfo, Tier } from '../../api/features';
@@ -22,6 +22,7 @@ import { featureName, featureSummary, featureWhere, soloNote } from './names';
 import { TurnOn } from './TurnOn';
 import { hiddenStandalone, isStandalone, refreshFeatures, useFeatures } from './useFeatures';
 import { t } from '../../../src/core/i18n.js';
+import { useAdminWords } from '../../hooks/useAdminWords';
 
 type Feedback = { tone: 'ok' | 'error' | 'busy'; message: string } | null;
 
@@ -55,13 +56,17 @@ const readyOff = () => ({ word: t('admin.features.state.ready'), tone: 'ok' });
 /** Off and not set up: the house chose not to use it, so nothing to fix. */
 const offWord = () => ({ word: t('admin.features.off'), tone: 'idle' });
 
-function FeatureRow({ feature, onStatus, onFlip, focused, standalone = false }: {
+// Memoized, so flipping one switch or typing in the search redraws the rows that
+// changed, not every row (interaction to next paint, December 2026); each row
+// hears a language's words arriving itself.
+const FeatureRow = memo(function FeatureRow({ feature, onStatus, onFlip, focused, standalone = false }: {
   feature: FeatureInfo; onStatus: (status: Feedback) => void; focused: boolean;
   /** Before the switch flips: the row stays where it is until the page is opened again. */
   onFlip?: (id: string) => void;
   /** A house without Home Assistant: a feature that works with less says what is left. */
   standalone?: boolean;
 }) {
+  useAdminWords();
   const [open, setOpen] = useState(focused);
   const panelId = `feature-${feature.id}-needs`;
   const rowRef = useRef<HTMLLIElement | null>(null);
@@ -74,6 +79,8 @@ function FeatureRow({ feature, onStatus, onFlip, focused, standalone = false }: 
       ?? row?.querySelector<HTMLElement>('button:not(.hda-beta)'))?.focus();
   }, [focused, panelId]);
   const [busy, setBusy] = useState(false);
+  /** Where the switch was flipped to, shown at once while the server is asked. */
+  const [want, setWant] = useState<boolean | null>(null);
   const [betaOpen, setBetaOpen] = useState(false);
   /** Turned on with something still missing: its walk-through is open. */
   const [walking, setWalking] = useState(false);
@@ -87,6 +94,7 @@ function FeatureRow({ feature, onStatus, onFlip, focused, standalone = false }: 
 
   async function flip(next: boolean) {
     setBusy(true);
+    setWant(next);
     onFlip?.(feature.id);
     onStatus({ tone: 'busy', message: t(next ? 'admin.features.turningOn' : 'admin.features.turningOff', { name }) });
     try {
@@ -106,6 +114,7 @@ function FeatureRow({ feature, onStatus, onFlip, focused, standalone = false }: 
       onStatus({ tone: 'error', message: (error as ApiError).message });
     } finally {
       setBusy(false);
+      setWant(null);
     }
   }
 
@@ -145,7 +154,7 @@ function FeatureRow({ feature, onStatus, onFlip, focused, standalone = false }: 
           <span className="hda-feature__always">{t('admin.features.alwaysOn')}</span>
         ) : (
           <Switch
-            checked={feature.enabled}
+            checked={want ?? feature.enabled}
             disabled={busy}
             label={t(feature.enabled ? 'admin.features.switchOn' : 'admin.features.switchOff', { name })}
             onChange={(next) => void flip(next)}
@@ -175,7 +184,7 @@ function FeatureRow({ feature, onStatus, onFlip, focused, standalone = false }: 
       ) : null}
     </li>
   );
-}
+});
 
 /** `focus`: a feature's id from its link (`#/features/<id>`, as Home writes it). */
 export function Features({ focus }: { focus?: string } = {}) {
@@ -185,10 +194,13 @@ export function Features({ focus }: { focus?: string } = {}) {
   // A row switched on this visit keeps its group, so it does not jump away
   // from under the pointer with its walk-through open.
   const [kept, setKept] = useState<Record<string, Group>>({});
-  const keep = (id: string) => setKept((current) => {
-    const feature = catalog?.features.find((entry) => entry.id === id);
+  const latest = useRef(catalog);
+  latest.current = catalog;
+  // The same function each draw, so the memoized rows stay as they are.
+  const keep = useCallback((id: string) => setKept((current) => {
+    const feature = latest.current?.features.find((entry) => entry.id === id);
     return current[id] || !feature ? current : { ...current, [id]: groupOf(feature) };
-  });
+  }), []);
   const placed = (feature: FeatureInfo) => kept[feature.id] ?? groupOf(feature);
 
   // Not memoized: a language's words arriving redraws the page (hooks/useAdminWords.ts),

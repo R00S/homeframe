@@ -24,7 +24,7 @@
  */
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import QRCode from 'qrcode';
+import { drawQr } from '../lib/qr';
 
 import { api, ApiError, type AccessConfig, type AccountInfo, type DashboardSummary, type PanelInfo } from '../api';
 import { isWindowBoard } from '../lib/boards';
@@ -106,7 +106,7 @@ export function InviteDialog({
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    QRCode.toCanvas(canvas, url, { width: 240, margin: 2 }).catch((cause: Error) =>
+    drawQr(canvas, url, { width: 240, margin: 2 }).catch((cause: Error) =>
       // The URL below is still copyable, so a failed draw degrades to
       // "send them the link" rather than to a dead dialog.
       setDrawError(cause.message),

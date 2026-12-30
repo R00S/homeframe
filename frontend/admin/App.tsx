@@ -31,10 +31,13 @@ import { rowId, spotlight } from './lib/spotlight';
 import type { Dashboard, DeviceProfile } from './types';
 import { BoardEditor } from './components/BoardEditor';
 import { DashboardList } from './components/Boards';
-import { SetupGuide } from './components/SetupGuide';
 import { FirstRun, SignInNotice } from './components/SignIn';
 import { applyHouseLanguage, pinLocale, setPersonalDevice, setPersonLocale } from '../src/core/locale.js';
 import { t } from '../src/core/i18n.js';
+import { lazyPage } from './lib/lazyPage';
+
+// The first-run guide: once per house, so not in every visit's first load.
+const SetupGuide = lazyPage(() => import('./components/SetupGuide').then((m) => m.SetupGuide), /^\/settings\/guide(\/|$)/);
 
 // The admin is a person's own browser: its British English counts (core/locale.js).
 setPersonalDevice();
@@ -366,7 +369,7 @@ export function App() {
           </header>
           <main className="hda-wizard__main" id="hda-main">
             <h1 className="hda-h1">Set up Homeframe</h1>
-            <SetupGuide />
+            <Suspense fallback={<Skeleton />}><SetupGuide /></Suspense>
           </main>
         </div>
       </HouseStatusContext.Provider>

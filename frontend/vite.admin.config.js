@@ -61,6 +61,10 @@ export default defineConfig({
         // Each language's admin words one file (tools/admin-words.js).
         manualChunks(id) {
           if (/[\\/]node_modules[\\/](react|react-dom|scheduler)[\\/]/.test(id)) return 'vendor';
+          // The UI kit under the admin's own components (dialogs, menus, icons,
+          // class merging): changes with a dependency bump, not with each admin
+          // change, so the browser keeps it across most updates.
+          if (/[\\/]node_modules[\\/](radix-ui|@radix-ui|@floating-ui|react-remove-scroll[\w-]*|aria-hidden|use-callback-ref|use-sidecar|detect-node-es|get-nonce|tslib|tailwind-merge|clsx|class-variance-authority|lucide-react)[\\/]/.test(id)) return 'vendor-ui';
           return wordsChunk(id);
         },
         entryFileNames: 'admin-assets/admin-[hash].js',

@@ -7,11 +7,15 @@ then again whenever it changes, looked at every STATUS_TICK seconds, so the band
 the Screens badge and Home read one answer that is never more than a tick old.
 It says `activity` when the admin's Activity has something new (a change in
 the audit trail or the trash), so an open Activity list reloads instead of
-polling.
+polling. And it sends what is wrong right now (the same document as GET
+/api/alerts/live) on connect and whenever that changes, so the admin's Home
+reads its alerts from here rather than every 30 s (admin/api/http.ts
+`streamedRead`).
 
 Messages:
   {"type": "status", "status": {...}}
   {"type": "activity"}
+  {"type": "alerts", "alerts": {"alerts": [...]}}
 """
 
 from __future__ import annotations
@@ -23,6 +27,7 @@ from typing import Any
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect, status
 
 from homeframe.api import status as status_api
+from homeframe.api.alerts import live_document
 from homeframe.api.panel_ws import _authenticate, _is_admin
 from homeframe.auth.deps import ws_origin_allowed
 from homeframe.core.logging import get_logger
@@ -56,7 +61,7 @@ async def admin_events(websocket: WebSocket) -> None:
         await websocket.close(code=status.WS_1008_POLICY_VIOLATION, reason="Admin required")
         return
     await websocket.accept()
-    last_status = last_mark = None
+    last_status = last_mark = last_alerts = None
     try:
         while True:
             # Signed out, a new password, no longer an admin: the stream ends.
@@ -70,6 +75,11 @@ async def admin_events(websocket: WebSocket) -> None:
                 if encoded != last_status:
                     await websocket.send_json({"type": "status", "status": document})
                     last_status = encoded
+                alerts = live_document(ctx, user)
+                said = json.dumps(alerts, sort_keys=True, default=str)
+                if said != last_alerts:
+                    await websocket.send_text(f'{{"type": "alerts", "alerts": {said}}}')
+                    last_alerts = said
                 mark = await asyncio.to_thread(_activity_mark, ctx)
                 if last_mark is not None and mark != last_mark:
                     await websocket.send_json({"type": "activity"})

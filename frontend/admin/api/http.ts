@@ -121,32 +121,139 @@ const KEPT = new RegExp('^/api/(' + [
   // Changed only through the admin (each write here, or Activity's event for
   // one elsewhere, makes them stale), or by a screen (the status event).
   'rooms', 'people', 'people/pets', 'profiles', 'dashboards', 'themes', 'groups', 'cover-limits', 'calendar-feed', 'ignored',
-  'integrations', 'intercom', 'panels', 'tv-hub/tvs', 'tv-hub/health',
+  'integrations', 'intercom', 'panels', 'tv-hub/tvs', 'tv-hub/health', 'boards/who-sees-what',
   // Home Assistant's areas and groups, and Frigate's cameras: a minute behind at most.
   'ha/areas', 'ha/groups', 'frigate/cameras',
+  // Settings the admin writes and nothing else does (December 2026: Settings
+  // read twenty of these on every visit): every admin write is in Activity,
+  // so a change in another tab makes them stale within the stream's tick.
+  'setup/ha', 'setup/ha-hooks', 'setup/have', 'integration/tokens', 'frigate/config', 'media/config', 'music/config',
+  'tunarr/config', 'house-guide/config', 'hdhomerun/config', 'mealie/config', 'pictures/immich', 'media/watch/targets',
+  'media/youtube/config', 'tv-hub/seasons', 'tv-hub/home-rows', 'tv-hub/icons', 'problem-report/settings',
+  'games/settings', 'chores/setup', 'chores/sensors', 'rules', 'briefs',
+  // Fixed while the server runs, or by Home Assistant's own setup.
+  'server/ports', 'server/ha-place',
 ].map((path) => path.replace('/', '\\/')).join('|') + ')$');
 const kept = new Map<string, { at: number; value: unknown }>();
+
+/**
+ * What the admin's event stream keeps current (hooks/useAdminEvents.ts): the
+ * house's status and what is wrong right now. While the stream is up, a read
+ * of one is its last word, with no request; when it goes down they are read
+ * from the server again.
+ */
+const streamed = new Map<string, unknown>();
+const streamKeys = new Set<string>();
+let streamLive = false;
+
+/**
+ * Answers that came together (`readTogether`), for a part of the page that
+ * asks just after they came: PRIMED_MS, then it asks the server itself.
+ */
+export const PRIMED_MS = 5_000;
+const primed = new Map<string, { until: number; value: unknown }>();
 
 /** Whether reads are kept: not under vitest, where each test mocks its own answers (`homeframeKeepReads` opts in). */
 function keeping(): boolean {
   return import.meta.env.MODE !== 'test' || Boolean((globalThis as { homeframeKeepReads?: boolean }).homeframeKeepReads);
 }
 
+function keyOf(path: string): string {
+  return new URL(withBase(path), window.location.origin).href;
+}
+
 /**
  * Kept answers stale (a write, or the house changed): the next read asks the
  * server. Every one, or only those whose address `only` matches.
  */
-export function staleReads(only?: RegExp): void {
-  if (!only) reading.clear();
+export function staleReads(only?: RegExp, { streamed: alsoStreamed = true }: { streamed?: boolean } = {}): void {
+  if (!only) {
+    reading.clear();
+    primed.clear();
+    // A write may change what the stream says: read it from the server once (and keep that).
+    if (alsoStreamed) streamed.clear();
+  }
   for (const [key, entry] of kept) {
     if (!only || only.test(new URL(key).pathname)) entry.at = 0;
   }
 }
 
+/** The event stream's word on `path` (`/api/status`): reads of it are answered with this while the stream is up. */
+export function streamedRead(path: string, value: unknown): void {
+  if (!keeping()) return;
+  const key = keyOf(path);
+  streamLive = true;
+  streamKeys.add(key);
+  streamed.set(key, copy(value));
+}
+
+/** The event stream went down: its reads ask the server again. */
+export function streamEnded(): void {
+  streamLive = false;
+  streamed.clear();
+}
+
 /** The last answer to a kept read (fresh or not), a copy, or undefined: what a page draws before its read is back. */
 export function peekRead<T>(path: string): T | undefined {
-  const entry = kept.get(new URL(withBase(path), window.location.origin).href);
+  const key = keyOf(path);
+  if (streamed.has(key)) return copy(streamed.get(key) as T);
+  const entry = kept.get(key) ?? primed.get(key);
   return entry ? copy(entry.value as T) : undefined;
+}
+
+/** An answer here that needs no request: the stream's, a kept one still fresh, or one that came together a moment ago. */
+function answered(key: string, keep: boolean): { value: unknown } | null {
+  if (streamed.has(key)) return { value: streamed.get(key) };
+  const fresh = keep ? kept.get(key) : undefined;
+  if (fresh && Date.now() - fresh.at < KEEP_MS) return fresh;
+  const came = primed.get(key);
+  if (came && came.until > Date.now()) return came;
+  return null;
+}
+
+/** Send a read for `key` and remember it on its way (and after, if it is kept). */
+function startRead<T>(key: string, keep: boolean, together: boolean, fetcher: () => Promise<T>): Promise<T> {
+  const read: Promise<T> = fetcher().then((value) => {
+    // Kept only if no write went out meanwhile (it made `reading` forget this read).
+    if (reading.get(key) === read) {
+      if (keep) kept.set(key, { at: Date.now(), value: copy(value) });
+      else if (together) primed.set(key, { until: Date.now() + PRIMED_MS, value: copy(value) });
+      if (streamLive && streamKeys.has(key)) streamed.set(key, copy(value));
+    }
+    return value;
+  }).finally(() => {
+    if (reading.get(key) === read) reading.delete(key);
+  });
+  reading.set(key, read);
+  return read;
+}
+
+/**
+ * Read `paths` in one request (`GET /api/bundle`, backend api/bundle.py)
+ * rather than one each: a page whose parts each read their own settings calls
+ * this as it draws, before the parts' own reads go out, and each part's read
+ * is then answered from it. Those already here (kept, streamed) or on their
+ * way are left out. A part the bundle could not answer (an older server, a
+ * failure of its own) is read alone, so it says its own error as before.
+ */
+export function readTogether(paths: readonly string[]): void {
+  if (!keeping()) return;
+  const wanted = paths.filter((path) => {
+    const key = keyOf(path);
+    return !reading.has(key) && !answered(key, KEPT.test(path));
+  });
+  if (wanted.length < 2) return;
+  const url = new URL(withBase('/api/bundle'), window.location.origin);
+  for (const path of wanted) url.searchParams.append('path', path);
+  const all = send<{ answers?: Record<string, { status: number; body: unknown }> }>('GET', url, '/api/bundle', undefined)
+    .catch(() => null);
+  for (const path of wanted) {
+    const key = keyOf(path);
+    void startRead(key, KEPT.test(path), true, () => all.then((bundle) => {
+      const answer = bundle?.answers?.[path];
+      return answer?.status === 200 ? answer.body : send('GET', new URL(key), path, undefined);
+    })).catch(() => undefined);
+  }
 }
 
 /** The JSON request every endpoint goes through. Exported for the modules
@@ -170,19 +277,11 @@ export async function request<T>(
   }
   const key = url.href;
   const keep = keeping() && KEPT.test(path) && !params;
-  const fresh = keep ? kept.get(key) : undefined;
-  if (fresh && Date.now() - fresh.at < KEEP_MS) return Promise.resolve(copy(fresh.value as T));
+  const here = keeping() ? answered(key, keep) : null;
+  if (here) return Promise.resolve(copy(here.value as T));
   const out = reading.get(key);
   if (out) return out.then(copy) as Promise<T>;
-  const read = send<T>(method, url, path, body).then((value) => {
-    // Kept only if no write went out meanwhile (it made `reading` forget this read).
-    if (keep && reading.get(key) === read) kept.set(key, { at: Date.now(), value: copy(value) });
-    return value;
-  }).finally(() => {
-    if (reading.get(key) === read) reading.delete(key);
-  });
-  reading.set(key, read);
-  return read;
+  return startRead(key, keep, false, () => send<T>(method, url, path, body));
 }
 
 /** A second caller's own copy of a shared answer (the first caller has the original). */
