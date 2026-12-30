@@ -3,6 +3,7 @@ import { resolve } from 'node:path';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'vite';
 import { languagesPlugin } from './tools/i18n-languages.js';
+import { adminWordsPlugin } from './tools/admin-words.js';
 import { JASSUB_ALIAS, jassubWorker } from './tools/jassub-build.js';
 
 /**
@@ -98,7 +99,7 @@ export default defineConfig({
   base: './',
   publicDir: false,
   logLevel: 'warn',
-  plugins: [languagesPlugin(), tailwindcss(), demoFiles()],
+  plugins: [languagesPlugin(), adminWordsPlugin(), tailwindcss(), demoFiles()],
   resolve: { alias: { '@': resolve(here, 'admin'), ...JASSUB_ALIAS } },
   // The wall player's ASS renderer (#240, tools/jassub-build.js).
   worker: jassubWorker(),

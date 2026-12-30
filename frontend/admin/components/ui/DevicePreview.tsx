@@ -73,6 +73,9 @@ export function DevicePreview({ boardId, kind, width, height, stage = 'day', tit
     ...(query ?? {}),
     ...(pins ?? {}),
     ...(theme && urlStage === 'resting' ? { rest: '1' } : {}),
+    // A picture of the board, not a screen (runtime/preview-quiet.js): no alerts,
+    // notes, alarms or intercom of its own, no pages built ahead, its reads in one go.
+    preview: '1',
   }).toString();
   const urlPhase = urlStage === 'resting' ? 'day' : urlStage;
   const [w, h] = width && height ? [width, height] : DEFAULT_SIZE[kind];

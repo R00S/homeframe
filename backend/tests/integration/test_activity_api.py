@@ -96,6 +96,9 @@ def test_the_admin_stream_sends_the_status_and_says_when_activity_moves(admin_cl
         first = ws.receive_json()
         assert first["type"] == "status"
         assert first["status"]["counts"]["total"] == 0
+        # What is wrong right now, as GET /api/alerts/live says it.
+        alerts = ws.receive_json()
+        assert alerts == {"type": "alerts", "alerts": admin_client.get("/api/alerts/live").json()}
         admin_client.post("/api/panels", json={"id": "hall", "name": "Hall screen"})
         ws.send_text("ping")
         seen = {ws.receive_json()["type"], ws.receive_json()["type"]}

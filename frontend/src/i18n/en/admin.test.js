@@ -4,8 +4,8 @@
  * `admin.<group>.` and no others, no id is written twice, and what the admin
  * registers is exactly the files merged (less the groups the server says in
  * English, admin.ts SERVER_SAID). Every other language keeps the same
- * layout (`i18n/<tag>/admin/<group>.json`, fetched a part at a time:
- * core/i18n.js registerCatalogParts), each part a file English has, holding
+ * layout (`i18n/<tag>/admin/<group>.json`, joined into one file per
+ * language when the admin is built: tools/admin-words.js), each part a file English has, holding
  * only its group's ids; the languages manifest counts it against the same
  * merged catalog, and it translates only ids English holds.
  */

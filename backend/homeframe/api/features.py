@@ -125,6 +125,12 @@ def catalog(request: Request, ctx: AppContext, *, slim: bool = False) -> dict[st
     (`dependency_id`) instead of repeating it; the top-level `dependencies`
     list holds it once. The admin asks for this; anything else gets the full
     form it has always read."""
+    board = getattr(ctx, "status", None)
+    with board.snapshot() if hasattr(board, "snapshot") else contextlib.nullcontext():
+        return _catalog(request, ctx, slim=slim)
+
+
+def _catalog(request: Request, ctx: AppContext, *, slim: bool) -> dict[str, Any]:
     reg = registry.load()
     probe = _probe(request, ctx)
     deps = detect.dependency_states(probe, reg)

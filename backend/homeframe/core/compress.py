@@ -64,10 +64,17 @@ class PrecompressedFiles(StaticFiles):
     that (`x.js.br`, else `x.js.gz`), with `cache_control(path)` on the answer."""
 
     def __init__(
-        self, *args, cache_control: Callable[[str], str | None] | None = None, **kwargs
+        self,
+        *args,
+        cache_control: Callable[[str], str | None] | None = None,
+        versioned: frozenset[str] = frozenset(),
+        **kwargs,
     ) -> None:
         super().__init__(*args, **kwargs)
         self.cache_control = cache_control
+        # Files whose page names them with their version (`?v=`): kept for good
+        # when asked for that way, a new version being a new URL.
+        self.versioned = versioned
 
     async def get_response(self, path: str, scope: Scope) -> Response:
         response = None
@@ -91,6 +98,8 @@ class PrecompressedFiles(StaticFiles):
             response = await super().get_response(path, scope)
         if response.status_code in (200, 304):
             rule = self.cache_control(path) if self.cache_control else None
+            if path in self.versioned and b"v=" in (scope.get("query_string") or b""):
+                rule = IMMUTABLE
             if rule:
                 response.headers["cache-control"] = rule
         return response

@@ -43,7 +43,7 @@ import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import TYPE_CHECKING
-from urllib.parse import parse_qsl, quote, urlencode, urlsplit
+from urllib.parse import parse_qsl, quote, urlencode, urljoin, urlsplit
 
 for extra in ("/pylib",):  # scripts/demo-capture.sh mounts playwright here
     if os.path.isdir(extra):
@@ -95,6 +95,22 @@ RUNTIME_GETS = [
     "/api/photos/send/targets", "/api/ha/energy/summary", "/api/cover-limits", "/api/ignored",
     "/api/media/watch/targets", "/api/chores/board", "/api/chores", "/api/where",
     "/api/standalone/countdowns/next", "/api/standalone/trash/next", "/api/air/now", "/api/energy/now",
+]
+
+#: What a wall's pages built ahead read (frontend pages/window-open.js
+#: warmNext): they wait for somebody at the screen (pages/window-intent.js),
+#: and the capture never touches one (its screen state is part of the
+#: capture), so asked for directly with each screen's session ({panel}: its id).
+#: The reads whose answer is the screen's own ("here": the brief, alerts and
+#: notes of its room) are asked here too, as the first screen, so the fixture
+#: keeps the first screen's answer every time. Left to the page, a loaded
+#: runner sometimes had the first screen's answer come after its page closed,
+#: and the next screen's brief (another room, another shape) was kept: the
+#: drift check flipped on `/api/brief/here .brief.people` (2026-12-30).
+PANEL_GETS = [
+    "/api/brief/here", "/api/alerts/live", "/api/notes/here",
+    "/api/media/recent?limit=12", "/api/media/youtube", "/api/messages/here",
+    "/api/panels/{panel}/av/levels", "/api/alarms/sleep/{panel}",
 ]
 
 #: The admin's GETs whose paths the source builds from a variable, and those a
@@ -244,6 +260,9 @@ class Recorder:
         kind = response.headers.get("content-type", "")
         if request.method != "GET":
             return
+        if path == "/api/batch":
+            self._batch(response)
+            return
         if not kind.startswith("application/json"):
             self.images.add(request_key(response.url))
             return
@@ -251,7 +270,35 @@ class Recorder:
             body = response.json()
         except Exception:  # noqa: BLE001 - a body the page itself dropped
             return
+        if path == "/api/bundle":
+            # A page's reads asked for together (backend api/bundle.py): kept as
+            # each address's own answer, which is what the demo's shim answers a
+            # bundle from (frontend/demo/shim/server.js), whichever of them it asks.
+            for part, answer in ((body or {}).get("answers") or {}).items():
+                if isinstance(answer, dict) and answer.get("body") is not None:
+                    self.store(urljoin(response.url, part), answer.get("status", 200), answer["body"])
+            return
         self.store(response.url, response.status, body)
+
+    def _batch(self, response) -> None:
+        """Reads the page made together (frontend runtime/api.js, backend
+        core/batch.py): each kept as the read it stands for, as the shim is asked
+        it (the demo answers a batch item by item). A line marked `x` the page
+        fetched on its own, and that answer is kept as any other."""
+        items = [v for k, v in parse_qsl(urlsplit(response.url).query, keep_blank_values=True)
+                 if k == "p"]
+        try:
+            text = response.text()
+        except Exception:  # noqa: BLE001 - a body the page itself dropped
+            return
+        for line in text.splitlines():
+            try:
+                answer = json.loads(line)
+                item = items[answer["i"]]
+            except (ValueError, KeyError, IndexError, TypeError):
+                continue
+            if "x" not in answer:
+                self.store(f"{BASE}{item}", answer.get("s", 200), answer.get("b"))
 
     def store(self, url: str, status: int, body) -> None:
         key = request_key(url)
@@ -585,6 +632,8 @@ def main(out: Path, tokens: dict[str, str]) -> int:
             # (2026-12-01); waited for, up to three ticks.
             if not rec.wait_for(page, panel_id, "screensaver", SCREEN_TICKS):
                 print(f"capture: {panel_id}: no screen state from the server in {SCREEN_TICKS:g} s")
+            for path in PANEL_GETS:
+                rec.get(page, path.replace("{panel}", panel_id))
             ctx.close()
 
         # A family member's phone, signed in.

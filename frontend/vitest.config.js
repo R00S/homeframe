@@ -1,6 +1,7 @@
 import { configDefaults, defineConfig } from 'vitest/config';
 import { resolve } from 'node:path';
 import { languagesPlugin } from './tools/i18n-languages.js';
+import { adminWordsPlugin } from './tools/admin-words.js';
 
 /* One time zone for every run, set before the forks start so each inherits it
  * (Node reads TZ at startup). The host's zone decided which day a UTC instant
@@ -57,7 +58,7 @@ const TEST_FILES = ['src/**/*.test.js', 'runtime/**/*.test.js', 'admin/**/*.test
  */
 export default defineConfig({
   // The languages manifest, made from the catalogs (src/core/i18n.js imports it).
-  plugins: [languagesPlugin()],
+  plugins: [languagesPlugin(), adminWordsPlugin()],
   esbuild: { jsx: 'automatic' },
   resolve: {
     // Mirror of vite.admin.config.js — the shadcn/ui components under

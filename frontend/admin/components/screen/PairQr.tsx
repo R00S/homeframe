@@ -15,7 +15,7 @@
  * `script-src 'self'` (as Accounts' invite does): nothing leaves the page.
  */
 
-import QRCode from 'qrcode';
+import { drawQr } from '../../lib/qr';
 import { useEffect, useRef, useState } from 'react';
 
 import { api, ApiError, type PairInvite, type ScreenWaiting } from '../../api';
@@ -64,7 +64,7 @@ export function PairQr({ waiting, onSetUp }: {
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas || !url) return;
-    QRCode.toCanvas(canvas, url, { width: 200, margin: 2 }).catch((cause: Error) => setError(cause.message));
+    drawQr(canvas, url, { width: 200, margin: 2 }).catch((cause: Error) => setError(cause.message));
   }, [url]);
 
   const offered = waiting.filter((entry) => entry.code && entry.invite && mine.includes(entry.invite));

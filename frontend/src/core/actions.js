@@ -15,6 +15,7 @@
 
 import { el, replaceChildren, safeUrl } from './dom.js';
 import { DRAG_THRESHOLD_PX } from './dragcontrol.js';
+import { t } from './i18n.js';
 
 /* 450, the artifact's hold_duration_ms (interactions.tap_hold_semantics). */
 const HOLD_MS = 450;
@@ -274,7 +275,7 @@ export async function runAction(action, ctx, entityId) {
   let pin;
   if (action.confirm || action.require_pin) {
     const label = action.confirm_text
-      || (action.require_pin ? 'Enter the PIN to continue' : 'Are you sure?');
+      || (action.require_pin ? t('confirm.pinToContinue') : t('confirm.sure'));
     const answer = await ctx.confirm?.(label, { requirePin: Boolean(action.require_pin) });
     if (!answer) return;
     if (action.require_pin && typeof answer === 'string') pin = answer;
@@ -291,7 +292,7 @@ export async function runAction(action, ctx, entityId) {
       // A wrong PIN and too many of them are told the same way (`pin_wrong`,
       // `pin_locked`): the server's words say which.
       if (!PIN_REFUSALS.has(error?.code)) throw error;
-      ctx.notify?.(error.message || 'This action requires a PIN', 'error');
+      ctx.notify?.(error.message || t('confirm.pinNeeded'), 'error');
     }
   };
 
@@ -521,7 +522,8 @@ export function withPinRetry(callService, { prompt = confirmDialog } = {}) {
       return await callService(domain, service, options);
     } catch (error) {
       if (error?.code !== 'pin_required' || options.pin != null) throw error;
-      const pin = await prompt('This action requires a PIN', { requirePin: true });
+      // In the screen's language (screens catalogs), not the server's English.
+      const pin = await prompt(t('confirm.pinNeeded'), { requirePin: true });
       if (!pin) throw error;
       return callService(domain, service, { ...options, pin, requirePin: true });
     }
@@ -539,7 +541,7 @@ export function confirmDialog(message, { requirePin = false } = {}) {
       ? el('input', {
           class: 'hd-confirm__pin',
           attrs: { type: 'password', inputmode: 'numeric', autocomplete: 'off',
-            'aria-label': 'PIN' },
+            'aria-label': t('confirm.pinLabel') },
         })
       : null;
 
@@ -565,13 +567,13 @@ export function confirmDialog(message, { requirePin = false } = {}) {
           children: [
             el('button', {
               class: ['hd-btn', 'hd-btn--ghost'],
-              text: 'Cancel',
+              text: t('confirm.cancel'),
               attrs: { type: 'button' },
               on: { click: () => finish(false) },
             }),
             el('button', {
               class: ['hd-btn', 'hd-btn--primary'],
-              text: 'Confirm',
+              text: t('confirm.ok'),
               attrs: { type: 'button' },
               on: { click: () => finish(true) },
             }),

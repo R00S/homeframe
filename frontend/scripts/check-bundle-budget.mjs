@@ -89,16 +89,41 @@ const BUDGET_BYTES = 292 * 1024;
 // now, but for the groups every first paint says (admin/lib/adminEnglishWords.ts
 // CORE), each fetched when a page first says it, as German's are: 466.4 KB
 // (77.7%, #332). The number stays where it was.
+// 600 KB to 680 KB (December 2026): English's admin words are one file again
+// (tools/admin-words.js), preloaded beside the main bundle, 164 KB gzipped,
+// so the admin's at-once total is 646 KB. Split a file per feature they were
+// fetched anyway within seconds of every visit (about 150 requests, ~900 KB
+// over the wire with each request's overhead), and a page opened before its
+// file was hidden until it came. Measured on a throttled link: a cold load
+// from 186 requests (164 scripts) to 25 (3 scripts), finished in 1.5 s, not 4.5.
+// 680 KB to 600 KB (December 2026): the pages most visits never open (a
+// settings tab for one job, Add a screen, the first-run guide, the design
+// gallery's own pages, a household tool) are chunks fetched on intent, and the
+// QR library comes with the first code drawn: 554.2 KB at once, measured
+// (the main bundle 331 KB to 239 KB gzipped). Room for a few features, not a library.
 const ADMIN_BUDGET_BYTES = 600 * 1024;
+// What the admin's first load must not carry (each a sentence only that code
+// says): a library only some pages use, fetched when one of them draws it.
+const ADMIN_NOT_AT_ONCE = [
+  ['the QR code library (admin/lib/qr.ts)', 'too big to be stored in a QR Code'],
+];
+// What the admin's index.html may name as a modulepreload: the shared vendor
+// chunks (React; the UI kit) and English's words, all needed by every first page. A page's chunk
+// preloaded there would be fetched by every visit again.
+const ADMIN_PRELOADS = [/^admin-assets\/admin-vendor(-ui)?-[\w-]+\.js$/, /^admin-assets\/admin-words-en-[\w-]+\.js$/];
 // One chunk the admin fetches later: a page (lib/lazyPage.tsx) or a part of a
 // language's catalog.
 // 150 KB to 180 KB (#332, December 2026): the connection forms' words took
 // German's admin.json to 150.9 KB. Then each language's admin words were split
 // a file per feature as English's (i18n/<tag>/admin/<group>.json), each fetched
-// the first time a page says one of its sentences (hooks/useAdminWords.ts): the
+// the first time a page says one of its sentences: the
 // largest part is 10.1 KB (Arabic's solo.json), and the largest chunk the
 // screen page's code at 29.8 KB. Down to 40 KB, the screens' own cap.
 const ADMIN_ON_DEMAND_CAP_BYTES = 40 * 1024;
+// Another language's admin words (admin-words-<tag>-*.js, tools/admin-words.js):
+// one file, fetched only by an admin in that language. Arabic's, the largest,
+// is 229.7 KB gzipped (December 2026); a little room for the words to grow.
+const ADMIN_WORDS_CAP_BYTES = 260 * 1024;
 
 // Substrings that must never appear in the runtime bundle. If one does, a
 // builder-only dependency has leaked across the §13.1 boundary.
@@ -237,6 +262,24 @@ if (!/<link rel="modulepreload"[^>]*href="\.\/assets\/runtime-[\w-]+\.js"/.test(
   failures.push('index.html names no module preload: the window face would wait a round trip for its Now Playing card (tools/runtime-chunks.js preloadFirst)');
 }
 
+// The faces' hashed names (tools/runtime-chunks.js fontManifest): the server
+// preloads the theme's faces in the page it builds (backend api/runtime.py
+// font_preloads). Without the manifest it preloads nothing and every face is
+// asked for only after the first mount (Geist ~1.7 s late on the kitchen wall,
+// 2026-12-30). Every vendored face must be in it, under a file that exists.
+const FONTS_DIR = resolve(import.meta.dirname, '../runtime/fonts');
+try {
+  const manifest = JSON.parse(readFileSync(join(OUT_DIR, 'fonts.json'), 'utf8'));
+  for (const name of readdirSync(FONTS_DIR).filter((f) => f.endsWith('.woff2'))) {
+    const face = name.replace(/-(latin|arabic)\.woff2$/, '');
+    const file = manifest[face];
+    if (!file) failures.push(`fonts.json has no ${face}: the server cannot preload it (tools/runtime-chunks.js fontManifest)`);
+    else if (!statSync(join(OUT_DIR, file), { throwIfNoEntry: false })) failures.push(`fonts.json names ${file} for ${face}, which the build does not have`);
+  }
+} catch (error) {
+  failures.push(`No readable fonts.json beside index.html (${error.message}): the server preloads no face (tools/runtime-chunks.js fontManifest)`);
+}
+
 if (total > BUDGET_BYTES) {
   failures.push(`Runtime bundle is ${kb(total)} gzipped, over the ${kb(BUDGET_BYTES)} budget`);
 }
@@ -263,14 +306,22 @@ if (adminFiles.length === 0) {
   try {
     const html = readFileSync(join(ADMIN_DIR, 'index.html'), 'utf8');
     adminNamed = [...html.matchAll(/(?:src|href)="[^"]*?([^"/]+\.(?:js|css))"/g)].map((m) => m[1]);
+    for (const [, href] of html.matchAll(/<link rel="modulepreload"[^>]*href="\.\/([^"]+)"/g)) {
+      if (!ADMIN_PRELOADS.some((allowed) => allowed.test(href))) failures.push(`The admin's index.html preloads ${href}: only what every first page needs`);
+    }
   } catch { /* count everything */ }
   for (const file of adminFiles) {
     const gz = gzipSync(readFileSync(file)).length;
     const later = adminNamed?.length > 0 && !adminNamed.some((name) => file.endsWith('/' + name));
     if (later) {
-      if (gz > ADMIN_ON_DEMAND_CAP_BYTES) failures.push(`Admin on-demand chunk ${file} is ${kb(gz)} gzipped, over the ${kb(ADMIN_ON_DEMAND_CAP_BYTES)} cap`);
+      const cap = /\/admin-words-[A-Za-z0-9-]+-[^/]+\.js$/.test(file) ? ADMIN_WORDS_CAP_BYTES : ADMIN_ON_DEMAND_CAP_BYTES;
+      if (gz > cap) failures.push(`Admin on-demand chunk ${file} is ${kb(gz)} gzipped, over the ${kb(cap)} cap`);
     } else {
       adminTotal += gz;
+      const text = readFileSync(file, 'utf8');
+      for (const [what, said] of ADMIN_NOT_AT_ONCE) {
+        if (text.includes(said)) failures.push(`${what} is in the admin's first load (${file.replace(ADMIN_DIR + '/', '')}): import it where it is drawn`);
+      }
     }
     console.log(`  ${(later ? 'on demand: ' : '') + file.replace(ADMIN_DIR + '/', '').padEnd(34)} ${''.padStart(9)}   ${kb(gz).padStart(9)} gz`);
   }

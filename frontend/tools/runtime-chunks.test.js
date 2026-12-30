@@ -4,10 +4,11 @@
  * moves, and a language's part words are one file.
  */
 import { describe, expect, it } from 'vitest';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { GROUPS, groupSheets, preloadFirst, runtimeChunks } from './runtime-chunks.js';
 
-const SRC = join('/repo', 'frontend', 'src');
+// Wherever the tree is checked out: the image builds it in /build (deploy/Dockerfile).
+const SRC = resolve(import.meta.dirname, '../src');
 const at = (path) => join(SRC, ...path.split('/'));
 
 /** A module graph Rollup's manualChunks would see: id -> { imports, dynamic, entry }. */
@@ -23,8 +24,8 @@ function graph(modules) {
 }
 
 describe('runtimeChunks', () => {
-  const entry = join('/repo', 'frontend', 'runtime', 'index.html');
-  const main = join('/repo', 'frontend', 'runtime', 'main.js');
+  const entry = resolve(SRC, '../runtime/index.html');
+  const main = resolve(SRC, '../runtime/main.js');
   const modules = {
     [entry]: { entry: true, imports: [main] },
     [main]: { imports: [at('core/dom.js'), at('pages/window-open.js')] },
@@ -40,7 +41,7 @@ describe('runtimeChunks', () => {
     [at('i18n/en/sheets.json')]: {},
   };
   const api = graph(modules);
-  const chunk = runtimeChunks();
+  const chunk = runtimeChunks({ src: SRC });
 
   it('keeps what start-up imports in the start-up file', () => {
     expect(chunk(main, api)).toBe('runtime');

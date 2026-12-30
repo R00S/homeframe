@@ -82,7 +82,7 @@ import { revealWhenDecoded } from '../core/picture-bg.js';
 import { replaceKeyed } from '../core/list-motion.js';
 import { formatTime, firstChars, isolate } from '../core/format.js';
 import { formatMoney } from '../core/money.js';
-import { avatarStyle } from '../core/people.js';
+import { avatarStyle, sizedPicture } from '../core/people.js';
 import { chip, chips, faceCircle, label, rowLevel, rowName } from './window-parts.js';
 import { loadCatalogs, registerCatalog, registerCatalogLoaders, t } from '../core/i18n.js';
 import words from '../i18n/en/chores.json';
@@ -218,7 +218,8 @@ function face(person) {
   const circle = !person.photo_url ? faceCircle([initial])
     // Whole once decoded, never drawn in (UI-STANDARDS MOT-9): the circle holds its place meanwhile.
     : faceCircle([revealWhenDecoded(el('img', {
-      attrs: { alt: '', decoding: 'async', src: person.photo_url },
+      // At the size the circle draws (window.css: 2.8em), not as uploaded.
+      attrs: { alt: '', decoding: 'async', ...sizedPicture(person.photo_url, 72, person) },
       style: avatarStyle(person),
       on: { error: (event) => event.target.replaceWith(initial) },
     }))]);

@@ -10,7 +10,7 @@
  * ADB"), and a room's tablet is updated over ADB.
  */
 
-import QRCode from 'qrcode';
+import { drawQr } from '../../lib/qr';
 import { useEffect, useRef, useState } from 'react';
 
 import { api, type TabletBuild } from '../../api';
@@ -48,7 +48,7 @@ export function GetTheApp() {
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas || !build) return;
-    QRCode.toCanvas(canvas, url, { width: 160, margin: 2 }).catch((cause: Error) => setError(cause.message));
+    drawQr(canvas, url, { width: 160, margin: 2 }).catch((cause: Error) => setError(cause.message));
   }, [url, build]);
 
   if (build === undefined) return null;

@@ -147,7 +147,7 @@ describe('a press on the Pets fed tile', () => {
     const { label } = w.roomTiles[0];
     expect(label.classList.contains('has-faces')).toBe(true);
     const img = label.querySelector('.hd-win__tile-face img');
-    expect(img.getAttribute('src')).toBe('/api/people/biscuit/photo?v=1');
+    expect(img.getAttribute('src')).toBe('/api/people/biscuit/photo?v=1&w=64');
     expect(img.style.transform).toBe('scale(1.2)');
     w.pets = [pet()];
     w.paintTiles({});

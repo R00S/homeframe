@@ -9,7 +9,9 @@ The worker:
   - serves `/dashboards/<id>` network-first, falling back to the last shell it
     saw for that path, or to a small "waiting for the server" page that retries
     (homeframe/pages/offline.*, kept in the shell cache from install);
-  - serves the hashed bundle (`/assets/*`) and fonts cache-first (immutable);
+  - serves the hashed bundle (`/assets/*`) and fonts cache-first (immutable),
+    and on activation drops the files of builds before the last two
+    (`build_assets`, written into the worker);
   - keeps the last picture of each camera (`/api/frigate/snapshot/<cam>`) so a
     cold board shows cameras, not black boxes, until Frigate answers.
 
@@ -32,9 +34,11 @@ keeps it; one that does drops the old one on activation.
 from __future__ import annotations
 
 import json
+from functools import lru_cache
 from pathlib import Path
 
 from homeframe.api.pages import page_html
+from homeframe.core.compress import HASHED_NAME
 
 #: Where the build says which recognizer it copied (frontend/scripts/mediapipe-files.mjs).
 MEDIAPIPE_VERSION = "assets/vendor/mediapipe/version.json"
@@ -44,9 +48,38 @@ def _safe(value: str, default: str) -> str:
     return "".join(ch for ch in value if ch.isalnum() or ch in "-_.")[:64] or default
 
 
-def service_worker_source(build: str, mediapipe: str = "") -> str:
+def service_worker_source(build: str, mediapipe: str = "", assets: tuple[str, ...] = ()) -> str:
+    """`assets`: the build's hashed files (`build_assets`), the ones its
+    assets cache keeps on activation (with the build before's)."""
+    names = sorted(f"/assets/{name}" for name in assets
+                   if HASHED_NAME.search(name) and _safe(name, "") == name)
     return (page_html("sw.js").replace("__BUILD__", _safe(build, "dev"))
-            .replace("__MEDIAPIPE__", _safe(mediapipe, "none")))
+            .replace("__MEDIAPIPE__", _safe(mediapipe, "none"))
+            .replace("'__ASSETS__'", json.dumps(names)))
+
+
+#: The files a build's page may load (its own, not the .br/.gz copies beside them).
+_SERVED = (".js", ".css", ".woff2", ".woff", ".wasm",
+           ".png", ".jpg", ".jpeg", ".webp", ".svg", ".json")
+
+
+@lru_cache(maxsize=4)
+def _listed(assets: str, _stamp: float) -> tuple[str, ...]:
+    try:
+        return tuple(sorted(path.name for path in Path(assets).iterdir()
+                            if path.is_file() and path.suffix in _SERVED))
+    except OSError:
+        return ()
+
+
+def build_assets(runtime_dir: Path) -> tuple[str, ...]:
+    """The hashed files of the bundle on disk (`assets/`), read again when it changes."""
+    index = runtime_dir / "index.html"
+    try:
+        stamp = index.stat().st_mtime
+    except OSError:
+        return ()
+    return _listed(str(runtime_dir / "assets"), stamp)
 
 
 def mediapipe_key(runtime_dir: Path) -> str:

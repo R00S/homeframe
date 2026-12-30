@@ -109,6 +109,77 @@ def test_the_photo_comes_back_exactly_as_it_went_in(admin_client: AdminClient) -
     assert response.headers["content-type"] == "image/png"
 
 
+def _jpeg(width: int, height: int) -> bytes:
+    import io
+
+    from PIL import Image
+
+    out = io.BytesIO()
+    Image.new("RGB", (width, height), (200, 120, 60)).save(out, "JPEG", quality=95)
+    return out.getvalue()
+
+
+def test_a_screen_asks_for_the_photo_at_the_size_it_draws(admin_client: AdminClient, app) -> None:
+    """`?w=`: the short side at the next kept width (a circle draws it with
+    object-fit: cover), made once, kept beside the upload, cached as hard."""
+    import io
+
+    from PIL import Image
+
+    data = _jpeg(600, 800)
+    url = upload(admin_client, "person_alex", data, filename="f.jpg",
+                 content_type="image/jpeg").json()["photo_url"]
+    small = admin_client.get(f"{url}&w=70")
+    assert small.status_code == 200
+    assert small.headers["content-type"] == "image/jpeg"
+    assert "immutable" in small.headers["cache-control"]
+    with Image.open(io.BytesIO(small.content)) as image:
+        assert image.size == (96, 128)
+    assert len(small.content) < len(data) / 4
+    sized = app.state.ctx.people._media / "sized"
+    assert [p.name for p in sized.iterdir()] == ["person_alex-1-96.jpg"]
+    # The same width again comes from the kept copy.
+    assert admin_client.get(f"{url}&w=96").content == small.content
+    # Past the widest kept width: the widest, never a new size per ask.
+    with Image.open(io.BytesIO(admin_client.get(f"{url}&w=2000").content)) as image:
+        assert image.size == (512, 683)
+    # Asked wider than the upload: the upload, as it went in.
+    small_url = upload(admin_client, "person_alex", _jpeg(90, 120), filename="f.jpg",
+                       content_type="image/jpeg").json()["photo_url"]
+    assert admin_client.get(f"{small_url}&w=384").content == admin_client.get(small_url).content
+    assert admin_client.get(f"{url}&w=0").status_code == 422
+
+
+def test_a_see_through_photo_stays_see_through_at_any_size(admin_client: AdminClient) -> None:
+    import io
+
+    from PIL import Image
+
+    out = io.BytesIO()
+    Image.new("RGBA", (300, 300), (0, 0, 0, 0)).save(out, "PNG")
+    url = upload(admin_client, "person_alex", out.getvalue()).json()["photo_url"]
+    small = admin_client.get(f"{url}&w=64")
+    assert small.headers["content-type"] == "image/png"
+    with Image.open(io.BytesIO(small.content)) as image:
+        assert image.size == (64, 64) and image.mode == "RGBA"
+
+
+def test_a_new_photo_drops_the_old_one_s_sizes(admin_client: AdminClient, app) -> None:
+    url = upload(admin_client, "person_alex", _jpeg(400, 400), filename="f.jpg",
+                 content_type="image/jpeg").json()["photo_url"]
+    upload(admin_client, "person_alex-2", _jpeg(400, 400), filename="f.jpg",
+           content_type="image/jpeg", entity_id="person.alex_2")
+    other = admin_client.get("/api/people").json()["people"]
+    other_url = next(p for p in other if p["id"] == "person_alex-2")["photo_url"]
+    admin_client.get(f"{url}&w=64")
+    admin_client.get(f"{other_url}&w=64")
+    upload(admin_client, "person_alex", _jpeg(500, 500),
+           filename="f.jpg", content_type="image/jpeg")
+    sized = app.state.ctx.people._media / "sized"
+    # Alex's old sizes went; a person whose id begins with Alex's kept theirs.
+    assert sorted(p.name for p in sized.iterdir()) == ["person_alex-2-1-64.jpg"]
+
+
 def test_replacing_a_photo_changes_its_url(admin_client: AdminClient) -> None:
     # The URL carries a revision precisely so it can be cached hard. If the URL
     # did not move, a panel would keep the old face for a year.

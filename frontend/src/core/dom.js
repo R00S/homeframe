@@ -70,6 +70,19 @@ export function safeUrl(value) {
   return parsed.href;
 }
 
+/** A `srcset` whose every URL is safe (`safeUrl`), or null. */
+function safeSrcset(value) {
+  const out = [];
+  for (const candidate of value.split(',')) {
+    const [url, ...descriptor] = candidate.trim().split(/\s+/);
+    if (!url) continue;
+    const safe = safeUrl(url);
+    if (safe === null) return null;
+    out.push([safe, ...descriptor].join(' '));
+  }
+  return out.length ? out.join(', ') : null;
+}
+
 /**
  * An `entity_picture` the panel can actually load.
  *
@@ -139,7 +152,13 @@ export function el(tag, options = {}) {
   }
 
   if (options.attrs) {
-    for (const [name, value] of Object.entries(options.attrs)) {
+    // `loading` before `src`: an image told its source while it is still eager
+    // starts fetching then and there, detached or not, and `loading: 'lazy'`
+    // a line later does not call it back (a kept page's posters and covers,
+    // fetched behind a board nobody had touched, 2026-12-30).
+    const entries = Object.entries(options.attrs);
+    if ('loading' in options.attrs) entries.sort(([a], [b]) => (b === 'loading') - (a === 'loading'));
+    for (const [name, value] of entries) {
       if (value === null || value === undefined || value === false) continue;
       if (isDangerousAttribute(name)) continue;
 
@@ -147,6 +166,10 @@ export function el(tag, options = {}) {
         const url = safeUrl(String(value));
         if (url === null) continue; // drop it; never render an unsafe URL
         node.setAttribute(name, url);
+      } else if (name.toLowerCase() === 'srcset') {
+        // Each candidate's URL, as `src`'s; one unsafe drops the whole set.
+        const set = safeSrcset(String(value));
+        if (set) node.setAttribute(name, set);
       } else {
         node.setAttribute(name, String(value));
       }

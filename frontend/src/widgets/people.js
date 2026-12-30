@@ -17,7 +17,7 @@
 
 import { attachGestures } from '../core/actions.js';
 import { NAME, el, resolvePicture, safeUrl, setText, wordGap } from '../core/dom.js';
-import { avatarStyle, loadPeople, onPeopleLoaded, personFor } from '../core/people.js';
+import { avatarStyle, loadPeople, onPeopleLoaded, personFor, sizedPicture } from '../core/people.js';
 import { ICONS } from '../core/icons.js';
 import { entityList, friendlyName, isUnavailable, firstChars, isolate } from '../core/format.js';
 import { formatList, t } from '../core/i18n.js';
@@ -132,7 +132,8 @@ function buildPerson(entityId, ctx) {
   const avatar = picture
     ? el('img', {
         class: 'hd-people__avatar',
-        attrs: { alt: '', decoding: 'async', src: picture },
+        // At the size it draws (people.css: 36px scaled), not as uploaded.
+        attrs: { alt: '', decoding: 'async', ...sizedPicture(picture, 48, stored) },
         // A URL that stops answering degrades to the initials, not to the
         // browser's broken-image face.
         on: { error: (event) => event.target.replaceWith(initialsAvatar()) },

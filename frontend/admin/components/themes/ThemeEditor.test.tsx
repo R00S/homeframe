@@ -120,7 +120,7 @@ describe('the theme editor', () => {
     editor();
     await screen.findByRole('heading', { level: 1 });
     const frame = screen.getByTitle('Linen (custom) on Kitchen board') as HTMLIFrameElement;
-    expect(frame.getAttribute('src')).toBe('/dashboards/kitchen?phase=day&theme=draft&device=wall');
+    expect(frame.getAttribute('src')).toBe('/dashboards/kitchen?phase=day&theme=draft&device=wall&preview=1');
     const post = vi.fn();
     Object.defineProperty(frame, 'contentWindow', { value: { postMessage: post }, configurable: true });
     fireEvent.change(screen.getByLabelText('Corners'), { target: { value: '4' } });

@@ -459,7 +459,8 @@ def test_a_guarded_tile_is_switched_with_the_houses_pin(
         right = tap(raw, token, lights["key"], False, pin=HOUSE_PIN)
         too_long = tap(raw, token, lights["key"], False, pin="1" * 13)
     assert asked.json() == {"ok": False, "error": "Enter the PIN", "code": "pin_required"}
-    assert wrong.json() == {"ok": False, "error": "Wrong PIN. Try again.", "code": "pin_required"}
+    assert wrong.json() == {
+        "ok": False, "error": "Wrong PIN: nothing changed", "code": "pin_required"}
     assert right.json() == {"ok": True}
     assert too_long.status_code == 422
     assert switched(ha) == [("light", "turn_off", {"entity_id": ["light.kitchen_main"]})]

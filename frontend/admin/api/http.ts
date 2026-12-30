@@ -99,12 +99,165 @@ async function failure(response: Response, path: string): Promise<ApiError> {
  * The reads on their way, by address: a page whose parts each read the same
  * list as they are drawn (People and its rows both asking for `/api/people`,
  * Settings' connections twice) sends one request, and each caller gets its own
- * copy of the answer to change as it likes. Only while the request is out:
- * an answer is never kept, so a poll always asks the server; and a write
- * forgets the reads on their way, so a read after a save never shares an
- * answer from before it.
+ * copy of the answer to change as it likes.
  */
 const reading = new Map<string, Promise<unknown>>();
+
+/**
+ * The house's lists, kept a short while (December 2026): moving between pages
+ * read `/api/rooms` eight times in fourteen moves, `/api/people` six, and a
+ * page and the band each read `/api/panels` one after another. A list read
+ * again within KEEP_MS is answered from here, without a request. Only these
+ * lists: a poll of something live (a console, a pairing code, now playing),
+ * the setup guide's progress and anything else changed outside the admin's
+ * own writes always asks the server. Any write makes every kept answer stale, and so does
+ * the admin's event stream saying the house changed (hooks/useAdminEvents.ts).
+ *
+ * A stale answer is still what `peekRead` gives, so a page shows what it
+ * showed last at once and its read brings it up to date behind it.
+ */
+export const KEEP_MS = 60_000;
+const KEPT = new RegExp('^/api/(' + [
+  // Changed only through the admin (each write here, or Activity's event for
+  // one elsewhere, makes them stale), or by a screen (the status event).
+  'rooms', 'people', 'people/pets', 'profiles', 'dashboards', 'themes', 'groups', 'cover-limits', 'calendar-feed', 'ignored',
+  'integrations', 'intercom', 'panels', 'tv-hub/tvs', 'tv-hub/health', 'boards/who-sees-what',
+  // Home Assistant's areas and groups, and Frigate's cameras: a minute behind at most.
+  'ha/areas', 'ha/groups', 'frigate/cameras',
+  // Settings the admin writes and nothing else does (December 2026: Settings
+  // read twenty of these on every visit): every admin write is in Activity,
+  // so a change in another tab makes them stale within the stream's tick.
+  'setup/ha', 'setup/ha-hooks', 'setup/have', 'integration/tokens', 'frigate/config', 'media/config', 'music/config',
+  'tunarr/config', 'house-guide/config', 'hdhomerun/config', 'mealie/config', 'pictures/immich', 'media/watch/targets',
+  'tv-hub/seasons', 'tv-hub/home-rows', 'problem-report/settings',
+  'games/settings', 'chores/setup', 'chores/sensors', 'rules', 'briefs',
+  // Fixed while the server runs, or by Home Assistant's own setup.
+  'server/ports', 'server/ha-place',
+].map((path) => path.replace('/', '\\/')).join('|') + ')$');
+const kept = new Map<string, { at: number; value: unknown }>();
+
+/**
+ * What the admin's event stream keeps current (hooks/useAdminEvents.ts): the
+ * house's status and what is wrong right now. While the stream is up, a read
+ * of one is its last word, with no request; when it goes down they are read
+ * from the server again.
+ */
+const streamed = new Map<string, unknown>();
+const streamKeys = new Set<string>();
+let streamLive = false;
+
+/**
+ * Answers that came together (`readTogether`), for a part of the page that
+ * asks just after they came: PRIMED_MS, then it asks the server itself.
+ */
+export const PRIMED_MS = 5_000;
+const primed = new Map<string, { until: number; value: unknown }>();
+// Only for the page that asked: the next page reads its own (a change made
+// meanwhile elsewhere, the setup guide's step moved by another tab, is seen).
+if (typeof window !== 'undefined') window.addEventListener('hashchange', () => primed.clear());
+
+/** Whether reads are kept: not under vitest, where each test mocks its own answers (`homeframeKeepReads` opts in). */
+function keeping(): boolean {
+  return import.meta.env.MODE !== 'test' || Boolean((globalThis as { homeframeKeepReads?: boolean }).homeframeKeepReads);
+}
+
+function keyOf(path: string): string {
+  return new URL(withBase(path), window.location.origin).href;
+}
+
+/**
+ * Kept answers stale (a write, or the house changed): the next read asks the
+ * server. Every one, or only those whose address `only` matches.
+ */
+export function staleReads(only?: RegExp, { streamed: alsoStreamed = true }: { streamed?: boolean } = {}): void {
+  if (!only) {
+    reading.clear();
+    primed.clear();
+    // A write may change what the stream says: read it from the server once (and keep that).
+    if (alsoStreamed) streamed.clear();
+  }
+  for (const [key, entry] of kept) {
+    if (!only || only.test(new URL(key).pathname)) entry.at = 0;
+  }
+}
+
+/** The event stream's word on `path` (`/api/status`): reads of it are answered with this while the stream is up. */
+export function streamedRead(path: string, value: unknown): void {
+  if (!keeping()) return;
+  const key = keyOf(path);
+  streamLive = true;
+  streamKeys.add(key);
+  streamed.set(key, copy(value));
+}
+
+/** The event stream went down: its reads ask the server again. */
+export function streamEnded(): void {
+  streamLive = false;
+  streamed.clear();
+}
+
+/** The last answer to a kept read (fresh or not), a copy, or undefined: what a page draws before its read is back. */
+export function peekRead<T>(path: string): T | undefined {
+  const key = keyOf(path);
+  if (streamed.has(key)) return copy(streamed.get(key) as T);
+  const entry = kept.get(key) ?? primed.get(key);
+  return entry ? copy(entry.value as T) : undefined;
+}
+
+/** An answer here that needs no request: the stream's, a kept one still fresh, or one that came together a moment ago. */
+function answered(key: string, keep: boolean): { value: unknown } | null {
+  if (streamed.has(key)) return { value: streamed.get(key) };
+  const fresh = keep ? kept.get(key) : undefined;
+  if (fresh && Date.now() - fresh.at < KEEP_MS) return fresh;
+  const came = primed.get(key);
+  if (came && came.until > Date.now()) return came;
+  return null;
+}
+
+/** Send a read for `key` and remember it on its way (and after, if it is kept). */
+function startRead<T>(key: string, keep: boolean, together: boolean, fetcher: () => Promise<T>): Promise<T> {
+  const read: Promise<T> = fetcher().then((value) => {
+    // Kept only if no write went out meanwhile (it made `reading` forget this read).
+    if (reading.get(key) === read) {
+      if (keep) kept.set(key, { at: Date.now(), value: copy(value) });
+      else if (together) primed.set(key, { until: Date.now() + PRIMED_MS, value: copy(value) });
+      if (streamLive && streamKeys.has(key)) streamed.set(key, copy(value));
+    }
+    return value;
+  }).finally(() => {
+    if (reading.get(key) === read) reading.delete(key);
+  });
+  reading.set(key, read);
+  return read;
+}
+
+/**
+ * Read `paths` in one request (`GET /api/bundle`, backend api/bundle.py)
+ * rather than one each: a page whose parts each read their own settings calls
+ * this as it draws, before the parts' own reads go out, and each part's read
+ * is then answered from it. Those already here (kept, streamed) or on their
+ * way are left out. A part the bundle could not answer (an older server, a
+ * failure of its own) is read alone, so it says its own error as before.
+ */
+export function readTogether(paths: readonly string[]): void {
+  if (!keeping()) return;
+  const wanted = paths.filter((path) => {
+    const key = keyOf(path);
+    return !reading.has(key) && !answered(key, KEPT.test(path));
+  });
+  if (wanted.length < 2) return;
+  const url = new URL(withBase('/api/bundle'), window.location.origin);
+  for (const path of wanted) url.searchParams.append('path', path);
+  const all = send<{ answers?: Record<string, { status: number; body: unknown }> }>('GET', url, '/api/bundle', undefined)
+    .catch(() => null);
+  for (const path of wanted) {
+    const key = keyOf(path);
+    void startRead(key, KEPT.test(path), true, () => all.then((bundle) => {
+      const answer = bundle?.answers?.[path];
+      return answer?.status === 200 ? answer.body : send('GET', new URL(key), path, undefined);
+    })).catch(() => undefined);
+  }
+}
 
 /** The JSON request every endpoint goes through. Exported for the modules
  *  that keep their own endpoint table beside this one (`tvhub.ts`). */
@@ -122,17 +275,16 @@ export async function request<T>(
   }
 
   if (method !== 'GET' || body !== undefined) {
-    reading.clear();
+    staleReads();
     return send<T>(method, url, path, body);
   }
   const key = url.href;
+  const keep = keeping() && KEPT.test(path) && !params;
+  const here = keeping() ? answered(key, keep) : null;
+  if (here) return Promise.resolve(copy(here.value as T));
   const out = reading.get(key);
   if (out) return out.then(copy) as Promise<T>;
-  const read = send<T>(method, url, path, body).finally(() => {
-    if (reading.get(key) === read) reading.delete(key);
-  });
-  reading.set(key, read);
-  return read;
+  return startRead(key, keep, false, () => send<T>(method, url, path, body));
 }
 
 /** A second caller's own copy of a shared answer (the first caller has the original). */
@@ -165,7 +317,7 @@ async function send<T>(method: string, url: URL, path: string, body: unknown): P
  * whole point of a multipart body. Same CSRF header, same error shape.
  */
 export async function requestForm<T>(method: string, path: string, form: FormData): Promise<T> {
-  reading.clear();
+  staleReads();
   const response = await fetch(withBase(path), {
     method,
     credentials: 'same-origin',
@@ -188,7 +340,7 @@ export async function requestBytes<T>(
   body: Blob,
   params?: Record<string, string>,
 ): Promise<T> {
-  reading.clear();
+  staleReads();
   const url = new URL(withBase(path), window.location.origin);
   for (const [key, value] of Object.entries(params ?? {})) url.searchParams.set(key, value);
   const response = await fetch(url, {
@@ -218,7 +370,7 @@ export function requestUpload<T>(
   form: FormData,
   onProgress?: (fraction: number) => void,
 ): Promise<T> {
-  reading.clear();
+  staleReads();
   return new Promise<T>((resolve, reject) => {
     const xhr = new XMLHttpRequest();
     xhr.open(method, withBase(path));

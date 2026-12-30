@@ -62,6 +62,16 @@ window.fetch = async (input, given) => {
       const picture = pictureFor(url, root);
       if (picture) return realFetch(picture);
     }
+    // Reads together (runtime/api.js; backend core/batch.py): each answered by
+    // the demo house in turn, one NDJSON line apiece, as the server streams them.
+    if (method === 'GET' && url.pathname.endsWith('/api/batch')) {
+      const lines = await Promise.all(url.searchParams.getAll('p').map(async (item, i) => {
+        const answer = await server.request('GET', new URL(item, url), '');
+        return `${JSON.stringify({ i, s: answer.status, b: answer.status === 204 ? null : answer.body ?? {} })}\n`;
+      }));
+      await new Promise((resolve) => setTimeout(resolve, 25));
+      return new Response(lines.join(''), { status: 200, headers: { 'content-type': 'application/x-ndjson' } });
+    }
     let body = init.body ?? null;
     if (body === null && request && !['GET', 'HEAD'].includes(method)) body = await request.clone().text();
     const text = typeof body === 'string' ? body : body ? await new Response(body).text() : '';

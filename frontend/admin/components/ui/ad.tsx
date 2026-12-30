@@ -581,9 +581,8 @@ export function Id({ children, className }: { children: ReactNode; className?: s
  * labels by hand. A cell that sets its own label keeps it; a column whose head
  * is only for screen readers (Actions) gets none.
  *
- * The labels follow the heads: a head says nothing until its page's words
- * arrive (core/i18n.js registerEnglishParts), so a label written once stayed
- * empty on a page opened directly (#357). `ownLabels` tells a label written
+ * The labels follow the heads: a head changes when a language's words
+ * arrive, so a label written once stayed stale (#357). `ownLabels` tells a label written
  * here from one the page set.
  */
 const ownLabels = new WeakMap<Element, string>();

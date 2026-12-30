@@ -3,6 +3,8 @@ import tailwindcss from '@tailwindcss/vite';
 import { resolve } from 'node:path';
 import { languagesPlugin } from './tools/i18n-languages.js';
 import { precompressPlugin } from './tools/precompress.js';
+import { adminWordsPlugin, preloadEnglish, wordsChunk } from './tools/admin-words.js';
+import { noEmptyMaps } from './tools/no-empty-maps.js';
 
 /**
  * Admin/builder build — FR-B-1..6.
@@ -32,7 +34,7 @@ export default defineConfig({
   // the server roots the shell's asset paths for the path it serves
   // (backend api/admin.py, shell_for).
   base: './',
-  plugins: [languagesPlugin(), tailwindcss(), precompressPlugin()],
+  plugins: [languagesPlugin(), adminWordsPlugin(), tailwindcss(), preloadEnglish(), noEmptyMaps(), precompressPlugin()],
   resolve: {
     // Mirror of tsconfig's `@/*` — the import shape shadcn/ui components are
     // generated with. Scoped to this config: the runtime build has no alias,
@@ -56,8 +58,14 @@ export default defineConfig({
       output: {
         // Split the vendor bundle so a builder code change does not invalidate
         // React in the browser cache on every deploy.
-        manualChunks: {
-          vendor: ['react', 'react-dom', 'react-dom/client'],
+        // Each language's admin words one file (tools/admin-words.js).
+        manualChunks(id) {
+          if (/[\\/]node_modules[\\/](react|react-dom|scheduler)[\\/]/.test(id)) return 'vendor';
+          // The UI kit under the admin's own components (dialogs, menus, icons,
+          // class merging): changes with a dependency bump, not with each admin
+          // change, so the browser keeps it across most updates.
+          if (/[\\/]node_modules[\\/](radix-ui|@radix-ui|@floating-ui|react-remove-scroll[\w-]*|aria-hidden|use-callback-ref|use-sidecar|detect-node-es|get-nonce|tslib|tailwind-merge|clsx|class-variance-authority|lucide-react)[\\/]/.test(id)) return 'vendor-ui';
+          return wordsChunk(id);
         },
         entryFileNames: 'admin-assets/admin-[hash].js',
         chunkFileNames: 'admin-assets/admin-[name]-[hash].js',

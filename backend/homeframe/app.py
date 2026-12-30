@@ -521,6 +521,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         trusted_proxies=settings.trusted_proxy_ips_list,
         evidence=app.state.ctx.proxy_evidence,
     )
+    # Several reads in one request (core/batch.py), outermost of all: each read
+    # goes through everything above as its own request, the page's own rights.
+    from homeframe.core.batch import BatchMiddleware
+
+    app.add_middleware(BatchMiddleware)
 
     # A profile's refusal that a route did not catch itself (a to-do item from a
     # Kid screen, an alert's action): 403 with the words the glass shows.

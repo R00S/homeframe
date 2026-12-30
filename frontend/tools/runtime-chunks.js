@@ -33,7 +33,9 @@
  */
 
 import { createHash } from 'node:crypto';
-import { sep } from 'node:path';
+import { readdirSync, readFileSync } from 'node:fs';
+import { dirname, resolve, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 /** Group name -> the part modules in it (paths under frontend/src/). */
 export const GROUPS = {
@@ -66,11 +68,24 @@ export const GROUPS = {
   pages: ['pages/kitchen-pages.js', 'pages/window-phone.js', 'pages/window-extras.js'],
 };
 
-const SRC = `${sep}frontend${sep}src${sep}`;
-const WORDS = /[\\/]frontend[\\/]src[\\/]i18n[\\/]([A-Za-z-]+)[\\/]([\w-]+)\.json$/;
+// The source folder, wherever the tree sits: the image build copies frontend/ to
+// /build, so a path need not contain "frontend" at all.
+const SRC_DIR = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'src');
 
-/** `manualChunks` for the runtime build: the groups above, and each language's part words. */
-export function runtimeChunks() {
+/** A pattern for a language's part words under the source folder `src`. */
+function wordsPattern(src) {
+  const escaped = src.split(/[\\/]/).map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('[\\\\/]');
+  return new RegExp(`${escaped}i18n[\\\\/]([A-Za-z-]+)[\\\\/]([\\w-]+)\\.json$`);
+}
+
+/**
+ * `manualChunks` for the runtime build: the groups above, and each language's
+ * part words. `src` is the source folder, found from this file's own place by default (the
+ * image build copies frontend/ to /build, so no path need contain "frontend").
+ */
+export function runtimeChunks({ src = SRC_DIR } = {}) {
+  const SRC = src.endsWith(sep) ? src : src + sep;
+  const WORDS = wordsPattern(SRC);
   const named = new Map();
   for (const [group, files] of Object.entries(GROUPS)) {
     for (const file of files) named.set(file.split('/').join(sep), group);
@@ -96,8 +111,7 @@ export function runtimeChunks() {
     if (memo.has(id)) return memo.get(id);
     memo.set(id, undefined); // a cycle resolves to "no group"
     let group;
-    const at = id.indexOf(SRC);
-    const own = at >= 0 ? named.get(id.slice(at + SRC.length).split('?')[0]) : undefined;
+    const own = id.startsWith(SRC) ? named.get(id.slice(SRC.length).split('?')[0]) : undefined;
     if (own) {
       group = own;
     } else {
@@ -115,7 +129,7 @@ export function runtimeChunks() {
     // Named, so Rollup never pulls a start-up module into a group as a group's
     // dependency: it is the entry's chunk all the same.
     if (staticSet(getModuleInfo, getModuleIds).has(id)) return id.endsWith('.html') ? undefined : 'runtime';
-    const words = WORDS.exec(id);
+    const words = id.startsWith(SRC) ? WORDS.exec(id) : null;
     if (words) {
       const [, tag, file] = words;
       if (tag === 'en' || file === 'screens' || file === 'admin' || file === 'demo') return undefined;
@@ -196,6 +210,36 @@ export function groupSheets() {
           delete bundle[`assets/${name}`];
         }
       }
+    },
+  };
+}
+
+/**
+ * Which hashed file each bundled face became (`fonts.json` beside index.html):
+ * `{"geist": "assets/runtime-….woff2", …}`, named as the themes name them
+ * (backend themes/schema.py FONTS). The server reads it to preload the faces
+ * of the theme a screen wears in the page it builds (api/runtime.py): a face
+ * is otherwise asked for only once text set in it is laid out, after the
+ * script, the hello and the first mount (Geist at ~1.7 s on the kitchen wall,
+ * 2026-12-30). Matched by content, so a rename of the hashed name is followed.
+ */
+export function fontManifest({ dir = resolve(import.meta.dirname, '../runtime/fonts') } = {}) {
+  return {
+    name: 'homeframe-font-manifest',
+    apply: 'build',
+    generateBundle(_options, bundle) {
+      const faces = new Map();
+      for (const name of readdirSync(dir)) {
+        const match = name.match(/^(.+)-(latin|arabic)\.woff2$/);
+        if (match) faces.set(readFileSync(resolve(dir, name)).toString('base64'), match[1]);
+      }
+      const manifest = {};
+      for (const file of Object.values(bundle)) {
+        if (file.type !== 'asset' || !file.fileName.endsWith('.woff2')) continue;
+        const id = faces.get(Buffer.from(file.source).toString('base64'));
+        if (id) manifest[id] = file.fileName;
+      }
+      this.emitFile({ type: 'asset', fileName: 'fonts.json', source: `${JSON.stringify(manifest, null, 1)}\n` });
     },
   };
 }

@@ -7,6 +7,7 @@ import { NAME, el, icon as iconEl } from '../../core/dom.js';
 import { isolate } from '../../core/format.js';
 import { ICONS } from '../../core/icons.js';
 import { initialsFor } from '../people.js';
+import { sizedPicture } from '../../core/people.js';
 import { openMoreSheet } from './sheets.js';
 
 /** A person's face on a chip: the photo, or the initials when there is none.
@@ -21,7 +22,8 @@ function personPhoto(person) {
     children: [
       person.picture
         ? el('img', {
-            attrs: { src: person.picture, alt: '', decoding: 'async' },
+            // At the size the chip draws (summary-strip.css: 30px scaled), not as uploaded.
+            attrs: { ...sizedPicture(person.picture, 40), alt: '', decoding: 'async' },
             on: { error: (event) => event.target.replaceWith(
               el('span', { class: 'hd-summary__chip-initials', attrs: { 'data-initials': initialsFor(person.fullName), 'aria-hidden': 'true' } }),
             ) },

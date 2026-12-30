@@ -74,6 +74,12 @@ def live_alerts(
     panel that learned about a smoke alarm on its next poll would be a panel
     with a poll interval standing between somebody and a fire.
     """
+    return live_document(ctx, viewer)
+
+
+def live_document(ctx: AppContext, viewer: User) -> dict:
+    """GET /api/alerts/live's answer for `viewer`; the admin's event stream
+    sends the same (api/admin_events.py), so the admin's Home never polls it."""
     # Through the watcher rather than over every state we hold: it knows
     # which entities the rules actually resolved to, and it is the same
     # evaluation the panels were pushed — so this endpoint and the socket can

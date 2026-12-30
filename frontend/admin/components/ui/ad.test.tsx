@@ -2,7 +2,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { useEffect, useReducer } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { onWords, registerCatalog, registerEnglishParts, t } from '../../../src/core/i18n.js';
+import { onWords, registerCatalog, registerCatalogLoaders, setLocale, t } from '../../../src/core/i18n.js';
 import adminWords from '../../../src/i18n/en/admin';
 import { Button, Table } from './ad';
 
@@ -55,13 +55,15 @@ describe('a table wider than its box', () => {
   });
 });
 
-describe('a table opened before its words arrive', () => {
+describe('a table whose words change', () => {
   it('labels its cells with the heads once the words are in (#357)', async () => {
-    // A page opened directly: its English part is still on its way, so its
-    // heads say nothing at first, and the phone-width cards' labels with them.
+    // A language picked with the page open: its heads change when its words
+    // arrive, and the phone-width cards' labels with them.
     let arrive: (words: Record<string, string>) => void = () => {};
     const words = new Promise<Record<string, string>>((resolve) => { arrive = resolve; });
-    registerEnglishParts({ '../i18n/en/admin/late357.json': () => words });
+    registerCatalog('en', { 'admin.late357.who': 'Who', 'admin.late357.may': 'May' });
+    registerCatalogLoaders({ 'admin-words/sv/all': () => words });
+    void setLocale('sv');
     function Page() {
       const [, redraw] = useReducer((n: number) => n + 1, 0);
       useEffect(() => {
@@ -77,10 +79,11 @@ describe('a table opened before its words arrive', () => {
     }
     const { container } = render(<Page />);
     const cells = () => [...container.querySelectorAll('tbody td')].map((cell) => cell.getAttribute('data-label'));
-    expect(cells()).toEqual(['', '']);
+    expect(cells()).toEqual(['Who', 'May']);
 
-    arrive({ 'admin.late357.who': 'Person', 'admin.late357.may': 'Can open doors' });
-    await waitFor(() => expect(cells()).toEqual(['Person', 'Can open doors']));
+    arrive({ 'admin.late357.who': 'Person', 'admin.late357.may': 'Får öppna dörrar' });
+    await waitFor(() => expect(cells()).toEqual(['Person', 'Får öppna dörrar']));
+    await setLocale('en');
   });
 
   it('keeps a label the page set itself', () => {

@@ -66,3 +66,17 @@ def test_a_missing_bundle_disables_the_check_rather_than_looping(
         index.unlink()
 
     assert build_id(settings) == ""
+
+
+def test_the_wall_boot_script_s_version_moves_with_its_own_content(tmp_path: Path) -> None:
+    """Its URL is kept for good (api/pages.py `versioned`), so a server-only
+    change to the script must be a new URL even when the bundle is the same."""
+    from homeframe.api.runtime import _wall_boot_digest
+
+    script = tmp_path / "wall-boot.js"
+    script.write_text("one")
+    first = _wall_boot_digest("build1", str(script), 1)
+    script.write_text("two")
+    assert _wall_boot_digest("build1", str(script), 2) != first
+    first = _wall_boot_digest("build1", str(script), 2)
+    assert _wall_boot_digest("build2", str(script), 2) != first

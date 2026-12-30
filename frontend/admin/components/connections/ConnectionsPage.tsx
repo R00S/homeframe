@@ -15,7 +15,8 @@
 
 import { useEffect, useState, type ComponentType } from 'react';
 
-import { api, type Integration } from '../../api';
+import { api, type Integration, type IntegrationsView } from '../../api';
+import { peekRead } from '../../api/http';
 import type { DependencyState, FeatureCatalog } from '../../api/features';
 import { ApiTokens } from './ApiTokens';
 import { FrigateAndCameras } from './Frigate';
@@ -36,7 +37,7 @@ import { WatchTargets } from './WatchTargets';
 import { CONNECTION_FOR } from '../features/connectionFor';
 import { ConnectionsOverview, DepRow, depInUse, optionalConnections } from '../features/ConnectionsOverview';
 import { featureNames } from '../features/names';
-import { refreshFeatures, useFeatures } from '../features/useFeatures';
+import { currentFeatures, refreshFeatures, useFeatures } from '../features/useFeatures';
 import { FocusSection } from '../FocusSection';
 import { t } from '../../../src/core/i18n.js';
 
@@ -99,7 +100,13 @@ export function optionalRows(catalog: FeatureCatalog | null): DependencyState[] 
 
 export function ConnectionsPage({ focus }: { focus?: string }) {
   // undefined: still reading; null: neither answer could be read.
-  const [used, setUsed] = useState<Set<string> | null | undefined>(undefined);
+  // What was read last, at once (the catalog and the services, both kept): the
+  // forms are drawn on the first frame and the reads below bring them up to date.
+  const [used, setUsed] = useState<Set<string> | null | undefined>(() => {
+    const known = currentFeatures();
+    const services = peekRead<IntegrationsView>('/api/integrations');
+    return known && services ? sectionsInUse(known, services.integrations ?? null, focus) : undefined;
+  });
   // Live, so a connection set up from its row leaves the fold.
   const catalog = useFeatures();
   useEffect(() => {

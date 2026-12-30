@@ -16,6 +16,7 @@ import {
   onPeopleLoaded,
   peopleByEntity,
   personFor,
+  sizedPicture,
 } from './people.js';
 
 const ALEX = {
@@ -133,5 +134,28 @@ describe('framing', () => {
   it('returns nothing for a person with no photograph', () => {
     expect(avatarStyle(null)).toEqual({});
     expect(avatarStyle({})).toEqual({});
+  });
+});
+
+
+describe('a photograph at the size it is drawn', () => {
+  const own = '/api/people/person_alex/photo?v=3';
+
+  it('asks for the smallest kept width that fills it, and wider ones for sharper screens', () => {
+    expect(sizedPicture(own, 72)).toEqual({
+      src: `${own}&w=96`,
+      srcset: `${own}&w=96 1x, ${own}&w=192 2x, ${own}&w=256 3x`,
+    });
+    // Its framing's zoom draws it bigger inside the circle.
+    expect(sizedPicture(own, 40, { crop: { zoom: 1.5 } }).src).toBe(`${own}&w=64`);
+    // Past the widest, the widest, once.
+    expect(sizedPicture(own, 400).srcset).toBe(`${own}&w=512 1x`);
+    expect(sizedPicture(`https://home.example${own}`, 48).src).toBe(`https://home.example${own}&w=48`);
+  });
+
+  it("leaves any other picture as it is (Home Assistant's avatar through the proxy)", () => {
+    expect(sizedPicture('/api/ha/picture?entity_id=person.alex&v=x', 48)).toEqual({ src: '/api/ha/picture?entity_id=person.alex&v=x' });
+    expect(sizedPicture('javascript:alert(1)//api/people/a/photo?v=1', 48)).toEqual({ src: 'javascript:alert(1)//api/people/a/photo?v=1' });
+    expect(sizedPicture(null, 48)).toEqual({ src: null });
   });
 });
