@@ -9,7 +9,7 @@
  * them own behavior — the screens keep their own state and API calls — and
  * none of them use a class the runtime styles.
  */
-import { forwardRef, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { cloneElement, forwardRef, isValidElement, useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { t } from '../../../src/core/i18n.js';
 import { scrollBehavior } from '../../../src/core/motion.js';
 import { writes } from '../../api/http';
@@ -150,6 +150,24 @@ export interface FieldProps {
 export function Field({ label, hint, error, inline = false, className, children, htmlFor, as }: FieldProps) {
   const classes = ['hda-field', inline ? 'hda-field--inline' : '', error ? 'is-error' : '', className ?? ''].filter(Boolean).join(' ');
   const Tag: 'label' | 'div' = as ?? (htmlFor || !inline ? 'label' : 'div');
+  const hintId = useId();
+  if (hint && Tag === 'label') {
+    // The hint sits beside the label, not in it, so the control's name stays its
+    // label ("Name", not "NameShown on…"); it is the control's description
+    // instead. The label is `display: contents`, so the layout is unchanged.
+    const control = isValidElement<{ 'aria-describedby'?: string }>(children) && !children.props['aria-describedby']
+      ? cloneElement(children, { 'aria-describedby': hintId }) : children;
+    return (
+      <div className={classes}>
+        <label className="hda-field__wrap" htmlFor={htmlFor}>
+          <span className="hda-field__label">{label}</span>
+          {control}
+        </label>
+        <span className="hda-field__hint" id={hintId}>{hint}</span>
+        {error ? <span className="hda-field__error" role="alert">{error}</span> : null}
+      </div>
+    );
+  }
   return (
     <Tag className={classes} htmlFor={Tag === 'label' ? htmlFor : undefined}>
       <span className="hda-field__label">{label}</span>

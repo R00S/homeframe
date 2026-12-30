@@ -306,7 +306,7 @@ async def authorize(
             "Not available here",
             "AI assistants are switched off in this Homeframe, or this is not an address it "
             "answers to. An admin can turn them on under Features → AI assistants, and add "
-            "this name under Settings → Network.",
+            "this name under Settings → Network & sign-in.",
             404,
         )
     # Only somebody not signed in is counted: an admin's own consent page is
