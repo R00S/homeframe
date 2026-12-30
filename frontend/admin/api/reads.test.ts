@@ -80,6 +80,18 @@ describe('reads brought together', () => {
     expect(fetch).toHaveBeenCalledTimes(1);
   });
 
+  it('keeps what it brought for the page that asked, not the next one', async () => {
+    const fetch = vi.fn(async (url: URL) => json(url.pathname === '/api/bundle'
+      ? { answers: { '/api/setup/progress': { status: 200, body: { step: 'done' } }, '/api/updates': { status: 200, body: {} } } }
+      : { step: 'ha' }));
+    vi.stubGlobal('fetch', fetch);
+    http.readTogether(['/api/setup/progress', '/api/updates']);
+    expect(await http.request('GET', '/api/setup/progress')).toEqual({ step: 'done' });
+    expect(await http.request('GET', '/api/setup/progress')).toEqual({ step: 'done' });
+    window.dispatchEvent(new HashChangeEvent('hashchange'));
+    expect(await http.request('GET', '/api/setup/progress')).toEqual({ step: 'ha' });
+  });
+
   it('forgets what it brought on a write', async () => {
     const fetch = vi.fn(async (url: URL) => json(url.pathname === '/api/bundle'
       ? { answers: { '/api/setup/ha': { status: 200, body: { n: 1 } }, '/api/setup/mqtt': { status: 200, body: { n: 1 } } } }

@@ -43,7 +43,7 @@ import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import TYPE_CHECKING
-from urllib.parse import parse_qsl, quote, urlencode, urlsplit
+from urllib.parse import parse_qsl, quote, urlencode, urljoin, urlsplit
 
 for extra in ("/pylib",):  # scripts/demo-capture.sh mounts playwright here
     if os.path.isdir(extra):
@@ -250,6 +250,14 @@ class Recorder:
         try:
             body = response.json()
         except Exception:  # noqa: BLE001 - a body the page itself dropped
+            return
+        if path == "/api/bundle":
+            # A page's reads asked for together (backend api/bundle.py): kept as
+            # each address's own answer, which is what the demo's shim answers a
+            # bundle from (frontend/demo/shim/server.js), whichever of them it asks.
+            for part, answer in ((body or {}).get("answers") or {}).items():
+                if isinstance(answer, dict) and answer.get("body") is not None:
+                    self.store(urljoin(response.url, part), answer.get("status", 200), answer["body"])
             return
         self.store(response.url, response.status, body)
 

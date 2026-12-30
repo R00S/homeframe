@@ -1000,6 +1000,16 @@ export function createServer({ capture, base = '', device = 'wall', clock = () =
     // made-up recent row. The demo never loads YouTube: a press says so.
     ['GET', /^\/api\/media\/youtube$/, () => json(copy(DEMO_YOUTUBE))],
     ['POST', /^\/api\/media\/youtube\/play$/, () => json({ detail: { error: NO_YOUTUBE, code: 'demo' } }, 409)],
+    // A page's reads asked for together (backend api/bundle.py, admin/api/http.ts
+    // readTogether): each answered as the demo answers it alone.
+    ['GET', /^\/api\/bundle$/, async (u) => {
+      const answers = {};
+      for (const part of u.searchParams.getAll('path')) {
+        const one = await answer('GET', new URL(part, u), '');
+        answers[part] = { status: one.status, body: one.body ?? null };
+      }
+      return json({ answers });
+    }],
   ];
 
   async function request(method, url, bodyText) {

@@ -152,6 +152,9 @@ let streamLive = false;
  */
 export const PRIMED_MS = 5_000;
 const primed = new Map<string, { until: number; value: unknown }>();
+// Only for the page that asked: the next page reads its own (a change made
+// meanwhile elsewhere, the setup guide's step moved by another tab, is seen).
+if (typeof window !== 'undefined') window.addEventListener('hashchange', () => primed.clear());
 
 /** Whether reads are kept: not under vitest, where each test mocks its own answers (`homeframeKeepReads` opts in). */
 function keeping(): boolean {

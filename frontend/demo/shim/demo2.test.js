@@ -114,6 +114,21 @@ describe('the living house (events.js)', () => {
     expect(live.body.alerts.map((a) => a.key)).toEqual(['weather-alert-demo']);
   });
 
+  it('answers a page’s reads asked together as it answers each alone (backend api/bundle.py)', async () => {
+    const capture = { captured_at: new Date().toISOString(), http: {
+      '/api/setup/ha': { status: 200, body: { configured: true } },
+      '/api/chores/ledger?limit=50': { status: 200, body: { entries: [] } },
+    }, sockets: {} };
+    const server = createServer({ capture });
+    const url = new URL('http://demo/api/bundle');
+    for (const part of ['/api/setup/ha', '/api/chores/ledger?limit=50', '/api/nothing-here']) url.searchParams.append('path', part);
+    const { status, body } = await server.request('GET', url, '');
+    expect(status).toBe(200);
+    expect(body.answers['/api/setup/ha']).toEqual({ status: 200, body: { configured: true } });
+    expect(body.answers['/api/chores/ledger?limit=50']).toEqual({ status: 200, body: { entries: [] } });
+    expect(body.answers['/api/nothing-here'].status).toBe(404);
+  });
+
   it('music mode offers Follow, and the followed person walks on by a script', async () => {
     const capture = { captured_at: new Date().toISOString(), http: {}, sockets: {} };
     const server = createServer({ capture });
