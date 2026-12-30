@@ -491,12 +491,12 @@ def test_a_guarded_scene_is_run_with_the_houses_pin(admin_client: AdminClient, h
 def test_wrong_pins_lock_the_screens_pad_and_the_right_one_then_waits_too(
     admin_client: AdminClient, ha: MockHA
 ) -> None:
-    from homeframe.panels.basic_face import PIN_TRIES
+    from homeframe.auth.pin_lockout import PinLockoutSettings
 
     token = make_house(admin_client, ha, actions=GUARD_LIGHT)
     admin_client.put("/api/auth/pin", json={"pin": HOUSE_PIN})
     admin_client.post("/api/panels", json={"id": "hall", "name": "Hall", "dashboard_id": "kitchen"})
-    allowed = PIN_TRIES[0][0]
+    allowed = PinLockoutSettings().tries
     with without_session(admin_client) as raw:
         key = next(t["key"] for t in face(raw, token)["tiles"] if t["label"] == "Lights")
         codes = [tap(raw, token, key, False, pin=f"{n:04d}").json()["code"]
@@ -507,16 +507,19 @@ def test_wrong_pins_lock_the_screens_pad_and_the_right_one_then_waits_too(
     assert locked.json()["code"] == "pin_locked" and "Too many" in locked.json()["error"]
     assert unasked.json()["code"] == "pin_locked", "the pad does not come up while locked"
     assert switched(ha) == []
-    assert 0 < locked.json()["retry_after"] <= PIN_TRIES[0][1] + 1
-    assert re.search(r"try again in 10 min", locked.json()["error"])
-    # Counted for that screen alone, and a right PIN clears the count.
+    assert 0 < locked.json()["retry_after"] <= PinLockoutSettings().minutes * 60 + 1
+    assert re.search(r"try again in 15 min", locked.json()["error"])
+    # Counted for that screen alone; the admin's Unlock ends the wait, and a
+    # right PIN clears the count.
     tries = admin_client.raw.app.state.ctx.services.pin_tries
-    assert tries.screen.locked_for("panel:hall") == 0
-    tries.screen.reset("panel:kitchen")
+    assert tries.locked_for("panel:hall") == 0
+    assert tries.locked_for("panel:kitchen") > 0
+    unlocked = admin_client.delete("/api/panels/kitchen/pin-lock")
+    assert unlocked.status_code == 200 and unlocked.json()["pin_locked_for"] == 0
     with without_session(admin_client) as raw:
         assert tap(raw, token, key, False, pin="9999").json()["code"] == "pin_required"
         assert tap(raw, token, key, False, pin=HOUSE_PIN).json() == {"ok": True}
-    assert tries.screen.locked_for("panel:kitchen") == 0
+    assert "panel:kitchen" not in tries.screen._failures
 
 
 @pytest.mark.adversarial
@@ -525,7 +528,7 @@ def test_the_pad_knows_each_adult_and_one_lockout_covers_them_all(
 ) -> None:
     """Two adults, two PINs (#239): either opens the tile and is written
     down as theirs; wrong PINs lock the pad for every adult's PIN at once."""
-    from homeframe.panels.basic_face import PIN_TRIES
+    from homeframe.auth.pin_lockout import PinLockoutSettings
 
     token = make_house(admin_client, ha, actions=GUARD_LIGHT)
     ctx = admin_client.raw.app.state.ctx
@@ -536,7 +539,7 @@ def test_the_pad_knows_each_adult_and_one_lockout_covers_them_all(
     with without_session(admin_client) as raw:
         key = next(t["key"] for t in face(raw, token)["tiles"] if t["label"] == "Lights")
         assert tap(raw, token, key, False, pin="1357").json() == {"ok": True}
-        for n in range(PIN_TRIES[0][0]):
+        for n in range(PinLockoutSettings().tries):
             tap(raw, token, key, True, pin=f"{n:04d}")
         locked = [tap(raw, token, key, True, pin=pin).json()["code"]
                   for pin in (HOUSE_PIN, "1357")]

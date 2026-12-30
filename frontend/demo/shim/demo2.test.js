@@ -3,7 +3,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { composeWindow, createServer } from './server.js';
-import { EVENTS, ON_SCREEN, doorbellRing, eventFrames, houseAlert, sampleWeatherAlert } from './events.js';
+import { EVENTS, FIRST, KITCHEN_LIGHTS, ON_SCREEN, doorbellRing, eventFrames, houseAlert, sampleWeatherAlert } from './events.js';
 import { okWakeStage } from '../../src/core/okwake.js';
 import { isNightFor } from '../../src/pages/window-day.js';
 import words from '../../src/i18n/en/demo.json';
@@ -130,6 +130,29 @@ describe('the living house (events.js)', () => {
     expect((await server.request('POST', url('/api/music/mode/follow'), '{"on":false}')).status).toBe(200);
     expect((await mode()).follow.on).toBe(false);
     await server.request('POST', url('/api/music/mode/end'), '{}');
+  });
+
+  it('switches the kitchen lights, on when off and off when on, as their tile would', async () => {
+    const lit = (state) => ({ entity_id: '', state, attributes: { friendly_name: 'Kitchen' } });
+    const states = Object.fromEntries(KITCHEN_LIGHTS.map((id, i) => [id, { ...lit(i ? 'off' : 'on'), entity_id: id }]));
+    const capture = { captured_at: new Date().toISOString(), http: {}, sockets: { kitchen: [{ type: 'states', states }] } };
+    const server = createServer({ capture });
+    const heard = [];
+    const stop = server.house.onChange((changed) => heard.push(changed));
+    expect(await server.fire('lights')).toBe('off');
+    expect(KITCHEN_LIGHTS.map((id) => server.house.states[id].state)).toEqual(['off', 'off']);
+    expect(await server.fire('lights')).toBe('on');
+    expect(KITCHEN_LIGHTS.map((id) => server.house.states[id].state)).toEqual(['on', 'on']);
+    expect(Object.keys(heard.at(-1)).sort()).toEqual([...KITCHEN_LIGHTS].sort());
+    stop();
+  });
+
+  it('offers a first visitor three one-tap events, each a real one', () => {
+    expect(FIRST).toHaveLength(3);
+    for (const name of FIRST) {
+      expect(EVENTS).toContain(name);
+      expect(words[`demo.first.${name}`]).toBeTruthy();
+    }
   });
 
   it('the screen takes the ring or dismisses it, and each press rings anew', async () => {

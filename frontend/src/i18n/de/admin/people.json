@@ -46,5 +46,8 @@
   "admin.people.role.permissions": "Was sie dürfen: Berechtigungen",
   "admin.people.advanced": "Erweitert: Kalender, Briefing, Nachrichten, Aufgaben und mehr von {name}",
   "admin.people.addedHere": "Hier angelegt",
-  "admin.people.notInHa": "Nicht in Home Assistant"
+  "admin.people.notInHa": "Nicht in Home Assistant",
+  "admin.people.zoomHint": "Wie eng das Foto um das Gesicht zugeschnitten ist.",
+  "admin.people.nameHint": "Der kurze Name auf den Bildschirmen, etwa Mama.",
+  "admin.people.roleHint": "Erwachsen, Kind oder Gast: was die Person auf den Bildschirmen darf."
 }

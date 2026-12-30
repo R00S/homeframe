@@ -5,23 +5,28 @@ once the wait is over."""
 from __future__ import annotations
 
 from homeframe.auth.pin_guard import (
-    HOUSE_TRIES,
-    SCREEN_TRIES,
+    HOUSE_FACTOR,
     PinGuard,
     guard_of,
     locked_detail,
     wait_words,
 )
+from homeframe.auth.pin_lockout import PinLockoutSettings
+
+TRIES = PinLockoutSettings().tries
+WAIT = PinLockoutSettings().minutes * 60
+HOUSE = TRIES * HOUSE_FACTOR
 
 
-def guard() -> tuple[PinGuard, list[tuple]]:
+def guard(settings=PinLockoutSettings) -> tuple[PinGuard, list[tuple]]:
     told: list[tuple] = []
-    return PinGuard(audit=lambda key, seconds, scope: told.append((key, seconds, scope))), told
+    return PinGuard(settings,
+                    audit=lambda key, seconds, scope: told.append((key, seconds, scope))), told
 
 
 def test_a_screen_waits_after_its_fifth_wrong_pin_and_says_so_once() -> None:
     tries, told = guard()
-    allowed = SCREEN_TRIES[0][0]
+    allowed = TRIES
     waits = [tries.failed("panel:hall", now=100.0) for _ in range(allowed)]
     assert waits[:-1] == [0] * (allowed - 1) and waits[-1] > 0
     assert tries.locked_for("panel:hall", now=101.0) > 0
@@ -35,8 +40,8 @@ def test_a_screen_waits_after_its_fifth_wrong_pin_and_says_so_once() -> None:
 
 def test_screens_used_in_turn_reach_the_houses_limit() -> None:
     tries, told = guard()
-    per_screen = SCREEN_TRIES[0][0] - 1
-    house = HOUSE_TRIES[0][0]
+    per_screen = TRIES - 1
+    house = HOUSE
     screens = [f"panel:s{n}" for n in range(house)]
     spent = 0
     for screen in screens:
@@ -54,17 +59,17 @@ def test_screens_used_in_turn_reach_the_houses_limit() -> None:
 
 def test_the_right_pin_counts_again_after_the_wait() -> None:
     tries, _ = guard()
-    for _ in range(SCREEN_TRIES[0][0]):
+    for _ in range(TRIES):
         tries.failed("panel:hall", now=0.0)
-    assert tries.locked_for("panel:hall", now=SCREEN_TRIES[0][1] - 5) > 0
-    assert tries.locked_for("panel:hall", now=SCREEN_TRIES[0][1] + 1) == 0
+    assert tries.locked_for("panel:hall", now=WAIT - 5) > 0
+    assert tries.locked_for("panel:hall", now=WAIT + 1) == 0
     tries.reset("panel:hall")
-    assert tries.failed("panel:hall", now=SCREEN_TRIES[0][1] + 2) == 0
+    assert tries.failed("panel:hall", now=WAIT + 2) == 0
 
 
 def test_unlock_clears_the_screen_and_the_house() -> None:
     tries, _ = guard()
-    for n in range(HOUSE_TRIES[0][0]):
+    for n in range(HOUSE):
         tries.failed(f"panel:s{n}", now=0.0)
     assert tries.locked_for("panel:s0", now=1.0) > 0
     tries.unlock("panel:s0")
@@ -76,14 +81,29 @@ def test_a_broken_trail_never_refuses_the_count() -> None:
         raise RuntimeError("disk full")
 
     tries = PinGuard(audit=broken)
-    for _ in range(SCREEN_TRIES[0][0]):
+    for _ in range(TRIES):
         tries.failed("panel:hall", now=0.0)
     assert tries.locked_for("panel:hall", now=1.0) > 0
+
+
+def test_the_house_follows_the_admins_setting() -> None:
+    """The house's limit is the screens' tries times `HOUSE_FACTOR`, with the
+    same wait, and switching the setting off lets every PIN be checked."""
+    chosen = PinLockoutSettings(tries=3, minutes=60)
+    tries, told = guard(lambda: chosen)
+    for n in range(3 * HOUSE_FACTOR):
+        tries.failed(f"panel:s{n}", now=0.0)
+    assert 3500 < tries.locked_for("panel:new", now=1.0) <= 3600
+    assert [scope for _k, _s, scope in told] == ["house"]
+    chosen = PinLockoutSettings(enabled=False)
+    assert tries.locked_for("panel:new", now=2.0) == 0
+    assert tries.failed("panel:new", now=3.0) == 0
 
 
 def test_the_words_say_how_long() -> None:
     assert wait_words(30) == "Too many wrong PINs. Try again in 1 minute"
     assert wait_words(581) == "Too many wrong PINs. Try again in 10 minutes"
+    assert wait_words(900) == "Too many wrong PINs. Try again in 15 minutes"
     assert wait_words(7200 + 60) == "Too many wrong PINs. Try again in 3 hours"
     assert locked_detail(90) == {"error": wait_words(90), "code": "rate_limited",
                                  "retry_after": 90}

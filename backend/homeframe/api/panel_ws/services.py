@@ -210,7 +210,8 @@ class ServiceCallMixin:
             guard = pin_owner(self._ctx)
 
         # Too many wrong PINs from this screen: say so, and for how long,
-        # before any PIN is asked for or checked (`PIN_TRIES`).
+        # before any PIN is asked for or checked (auth/pin_guard.py: the
+        # screen's and the house's counts, from the admin's setting).
         tries = guard_of(self._ctx) if guard is not None else None
         wait = tries.locked_for(self._caller) if tries is not None else 0
         if wait:

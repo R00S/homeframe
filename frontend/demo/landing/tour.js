@@ -5,7 +5,7 @@
  * again on every frame while it shows, so it never drifts from what it points
  * at when the page scrolls, resizes or the screen moves.
  *
- * On by default on a first visit; Skip or Escape ends it, and it stays ended
+ * Started by Take the tour (or `?tour=N`); Skip or Escape ends it, and it stays ended
  * (localStorage, a convenience: a refused storage just shows it again).
  * `?tour=N` opens step N (1-based) directly, so every step has its own link.
  */

@@ -213,7 +213,7 @@ function Framer({
         )}
       </div>
       <div className="grid max-w-(--measure) gap-sm">
-        <Field label="Zoom">
+        <Field label="Zoom" hint={t('admin.people.zoomHint')}>
           <input
             className="m-0 h-8 w-full max-w-72 rounded-[4px] accent-accent focus-visible:[box-shadow:var(--ring-offset)] focus-visible:outline-none"
             type="range"
@@ -435,7 +435,7 @@ function PersonRow({
         <div className="flex min-w-0 flex-wrap items-end gap-md">
           <Avatar person={local} size={56} />
           <div className="grid min-w-0 gap-2xs">
-            <Field label="Name on screens" className="max-w-72">
+            <Field label="Name on screens" className="max-w-72" hint={t('admin.people.nameHint')}>
               <Input
                 className="hda-input--sm"
                 value={nameDraft}
@@ -446,7 +446,7 @@ function PersonRow({
             </Field>
             <SavedTick show={nameTick} />
           </div>
-          <Field label={t('admin.people.role.label')} htmlFor={roleId}>
+          <Field label={t('admin.people.role.label')} htmlFor={roleId} hint={t('admin.people.roleHint')}>
             <Select
               id={roleId}
               className="hda-input--sm"

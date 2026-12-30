@@ -8,7 +8,7 @@ Most households want it. A new Home Assistant install already has one (Met.no, a
 
 ## What to install, and where
 
-In Home Assistant, any weather integration: [Met.no](https://www.home-assistant.io/integrations/met/) (free, no account), OpenWeatherMap, Pirate Weather, AccuWeather and others. Then in Homeframe: Look → Weather, and pick it.
+In Home Assistant, any weather integration: [Met.no](https://www.home-assistant.io/integrations/met/) (free, no account), OpenWeatherMap, Pirate Weather, AccuWeather and others. Then in Homeframe: Design → Look → Weather, and pick it.
 
 ## How Homeframe finds it
 

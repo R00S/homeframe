@@ -1308,7 +1308,7 @@ features:
       Guest screens show only the links you choose for them.
     devices: [wall, tablet, phone]
     enable:
-      admin: "Features → Custom links, then Boards → a board → Settings → Links"
+      admin: "Features → Custom links, then Design → Boards → a board → Settings → Links"
     help_article: custom-links
     depends_on:
       - id: home_assistant
@@ -2031,7 +2031,7 @@ features:
     summary: A Guest Wi-Fi card with a code a guest's phone joins with, on Guest screens and the walls, tablets and TVs you pick. Never on a screen you did not pick, and never your main network.
     devices: [wall, tablet, tv]
     enable:
-      admin: "Settings → On its own → The guests' Wi-Fi"
+      admin: "Automations → Ready-made → The guests' Wi-Fi"
     help_article: guest-wifi
     depends_on:
       - id: home_assistant

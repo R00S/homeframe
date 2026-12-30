@@ -71,12 +71,12 @@ export function GuestWifi({ overview, onSaved }: { overview: MomentsOverview; on
   return (
     <Section id="guest-wifi" title={t('admin.moments.wifi.title')} hint={t('admin.moments.wifi.hint')}>
       <Note>{t('admin.moments.wifi.notMain')}</Note>
-      <Field label={t('admin.moments.wifi.ssid')} htmlFor="guest-wifi-ssid">
+      <Field label={t('admin.moments.wifi.ssid')} htmlFor="guest-wifi-ssid" hint={t('admin.moments.wifi.ssidHint')}>
         <Input id="guest-wifi-ssid" maxLength={32} value={ssid} onChange={(event) => setSsid(event.target.value)} />
       </Field>
       <Check label={t('admin.moments.wifi.hidden')} checked={hidden}
         onChange={(event) => setHidden(event.target.checked)} />
-      <Field label={t('admin.moments.wifi.security')} htmlFor="guest-wifi-security">
+      <Field label={t('admin.moments.wifi.security')} htmlFor="guest-wifi-security" hint={t('admin.moments.wifi.securityHint')}>
         <Select id="guest-wifi-security" value={security} onChange={(event) => setSecurity(event.target.value as WifiSecurity)}>
           <option value="WPA">{t('admin.moments.wifi.wpa')}</option>
           <option value="WEP">{t('admin.moments.wifi.wep')}</option>

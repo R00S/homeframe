@@ -314,7 +314,7 @@ function RowSettings({ view, draft, setDraft, row, profile, onPreview }: {
               : person.kid ? t('admin.permissions.kidNoSignIn') : t('admin.permissions.noAccount')}
           </p>
         ) : null}
-        <Field label={t('admin.permissions.col.music')} htmlFor={`permissions-person-music-${id}`}>
+        <Field label={t('admin.permissions.col.music')} htmlFor={`permissions-person-music-${id}`} hint={t('admin.permissions.musicHint')}>
           <MusicSelect id={`permissions-person-music-${id}`} value={now.music}
             fallback={profileMusic(view, draft, now.profile)}
             label={t('admin.permissions.musicFor', { name: row.name })}
@@ -339,20 +339,20 @@ function RowSettings({ view, draft, setDraft, row, profile, onPreview }: {
       </p>
       <div className="flex flex-wrap items-end gap-sm">
         {now.profile === 'guest' ? (
-          <Field label={t('admin.permissions.col.ends')} htmlFor={`permissions-screen-ends-${screen.key}`}>
+          <Field label={t('admin.permissions.col.ends')} htmlFor={`permissions-screen-ends-${screen.key}`} hint={t('admin.permissions.endsHint')}>
             <Input id={`permissions-screen-ends-${screen.key}`} type="date" size="sm" value={now.expires ?? ''} min={view.today}
               aria-label={t('admin.permissions.lastDayFor', { name: screen.name })}
               onChange={(event) => change({ profile: 'guest', expires: event.target.value || null })} />
           </Field>
         ) : null}
-        <Field label={t('admin.permissions.col.music')} htmlFor={`permissions-screen-music-${screen.key}`}>
+        <Field label={t('admin.permissions.col.music')} htmlFor={`permissions-screen-music-${screen.key}`} hint={t('admin.permissions.screenMusicHint')}>
           <MusicSelect id={`permissions-screen-music-${screen.key}`} value={now.music}
             fallback={profileMusic(view, draft, now.profile)}
             label={t('admin.permissions.musicFor', { name })}
             onChange={(level) => change({ music: level, play_next: level === 'full' || level === 'none' ? false : now.play_next })} />
         </Field>
         {screen.kind === 'panel' && (now.profile === 'adult' || now.profile === 'admin') ? (
-          <Field label={t('admin.permissions.unknownVoice.labelFor', { name })} htmlFor={`permissions-screen-unknown-${screen.key}`}>
+          <Field label={t('admin.permissions.unknownVoice.labelFor', { name })} htmlFor={`permissions-screen-unknown-${screen.key}`} hint={t('admin.permissions.unknownVoice.hint')}>
             <Select id={`permissions-screen-unknown-${screen.key}`}
               value={now.unknown_voice ?? ''}
               onChange={(event) => change({ unknown_voice: (event.target.value || null) as Assignment['unknown_voice'] })}>
@@ -541,7 +541,7 @@ function Options({ view, draft, setDraft, profile }: {
       {info?.never_locks ? (
         <Note tone="accent">{t('admin.permissions.neverLocks')}</Note>
       ) : null}
-      <FieldGroup legend={t('admin.permissions.kinds.legend')}>
+      <FieldGroup legend={t('admin.permissions.kinds.legend')} hint={t('admin.permissions.kinds.hint')}>
         {offered.map((kind) => (
           <Check key={kind.id} id={`${id}-kind-${kind.id}`} label={t(`admin.permissions.kind.${kind.id}`)}
             checked={kinds.includes(kind.id)}

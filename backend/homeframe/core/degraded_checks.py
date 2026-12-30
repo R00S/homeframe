@@ -210,7 +210,7 @@ def speakers_status(ctx: Any) -> DependencyStatus:
         "Speakers can't reach Homeframe: alarms on speakers, intercom messages and the "
         "voice chime need a plain local address of this server in Allowed hosts.",
         fix=f"Add {example} (this server's local IP address and port) to Allowed hosts "
-        "under Settings → Network.",
+        "under Settings → Network & sign-in.",
         help="speaker-address", message_id=S + "speakers.needs", fix_id=S + "speakers.fix",
         params={"example": example},
     )

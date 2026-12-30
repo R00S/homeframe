@@ -31,7 +31,7 @@ Everything is read from where the full screen reads it, and nothing more:
             the page's own pad; it is checked here, against the stored hash,
             by the service funnel (ha/service.py), as the socket has it
             checked. Wrong PINs are counted for each screen and the house, with
-            the wall's own count (auth/pin_guard.py)
+            the wall's own count (auth/pin_guard.py: the admin's setting)
 
 The words are said here (eink/words.py), in the screen's language, so the page
 carries no catalog. A tile with no plain representation (a camera, a speaker,
@@ -49,7 +49,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-from homeframe.auth.pin_guard import SCREEN_TRIES, guard_of, screen_key
+from homeframe.auth.pin_guard import guard_of, screen_key
 from homeframe.core import arrange
 from homeframe.core.calendar_filter import shown
 from homeframe.core.languages import direction
@@ -94,12 +94,6 @@ CALENDAR_SECONDS = 5 * 60
 MAX_EVENTS = 3
 MAX_SHOWN_TILES = 8
 MAX_SCENES = 6
-#: Wrong PINs a screen may send before its pad is refused: (how many, within
-#: how many seconds). Five in ten minutes, and twenty in a day, so a four-digit
-#: PIN is not guessed from a paired iPad in any time that matters. A right PIN
-#: clears both. Each try is also one of the screen's service calls (the
-#: funnel's own limit).
-PIN_TRIES = SCREEN_TRIES
 #: What names a scene to the page: the prefix, then the scene's entity id. What
 #: it reaches is still decided here, from the board (`scenes_of`).
 SCENE_KEY = "scene:"
@@ -455,7 +449,8 @@ class BasicFaces:
             return {"ok": False, "error": word(locale, "basic_pin_not_set"),
                     "code": "pin_not_configured"}
         # The wall's own count (auth/pin_guard.py): one screen, one count,
-        # whichever page it shows, and the house's over every screen.
+        # whichever page it shows, and the house's over every screen; the
+        # admin's Unlock clears them.
         tries = guard_of(self._ctx)
         key = screen_key(panel.id)
         if wait := tries.locked_for(key):

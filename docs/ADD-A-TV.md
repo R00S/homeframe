@@ -127,7 +127,7 @@ screen** on its page, and both are off until set:
   screen or screensaver is reported. Each morning screen is judged after its own
   end, so one brought up late in the morning is checked late too.
 
-**Screens → TVs → Health** shows the latest check-in and each TV's day.
+**Screens → Device health** shows the latest check-in and each TV's day.
 
 ## The photo screensaver
 

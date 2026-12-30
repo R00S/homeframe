@@ -46,5 +46,8 @@
   "admin.people.role.permissions": "ما يُسمح لهم به: الأذونات",
   "admin.people.advanced": "متقدم: تقاويم {name} وموجزه ورسائله ومهامه والمزيد",
   "admin.people.addedHere": "أُضيف هنا",
-  "admin.people.notInHa": "ليس في Home Assistant"
+  "admin.people.notInHa": "ليس في Home Assistant",
+  "admin.people.zoomHint": "مدى قرب قصّ الصورة حول الوجه.",
+  "admin.people.nameHint": "الاسم القصير الذي تستخدمه الشاشات، مثل ماما.",
+  "admin.people.roleHint": "بالغ أو طفل أو ضيف: ما يُسمح له بفعله على الشاشات."
 }

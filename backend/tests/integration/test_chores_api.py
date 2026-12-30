@@ -120,7 +120,7 @@ def test_guessing_a_pin_at_a_wall_is_cut_off(admin_client, ctx, family, panel_to
         fifth = raw.post(url, json={"person": family, "pin": "5555"}, headers=headers)
         assert fifth.status_code == 429
         assert 0 < fifth.json()["detail"]["retry_after"] <= 601
-        assert re.search(r"Try again in 10 minutes", fifth.json()["detail"]["error"])
+        assert re.search(r"Try again in 15 minutes", fifth.json()["detail"]["error"])
         # Even the right PIN waits now: the limit is on the wall, not on the guess.
         cut = raw.post(url, json={"person": family, "pin": PIN}, headers=headers)
         assert cut.status_code == 429 and cut.json()["detail"]["code"] == "rate_limited"

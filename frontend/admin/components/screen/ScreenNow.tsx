@@ -12,7 +12,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { api, type PanelInfo, type ScreenNow } from '../../api';
 import { Button, Status } from '../ui/ad';
 import { t } from '../../../src/core/i18n.js';
-import { formatTime } from '../../../src/core/format.js';
+import { formatDuration, formatTime } from '../../../src/core/format.js';
 
 /** The scheduler's target, in a word. */
 export function screenWord(now: ScreenNow | null): string {
@@ -88,6 +88,15 @@ export function ScreenNowRow({ panel }: { panel: PanelInfo }) {
           </div>
         )}
         {nightWakeLine(now) ? <p className="m-0" data-night-wake="">{nightWakeLine(now)}</p> : null}
+        {now?.pin_locked_for ? (
+          <p className="m-0" data-pin-locked="">
+            {t('admin.screen.now.pinLocked', { time: formatDuration(now.pin_locked_for) })}
+            {' · '}
+            <Button size="tiny" variant="quiet" disabled={busy} onClick={() => void act(() => api.unlockPin(panel.id))}>
+              {t('admin.screen.now.pinUnlock')}
+            </Button>
+          </p>
+        ) : null}
         <p className="hda-frow__from">{t('admin.screen.now.hint')}</p>
         {error ? <Status status={{ tone: 'error', message: error }} /> : null}
       </div>

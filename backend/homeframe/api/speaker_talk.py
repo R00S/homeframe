@@ -143,7 +143,7 @@ async def talk(
         raise HTTPException(
             status.HTTP_503_SERVICE_UNAVAILABLE,
             "Speakers can't reach Homeframe: add this server's local IP address and port to "
-            "Allowed hosts under Settings → Network.",
+            "Allowed hosts under Settings → Network & sign-in.",
         )
     _sweep()
     token = secrets.token_hex(16)

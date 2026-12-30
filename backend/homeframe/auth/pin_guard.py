@@ -12,11 +12,17 @@ in turn reach the house's limit as one screen reaches its own.
   failed(key)      one wrong PIN; the wait it now has (0: none yet). The try
                    that locks a screen or the house is written to Activity.
   reset(key)       a right PIN: that screen's count starts over.
-  unlock(key)      the admin's: that screen's count and the house's end.
+  unlock(key)      the admin's Unlock on a screen's page: that screen's count
+                   and the house's end.
 
-The limits are here, in one place (`SCREEN_TRIES`, `HOUSE_TRIES`): how many
-wrong PINs within how many seconds. Counts live in process memory, like the
-other limits (core/ratelimit.py): a restart clears them.
+Both counts follow the admin's one setting, Settings → Network & sign-in →
+Wrong PINs on screens (auth/pin_lockout.py): on or off, how many tries, how
+long the wait. A screen waits after `tries` wrong PINs in a row; the house,
+every screen together, after `HOUSE_FACTOR` × `tries` (ten, by default), for
+the same wait. So several screens used in turn cannot get more guesses than
+two screens' worth. A right PIN starts that screen's count over, not the
+house's: the house's wrong PINs fall out of its count after an hour
+(`COUNT_WINDOW_S`). Counts live in process memory: a restart clears them.
 """
 
 from __future__ import annotations
@@ -24,41 +30,59 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import Any
 
+from homeframe.auth.pin_lockout import PinLockout, PinLockoutSettings, panel_key
 from homeframe.core.logging import get_logger
-from homeframe.core.ratelimit import FailureLockout
 
 log = get_logger(__name__)
 
-#: One screen: five wrong PINs in ten minutes, twenty in a day.
-SCREEN_TRIES: tuple[tuple[int, float], ...] = ((5, 600.0), (20, 86400.0))
-#: The house, every screen together: ten in ten minutes, forty in a day.
-HOUSE_TRIES: tuple[tuple[int, float], ...] = ((10, 600.0), (40, 86400.0))
-#: The house's own key in the count.
+#: The house waits after this many times a screen's tries, every screen together.
+HOUSE_FACTOR = 2
+#: The house's own key in its count.
 HOUSE_KEY = "house"
 
 #: `audit(key, seconds, scope)`: told when a screen (`scope="screen"`) or the
 #: house (`"house"`) has just been locked out.
 Audit = Callable[[str, int, str], Any]
 
+Settings = Callable[[], PinLockoutSettings]
+
 
 def screen_key(panel_id: str) -> str:
     """A paired screen's key: its socket's caller (auth/deps.py `caller_of`)."""
-    return f"panel:{panel_id}"
+    return panel_key(panel_id)
+
+
+def house_settings(settings: PinLockoutSettings) -> PinLockoutSettings:
+    """The house's limit, from the screens' setting: the same switch and wait,
+    `HOUSE_FACTOR` times the tries (past the setting's own top, so built as is)."""
+    return PinLockoutSettings.model_construct(
+        enabled=settings.enabled,
+        tries=settings.tries * HOUSE_FACTOR,
+        minutes=settings.minutes,
+    )
 
 
 class PinGuard:
     def __init__(
         self,
-        screen: Any = None,
-        house: Any = None,
+        settings: Settings = PinLockoutSettings,
         *,
         audit: Audit | None = None,
+        clock: Callable[[], float] | None = None,
     ) -> None:
-        # Anything with `locked_for`, `failed` and `reset` per key will do
-        # for either count (a setting's own lockout, for one).
-        self.screen = screen if screen is not None else FailureLockout(SCREEN_TRIES)
-        self.house = house if house is not None else FailureLockout(HOUSE_TRIES)
+        extra = {} if clock is None else {"clock": clock}
+        self.screen = PinLockout(settings, **extra)
+        self.house = PinLockout(lambda: house_settings(self.screen.settings()), **extra)
         self.audit = audit
+
+    @property
+    def settings(self) -> Settings:
+        """The admin's setting, read at each call (auth/pin_lockout.py)."""
+        return self.screen.settings
+
+    @settings.setter
+    def settings(self, value: Settings) -> None:
+        self.screen.settings = value
 
     def locked_for(self, key: str, *, now: float | None = None) -> int:
         return max(self.screen.locked_for(key, now=now),
@@ -76,6 +100,7 @@ class PinGuard:
         return max(screen_wait, house_wait)
 
     def reset(self, key: str) -> None:
+        """A right PIN: that screen's count and any wait of its own end."""
         self.screen.reset(key)
 
     def unlock(self, key: str | None = None) -> None:

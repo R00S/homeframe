@@ -2,5 +2,14 @@
   "admin.network.haAddress": "Home Assistant: {url}.",
   "admin.network.haNotConnected": "غير موصول بعد (الاتصالات)",
   "admin.network.hosts.used": "المستخدمة حتى الآن: {names}",
-  "admin.network.hosts.use": "استخدم هذه"
+  "admin.network.hosts.use": "استخدم هذه",
+  "admin.network.pinTries.title": "أرقام PIN خاطئة على الشاشات",
+  "admin.network.pinTries.hint": "بعد عدد كبير من أرقام PIN الخاطئة، تنتظر عناصر التحكم في الباب والمرأب والإنذار على الشاشة فترة قبل أن تقبل رقم PIN مجددًا.",
+  "admin.network.pinTries.on": "اجعل الشاشة تنتظر بعد عدد كبير من أرقام PIN الخاطئة",
+  "admin.network.pinTries.tries": "أرقام PIN خاطئة متتالية",
+  "admin.network.pinTries.triesRange": "رقم من 3 إلى 50.",
+  "admin.network.pinTries.minutes": "ثم تنتظر",
+  "admin.network.pinTries.save": "حفظ",
+  "admin.network.pinTries.saving": "جارٍ الحفظ…",
+  "admin.network.pinTries.saved": "تم الحفظ. يبدأ العدّ من رقم PIN الخاطئ التالي."
 }

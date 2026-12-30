@@ -43,6 +43,12 @@ export const panelsApi = {
   /** End now: the night takes the screen back at once. */
   endScreenHold: (id: string) =>
     request<ScreenNow>('DELETE', `/api/panels/${encodeURIComponent(id)}/screen/hold`),
+  /** Unlock: the screen's wrong-PIN wait ends now (the PIN is still asked for). */
+  unlockPin: (id: string) =>
+    request<ScreenNow>('DELETE', `/api/panels/${encodeURIComponent(id)}/pin-lock`),
+  /** How many wrong PINs a screen may type, and how long it then waits; or off. */
+  pinLockout: () => request<PinLockout>('GET', '/api/admin/pin-lockout'),
+  savePinLockout: (value: PinLockout) => request<PinLockout>('PUT', '/api/admin/pin-lockout', value),
   leaveSafeMode: (id: string) =>
     request<{ delivered: number; agent_connected: boolean }>(
       'POST', `/api/panels/${encodeURIComponent(id)}/leave-safe-mode`,
@@ -214,7 +220,11 @@ export interface ScreenNow {
   held_until: string | null;
   /** Its night entity ended a night early (#105): when (ISO), which entity, what it said. */
   night_wake?: { at: string; entity: string; state: string } | null;
+  /** Seconds its PIN pad still waits after too many wrong PINs; 0 when it does not. */
+  pin_locked_for?: number;
 }
+
+export interface PinLockout { enabled: boolean; tries: number; minutes: number }
 
 export interface KioskRemoteAdmin {
   password?: string;

@@ -222,5 +222,7 @@
   "admin.automation.alerts.close": "Schließen",
   "admin.automation.alerts.edit": "Bearbeiten",
   "admin.automation.alerts.shapes": "Mit einem Beispiel beginnen",
-  "admin.automation.apiDocs": "Jeder Aufruf, den ein Schlüssel machen kann, mit Beispielen"
+  "admin.automation.apiDocs": "Jeder Aufruf, den ein Schlüssel machen kann, mit Beispielen",
+  "admin.automation.alerts.nameHint": "Steht auf der Karte des Hinweises und in dieser Liste.",
+  "admin.automation.alerts.beyondHint": "Auch außerhalb der Bildschirme senden, an Home Assistant."
 }

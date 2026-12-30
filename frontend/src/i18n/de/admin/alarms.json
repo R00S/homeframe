@@ -2,5 +2,12 @@
   "admin.alarms.snoozedUntil": "pausiert bis {time}",
   "admin.alarms.wake.screen.label": "Bildschirm",
   "admin.alarms.wake.screen.check": "Auch die Bildschirme des Weckers aufhellen",
-  "admin.alarms.wake.screen.hint": "Jeder Bildschirm, auf dem der Wecker klingelt, leuchtet in den Minuten vor dem Wecken warm auf und wird immer heller. Stelle die Minuten auf mehr als 0."
+  "admin.alarms.wake.screen.hint": "Jeder Bildschirm, auf dem der Wecker klingelt, leuchtet in den Minuten vor dem Wecken warm auf und wird immer heller. Stelle die Minuten auf mehr als 0.",
+  "admin.alarms.snoozeHint": "Wie lange die Schlummertaste wartet, bevor es wieder klingelt.",
+  "admin.alarms.speakersHint": "Lautsprecher, die mit dem Bildschirm klingeln.",
+  "admin.alarms.bedtimeSoundHint": "Was beim Einschlafen läuft.",
+  "admin.alarms.bedtimeVolumeHint": "Lieber leise: es läuft in einem stillen Raum.",
+  "admin.alarms.forHint": "Wessen Wecker es ist. Er kann aussetzen, solange die Person weg ist.",
+  "admin.alarms.ringsOnHint": "Die Bildschirme, die klingeln.",
+  "admin.alarms.brightnessHint": "Wie hell das Licht bis zur Weckzeit wird."
 }

@@ -24,7 +24,7 @@
   "admin.customTiles.review.fromFile": "From a file: nobody reviewed it for Homeframe. Add it only if you trust where it came from.",
   "admin.customTiles.review.revoked": "The community gallery withdrew this tile ({reason}), so it can’t be added.",
   "admin.customTiles.review.note": "Adding it gives it nothing yet. You choose its things, and what it may do, when you put it on a board.",
-  "admin.customTiles.added": "Added “{name}”. Put it on a board under Boards → a board → Arrange tiles.",
+  "admin.customTiles.added": "Added “{name}”. Put it on a board under Design → Boards → a board → Arrange tiles.",
   "admin.customTiles.slot.reads": "Reads {label}: one of your {kinds}",
   "admin.customTiles.slot.attributes": "Also reads: {list}",
   "admin.customTiles.slot.actions": "Wants to: {list}",

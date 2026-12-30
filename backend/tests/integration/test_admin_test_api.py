@@ -117,3 +117,29 @@ def test_a_tv_test_chip_reaches_that_tv_only(admin_client: AdminClient, monkeypa
 def test_a_tv_test_chip_for_an_unknown_tv_is_a_404(admin_client: AdminClient) -> None:
     reply = admin_client.post("/api/admin/test/tv", json={"tv": "nowhere", "kind": "info"})
     assert reply.status_code == 404
+
+
+def test_a_goals_try_opens_its_sheet_on_the_open_screens(admin_client: AdminClient, app) -> None:
+    ctx = app.state.ctx
+    ctx.panels.save_room(Room(id="kitchen", name="Kitchen"))
+    heard: list[dict] = []
+    for panel_id in ("wall", "dark"):
+        made = admin_client.post(
+            "/api/panels", json={"id": panel_id, "name": panel_id, "room_id": "kitchen"}
+        )
+        assert made.status_code == 201, made.text
+    ctx.directives.subscribe("wall", heard.append, kind="browser")
+    for goal, path in (("kids", "chores"), ("calendar", "calendar"), ("music", "music")):
+        reply = admin_client.post(f"/api/admin/test/goal/{goal}")
+        assert reply.status_code == 200, reply.text
+        assert reply.json() == {"goal": goal, "screens": ["wall"], "tvs": []}
+        assert heard[-1] == {"type": "open", "path": path}
+    assert admin_client.post("/api/admin/test/goal/door").status_code == 422
+    with without_session(admin_client) as anon:
+        assert anon.post("/api/admin/test/goal/kids").status_code in (401, 403)
+
+
+def test_a_cameras_try_without_a_camera_says_so(admin_client: AdminClient) -> None:
+    reply = admin_client.post("/api/admin/test/goal/cameras")
+    assert reply.status_code == 409
+    assert "camera" in reply.text.lower()

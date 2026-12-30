@@ -180,7 +180,7 @@ TOAST_COVERS = """() => {
     if (!r.width || !r.height || style.visibility === 'hidden' || Number(style.opacity) === 0) continue;
     if (r.right > toast.left && r.left < toast.right && r.bottom > toast.top && r.top < toast.bottom) out.push(name(e));
   }
-  for (const b of document.querySelectorAll('.happen-button')) {
+  for (const b of document.querySelectorAll('.happen-button, .first-button')) {
     const r = b.getBoundingClientRect();
     if (!r.width) continue;
     const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
@@ -352,19 +352,19 @@ def mouse_checks(browser, base, out: Path, checks: Checks, errors, outside, orig
     else:
         checks.check(False, "mouse: the landing page has its 'Make something happen' buttons")
 
-    # A first visit, the tour up and pointing at the screen: the screen under it still takes the mouse.
+    # The tour up and pointing at the screen: the screen under it still takes the mouse.
     ctx.close()
     ctx = browser.new_context(viewport={"width": 1440, "height": 900})
     page = ctx.new_page()
     watch(page, origin, errors, outside)
-    page.goto(f"{base}/demo/")
+    page.goto(f"{base}/demo/?tour=1")
     if wait_ready(page) and has(page, ".tour") and has(frame_of(page), ".hd-win__tile--light"):
         frame = frame_of(page)
         page.wait_for_timeout(1500)
         press(frame, ".hd-win__tile--light:visible", "the light the tour points at", button="right")
         checks.check(has(frame, ".hd-win__sheet:visible", 8000), "mouse: with the tour open, the light it points at opens under the mouse")
     else:
-        checks.check(False, "mouse: a first visit shows the tour over a screen with a light")
+        checks.check(False, "mouse: the tour's first step shows over a screen with a light")
     ctx.close()
 
 
@@ -379,20 +379,60 @@ def landing_checks(browser, base, out: Path, checks: Checks, errors, outside, or
         page.on("dialog", lambda d: d.accept())
         return ctx, page
 
-    # A first visit: the tour starts on its own, pinned to the screen, and every step has a link.
+    # A first visit: three big buttons over the screen, no tour in the way, and
+    # each first tap shows on the kitchen's wall (the doorbell's camera, the
+    # lights' tile, the note), without a reload in between.
     ctx, page = new_page()
     page.goto(f"{base}/demo/")
     checks.check(page.get_by_text("nothing is real", exact=False).count() > 0,
                  "landing: says this is a demo and nothing is real")
+    wait_ready(page)
+    checks.check(has(frame_of(page), ".hd-canvas > *"), "landing: the wall screen draws in its frame")
+    checks.check("phase=day" in (page.locator("#frame").get_attribute("src") or ""),
+                 "landing: a first visit opens at Day, whatever the hour")
+    page.wait_for_timeout(1500)
+    checks.check(page.locator(".tour").count() == 0, "first tap: no tour over a first visit")
+    firsts = page.locator(".first-button:visible")
+    checks.check(firsts.count() == 3, f"first tap: three big buttons over the screen ({firsts.count()})")
+    for index in range(firsts.count()):
+        box = firsts.nth(index).bounding_box()
+        checks.check(bool(box) and box["y"] + box["height"] <= 900 and box["height"] >= 44,
+                     f"first tap: button {index + 1} is big and above the fold ({box})")
+    page.screenshot(path=str(out / "first-0.png"))
+    frame = frame_of(page)
+    page.locator("[data-first=doorbell]").click()
+    # The ring opens the kitchen afresh: the frame to look in is the new one.
+    page.wait_for_timeout(1500)
+    wait_ready(page)
+    checks.check(has(frame_of(page), ".hd-intercom__door-cam", 12000), "first tap: Ring the doorbell puts the door's camera on the screen")
+    page.screenshot(path=str(out / "first-doorbell.png"))
+    frame = frame_of(page)
+    frame.evaluate("() => { window.__firstTap = 1; }")
+    lit = lambda: frame_of(page).locator(".hd-win__tile--light.is-on").count()  # noqa: E731
+    lit_before = lit()
+    before = frame.evaluate(LIGHTS)
+    page.locator("[data-first=lights]").click()
+    checks.check(until(lambda: frame_of(page).evaluate(LIGHTS) != before, 6), "first tap: the kitchen lights switch")
+    checks.check(until(lambda: lit() != lit_before, 6), f"first tap: the Kitchen lights tile shows it (lit tiles {lit_before} -> {lit()})")
+    checks.check(frame_of(page).evaluate("() => window.__firstTap === 1"), "first tap: the lights switch without reloading the screen")
+    page.screenshot(path=str(out / "first-lights.png"))
+    page.locator("[data-first=note]").click()
+    checks.check(until(lambda: frame_of(page).locator("text=Dinner's in the oven").count() > 0, 10),
+                 "first tap: the note reaches the kitchen screen")
+    page.screenshot(path=str(out / "first-note.png"))
+    ctx.close()
+
+    # The tour, one press away: pinned to the screen, and every step has a link.
+    ctx, page = new_page()
+    page.goto(f"{base}/demo/")
+    wait_ready(page)
+    page.locator("#tour-start").click()
     try:
         page.locator(".tour").wait_for(timeout=20000)
         toured = True
     except Exception:  # noqa: BLE001
         toured = False
-    checks.check(toured, "tour: starts on a first visit")
-    checks.check(has(frame_of(page), ".hd-canvas > *"), "landing: the wall screen draws in its frame")
-    checks.check("phase=day" in (page.locator("#frame").get_attribute("src") or ""),
-                 "landing: a first visit opens at Day, whatever the hour")
+    checks.check(toured, "tour: Take the tour starts it")
     checks.check(page.locator(".tour-ring").count() == 1, "tour: points at a real element (its ring is on the page)")
     page.screenshot(path=str(out / "tour-1.png"))
     page.locator("[data-tour=next]").click()
@@ -401,9 +441,6 @@ def landing_checks(browser, base, out: Path, checks: Checks, errors, outside, or
     page.keyboard.press("Escape")
     page.wait_for_timeout(300)
     checks.check(page.locator(".tour").count() == 0, "tour: Escape ends it")
-    page.reload()
-    page.wait_for_timeout(3000)
-    checks.check(page.locator(".tour").count() == 0, "tour: not again once ended")
     page.goto(f"{base}/demo/?tour=5")
     page.wait_for_timeout(2500)
     checks.check("5 of" in (page.locator(".tour-count").text_content() or ""), "tour: ?tour=5 opens step 5")

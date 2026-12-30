@@ -46,5 +46,8 @@
   "admin.people.role.permissions": "What they may do: Permissions",
   "admin.people.advanced": "Advanced: {name}'s calendars, brief, messages, chores and more",
   "admin.people.addedHere": "Added here",
-  "admin.people.notInHa": "Not in Home Assistant"
+  "admin.people.notInHa": "Not in Home Assistant",
+  "admin.people.zoomHint": "How close the photo is cropped around the face.",
+  "admin.people.nameHint": "The short name screens use, like Mom.",
+  "admin.people.roleHint": "Adult, kid or guest: what they may do on the screens."
 }
