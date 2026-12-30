@@ -109,7 +109,7 @@ export const ICONS = {
   // App mode (pages/window-app.js): favorites, the inbox tab, a row taken out.
   star: s('M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z'),
   inbox: s('M4 13.5 6.5 5h11l2.5 8.5V19H4zM4 13.5h4.5a3.5 3.5 0 0 0 7 0H20'),
-  minus: s('M5 12h14'),
+  minus: s('M5 12h7M12 12h7'),
   volumeHigh: s('M4 9.6v4.8h3.4L12 18.4V5.6L7.4 9.6ZM15.1 9.4a3.9 3.9 0 0 1 0 5.2M17.8 6.8a7.6 7.6 0 0 1 0 10.4'),
   volumeOff: s('M4 9.6v4.8h3.4L12 18.4V5.6L7.4 9.6ZM15.6 9.6l4.8 4.8M20.4 9.6l-4.8 4.8'),
 

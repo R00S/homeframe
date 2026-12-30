@@ -96,6 +96,11 @@ export const BOARDS = {
   livingtab: { config: { ...COMMON, glance: 'full', tiles: WALL_TILES }, tier: 'standard' },
   phone: { config: { ...COMMON, phone: { context: 'home', cameras: ['front', 'yard'] } }, tier: 'standard', held: 'phone', links: CRAWL_LINKS },
   'phone-away': { config: { ...COMMON, menu_hide: ['recipes', 'meals', 'chores'], phone: { context: 'away', cameras: ['front'] } }, tier: 'standard', held: 'phone' },
+  // Someone's own app (pages/window-app.js, docs/APP-MODE.md): the phone above as
+  // an app, its tabs the Home starting layout with four favorites, upright and on its side.
+  app: { config: { ...COMMON, phone: { context: 'home', cameras: ['front', 'yard'] } }, tier: 'standard', held: 'phone', api: appApi('home') },
+  'app-land': { config: { ...COMMON, phone: { context: 'home', cameras: ['front', 'yard'] } }, tier: 'standard', held: 'phone', api: appApi('home') },
+  'app-away': { config: { ...COMMON, phone: { context: 'away', cameras: ['front'] } }, tier: 'standard', held: 'phone', api: appApi('away') },
   // A Frame (pages/frame.js): display only, photos with every corner extra on,
   // on a portrait monitor (a landscape still gets the blurred fill).
   frame: {
@@ -329,6 +334,39 @@ export function apiFor(extra = {}) {
       return async () => ({});
     },
   });
+}
+
+/* The starting layouts as the server has them (backend core/app_layout.py TEMPLATES;
+ * the crawl only needs its shape). */
+export const APP_TEMPLATES = {
+  home: {
+    version: 1,
+    tabs: [
+      { id: 'home', kind: 'home', sections: ['status', 'favorites', 'climate', 'quick'] },
+      { id: 'rooms', kind: 'rooms', sections: ['rooms'] },
+      { id: 'music', kind: 'music', sections: ['nowplaying', 'speakers', 'queue', 'browse'] },
+      { id: 'cameras', kind: 'cameras', sections: ['cameras'] },
+      { id: 'inbox', kind: 'inbox', sections: ['today', 'inbox'] },
+    ],
+    favorites: [],
+    first: { home: 'home', away: 'home' },
+  },
+};
+
+/** The app layout's answers (runtime/api.js appLayout), kept in the page. */
+function appApi(context) {
+  const layout = {
+    ...structuredClone(APP_TEMPLATES.home),
+    favorites: ['light.living_main', 'light.kitchen_main', 'scene.living_relax', 'media_player.kitchen'],
+    ...(context === 'away' ? { first: { home: 'home', away: 'cameras' } } : {}),
+  };
+  let kept = layout;
+  const answer = () => ({ layout: kept, stored: true, person: { key: 'person_alex', name: 'Alex', kid: false }, templates: [], max_tabs: 5 });
+  return {
+    appLayout: async () => answer(),
+    saveAppLayout: async (next) => { kept = next; return answer(); },
+    resetAppLayout: async () => { kept = layout; return answer(); },
+  };
 }
 
 /** Frigate's half: a snapshot URL per camera. The gate serves a drawn still

@@ -167,6 +167,11 @@ PROFILES = {
     "livingtab": {"w": 1280, "h": 800, "dpr": 1.5, "touch": 48},
     "phone": {"w": 390, "h": 844, "dpr": 3, "touch": 44, "mobile": True},
     "phone-away": {"w": 390, "h": 844, "dpr": 3, "touch": 44, "mobile": True},
+    # Someone's own app (pages/window-app.js): an iPhone 15 upright and on its side, the
+    # small iPhone SE and a Pro Max (docs/APP-MODE.md). `cut` fails text cut by its box.
+    "app": {"w": 393, "h": 852, "dpr": 3, "touch": 44, "mobile": True, "cut": True},
+    "app-land": {"w": 852, "h": 393, "dpr": 3, "touch": 44, "mobile": True, "cut": True},
+    "app-away": {"w": 375, "h": 667, "dpr": 2, "touch": 44, "mobile": True, "cut": True},
     # A house without Home Assistant (docs/STANDALONE.md) on a wall tablet.
     "standalone": {"w": 1280, "h": 800, "dpr": 1.5, "touch": 48},
     # A Frame (pages/frame.js) on a portrait HDMI monitor: nothing to press, so
@@ -355,10 +360,10 @@ MATRIX = [
     {"name": "after-cycles", "query": "photo=1", "prelude": "cycles:50"},
 ]
 SETS = {
-    "fast": {"boards": ["kitchen", "phone", "livingtab", "standalone", "frame", "frame-fit", "pocket", *PANELS], "depth": 2, "steps": 45, "trace": False,
+    "fast": {"boards": ["kitchen", "phone", "app", "app-land", "livingtab", "standalone", "frame", "frame-fit", "pocket", *PANELS], "depth": 2, "steps": 45, "trace": False,
              "variants": {"*": [BASE], "kitchen": [BASE, COLD, LARGE_TEXT, PSEUDO, RTL, SCREEN_LANGUAGE, KID, GUEST_MUSIC, CHORES_HOUSE, ARRANGED, ARRANGED_RTL,
                                                    GAMES_RTL, GAMES_LARGER],
-                          "phone": [BASE, LARGE_TEXT, RTL],
+                          "phone": [BASE, LARGE_TEXT, RTL], "app": [BASE, RTL], "app-land": [BASE],
                           "livingtab": [STAGE, REDUCED, RTL, GAMES], "standalone": [BASE, FAMILY_CALENDAR, FAMILY_MONTH, FAMILY_RTL, FAMILY_LARGE],
                           "frame": [BASE, ROTATED], "pocket": [BASE, ARRANGED, GAMES], **PANELS},
              "sequences": {"kitchen": [*SEQ.FAST, *SEQ.GAME_SEQUENCES], "phone": SEQ.PHONE_FAST}},
@@ -372,6 +377,9 @@ SETS = {
                           "livingtab": [BASE, EDGE, STAGE, LARGE_TEXT, LARGE_EDGE, PSEUDO, REDUCED, RTL, GAMES],
                           "phone": [BASE, EDGE, LARGE_TEXT, LARGE_EDGE, REDUCED, RTL, GUEST_MUSIC],
                           "phone-away": [BASE, EDGE, LARGE_TEXT, LARGE_EDGE, RTL],
+                          "app": [BASE, EDGE, LARGE_TEXT, LARGE_EDGE, REDUCED, RTL],
+                          "app-land": [BASE, EDGE, LARGE_TEXT, RTL],
+                          "app-away": [BASE, LARGE_TEXT, RTL],
                           "frame": [BASE, LARGE_TEXT, REDUCED, RTL, ROTATED],
                           "pocket": [BASE, EDGE, LARGE_TEXT, LARGE_EDGE, REDUCED, RTL, ARRANGED, GAMES],
                           "pocket-land": [BASE, EDGE, LARGE_TEXT, RTL],

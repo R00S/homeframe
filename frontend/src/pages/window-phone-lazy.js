@@ -82,8 +82,10 @@ export function installPhone(w, doc = globalThis.document) {
     Object.assign(w, { paintPhone: noop, releasePhone: noop });
     return;
   }
-  // A remount with both answers in: the same face, drawn at once.
-  if (appAnswer !== undefined && (appAnswer ? appPart.loaded : phonePart.loaded)) {
+  // A remount, the face's code already here: the same face, drawn at once. (A boot
+  // has neither the code nor the answer, so it asks for both below; a phone page
+  // whose code came before any answer is a phone page.)
+  if (appAnswer ? appPart.loaded : phonePart.loaded) {
     if (appAnswer) appPart.loaded.installApp(w, doc, appAnswer);
     else phonePart.loaded.installPhone(w, doc);
     return;
