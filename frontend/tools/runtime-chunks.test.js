@@ -40,7 +40,7 @@ describe('runtimeChunks', () => {
     [at('i18n/en/sheets.json')]: {},
   };
   const api = graph(modules);
-  const chunk = runtimeChunks();
+  const chunk = runtimeChunks({ src: SRC });
 
   it('keeps what start-up imports in the start-up file', () => {
     expect(chunk(main, api)).toBe('runtime');
