@@ -67,8 +67,11 @@ export const GROUPS = {
   pages: ['pages/kitchen-pages.js', 'pages/window-phone.js', 'pages/window-extras.js'],
 };
 
-const SRC = `${sep}frontend${sep}src${sep}`;
-const WORDS = /[\\/]frontend[\\/]src[\\/]i18n[\\/]([A-Za-z-]+)[\\/]([\w-]+)\.json$/;
+// The source tree, wherever the frontend is checked out: the image builds it in
+// /build (deploy/Dockerfile), not under a frontend/ folder, and matching
+// `/frontend/src/` there grouped nothing (231 scripts in the image, 2026-12-30).
+const SRC = `${resolve(import.meta.dirname, '../src')}${sep}`;
+const WORDS = /[\\/]i18n[\\/]([A-Za-z-]+)[\\/]([\w-]+)\.json$/;
 
 /** `manualChunks` for the runtime build: the groups above, and each language's part words. */
 export function runtimeChunks() {
@@ -97,8 +100,7 @@ export function runtimeChunks() {
     if (memo.has(id)) return memo.get(id);
     memo.set(id, undefined); // a cycle resolves to "no group"
     let group;
-    const at = id.indexOf(SRC);
-    const own = at >= 0 ? named.get(id.slice(at + SRC.length).split('?')[0]) : undefined;
+    const own = id.startsWith(SRC) ? named.get(id.slice(SRC.length).split('?')[0]) : undefined;
     if (own) {
       group = own;
     } else {
@@ -116,7 +118,7 @@ export function runtimeChunks() {
     // Named, so Rollup never pulls a start-up module into a group as a group's
     // dependency: it is the entry's chunk all the same.
     if (staticSet(getModuleInfo, getModuleIds).has(id)) return id.endsWith('.html') ? undefined : 'runtime';
-    const words = WORDS.exec(id);
+    const words = id.startsWith(SRC) ? WORDS.exec(id) : null;
     if (words) {
       const [, tag, file] = words;
       if (tag === 'en' || file === 'screens' || file === 'admin' || file === 'demo') return undefined;
