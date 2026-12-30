@@ -19,11 +19,21 @@ export function idOf(value) {
   return typeof value === 'string' ? value : value?.entity ?? null;
 }
 
+/**
+ * How tall a camera's still is asked for (the server scales it, backend
+ * api/frigate.py `h`). A tile and a Cameras cell are at most about 225 px tall
+ * on a wall, and the still is the camera sheet's poster only until its live
+ * picture rises. Full size was 130-440 KB a still where this is 45-130 KB
+ * (the house's cameras, December 2026), and the kitchen's tile alone asks every
+ * fifteen seconds.
+ */
+export const SNAPSHOT_HEIGHT = 540;
+
 /** A camera's snapshot at this fifteen-second tick: the same URL (so the same
  * cached picture) for the tile and the sheet it opens, a new one next tick. */
 export function snapshotFor(frigate, camera, tick = 0) {
   const url = frigate?.snapshotUrl?.(camera);
-  return url ? `${url}${url.includes('?') ? '&' : '?'}t=${tick}` : null;
+  return url ? `${url}${url.includes('?') ? '&' : '?'}h=${SNAPSHOT_HEIGHT}&t=${tick}` : null;
 }
 
 export function isTvTile(tile) {
