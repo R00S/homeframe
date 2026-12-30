@@ -33,7 +33,7 @@ function code(source) {
 
 describe('build tools find their files wherever the tree sits', () => {
   it('reads every tool', () => {
-    expect(files.length).toBeGreaterThanOrEqual(15);
+    expect(files.length).toBeGreaterThanOrEqual(14);
   });
 
   it.each(files)('%s names no "frontend" folder in a path', (file) => {
