@@ -813,12 +813,12 @@ export function SetupGuide() {
 
   /**
    * Where the extras lead back to: Done once the first screen's steps are
-   * behind (or setup was finished), else the first of them still to do, for
-   * somebody who connected their systems from the room step first.
+   * behind (or setup was finished), else the first of them still to do (the
+   * room, for somebody who connected their systems from it first).
    */
   const returnTo = (): SetupStepId => {
     if (progress?.finished_at) return 'done';
-    return FIRST_SCREEN.find((id) => !marks[id]) ?? 'done';
+    return (['room', ...FIRST_SCREEN] as SetupStepId[]).find((id) => !marks[id]) ?? 'done';
   };
 
   /** Next: the room and "What do you have?" save first, and decide where it goes. */

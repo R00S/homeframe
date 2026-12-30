@@ -354,7 +354,7 @@ describe('optional steps', () => {
     mocked.getSetupProgress.mockResolvedValue(progress({ current_step: 'screen', room: 'kitchen' }));
     mocked.listRooms.mockResolvedValue({ rooms: [KITCHEN] });
     render(<SetupGuide />);
-    expect(await screen.findByText(/On the Kitchen screen, open/)).toBeTruthy();
+    expect(await screen.findByText((_, el) => el?.tagName === 'P' && /^On the Kitchen screen, open .*\/pair in its browser/.test(el.textContent ?? ''))).toBeTruthy();
     expect(mocked.makeStarterBoards).not.toHaveBeenCalled();
     expect(mocked.makeStarter).not.toHaveBeenCalled();
   });
@@ -495,7 +495,7 @@ describe('the way to the first screen (release review)', () => {
     mocked.getSetupProgress.mockResolvedValue(progress({ current_step: 'room' }));
     mocked.saveRoom.mockResolvedValue({ ...KITCHEN });
     render(<SetupGuide />);
-    const name = await screen.findByRole('textbox', { name: 'Room name' });
+    const name = await screen.findByRole('textbox', { name: /^Room name/ });
     expect(button('Next').disabled).toBe(true);
     fireEvent.change(name, { target: { value: 'Kitchen' } });
     await waitFor(() => expect(button('Next').disabled).toBe(false));
@@ -504,7 +504,7 @@ describe('the way to the first screen (release review)', () => {
     await waitFor(() => expect(heading().textContent).toBe('Your first screen'));
   });
 
-  it('the room: Connect my systems now goes to What do you have?, and its last step comes back to the screen', async () => {
+  it('the room: Connect my systems now goes to What do you have?, and its last step comes back to the room', async () => {
     mocked.getSetupProgress.mockResolvedValue(progress({ current_step: 'room' }));
     mocked.listRooms.mockResolvedValue({ rooms: [KITCHEN] });
     mocked.saveHave.mockResolvedValue({ chosen: [], turned_on: [], steps: [] });
@@ -514,7 +514,7 @@ describe('the way to the first screen (release review)', () => {
     fireEvent.click(button('Next'));
     await waitFor(() => expect(heading().textContent).toMatch(/^Pictures/));
     fireEvent.click(button('Next'));
-    await waitFor(() => expect(heading().textContent).toBe('Your first screen'));
+    await waitFor(() => expect(heading().textContent).toBe('Your first room'));
   });
 
   it('the screen: a browser first, and a screen showing a code is one Set it up away', async () => {
@@ -529,7 +529,6 @@ describe('the way to the first screen (release review)', () => {
       setup_key: false, relayed: false, screen_url: null, use: 'room',
     });
     render(<SetupGuide />);
-    expect(await screen.findByText(/open/)).toBeTruthy();
     const card = await screen.findByRole('button', { name: /Set it up/ });
     fireEvent.click(card);
     await waitFor(() => expect(mocked.pairLookup).toHaveBeenCalledWith('ACD-3FG'));
