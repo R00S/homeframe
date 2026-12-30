@@ -32,7 +32,7 @@ from typing import Any
 
 from homeframe.auth.passwords import verify_password
 from homeframe.core.logging import get_logger
-from homeframe.core.ratelimit import RateLimiter
+from homeframe.core.ratelimit import FailureLockout, RateLimiter
 from homeframe.ha.client import HAClient
 from homeframe.ha.errors import HACommandError, HAError, HANotConnected
 from homeframe.models.dashboard import _add_entity_refs
@@ -160,6 +160,27 @@ class PinRequired(ServiceCallError):
         super().__init__("This action requires a PIN", code="pin_required")
 
 
+#: Wrong PINs a screen may type before its guarded controls wait: five in ten
+#: minutes, twenty in a day (the basic face's own count, panels/basic_face.py).
+#: Beside the per-caller limiter, which alone let a wall guess sixty a minute.
+PIN_TRIES = ((5, 600.0), (20, 86400.0))
+
+
+def pin_refusal(code: str, *, retry_after: int | None = None) -> dict[str, Any]:
+    """A refused PIN as the socket says it, for the screen to put in words:
+    `pin_required` (none typed), `pin_wrong`, or `pin_locked` with
+    `retry_after` seconds. Never the PIN, never whose it might have been."""
+    words = {
+        "pin_required": "This action requires a PIN",
+        "pin_wrong": "Wrong PIN",
+        "pin_locked": "Too many wrong PINs; try again later",
+    }
+    frame: dict[str, Any] = {"error": words[code], "code": code}
+    if retry_after:
+        frame["retry_after"] = int(retry_after)
+    return frame
+
+
 @dataclass
 class ServiceCallResult:
     ok: bool
@@ -177,6 +198,9 @@ class ServiceCaller:
     ) -> None:
         self._client = client
         self._limiter = RateLimiter(max_events=max_calls, window_seconds=window_seconds)
+        # Wrong PINs per caller (`PIN_TRIES`), held here so a screen that
+        # reconnects is not given a fresh count (api/panel_ws/services.py).
+        self.pin_tries = FailureLockout(PIN_TRIES)
         # Who may do what (docs/PERMISSIONS.md), set by the context once the
         # permissions exist. Here, at the one funnel every control passes, so a
         # refusal does not depend on which screen, sheet or route asked.

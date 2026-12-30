@@ -691,5 +691,12 @@
   "window.tile.setupNote.weather": "Add the weather in the admin, under Settings → Calendars & weather.",
   "window.tile.setupNote.calendar": "Add a calendar in the admin, under Settings → Calendars & weather.",
   "window.tile.setupNote.photos": "Add photos in the admin, under Design → Pictures.",
-  "window.tile.setupNote.other": "Set this up in the admin."
+  "window.tile.setupNote.other": "Set this up in the admin.",
+  "window.note.thingPinMissing": "{what} needs a PIN: nothing changed",
+  "window.note.pinMissing": "That needs a PIN: nothing changed",
+  "window.note.thingPinWrong": "Wrong PIN: {what} did not change",
+  "window.note.pinWrong": "Wrong PIN: nothing changed",
+  "window.note.pinLockedMinutes": "Too many wrong PINs: try again in {n} min",
+  "window.note.pinLockedHours": "Too many wrong PINs: try again in {n} h",
+  "window.note.pinLocked": "Too many wrong PINs: try again later"
 }

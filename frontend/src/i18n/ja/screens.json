@@ -633,5 +633,12 @@
   "window.tile.setupNote.weather": "天気は管理画面の Settings → Calendars & weather で追加します。",
   "window.tile.setupNote.calendar": "カレンダーは管理画面の Settings → Calendars & weather で追加します。",
   "window.tile.setupNote.photos": "写真は管理画面の Design → Pictures で追加します。",
-  "window.tile.setupNote.other": "管理画面で設定します。"
+  "window.tile.setupNote.other": "管理画面で設定します。",
+  "window.note.thingPinMissing": "{what}にはPINが必要です。変更されていません",
+  "window.note.pinMissing": "PINが必要です。変更されていません",
+  "window.note.thingPinWrong": "PINが違います。{what}は変更されていません",
+  "window.note.pinWrong": "PINが違います。変更されていません",
+  "window.note.pinLockedMinutes": "PINの間違いが多すぎます。{n}分後にお試しください",
+  "window.note.pinLockedHours": "PINの間違いが多すぎます。{n}時間後にお試しください",
+  "window.note.pinLocked": "PINの間違いが多すぎます。しばらくしてからお試しください"
 }

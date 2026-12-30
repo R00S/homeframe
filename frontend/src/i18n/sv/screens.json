@@ -663,5 +663,12 @@
   "window.tile.setupNote.weather": "Lägg till vädret i admin, under Settings → Calendars & weather.",
   "window.tile.setupNote.calendar": "Lägg till en kalender i admin, under Settings → Calendars & weather.",
   "window.tile.setupNote.photos": "Lägg till foton i admin, under Design → Pictures.",
-  "window.tile.setupNote.other": "Ställ in det här i admin."
+  "window.tile.setupNote.other": "Ställ in det här i admin.",
+  "window.note.thingPinMissing": "{what} kräver en PIN-kod: inget ändrades",
+  "window.note.pinMissing": "Det kräver en PIN-kod: inget ändrades",
+  "window.note.thingPinWrong": "Fel PIN-kod: {what} ändrades inte",
+  "window.note.pinWrong": "Fel PIN-kod: inget ändrades",
+  "window.note.pinLockedMinutes": "För många fel PIN-koder: försök igen om {n} min",
+  "window.note.pinLockedHours": "För många fel PIN-koder: försök igen om {n} tim",
+  "window.note.pinLocked": "För många fel PIN-koder: försök igen senare"
 }

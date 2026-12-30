@@ -1122,3 +1122,43 @@ describe('a door from a wall with no PIN in the house', () => {
     root._destroy();
   });
 });
+
+describe('a PIN the wall refuses says why', () => {
+  const pressWith = async (refused) => {
+    const { default: widget } = await import('./window.js');
+    const root = widget.render({
+      states: { 'scene.k': { state: 'x', attributes: { friendly_name: 'Garage Door' } } },
+      config: { tiles: [{ kind: 'scene', entity: 'scene.k', label: 'Garage Door' }] },
+      api: {},
+      callService: () => Promise.reject(Object.assign(new Error('refused'), refused)),
+    });
+    document.body.append(root);
+    root.querySelector('.hd-win__tile').click();
+    await new Promise((r) => setTimeout(r, 0));
+    const said = root.querySelector('.hd-win__note')?.textContent;
+    root._destroy();
+    return said;
+  };
+
+  it('a wrong PIN is a wrong PIN, not "try again"', async () => {
+    const said = await pressWith({ code: 'pin_wrong' });
+    expect(said).toMatch(/Wrong PIN: Garage Door did not change/);
+    expect(said).not.toMatch(/try again/);
+  });
+
+  it('a pad closed with no PIN says one was needed', async () => {
+    expect(await pressWith({ code: 'pin_required' })).toMatch(/Garage Door needs a PIN: nothing changed/);
+  });
+
+  it('too many wrong PINs says when to try again', async () => {
+    expect(await pressWith({ code: 'pin_locked', retryAfter: 581 })).toMatch(/Too many wrong PINs: try again in 10 min/);
+    expect(await pressWith({ code: 'pin_locked' })).toMatch(/Too many wrong PINs: try again later/);
+  });
+
+  it('counts minutes, then hours', async () => {
+    const { pinLockedWords } = await import('./window.js');
+    expect(pinLockedWords(30)).toMatch(/in 1 min/);
+    expect(pinLockedWords(7199)).toMatch(/in 2 h$/);
+    expect(pinLockedWords(82400)).toMatch(/in 23 h/);
+  });
+});

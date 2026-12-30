@@ -156,7 +156,7 @@ def test_remote_start_needs_an_adult_s_pin_whatever_the_board_says(
     monkeypatch.setattr(household, "pin_owner",
                         lambda ctx: (lambda pin: "alex" if pin == "4826" else None))
     assert press(admin, kitchen)["code"] == "pin_required"
-    assert press(admin, kitchen, "0000")["code"] == "pin_required"
+    assert press(admin, kitchen, "0000")["code"] == "pin_wrong"
     assert ha.service_calls == []
     assert press(admin, kitchen, "4826")["success"] is True
     assert [(c.domain, c.service) for c in ha.service_calls] == [("button", "press")]

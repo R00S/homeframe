@@ -10,7 +10,7 @@ from homeframe.api.panel_ws.scope import (
     MEDIA_VERBS,
     MUSIC_ASSISTANT_VERBS,
 )
-from homeframe.ha.service import PinRequired, ServiceCallError, entity_refs
+from homeframe.ha.service import PinRequired, ServiceCallError, entity_refs, pin_refusal
 from homeframe.system import household_report
 
 
@@ -208,6 +208,17 @@ class ServiceCallMixin:
                 return
             guard = pin_owner(self._ctx)
 
+        # Too many wrong PINs from this screen: say so, and for how long,
+        # before any PIN is asked for or checked (`PIN_TRIES`).
+        tries = getattr(self._ctx.services, "pin_tries", None) if guard is not None else None
+        wait = tries.locked_for(self._caller) if tries is not None else 0
+        if wait:
+            package().log.warning("service_call_pin_locked", caller=self._caller,
+                                  domain=domain, service=service)
+            await self._send({"type": "result", "id": message_id, "success": False,
+                              **pin_refusal("pin_locked", retry_after=wait)})
+            return
+
         try:
             result = await self._ctx.services.call(
                 domain,
@@ -218,11 +229,17 @@ class ServiceCallMixin:
                 pin=message.get("pin"),
                 pin_owner=guard,
             )
-        except PinRequired as exc:
-            await self._send(
-                {"type": "result", "id": message_id, "success": False,
-                 "error": exc.message, "code": exc.code}
-            )
+        except PinRequired:
+            # None typed is a question; one typed and refused is a wrong PIN,
+            # counted, and the one that reaches the limit says how long to wait.
+            refusal = pin_refusal("pin_required")
+            if message.get("pin") and tries is not None:
+                wait = tries.failed(self._caller)
+                refusal = (pin_refusal("pin_locked", retry_after=wait) if wait
+                           else pin_refusal("pin_wrong"))
+            elif message.get("pin"):
+                refusal = pin_refusal("pin_wrong")
+            await self._send({"type": "result", "id": message_id, "success": False, **refusal})
             return
         except ServiceCallError as exc:
             frame = {"type": "result", "id": message_id, "success": False,
@@ -233,6 +250,9 @@ class ServiceCallMixin:
             await self._send(frame)
             return
 
+        if tries is not None:
+            # The PIN was right: the screen's count starts over.
+            tries.reset(self._caller)
         if result.ok:
             # The household report's count of a board being used (opt-in).
             household_report.used_service(domain)
