@@ -12,11 +12,11 @@ import pytest
 
 from homeframe.games import sessions as sessions_mod
 from homeframe.games import spelling
+from homeframe.games import trivia as trivia_mod
 from homeframe.games.contract import Seat, Table
 from homeframe.games.model import GameSettings
 from homeframe.games.quiz import KidsQuiz, math_question
 from homeframe.games.sessions import GameError, Games, Who, clean_name
-from homeframe.games import trivia as trivia_mod
 from homeframe.games.trivia import (
     ANSWER_S,
     BASE,
