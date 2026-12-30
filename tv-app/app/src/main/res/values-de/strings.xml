@@ -148,8 +148,13 @@
     <!-- Remote hints under a full-screen camera -->
     <string name="cameras_hint_mute">"◀ ▶  Kamera wechseln     OK  stummschalten     Zurück  alle Kameras"</string>
     <string name="cameras_hint_unmute">"◀ ▶  Kamera wechseln     OK  Ton einschalten     Zurück  alle Kameras"</string>
+    <string name="cameras_hint_try_again">"◀ ▶  Kamera wechseln     OK  erneut versuchen     Zurück  alle Kameras"</string>
     <string name="cameras_reconnecting">Verbindung wird wiederhergestellt…</string>
     <string name="cameras_connecting">Verbindung wird aufgebaut…</string>
+    <string name="cameras_starting">Live-Video wird gestartet…</string>
+    <string name="cameras_no_live">Live-Video ist nicht verfügbar</string>
+    <string name="cameras_last_picture">Das ist das zuletzt gespeicherte Bild der Kamera.</string>
+    <string name="cameras_ok_try_again">"OK  erneut versuchen"</string>
     <string name="cameras_cant_reach">Kamera nicht erreichbar</string>
     <string name="cameras_recent">LETZTE AKTIVITÄT</string>
     <string name="cameras_nothing_seen">Zuletzt nichts erkannt</string>
@@ -202,6 +207,8 @@
     <string name="door_kind">Türklingel</string>
     <!-- A remote hint on the doorbell's picture-in-picture camera that has quick replies -->
     <string name="door_pip_hint">"Runter  an der Tür sprechen  ·  OK oder Zurück  schließen"</string>
+    <string name="pip_hint_try_again">"OK  erneut versuchen  ·  Zurück  schließen"</string>
+    <string name="door_pip_hint_try_again">"Runter  an der Tür sprechen  ·  OK  erneut versuchen  ·  Zurück  schließen"</string>
     <!-- The connection notification (HubService.kt) -->
     <string name="notify_channel">Verbindung zu deinem Zuhause</string>
     <string name="notify_channel_desc">Wird angezeigt, solange Homeframe mit deinem Homeframe-Server verbunden ist.</string>

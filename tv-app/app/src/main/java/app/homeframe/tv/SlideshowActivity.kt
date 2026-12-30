@@ -14,8 +14,13 @@ class SlideshowActivity : Activity() {
         super.onCreate(savedInstanceState)
         view = SlideshowView(this)
         setContentView(view)
+        ScreensaverExit.slideshow = close
     }
     override fun onResume() { super.onResume(); Repo.screensaverActive.value = true; view.start() }
     override fun onPause() { Repo.screensaverActive.value = false; view.stop(); super.onPause() }
+    override fun onDestroy() { if (ScreensaverExit.slideshow === close) ScreensaverExit.slideshow = null; super.onDestroy() }
+    // A screen of ours opened over it closes it (ScreensaverExit.end, #379), so Back from that screen
+    // doesn't come back to the slideshow. Held from start to end: the screen opening pauses it first.
+    private val close: () -> Unit = { runOnUiThread { finish() } }
     override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean { finish(); return true }
 }

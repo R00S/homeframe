@@ -81,6 +81,18 @@ describe('TV health', () => {
     expect(screen.queryByRole('list', { name: 'Problems' })).toBeNull();
   });
 
+  it("says why a camera's live video didn't start (#378)", async () => {
+    const why = 'camera.front_door (HLS): no live video after 4 tries, ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT';
+    mocks.health.mockResolvedValue({
+      tvs: [{ ...BEDROOM, last_events: [{ ts: 1_792_000_000, kind: 'camera_video', detail: why }] }],
+      checkin: null,
+    });
+    render(<TvHealth />);
+    const bedroom = await screen.findByRole('article', { name: 'Bedroom' });
+    fireEvent.click(within(bedroom).getByRole('button', { name: 'Show recent events' }));
+    expect(within(bedroom).getByText(`A camera's live video didn't start: ${why}`, { exact: false })).toBeTruthy();
+  });
+
   it('says so when no check-in has run yet', async () => {
     mocks.health.mockResolvedValue({ tvs: [], checkin: null });
     render(<TvHealth />);

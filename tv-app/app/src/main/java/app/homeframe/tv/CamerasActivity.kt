@@ -31,6 +31,8 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.input.key.*
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -159,6 +161,9 @@ class CamerasActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Opened while the screensaver runs (the doorbell pop-up over it, Home Assistant's
+        // show_camera): the screensaver ends, and the camera is in front (#379).
+        if (ScreensaverExit.end(this)) setTurnScreenOn(true)
         val only = intent.getStringExtra("camera")
         setContent {
             // cameras are media: the media look (white on the dark grid), the theme's accent and face
@@ -373,6 +378,12 @@ private fun FullCamera(cam: String, cams: List<String>, base: String, snaps: Str
     val focus = remember { FocusRequester() }
     val now = rememberNow()
     val rtl = isRtl()
+    // A Home Assistant camera's live video: tried again when it doesn't start (#378)
+    val ha = CameraUrls.fromHa(cam)
+    val live = rememberLiveVideo(cam)
+    // a Frigate camera's: whether a frame is playing (its player reconnects by itself)
+    var frigateFrame by remember(cam) { mutableStateOf(false) }
+    val label = if (ha) live.state.label else if (frigateFrame) LiveLabel.LIVE else LiveLabel.STARTING
     Box(Modifier.fillMaxSize().focusRequester(focus).onKeyEvent { e ->
         if (e.type != KeyEventType.KeyDown) return@onKeyEvent false
         poke++
@@ -380,23 +391,20 @@ private fun FullCamera(cam: String, cams: List<String>, base: String, snaps: Str
         when (e.key) {
             // the next camera in reading order (Left on a right-to-left screen, as the grid runs)
             Key.DirectionRight, Key.DirectionLeft -> { switch(cams[(i + Rtl.readingStep(e.key.nativeKeyCode, rtl)).mod(cams.size)]); true }
-            Key.DirectionCenter, Key.Enter -> { setMuted(!muted); true }
+            // live video isn't available: OK tries again (there is no sound to mute)
+            Key.DirectionCenter, Key.Enter -> { if (ha && live.state.gaveUp) live.tryAgain() else setMuted(!muted); true }
             else -> false
         }
     }.spokenTarget(camName(cam)).focusable()) {
         // <cam>_tv is a TV-friendly copy of the main stream (AAC audio, see Frigate's go2rtc
         // config); cameras without one fall back to the main stream.
         var suffix by remember(cam) { mutableStateOf("_tv") }
-        // a Home Assistant camera whose video would not start (it cannot stream): its still
-        var stillsOnly by remember(cam) { mutableStateOf(false) }
-        val stream = if (stillsOnly) null else CameraUrls.stream(base, cam, suffix)
+        val stream = CameraUrls.stream(base, cam, suffix)
         val still = CameraUrls.snapshot(snaps, cam, 1080)
-        // a Home Assistant camera: its still, a few times a second
-        if (stream == null && still != null && CameraUrls.fromHa(cam))
-            Snapshot(still, Modifier.fillMaxSize(), androidx.compose.ui.layout.ContentScale.Fit)
-        else if (stream == null) CameraMessage(noCameraConnection(), Modifier.fillMaxSize())
-        else CameraStream(stream, Modifier.fillMaxSize(), audio = !muted, fit = true,
-            still = still, onFail = { if (CameraUrls.fromHa(cam)) stillsOnly = true else if (suffix == "_tv") suffix = "_main" })
+        if (stream == null) CameraMessage(noCameraConnection(), Modifier.fillMaxSize())
+        else if (ha) HaLiveVideo(cam, stream, still, audio = !muted, live = live, modifier = Modifier.fillMaxSize())
+        else CameraStream(stream, Modifier.fillMaxSize(), audio = !muted, fit = true, still = still,
+            onFail = { if (suffix == "_tv") suffix = "_main" }, onLive = { frigateFrame = it })
         AnimatedVisibility(chrome, enter = fadeIn(tween(200)), exit = fadeOut(tween(600))) {
             Box(Modifier.fillMaxSize()) {
                 Box(Modifier.fillMaxWidth().height(180.dp).background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = .75f), Color.Transparent))))
@@ -404,7 +412,11 @@ private fun FullCamera(cam: String, cams: List<String>, base: String, snaps: Str
                     .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = .75f)))))
                 Row(Modifier.padding(horizontal = SAFE_X, vertical = SAFE_Y), verticalAlignment = Alignment.CenterVertically) {
                     T(camName(cam), 36, Color.White, FontWeight.Light)
-                    Spacer(Modifier.width(18.dp)); LiveDot(); Spacer(Modifier.width(8.dp)); T(stringResource(R.string.cameras_live), 16, Color.White.copy(alpha = .8f), FontWeight.Medium)
+                    // LIVE only over a playing frame, never over a still (#378): what is on screen
+                    // otherwise is said over the picture (HaLiveVideo, CameraStream's status)
+                    if (label == LiveLabel.LIVE) {
+                        Spacer(Modifier.width(18.dp)); LiveDot(); Spacer(Modifier.width(8.dp)); T(stringResource(R.string.cameras_live), 16, Color.White.copy(alpha = .8f), FontWeight.Medium)
+                    }
                     Spacer(Modifier.weight(1f))
                     T(Fmt.time(now), 26, Color.White.copy(alpha = .8f))
                 }
@@ -412,7 +424,8 @@ private fun FullCamera(cam: String, cams: List<String>, base: String, snaps: Str
                     T(stringResource(if (muted) R.string.cameras_sound_off else R.string.cameras_sound_on), 18, Color.White, FontWeight.Medium,
                         Modifier.clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = .16f)).padding(16.dp, 6.dp))
                     Spacer(Modifier.width(22.dp))
-                    T(stringResource(if (muted) R.string.cameras_hint_unmute else R.string.cameras_hint_mute), 17, Color.White.copy(alpha = .7f))
+                    T(stringResource(when { label == LiveLabel.UNAVAILABLE -> R.string.cameras_hint_try_again
+                        muted -> R.string.cameras_hint_unmute; else -> R.string.cameras_hint_mute }), 17, Color.White.copy(alpha = .7f))
                     Spacer(Modifier.weight(1f))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         cams.forEach { c -> Box(Modifier.size(if (c == cam) 22.dp else 8.dp, 8.dp).clip(RoundedCornerShape(50))
@@ -432,7 +445,8 @@ private fun inflatePlayer(ctx: Context) = android.view.LayoutInflater.from(ctx).
 @androidx.annotation.OptIn(UnstableApi::class)
 @Composable
 fun CameraStream(url: String, modifier: Modifier, audio: Boolean = false, fit: Boolean = false, showStatus: Boolean = true,
-                 still: String? = null, onFail: () -> Unit = {}) {
+                 still: String? = null, onFail: (androidx.media3.common.PlaybackException) -> Unit = {},
+                 onLive: (Boolean) -> Unit = {}) {
     val ctx = LocalContext.current
     var ready by remember(url) { mutableStateOf(false) }
     var failed by remember(url) { mutableStateOf(false) }
@@ -448,7 +462,10 @@ fun CameraStream(url: String, modifier: Modifier, audio: Boolean = false, fit: B
         .build().apply {
             if (kind != null) trackSelectionParameters = trackSelectionParameters.buildUpon()
                 .setTrackTypeDisabled(if (kind == C.TRACK_TYPE_VIDEO) C.TRACK_TYPE_AUDIO else C.TRACK_TYPE_VIDEO, true).build()
+            // Home Assistant answers the first playlist only once the camera has a whole segment:
+            // longer waits than Media3's 8 s (LiveRetry.HLS_READ_TIMEOUT_MS says why, #378)
             setMediaSource(if (hls) HlsMediaSource.Factory(DefaultHttpDataSource.Factory()
+                    .setConnectTimeoutMs(LiveRetry.HLS_CONNECT_TIMEOUT_MS).setReadTimeoutMs(LiveRetry.HLS_READ_TIMEOUT_MS)
                     .setDefaultRequestProperties(CameraUrls.hubHeaders(url))).createMediaSource(MediaItem.fromUri(url))
                 else if (clip) androidx.media3.exoplayer.source.ProgressiveMediaSource.Factory(androidx.media3.datasource.DefaultDataSource.Factory(ctx))
                     .createMediaSource(MediaItem.fromUri(url))
@@ -456,12 +473,17 @@ fun CameraStream(url: String, modifier: Modifier, audio: Boolean = false, fit: B
             if (clip) repeatMode = Player.REPEAT_MODE_ONE
             addListener(object : Player.Listener {
                 override fun onRenderedFirstFrame() { onFirst() }
-                override fun onPlayerError(error: androidx.media3.common.PlaybackException) { failed = true; errors++; if (!ready) onFail() }
+                override fun onPlayerError(error: androidx.media3.common.PlaybackException) {
+                    failed = true; errors++
+                    if (kind != C.TRACK_TYPE_AUDIO) onLive(false)
+                    if (!ready) onFail(error)
+                }
             })
             playWhenReady = true
             prepare()
         }
-    val player = remember(url) { build(if (hls) null else C.TRACK_TYPE_VIDEO) { ready = true } }
+    // a frame on screen: live (again, after a reconnect)
+    val player = remember(url) { build(if (hls) null else C.TRACK_TYPE_VIDEO) { ready = true; onLive(true) } }
     val sound = remember(url, audio) { if (audio && !hls && !clip) build(C.TRACK_TYPE_AUDIO) else null }
     DisposableEffect(player, audio) {
         if (hls) {
@@ -498,6 +520,82 @@ fun CameraStream(url: String, modifier: Modifier, audio: Boolean = false, fit: B
         if (showStatus) AnimatedVisibility(!ready, Modifier.align(Alignment.Center), exit = fadeOut(tween(300))) {
             T(stringResource(if (failed) R.string.cameras_reconnecting else R.string.cameras_connecting), 18, Color.White.copy(alpha = if (still != null) .85f else .55f),
                 modifier = if (still != null) Modifier.clip(RoundedCornerShape(50)).background(Color.Black.copy(alpha = .55f)).padding(16.dp, 6.dp) else Modifier)
+        }
+    }
+}
+
+/** A Home Assistant camera's live video, as it goes ([LiveTry]): hoisted, so the screen's LIVE
+ *  label and its OK (Try again) read it. */
+@Stable
+class LiveVideo(private val clock: () -> Long = { android.os.SystemClock.elapsedRealtime() }) {
+    var state by mutableStateOf(LiveTry(openedAt = clock()))
+        private set
+    /** Why the last start failed, for the hub when it gives up (PlaybackWhy). */
+    var why: String = ""
+    fun update(f: (LiveTry) -> LiveTry) { state = f(state) }
+    fun failed() = update { it.onFailed(clock()) }
+    fun tryAgain() = update { it.tryAgain(clock()) }
+}
+
+@Composable
+fun rememberLiveVideo(camera: String) = remember(camera) { LiveVideo() }
+
+/**
+ * A Home Assistant camera's live video full size (#378): its still until a frame plays,
+ * "Starting live video…" while it starts, started again a few times when it doesn't
+ * ([LiveRetry]), then its still with "Live video isn't available", and OK (the screen's,
+ * [LiveVideo.tryAgain]) tries again. Why it gave up goes to the hub's TV history
+ * (`camera_video`: the admin's Screens → TV check-in → Show recent events) and the TV's log.
+ */
+@Composable
+fun HaLiveVideo(camera: String, stream: String, still: String?, audio: Boolean, live: LiveVideo, modifier: Modifier,
+                compact: Boolean = false) {
+    val s = live.state
+    val kind = when { CameraUrls.isClip(stream) -> "clip"; CameraUrls.isHls(stream) -> "HLS"; else -> "RTSP" }
+    Box(modifier) {
+        if (s.playing) key(s.attempt) {
+            CameraStream(stream, Modifier.fillMaxSize(), audio = audio, fit = true, showStatus = false, still = still,
+                onFail = { e ->
+                    live.why = PlaybackWhy.describe(camera, kind, e.errorCodeName, PlaybackWhy.causes(e.cause), s.failures + 1)
+                    android.util.Log.w("CameraLive", "start ${s.attempt} failed: ${live.why}")
+                    live.failed()
+                },
+                onLive = { on -> live.update { if (on) it.onFrame() else it.onLost() } })
+            // nothing on screen after a good while: this start counts as failed too
+            LaunchedEffect(Unit) {
+                delay(LiveRetry.ATTEMPT_MS)
+                if (!live.state.framed && live.state.playing) {
+                    live.why = PlaybackWhy.describe(camera, kind, "no frame in ${LiveRetry.ATTEMPT_MS / 1000} s", emptyList(), s.failures + 1)
+                    android.util.Log.w("CameraLive", "start ${s.attempt}: ${live.why}")
+                    live.failed()
+                }
+            }
+        } else if (still != null) Snapshot(still, Modifier.fillMaxSize(), androidx.compose.ui.layout.ContentScale.Fit)
+        else CameraMessage(noCameraConnection(), Modifier.fillMaxSize())
+        LaunchedEffect(s.waiting, s.attempt) { if (s.waiting) { delay(s.nextInMs); live.update { it.next() } } }
+        LaunchedEffect(s.gaveUp) {
+            if (s.gaveUp) {
+                android.util.Log.w("CameraLive", "gave up: ${live.why}")
+                HubService.instance?.hub?.event("camera_video", live.why)
+            }
+        }
+        val pill = Modifier.clip(RoundedCornerShape(if (compact) 14.dp else 18.dp)).background(Color.Black.copy(alpha = .62f))
+        when (s.label) {
+            LiveLabel.LIVE -> {}
+            LiveLabel.STARTING -> T(stringResource(if (s.framed) R.string.cameras_reconnecting else R.string.cameras_starting), if (compact) 16 else 18, Color.White.copy(alpha = .85f),
+                modifier = Modifier.align(Alignment.Center).then(pill).padding(16.dp, 6.dp)
+                    .semantics { liveRegion = androidx.compose.ui.semantics.LiveRegionMode.Polite })
+            LiveLabel.UNAVAILABLE -> Column(Modifier.align(Alignment.Center).then(pill).padding(if (compact) 18.dp else 26.dp, if (compact) 12.dp else 18.dp)
+                .semantics(mergeDescendants = true) { liveRegion = androidx.compose.ui.semantics.LiveRegionMode.Polite },
+                horizontalAlignment = Alignment.CenterHorizontally) {
+                T(stringResource(R.string.cameras_no_live), if (compact) 20 else 26, Color.White, FontWeight.Medium)
+                if (still != null) {
+                    Spacer(Modifier.height(6.dp))
+                    T(stringResource(R.string.cameras_last_picture), if (compact) 15 else 18, Color.White.copy(alpha = .85f), maxLines = 2)
+                }
+                Spacer(Modifier.height(10.dp))
+                T(stringResource(R.string.cameras_ok_try_again), if (compact) 15 else 17, Color.White.copy(alpha = .7f), FontWeight.Medium)
+            }
         }
     }
 }

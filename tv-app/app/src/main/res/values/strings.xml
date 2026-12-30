@@ -147,8 +147,13 @@
     <!-- Remote hints under a full-screen camera -->
     <string name="cameras_hint_mute">"◀ ▶  switch camera     OK  mute     Back  all cameras"</string>
     <string name="cameras_hint_unmute">"◀ ▶  switch camera     OK  unmute     Back  all cameras"</string>
+    <string name="cameras_hint_try_again">"◀ ▶  switch camera     OK  try again     Back  all cameras"</string>
     <string name="cameras_reconnecting">Reconnecting…</string>
     <string name="cameras_connecting">Connecting…</string>
+    <string name="cameras_starting">Starting live video…</string>
+    <string name="cameras_no_live">Live video isn\'t available</string>
+    <string name="cameras_last_picture">This is the camera\'s last saved picture.</string>
+    <string name="cameras_ok_try_again">"OK  try again"</string>
     <string name="cameras_cant_reach">Can\'t reach the camera</string>
     <string name="cameras_recent">RECENT ACTIVITY</string>
     <string name="cameras_nothing_seen">Nothing seen lately</string>
@@ -201,6 +206,8 @@
     <string name="door_kind">Doorbell</string>
     <!-- A remote hint on the doorbell's picture-in-picture camera that has quick replies -->
     <string name="door_pip_hint">"Down  say at the door  ·  OK or Back  close"</string>
+    <string name="pip_hint_try_again">"OK  try again  ·  Back  close"</string>
+    <string name="door_pip_hint_try_again">"Down  say at the door  ·  OK  try again  ·  Back  close"</string>
     <!-- The connection notification (HubService.kt) -->
     <string name="notify_channel">Connection to your home</string>
     <string name="notify_channel_desc">Shown while Homeframe is connected to your Homeframe server.</string>

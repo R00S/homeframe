@@ -12,6 +12,7 @@
   "admin.tvHealth.event.migrated": "انتقل إلى تطبيق التلفاز الجديد",
   "admin.tvHealth.event.migrationRolledBack": "فشل الانتقال إلى تطبيق التلفاز الجديد (عاد إلى القديم)",
   "admin.tvHealth.event.migrationOldKept": "تعذّرت إزالة تطبيق التلفاز القديم",
+  "admin.tvHealth.event.cameraVideo": "لم يبدأ الفيديو المباشر لإحدى الكاميرات",
   "admin.tvHealth.notConnected": "غير متصل {from} – {to}",
   "admin.tvHealth.hideEvents": "إخفاء الأحداث الأخيرة",
   "admin.tvHealth.showEvents": "عرض الأحداث الأخيرة",
