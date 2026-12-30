@@ -17,28 +17,41 @@
 }
 
 .hd-win.hd-win--app {
-  /* The bar and the tabs are fixed over the page: it keeps clear of both, and of the notch's sides. */
-  /* The notch's side is either side on its side: the same room both ways, so start and end hold in either direction. */
-  padding-block:
-    calc(var(--hd-app-bar) + env(safe-area-inset-top, 0px))
-    calc(var(--hd-ph-bar) + var(--hd-app-tabs) + 2 * var(--hd-app-gap) + env(safe-area-inset-bottom, 0px));
-  padding-inline: calc(var(--hd-app-gap) + max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)));
+  /* The app fills the glass and holds still; its screens scroll in their own box
+     (.hd-app__views), between the bar and the mini player and tabs. */
+  position: fixed;
+  inset: 0;
+  height: 100dvh;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
   font-size: calc(1.0625rem * var(--hd-text-step, 1));
   -webkit-tap-highlight-color: transparent;
 }
-.hd-win--app:not(.has-tabs) { padding-bottom: calc(var(--hd-ph-bar) + 2 * var(--hd-app-gap) + env(safe-area-inset-bottom, 0px)); }
 .hd-win.hd-win--app::before { background: rgba(8, 7, 12, max(.72, var(--hd-wall-shade, .45))); }
 /* Text the reader types is never under 16 px: iOS zooms the page into a smaller field. */
 :root.hd-app :is(input, select, textarea) { font-size: max(16px, 1em); }
 
-.hd-app__shell { max-width: 1100px; margin: 0 auto; }
+.hd-app__shell { position: relative; isolation: isolate; height: 100%; display: flex; flex-direction: column; }
+.hd-app__shell[inert] { pointer-events: none; }
+.hd-app__views {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+  padding-block: 0 var(--hd-app-gap);
+  /* The notch's side is either side on its side: the same room both ways, so start and end hold in either direction. */
+  padding-inline: calc(var(--hd-app-gap) + max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)));
+}
+.hd-app__screen { max-width: 1100px; margin-inline: auto; }
 
 /* --- the bar: Back, the title once the large one has scrolled away, Edit and More --- */
 .hd-app__bar {
-  position: fixed;
-  z-index: 5;
-  inset-block-start: 0;
-  inset-inline: 0;
+  position: relative;
+  z-index: 2;
+  flex: none;
   height: calc(var(--hd-app-bar) + env(safe-area-inset-top, 0px));
   padding-block-start: env(safe-area-inset-top, 0px);
   padding-inline: calc(4px + max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)));
@@ -186,23 +199,29 @@ button.hd-app__row-main:active, button.hd-app__row-main.is-pressed { background:
 
 /* The switch: a track and a knob, as a phone's own; on in the theme's warm color. */
 .hd-app__switch {
+  /* A finger's height to press (44 px), the track a phone's own size inside it. */
   flex: none;
   position: relative;
   width: 52px;
-  height: 32px;
-  margin-block: 6px;
+  height: var(--hd-touch-min, 44px);
   padding: 0;
   border: 0;
+  background: none;
+  cursor: pointer;
+}
+.hd-app__switch::before {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: calc(50% - 16px);
+  height: 32px;
   border-radius: var(--hd-win-r-pill);
   background: var(--hd-win-fg-a22);
-  cursor: pointer;
   transition: background-color var(--hd-app-time) var(--hd-app-ease);
 }
-/* A finger's height to press, the track still a phone's size. */
-.hd-app__switch::after { content: ''; position: absolute; inset: -6px -4px; }
 .hd-app__knob {
   position: absolute;
-  inset-block-start: 3px;
+  inset-block-start: calc(50% - 13px);
   inset-inline-start: 3px;
   width: 26px;
   height: 26px;
@@ -210,7 +229,7 @@ button.hd-app__row-main:active, button.hd-app__row-main.is-pressed { background:
   background: var(--hd-win-fg);
   transition: transform var(--hd-app-time) var(--hd-app-ease);
 }
-.hd-app__switch.is-on { background: var(--hd-win-warm); }
+.hd-app__switch.is-on::before { background: var(--hd-win-warm); }
 .hd-app__switch.is-on .hd-app__knob { transform: translateX(20px); background: var(--hd-win-solid-ink); }
 [dir='rtl'] .hd-app__switch.is-on .hd-app__knob { transform: translateX(-20px); }
 .hd-app__switch:active .hd-app__knob, .hd-app__switch.is-pressed .hd-app__knob { width: 30px; }
@@ -346,13 +365,19 @@ button.hd-app__row-main:active, button.hd-app__row-main.is-pressed { background:
 .hd-app-np.is-empty .hd-app-np__extra > :not(:nth-child(2)) { display: none; }
 
 /* --- the foot: the mini player over the tab bar, on every tab --- */
-.hd-win--app .hd-ph-mini.hd-app__mini { bottom: calc(var(--hd-app-tabs) + 8px + env(safe-area-inset-bottom, 0px)); }
-.hd-win--app:not(.has-tabs) .hd-ph-mini.hd-app__mini { bottom: calc(8px + env(safe-area-inset-bottom, 0px)); }
+/* In the column, not over the screen: it takes its band only while it shows. */
+.hd-win--app .hd-ph-mini.hd-app__mini {
+  position: relative;
+  inset: auto;
+  flex: none;
+  width: calc(100% - 16px - 2 * max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)));
+  margin: 0 auto 8px;
+}
+.hd-win--app:not(.has-tabs) .hd-ph-mini.hd-app__mini { margin-block-end: calc(8px + env(safe-area-inset-bottom, 0px)); }
 .hd-app__tabs {
-  position: fixed;
-  z-index: 5;
-  inset-inline: 0;
-  inset-block-end: 0;
+  position: relative;
+  z-index: 2;
+  flex: none;
   height: calc(var(--hd-app-tabs) + env(safe-area-inset-bottom, 0px));
   padding-block-end: env(safe-area-inset-bottom, 0px);
   padding-inline: max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
@@ -386,8 +411,8 @@ button.hd-app__row-main:active, button.hd-app__row-main.is-pressed { background:
 
 /* Pull to refresh: a turn of the arrows that comes down with the finger. */
 .hd-app__pull {
-  position: fixed;
-  z-index: 4;
+  position: absolute;
+  z-index: 1;
   inset-inline: 0;
   inset-block-start: calc(var(--hd-app-bar) + env(safe-area-inset-top, 0px));
   display: grid;
@@ -547,7 +572,7 @@ button.hd-app__row-main:active, button.hd-app__row-main.is-pressed { background:
 @media (prefers-reduced-motion: reduce) {
   .hd-app__screen.is-pushed, .hd-app__screen.is-popped { animation: hd-win-fade .15s linear; }
   .hd-app-sheet__panel, .hd-app-sheet.is-closing .hd-app-sheet__panel { animation: none; transition: none; }
-  .hd-app__knob, .hd-app__switch, .hd-app__bar, .hd-app__bar-title { transition: none; }
+  .hd-app__knob, .hd-app__switch::before, .hd-app__bar, .hd-app__bar-title { transition: none; }
   .hd-app__pull.is-busy svg { animation: none; }
 }
 [data-tier='low'] :is(.hd-app__screen, .hd-app-sheet__panel) { animation: none; }

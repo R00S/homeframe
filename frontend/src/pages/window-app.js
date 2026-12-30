@@ -153,6 +153,16 @@ export function installApp(w, doc = globalThis.document, given = {}) {
   player.root.classList.add('hd-app__mini');
   const shell = el('div', { class: 'hd-app__shell', children: [bar, pull, views, player.root, tabBar] });
   root.replaceChildren(shell);
+  // The screens scroll in their own box, between the bar and the mini player and
+  // tabs: nothing scrolls under them, as in an app (and iOS keeps its momentum).
+  const scrollY = () => views.scrollTop ?? 0;
+  // A sheet of the window's own (a light, the doors, the house menu) is over the
+  // whole app: what is under it is out of reach until it closes.
+  const coverWatch = typeof MutationObserver === 'function'
+    ? new MutationObserver(() => { shell.inert = Boolean(root.querySelector(':scope > .hd-win__overlay, :scope > .hd-app-sheet')); })
+    : null;
+  coverWatch?.observe(root, { childList: true });
+  cleanups.push(() => coverWatch?.disconnect());
 
   /* --- screens: one stack per tab; only the one in front is in the page --- */
   /** @type {Map<string, Array<object>>} */
@@ -185,7 +195,7 @@ export function installApp(w, doc = globalThis.document, given = {}) {
     bar.classList.toggle('is-compact', !screen.largeTitle);
     titleWatch?.disconnect();
     if (screen.largeTitle && typeof IntersectionObserver === 'function') {
-      titleWatch = new IntersectionObserver(([entry]) => bar.classList.toggle('is-compact', !entry.isIntersecting), { rootMargin: '-44px 0px 0px 0px' });
+      titleWatch = new IntersectionObserver(([entry]) => bar.classList.toggle('is-compact', !entry.isIntersecting), { root: views });
       titleWatch.observe(screen.largeTitle);
     }
     if (how && !reduced()) {
@@ -194,13 +204,13 @@ export function installApp(w, doc = globalThis.document, given = {}) {
       screen.node.classList.add(how);
     }
     for (const paint of screen.paints) paint(w.live.states ?? {});
-    win.scrollTo?.(0, screen.scroll ?? 0);
+    views.scrollTop = screen.scroll ?? 0;
     syncTabs();
   }
 
   function remember() {
     const screen = top();
-    if (screen) screen.scroll = win.scrollY ?? 0;
+    if (screen) screen.scroll = scrollY();
   }
 
   function push(spec) {
@@ -1254,7 +1264,7 @@ export function installApp(w, doc = globalThis.document, given = {}) {
   if (pulls) {
     let from = null;
     let dist = 0;
-    const onStart = (e) => { from = (win.scrollY ?? 0) <= 0 && depth() === 0 && !sheetOpen ? e.touches[0].clientY : null; dist = 0; };
+    const onStart = (e) => { from = scrollY() <= 0 && depth() === 0 && !sheetOpen ? e.touches[0].clientY : null; dist = 0; };
     const onMove = (e) => {
       if (from === null) return;
       dist = Math.max(0, e.touches[0].clientY - from);
@@ -1304,16 +1314,16 @@ export function installApp(w, doc = globalThis.document, given = {}) {
     });
   };
   const onTurn = () => {
-    if (!anchor?.node?.isConnected || (win.scrollY ?? 0) <= 0) return;
+    if (!anchor?.node?.isConnected || scrollY() <= 0) return;
     win.requestAnimationFrame?.(() => {
       const box = anchor.node.getBoundingClientRect();
-      win.scrollBy?.(0, box.top - anchor.offset);
+      views.scrollTop += box.top - anchor.offset;
     });
   };
-  win.addEventListener?.('scroll', noteAnchor, { passive: true });
+  views.addEventListener('scroll', noteAnchor, { passive: true });
   win.addEventListener?.('resize', onTurn);
   cleanups.push(() => {
-    win.removeEventListener?.('scroll', noteAnchor);
+    views.removeEventListener('scroll', noteAnchor);
     win.removeEventListener?.('resize', onTurn);
   });
 
