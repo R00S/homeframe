@@ -20,7 +20,7 @@
  * after a short wait). A failed fetch is forgotten: the next visit asks again.
  */
 
-import { lazy, type ComponentType } from 'react';
+import { use, type ComponentType } from 'react';
 
 /** Every page's loader, with the addresses (`/section/tab…`) it is shown at. */
 const pages: Array<{ at: RegExp; load: () => Promise<unknown>; ready: () => boolean }> = [];
@@ -31,20 +31,26 @@ const pages: Array<{ at: RegExp; load: () => Promise<unknown>; ready: () => bool
  * @returns a component that takes the page's own props
  */
 export function lazyPage<P extends object>(load: () => Promise<ComponentType<P>>, at: RegExp): ComponentType<P> {
-  let pending: Promise<{ default: ComponentType<P> }> | null = null;
-  let loaded = false;
+  // Not React.lazy: a lazy component whose code came ahead (on intent, or while
+  // the last page stayed on screen) still suspended for a moment on its first
+  // draw and showed the fallback. Here, code that is in draws at once.
+  let Loaded: ComponentType<P> | null = null;
+  let pending: Promise<void> | null = null;
   const once = () => {
     pending ??= load().then((component) => {
-      loaded = true;
-      return { default: component };
+      Loaded = component;
     }, (error: unknown) => {
       pending = null;
       throw error;
     });
     return pending;
   };
-  pages.push({ at, load: once, ready: () => loaded });
-  return lazy(once) as unknown as ComponentType<P>;
+  pages.push({ at, load: once, ready: () => Loaded !== null });
+  return function LazyPage(props: P) {
+    if (!Loaded) use(once());
+    const Page = Loaded as ComponentType<P>;
+    return <Page {...props} />;
+  };
 }
 
 /** Fetch the code of every page shown at `address` (`/household/chores`), if it is not here yet. */
