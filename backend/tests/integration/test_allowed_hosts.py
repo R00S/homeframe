@@ -76,7 +76,9 @@ def test_set_up_from_the_server_itself_nothing_is_guessed(admin_client: AdminCli
     assert done.json()["hosts"] == []
 
 
-@pytest.mark.parametrize(("peer", "expected"), [(ingress.SUPERVISOR_PEER, 200), ("192.0.2.50", 400)])
+@pytest.mark.parametrize(
+    ("peer", "expected"), [(ingress.SUPERVISOR_PEER, 200), ("192.0.2.50", 400)]
+)
 def test_home_assistant_ingress_still_answers_once_set(
     tmp_path, monkeypatch, peer: str, expected: int
 ) -> None:
