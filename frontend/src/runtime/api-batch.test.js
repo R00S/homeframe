@@ -12,12 +12,12 @@ const lines = (...items) => items.map((item) => `${JSON.stringify(item)}\n`).joi
 /** A streamed NDJSON answer, a chunk per piece (a line may be cut in two). */
 function streamed(pieces) {
   const encoder = new TextEncoder();
-  return new ReadableStream({
-    start(controller) {
-      for (const piece of pieces) controller.enqueue(encoder.encode(piece));
-      controller.close();
-    },
-  });
+  const chunks = pieces.map((piece) => encoder.encode(piece));
+  return {
+    getReader: () => ({
+      read: async () => (chunks.length ? { done: false, value: chunks.shift() } : { done: true, value: undefined }),
+    }),
+  };
 }
 
 let calls;

@@ -155,7 +155,7 @@ function readTogether(input, init = {}) {
       // A refusal is the server's answer, as fetch would have handed it back;
       // no answer at all is fetch's own failure.
       if (error?.status >= 400) return new Response(JSON.stringify({ detail: error.detail ?? error.message }), { status: error.status, headers: json });
-      throw new TypeError(error?.message ?? 'Failed to fetch');
+      throw new TypeError(error?.message);
     },
   );
 }

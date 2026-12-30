@@ -277,6 +277,21 @@ describe('inbound messages', () => {
     expect(connection.haConnected).toBe(true);
   });
 
+  it('takes the first states from the hello, in place before anybody hears it (hello=2)', () => {
+    const { connection, socket } = connected();
+    expect(socket.url).toContain('hello=2');
+    const heard = [];
+    connection.on('hello', () => heard.push(['hello', connection.statesReady, connection.states['light.a']?.state]));
+    connection.on('states', (states) => heard.push(['states', states === connection.states]));
+    socket.deliver({ type: 'hello', dashboard: DASHBOARD, profile: {}, states: { 'light.a': { state: 'on' } } });
+    // The board mounts with the house as it is, and the snapshot is heard once, after.
+    expect(heard).toEqual([['hello', true, 'on'], ['states', true]]);
+    // A hello without them (an older server) leaves the states to their own frame.
+    heard.length = 0;
+    socket.deliver({ type: 'hello', dashboard: DASHBOARD, profile: {} });
+    expect(heard).toEqual([['hello', true, 'on']]);
+  });
+
   it('replaces the whole state map on a states snapshot', () => {
     const { connection, socket } = connected();
     socket.deliver({ type: 'states', states: { 'light.a': { state: 'on' } } });

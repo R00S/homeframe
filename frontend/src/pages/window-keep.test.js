@@ -377,12 +377,14 @@ describe('heavy sheets stay parked in the window while closed (window-park.js)',
     delete document.documentElement.dataset.parking;
   });
 
-  /** A board with the menu's pages built ahead and parked. */
+  /** A board with the menu's pages built ahead and parked, somebody at the
+   *  screen (window-intent.js: before a touch they wait unrendered, below). */
   async function warmed() {
     const activity = fakeActivity();
     const b = await board({ activity });
     vi.advanceTimersByTime(5000);
     for (let i = 0; i < 5; i += 1) { activity.idle(); await flush(); }
+    document.dispatchEvent(new Event('pointerdown'));
     return { ...b, activity };
   }
   const parked = (root) => [...root.querySelectorAll('.hd-win__overlay.is-parked')];
@@ -686,5 +688,68 @@ describe('the parked sheets\' cap', () => {
     const p = keep.put('a', page('a'));
     parking.park(p);
     expect(p.frame.overlay.classList.contains('is-priming')).toBe(true);
+  });
+});
+
+describe('pages built ahead wait for somebody at the screen (window-intent.js)', () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    document.body.replaceChildren();
+    delete document.documentElement.dataset.tier;
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('a wall builds them ahead but parks them unrendered, their pictures held, until the first touch', async () => {
+    const activity = fakeActivity();
+    const { root } = await board({ activity });
+    vi.advanceTimersByTime(5000);
+    for (let i = 0; i < 5; i += 1) { activity.idle(); await flush(); }
+    const recipes = root.querySelector('.hd-recipeshost').closest('.hd-win__overlay');
+    expect(recipes.classList.contains('is-parked')).toBe(true);
+    expect(recipes.classList.contains('is-ahead')).toBe(true);
+    const img = recipes.querySelector('.hd-recipecard__img');
+    // Lazy, and no source at all: nothing to fetch behind an untouched board.
+    expect(img.getAttribute('loading')).toBe('lazy');
+    expect(img.hasAttribute('src')).toBe(false);
+    expect(img.getAttribute('data-hd-held-src')).toContain('/img/chili.jpg');
+    // Nor rastered ahead while it waits (window-park.js).
+    expect(recipes.classList.contains('is-priming')).toBe(false);
+
+    document.dispatchEvent(new Event('pointerdown'));
+    expect(recipes.classList.contains('is-ahead')).toBe(false);
+    expect(img.getAttribute('src')).toContain('/img/chili.jpg');
+    expect(root.querySelector('.is-ahead, [data-hd-held-src]')).toBeNull();
+    root._destroy();
+  });
+
+  it('a phone on Wi-Fi builds nothing ahead until a page has been opened, nor anything while hidden', async () => {
+    const was = globalThis.matchMedia;
+    globalThis.matchMedia = (query) => ({ matches: query === '(pointer: coarse)', media: query, addEventListener() {}, removeEventListener() {} });
+    Object.defineProperty(globalThis.navigator, 'connection', { value: { type: 'wifi', effectiveType: '4g' }, configurable: true });
+    try {
+      const activity = fakeActivity();
+      const { root, api, open } = await board({ activity });
+      vi.advanceTimersByTime(10_000);
+      // A touch on a phone is not intent: only a page asked for is.
+      document.dispatchEvent(new Event('pointerdown'));
+      vi.advanceTimersByTime(10_000);
+      expect(activity.whenIdle).not.toHaveBeenCalledWith('window-prebuild', expect.anything(), expect.anything());
+      expect(api.recipeSearch).not.toHaveBeenCalled();
+      // Hidden when the menu opens: still nothing, until it is shown again.
+      Object.defineProperty(document, 'hidden', { value: true, configurable: true });
+      open('Meals');
+      vi.advanceTimersByTime(1000);
+      expect(activity.whenIdle).not.toHaveBeenCalledWith('window-prebuild', expect.anything(), expect.anything());
+      Object.defineProperty(document, 'hidden', { value: false, configurable: true });
+      document.dispatchEvent(new Event('visibilitychange'));
+      expect(activity.whenIdle).toHaveBeenCalledWith('window-prebuild', expect.any(Function), { quietMs: 4000 });
+      root._destroy();
+    } finally {
+      globalThis.matchMedia = was;
+      delete globalThis.navigator.connection;
+      delete document.hidden;
+    }
   });
 });
