@@ -129,7 +129,7 @@ const KEPT = new RegExp('^/api/(' + [
   // so a change in another tab makes them stale within the stream's tick.
   'setup/ha', 'setup/ha-hooks', 'setup/have', 'integration/tokens', 'frigate/config', 'media/config', 'music/config',
   'tunarr/config', 'house-guide/config', 'hdhomerun/config', 'mealie/config', 'pictures/immich', 'media/watch/targets',
-  'media/youtube/config', 'tv-hub/seasons', 'tv-hub/home-rows', 'tv-hub/icons', 'problem-report/settings',
+  'tv-hub/seasons', 'tv-hub/home-rows', 'problem-report/settings',
   'games/settings', 'chores/setup', 'chores/sensors', 'rules', 'briefs',
   // Fixed while the server runs, or by Home Assistant's own setup.
   'server/ports', 'server/ha-place',
