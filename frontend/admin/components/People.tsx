@@ -27,7 +27,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { api, ApiError, type PersonInfo } from '../api';
+import { api, ApiError, peekRead, type PersonInfo } from '../api';
 import { confirmDialog } from './ui/confirm';
 import { Advanced, Button, Chip, Field, FileButton, Input, SavedTick, Select, Status, useSavedTick } from './ui/ad';
 import { showUndo } from './ui/UndoToast';
@@ -539,7 +539,8 @@ function PersonRow({
 }
 
 export function People() {
-  const [people, setPeople] = useState<PersonInfo[] | null>(null);
+  // What this page showed last, at once (api/http.ts peekRead).
+  const [people, setPeople] = useState<PersonInfo[] | null>(() => peekRead<{ people: PersonInfo[] }>('/api/people')?.people ?? null);
   const [status, setStatus] = useState<Feedback>(null);
 
   const refresh = useCallback(async () => {

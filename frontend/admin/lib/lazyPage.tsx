@@ -6,63 +6,77 @@
  * shows. A page reached by going somewhere (one screen's own page, one theme's
  * editor) is a chunk of its own instead, so the first load does not carry it.
  *
- * Opened, it should still be there at once: every page is fetched ahead, in
- * idle time after the admin first shows (`prefetchPages`), two at a time. Only
- * a visit that beats the fetch (a bookmark straight to the page, a click in
- * the first moments) waits for the chunk, and shows skeleton rows in the
- * page's place until it is in — after a short wait, so a quick fetch never
- * flashes them (#373). A failed fetch is forgotten: the next visit asks again.
+ * It is fetched when somebody shows they are going there, not before: a
+ * pointer over a link to its address, or focus on one (`installIntentPrefetch`,
+ * main.tsx). Fetching every page ahead once the admin showed was twenty-odd
+ * requests on each visit for pages most visits never open (December 2026).
+ *
+ * Moving to a page whose code is still on its way is a transition
+ * (components/Shell.tsx useSection, `addressReady`): the page on screen stays
+ * until it is in, with no blank and no placeholder rows between. A move to a
+ * page that is here is drawn at once, as any other. Only an address opened
+ * straight onto such a page shows App's one Suspense fallback (skeleton rows,
+ * after a short wait). A failed fetch is forgotten: the next visit asks again.
  */
 
-import { lazy, Suspense, type ComponentType } from 'react';
+import { lazy, type ComponentType } from 'react';
 
-import { Skeleton } from '../components/ui/ad';
-
-/** Every page's loader, in the order they are fetched ahead. */
-const loaders: Array<() => Promise<unknown>> = [];
+/** Every page's loader, with the addresses (`/section/tab…`) it is shown at. */
+const pages: Array<{ at: RegExp; load: () => Promise<unknown>; ready: () => boolean }> = [];
 
 /**
  * @param load the dynamic `import()`, resolving to the page's component
+ * @param at the addresses the page is shown at (the hash without `#`), for fetching it on intent
  * @returns a component that takes the page's own props
  */
-export function lazyPage<P extends object>(load: () => Promise<ComponentType<P>>): ComponentType<P> {
+export function lazyPage<P extends object>(load: () => Promise<ComponentType<P>>, at: RegExp): ComponentType<P> {
   let pending: Promise<{ default: ComponentType<P> }> | null = null;
+  let loaded = false;
   const once = () => {
-    pending ??= load().then((component) => ({ default: component }), (error: unknown) => {
+    pending ??= load().then((component) => {
+      loaded = true;
+      return { default: component };
+    }, (error: unknown) => {
       pending = null;
       throw error;
     });
     return pending;
   };
-  loaders.push(once);
-  const Page = lazy(once) as unknown as ComponentType<P>;
-  return function LazyPage(props: P) {
-    return <Suspense fallback={<Skeleton wait />}><Page {...props} /></Suspense>;
-  };
+  pages.push({ at, load: once, ready: () => loaded });
+  return lazy(once) as unknown as ComponentType<P>;
 }
 
-/** Longest a prefetch waits for an idle moment before it fetches anyway. */
-const PREFETCH_TIMEOUT_MS = 2000;
-/** How many pages are fetched ahead at once. */
-const PREFETCH_LANES = 2;
+/** Fetch the code of every page shown at `address` (`/household/chores`), if it is not here yet. */
+export function prefetchAddress(address: string): void {
+  for (const page of pages) {
+    if (page.at.test(address)) void page.load().catch(() => undefined);
+  }
+}
 
-let prefetching = false;
+/** Whether every page shown at `address` has its code here: a move there draws at once, with nothing to wait for. */
+export function addressReady(address: string): boolean {
+  return pages.every((page) => !page.at.test(address) || page.ready());
+}
 
-/** Fetch every page ahead, each in an idle moment of its own. Once per visit; a second call does nothing. */
-export function prefetchPages(): void {
-  if (prefetching) return;
-  prefetching = true;
-  const idle = (fn: () => void) => {
-    if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(fn, { timeout: PREFETCH_TIMEOUT_MS });
-    else window.setTimeout(fn, 50);
+/** The address a link goes to inside the admin, or null. */
+function addressOf(target: EventTarget | null): string | null {
+  const link = target instanceof Element ? target.closest('a[href^="#/"]') : null;
+  return link ? (link.getAttribute('href') ?? '').slice(1) : null;
+}
+
+/**
+ * Fetch a page's code when a pointer comes over a link to it, or a link to it
+ * takes focus (a keyboard, Jump to's rows): usually a hundred milliseconds or
+ * more before the click. Returns the way to stop.
+ */
+export function installIntentPrefetch(root: Document | HTMLElement = document): () => void {
+  const intent = (event: Event) => {
+    const address = addressOf(event.target);
+    if (address) prefetchAddress(address);
   };
-  let at = 0;
-  const next = () => {
-    const load = loaders[at];
-    at += 1;
-    if (!load) return;
-    load().catch(() => undefined).finally(() => idle(next));
+  const options = { passive: true, capture: true } as const;
+  for (const type of ['pointerover', 'focusin', 'touchstart']) root.addEventListener(type, intent, options);
+  return () => {
+    for (const type of ['pointerover', 'focusin', 'touchstart']) root.removeEventListener(type, intent, options);
   };
-  // Two lanes, so a page opened in the first seconds is more often in already.
-  for (let lane = 0; lane < PREFETCH_LANES; lane += 1) idle(next);
 }

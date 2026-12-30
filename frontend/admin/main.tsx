@@ -4,7 +4,7 @@ import { Direction } from 'radix-ui';
 import { App } from './App';
 import { useLocaleDirection } from './hooks/useLocaleDirection';
 import { usePageTextIsolation } from './hooks/usePageTextIsolation';
-import { prefetchPages } from './lib/lazyPage';
+import { installIntentPrefetch } from './lib/lazyPage';
 import './styles.css';
 
 const container = document.getElementById('admin-root');
@@ -27,5 +27,5 @@ createRoot(container).render(
   </StrictMode>,
 );
 
-// The pages loaded on demand, fetched ahead once the admin shows (lib/lazyPage.tsx).
-prefetchPages();
+// A page loaded on demand is fetched when a link to it is pointed at or focused (lib/lazyPage.tsx).
+installIntentPrefetch(document);

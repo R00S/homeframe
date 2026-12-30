@@ -60,21 +60,21 @@ import { lazyPage } from '../lib/lazyPage';
 
 // The pages a person goes to for one errand, each loaded on demand
 // (lib/lazyPage.tsx): the first load carries the sections' everyday pages only.
-const AirQuality = lazyPage(() => import('./AirQuality').then((m) => m.AirQuality));
-const Alerts = lazyPage(() => import('./Alerts').then((m) => m.Alerts));
-const Chores = lazyPage(() => import('./Chores').then((m) => m.Chores));
-const HouseRecords = lazyPage(() => import('./HouseRecords').then((m) => m.HouseRecords));
-const Moments = lazyPage(() => import('./Moments').then((m) => m.Moments));
-const MorningBrief = lazyPage(() => import('./brief/MorningBrief').then((m) => m.MorningBrief));
-const MusicMode = lazyPage(() => import('./MusicMode').then((m) => m.MusicMode));
-const Packages = lazyPage(() => import('./Packages').then((m) => m.Packages));
-const Permissions = lazyPage(() => import('./Permissions').then((m) => m.Permissions));
-const Rules = lazyPage(() => import('./Rules').then((m) => m.Rules));
-const Sports = lazyPage(() => import('./Sports').then((m) => m.Sports));
-const Energy = lazyPage(() => import('./Energy').then((m) => m.Energy));
-const Seasons = lazyPage(() => import('./Seasons').then((m) => m.Seasons));
-const ThemeEditor = lazyPage(() => import('./themes/ThemeEditor').then((m) => m.ThemeEditor));
-const Where = lazyPage(() => import('./Where').then((m) => m.Where));
+const AirQuality = lazyPage(() => import('./AirQuality').then((m) => m.AirQuality), /^\/settings\/sources(\/|$)/);
+const Alerts = lazyPage(() => import('./Alerts').then((m) => m.Alerts), /^\/automations\/?$/);
+const Chores = lazyPage(() => import('./Chores').then((m) => m.Chores), /^\/household\/chores(\/|$)/);
+const HouseRecords = lazyPage(() => import('./HouseRecords').then((m) => m.HouseRecords), /^\/household\/records(\/|$)/);
+const Moments = lazyPage(() => import('./Moments').then((m) => m.Moments), /^\/automations\/moments(\/|$)/);
+const MorningBrief = lazyPage(() => import('./brief/MorningBrief').then((m) => m.MorningBrief), /^\/household\/brief(\/|$)/);
+const MusicMode = lazyPage(() => import('./MusicMode').then((m) => m.MusicMode), /^\/household\/music(\/|$)/);
+const Packages = lazyPage(() => import('./Packages').then((m) => m.Packages), /^\/household\/packages(\/|$)/);
+const Permissions = lazyPage(() => import('./Permissions').then((m) => m.Permissions), /^\/people\/permissions(\/|$)/);
+const Rules = lazyPage(() => import('./Rules').then((m) => m.Rules), /^\/automations\/rules(\/|$)/);
+const Sports = lazyPage(() => import('./Sports').then((m) => m.Sports), /^\/household\/sports(\/|$)/);
+const Energy = lazyPage(() => import('./Energy').then((m) => m.Energy), /^\/household\/energy(\/|$)/);
+const Seasons = lazyPage(() => import('./Seasons').then((m) => m.Seasons), /^\/household\/seasons(\/|$)/);
+const ThemeEditor = lazyPage(() => import('./themes/ThemeEditor').then((m) => m.ThemeEditor), /^\/design\/themes\/edit\//);
+const Where = lazyPage(() => import('./Where').then((m) => m.Where), /^\/people\/where(\/|$)/);
 
 // --- the screen ------------------------------------------------------------
 

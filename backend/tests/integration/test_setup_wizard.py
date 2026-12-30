@@ -171,6 +171,22 @@ def test_entity_search_pages_with_offset(client: TestClient, ha: MockHA) -> None
     assert client.get("/api/ha/entities", params={"offset": -1}).status_code == 422
 
 
+def test_entity_search_by_ids(client: TestClient, ha: MockHA) -> None:
+    """A closed picker names its choice from `ids` alone: every picker on a
+    page in one read, not the whole list."""
+    csrf = complete_admin_setup(client)
+    client.post(
+        "/api/setup/ha",
+        json={"base_url": ha.http_url, "token": VALID_TOKEN},
+        headers={CSRF_HEADER_NAME: csrf},
+    )
+    everything = client.get("/api/ha/entities", params={"limit": 500}).json()
+    ids = sorted(e["entity_id"] for e in everything["entities"])[:2]
+    named = client.get("/api/ha/entities", params={"ids": [*ids, "light.not_there"], "limit": 500}).json()
+    assert sorted(e["entity_id"] for e in named["entities"]) == ids
+    assert named["total"] == 2
+
+
 def test_invalid_token_is_refused_and_not_stored(client: TestClient, ha: MockHA) -> None:
     """FR-HA-1: invalid token → clear error, no crash. And nothing persisted."""
     csrf = complete_admin_setup(client)

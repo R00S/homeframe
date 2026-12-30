@@ -5,8 +5,8 @@
  * edit the same file.
  *
  * Tests and tools that want the catalog import this module, never a part.
- * The admin itself bundles only a few groups and fetches the rest a page at a
- * time (admin/lib/adminEnglishWords.ts, #332). A new
+ * The admin itself bundles only a few groups and loads the rest as one file
+ * before its first page (admin/lib/adminEnglishWords.ts, tools/admin-words.js). A new
  * file in the folder is found on its own (`import.meta.glob`, which Vite
  * resolves the same way for the admin's build, the demo's, the crawl's and
  * vitest); there is no list to add it to. The languages manifest reads the

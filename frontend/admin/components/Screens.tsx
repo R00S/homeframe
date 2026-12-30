@@ -26,10 +26,10 @@ import { lazyPage } from '../lib/lazyPage';
 
 // One screen's own page, one TV's, and the e-ink displays: pages a person goes
 // to from the list, loaded on demand (lib/lazyPage.tsx).
-const Eink = lazyPage(() => import('./Eink').then((m) => m.Eink));
-const Esp = lazyPage(() => import('./Esp').then((m) => m.Esp));
-const ScreenPage = lazyPage(() => import('./screen/ScreenPage').then((m) => m.ScreenPage));
-const TvEditor = lazyPage(() => import('./TvEditor').then((m) => m.TvEditor));
+const Eink = lazyPage(() => import('./Eink').then((m) => m.Eink), /^\/screens\/eink(\/|$)/);
+const Esp = lazyPage(() => import('./Esp').then((m) => m.Esp), /^\/screens\/esp(\/|$)/);
+const ScreenPage = lazyPage(() => import('./screen/ScreenPage').then((m) => m.ScreenPage), /^\/screens\/panel\/[^/]/);
+const TvEditor = lazyPage(() => import('./TvEditor').then((m) => m.TvEditor), /^\/screens\/tv\/[^/]/);
 
 /** The TVs, for the tabs that act on all of them. */
 function useTvs(): [TvInfo[], () => void] {

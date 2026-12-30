@@ -10,6 +10,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import type { HouseStatus } from '../api';
 import { wsUrl } from '../lib/base';
+import { staleReads } from '../api/http';
 
 /** Fired on the window when Activity has something new. */
 export const ACTIVITY_EVENT = 'hda-activity';
@@ -41,6 +42,11 @@ export function useAdminEvents(enabled: boolean, onStatus: (status: HouseStatus)
           // keeps backing off instead of reconnecting every second.
           attempt = 0;
           const message = JSON.parse(String(event.data)) as { type: string; status?: HouseStatus };
+          // The lists kept a moment (api/http.ts) are read again next time: the
+          // screens' on a new status, every one when Activity has a change (a
+          // write here, in another tab, or by somebody else).
+          if (message.type === 'status') staleReads(/\/api\/(panels|tv-hub\/)/);
+          else if (message.type === 'activity') staleReads();
           if (message.type === 'status' && message.status) handler.current(message.status);
           else if (message.type === 'activity') window.dispatchEvent(new Event(ACTIVITY_EVENT));
         } catch {

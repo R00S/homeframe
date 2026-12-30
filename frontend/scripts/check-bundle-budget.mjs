@@ -83,16 +83,27 @@ const BUDGET_BYTES = 292 * 1024;
 // now, but for the groups every first paint says (admin/lib/adminEnglishWords.ts
 // CORE), each fetched when a page first says it, as German's are: 466.4 KB
 // (77.7%, #332). The number stays where it was.
-const ADMIN_BUDGET_BYTES = 600 * 1024;
+// 600 KB to 680 KB (December 2026): English's admin words are one file again
+// (tools/admin-words.js), preloaded beside the main bundle, 164 KB gzipped,
+// so the admin's at-once total is 646 KB. Split a file per feature they were
+// fetched anyway within seconds of every visit (about 150 requests, ~900 KB
+// over the wire with each request's overhead), and a page opened before its
+// file was hidden until it came. Measured: a cold load from 186 requests to
+// about 30, the same words in one.
+const ADMIN_BUDGET_BYTES = 680 * 1024;
 // One chunk the admin fetches later: a page (lib/lazyPage.tsx) or a part of a
 // language's catalog.
 // 150 KB to 180 KB (#332, December 2026): the connection forms' words took
 // German's admin.json to 150.9 KB. Then each language's admin words were split
 // a file per feature as English's (i18n/<tag>/admin/<group>.json), each fetched
-// the first time a page says one of its sentences (hooks/useAdminWords.ts): the
+// the first time a page says one of its sentences: the
 // largest part is 10.1 KB (Arabic's solo.json), and the largest chunk the
 // screen page's code at 29.8 KB. Down to 40 KB, the screens' own cap.
 const ADMIN_ON_DEMAND_CAP_BYTES = 40 * 1024;
+// Another language's admin words (admin-words-<tag>-*.js, tools/admin-words.js):
+// one file, fetched only by an admin in that language. Arabic's, the largest,
+// is 229.7 KB gzipped (December 2026); a little room for the words to grow.
+const ADMIN_WORDS_CAP_BYTES = 260 * 1024;
 
 // Substrings that must never appear in the runtime bundle. If one does, a
 // builder-only dependency has leaked across the §13.1 boundary.
@@ -242,7 +253,8 @@ if (adminFiles.length === 0) {
     const gz = gzipSync(readFileSync(file)).length;
     const later = adminNamed?.length > 0 && !adminNamed.some((name) => file.endsWith('/' + name));
     if (later) {
-      if (gz > ADMIN_ON_DEMAND_CAP_BYTES) failures.push(`Admin on-demand chunk ${file} is ${kb(gz)} gzipped, over the ${kb(ADMIN_ON_DEMAND_CAP_BYTES)} cap`);
+      const cap = /\/admin-words-[A-Za-z0-9-]+-[^/]+\.js$/.test(file) ? ADMIN_WORDS_CAP_BYTES : ADMIN_ON_DEMAND_CAP_BYTES;
+      if (gz > cap) failures.push(`Admin on-demand chunk ${file} is ${kb(gz)} gzipped, over the ${kb(cap)} cap`);
     } else {
       adminTotal += gz;
     }

@@ -23,7 +23,7 @@ import { goTo } from '../lib/utils';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { confirmDialog } from './ui/confirm';
-import { api, ApiError, type DashboardSummary, type RoomInfo } from '../api';
+import { api, ApiError, peekRead, type DashboardSummary, type RoomInfo } from '../api';
 import { boardModeHash, isWindowBoard } from '../lib/boards';
 import { slugify } from '../lib/ids';
 import { rowId } from '../lib/spotlight';
@@ -482,8 +482,11 @@ export function Rooms({ focus, drawer }: {
   focus?: string;
   drawer?: string;
 } = {}) {
-  const [rooms, setRooms] = useState<RoomInfo[] | null>(null);
-  const [boards, setBoards] = useState<DashboardSummary[]>([]);
+  // What this page showed last, at once; its reads bring it up to date (api/http.ts peekRead).
+  const [rooms, setRooms] = useState<RoomInfo[] | null>(() => peekRead<{ rooms: RoomInfo[] }>('/api/rooms')?.rooms ?? null);
+  const [boards, setBoards] = useState<DashboardSummary[]>(
+    () => (peekRead<{ dashboards: DashboardSummary[] }>('/api/dashboards')?.dashboards ?? []).filter(isWindowBoard),
+  );
   const [status, setStatus] = useState<Feedback>(null);
   const [newName, setNewName] = useState('');
   const [creating, setCreating] = useState(false);

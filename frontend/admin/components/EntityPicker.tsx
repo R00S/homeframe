@@ -34,7 +34,7 @@
  */
 
 import { X } from 'lucide-react';
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useReducer, useRef, useState } from 'react';
 import { api } from '../api';
 import type { AreaInfo, EntityInfo } from '../types';
 import { Button, Chip, Input, Segmented, Select } from './ui/ad';
@@ -133,6 +133,38 @@ export async function loadEntities(): Promise<EntityInfo[]> {
   return entityCache ?? [];
 }
 
+/**
+ * What a closed picker shows is only its choice's name: read for every picker
+ * on the page at once (`ids`), never the whole list. The whole list (a big
+ * house's 3,000 entities, seven reads) waits until somebody opens a picker or
+ * points at one (December 2026: every page with a picker on it read it all).
+ */
+const named = new Map<string, EntityInfo>();
+/** Asked for by `ids` and answered: one not in `named` is gone from Home Assistant. */
+const answered = new Set<string>();
+let asking: Set<string> | null = null;
+const nameListeners = new Set<() => void>();
+
+function askNames(ids: string[]): void {
+  const wanted = ids.filter((id) => id && !answered.has(id) && !named.has(id) && !entityCache);
+  if (!wanted.length) return;
+  if (!asking) {
+    asking = new Set();
+    // Every picker drawn in this pass, in one read.
+    queueMicrotask(() => {
+      const batch = [...(asking ?? [])];
+      asking = null;
+      api.searchEntities({ ids: batch, limit: PAGE }).then(({ entities }) => {
+        for (const entity of entities) if (batch.includes(entity.entity_id)) named.set(entity.entity_id, entity);
+        for (const id of batch) answered.add(id);
+      }, () => undefined).finally(() => {
+        for (const listener of [...nameListeners]) listener();
+      });
+    });
+  }
+  for (const id of wanted) asking.add(id);
+}
+
 /** Members are a nicety: without them a group is still a row to pick. */
 async function loadGroups(): Promise<Record<string, string[]>> {
   try {
@@ -206,7 +238,7 @@ export function EntityPicker({
   const [view, setView] = useState('search' as PickerView);
   /** The groups opened while browsing, by view and group. */
   const [shownGroups, setShownGroups] = useState(() => new Set<string>());
-  const [loading, setLoading] = useState(!entityCache);
+  const [loading, setLoading] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [lastSearchMs, setLastSearchMs] = useState<number | null>(null);
   const rootRef = useRef<HTMLDivElement | null>(null);
@@ -217,8 +249,16 @@ export function EntityPicker({
   const labelId = useId();
   const triggerId = useId();
 
+  /** The whole list, wanted: the picker is open, or somebody is about to open it. */
+  const [wanted, setWanted] = useState(Boolean(entityCache));
+  const want = () => setWanted(true);
   useEffect(() => {
+    if (open) setWanted(true);
+  }, [open]);
+  useEffect(() => {
+    if (!wanted) return undefined;
     let cancelled = false;
+    setLoading(!entityCache);
     ensureLoaded()
       .then(() => {
         if (cancelled) return;
@@ -235,7 +275,17 @@ export function EntityPicker({
     return () => {
       cancelled = true;
     };
+  }, [wanted]);
+
+  // Closed, only its choice's name (askNames above).
+  const [, namesIn] = useReducer((n: number) => n + 1, 0);
+  useEffect(() => {
+    nameListeners.add(namesIn);
+    return () => { nameListeners.delete(namesIn); };
   }, []);
+  useEffect(() => {
+    if (value && !wanted) askNames([value]);
+  }, [value, wanted]);
 
   // Close on outside click — a picker that traps focus is its own bug.
   useEffect(() => {
@@ -292,7 +342,7 @@ export function EntityPicker({
     });
 
   const byId = useMemo(() => new Map(entities.map((entity) => [entity.entity_id, entity])), [entities]);
-  const selected = value ? byId.get(value) : undefined;
+  const selected = value ? byId.get(value) ?? named.get(value) : undefined;
 
   const choose = (entityId: string) => {
     onChange(entityId);
@@ -362,7 +412,7 @@ export function EntityPicker({
 
   // Gone only once the list is in and does not hold it: not while it loads,
   // and not when it could not be read (#357).
-  const gone = Boolean(value) && !selected && !loading && !loadError && entities.length > 0;
+  const gone = Boolean(value) && !selected && !loading && !loadError && (entities.length > 0 || answered.has(value ?? ''));
 
   return (
     <div className="hda-picker hda-field" ref={rootRef} data-search-ms={lastSearchMs ?? ''}>
@@ -383,6 +433,9 @@ export function EntityPicker({
         // what the button says — which is how the screens' tests find it.
         aria-labelledby={label ? `${labelId} ${triggerId}` : undefined}
         onClick={() => setOpen((current) => !current)}
+        // About to open: the whole list starts on its way now.
+        onPointerEnter={want}
+        onFocus={want}
       >
         {selected ? (
           // The household's name for it; the id only in the tooltip (§9.1).

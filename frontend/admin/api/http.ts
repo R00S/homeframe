@@ -99,12 +99,51 @@ async function failure(response: Response, path: string): Promise<ApiError> {
  * The reads on their way, by address: a page whose parts each read the same
  * list as they are drawn (People and its rows both asking for `/api/people`,
  * Settings' connections twice) sends one request, and each caller gets its own
- * copy of the answer to change as it likes. Only while the request is out:
- * an answer is never kept, so a poll always asks the server; and a write
- * forgets the reads on their way, so a read after a save never shares an
- * answer from before it.
+ * copy of the answer to change as it likes.
  */
 const reading = new Map<string, Promise<unknown>>();
+
+/**
+ * The house's lists, kept a short while (December 2026): moving between pages
+ * read `/api/rooms` eight times in fourteen moves, `/api/people` six, and a
+ * page and the band each read `/api/panels` one after another. A list read
+ * again within KEEP_MS is answered from here, without a request. Only these
+ * lists: a poll of something live (a console, a pairing code, now playing)
+ * always asks the server. Any write makes every kept answer stale, and so does
+ * the admin's event stream saying the house changed (hooks/useAdminEvents.ts).
+ *
+ * A stale answer is still what `peekRead` gives, so a page shows what it
+ * showed last at once and its read brings it up to date behind it.
+ */
+export const KEEP_MS = 60_000;
+const KEPT = new RegExp('^/api/(' + [
+  'rooms', 'people', 'people/pets', 'profiles', 'dashboards', 'themes', 'groups', 'groups/suggested', 'cover-limits',
+  'ha/areas', 'ha/groups', 'ha/status', 'integrations', 'features', 'calendar-feed', 'ignored', 'server/ports', 'server/ha-place',
+  'setup/progress', 'setup/have', 'panels', 'tv-hub/tvs', 'tv-hub/health', 'frigate/cameras', 'intercom', 'connections/documents',
+].map((path) => path.replace('/', '\\/')).join('|') + ')$');
+const kept = new Map<string, { at: number; value: unknown }>();
+
+/** Whether reads are kept: not under vitest, where each test mocks its own answers (`homeframeKeepReads` opts in). */
+function keeping(): boolean {
+  return import.meta.env.MODE !== 'test' || Boolean((globalThis as { homeframeKeepReads?: boolean }).homeframeKeepReads);
+}
+
+/**
+ * Kept answers stale (a write, or the house changed): the next read asks the
+ * server. Every one, or only those whose address `only` matches.
+ */
+export function staleReads(only?: RegExp): void {
+  if (!only) reading.clear();
+  for (const [key, entry] of kept) {
+    if (!only || only.test(new URL(key).pathname)) entry.at = 0;
+  }
+}
+
+/** The last answer to a kept read (fresh or not), a copy, or undefined: what a page draws before its read is back. */
+export function peekRead<T>(path: string): T | undefined {
+  const entry = kept.get(new URL(withBase(path), window.location.origin).href);
+  return entry ? copy(entry.value as T) : undefined;
+}
 
 /** The JSON request every endpoint goes through. Exported for the modules
  *  that keep their own endpoint table beside this one (`tvhub.ts`). */
@@ -122,13 +161,20 @@ export async function request<T>(
   }
 
   if (method !== 'GET' || body !== undefined) {
-    reading.clear();
+    staleReads();
     return send<T>(method, url, path, body);
   }
   const key = url.href;
+  const keep = keeping() && KEPT.test(path) && !params;
+  const fresh = keep ? kept.get(key) : undefined;
+  if (fresh && Date.now() - fresh.at < KEEP_MS) return Promise.resolve(copy(fresh.value as T));
   const out = reading.get(key);
   if (out) return out.then(copy) as Promise<T>;
-  const read = send<T>(method, url, path, body).finally(() => {
+  const read = send<T>(method, url, path, body).then((value) => {
+    // Kept only if no write went out meanwhile (it made `reading` forget this read).
+    if (keep && reading.get(key) === read) kept.set(key, { at: Date.now(), value: copy(value) });
+    return value;
+  }).finally(() => {
     if (reading.get(key) === read) reading.delete(key);
   });
   reading.set(key, read);
@@ -165,7 +211,7 @@ async function send<T>(method: string, url: URL, path: string, body: unknown): P
  * whole point of a multipart body. Same CSRF header, same error shape.
  */
 export async function requestForm<T>(method: string, path: string, form: FormData): Promise<T> {
-  reading.clear();
+  staleReads();
   const response = await fetch(withBase(path), {
     method,
     credentials: 'same-origin',
@@ -188,7 +234,7 @@ export async function requestBytes<T>(
   body: Blob,
   params?: Record<string, string>,
 ): Promise<T> {
-  reading.clear();
+  staleReads();
   const url = new URL(withBase(path), window.location.origin);
   for (const [key, value] of Object.entries(params ?? {})) url.searchParams.set(key, value);
   const response = await fetch(url, {
@@ -218,7 +264,7 @@ export function requestUpload<T>(
   form: FormData,
   onProgress?: (fraction: number) => void,
 ): Promise<T> {
-  reading.clear();
+  staleReads();
   return new Promise<T>((resolve, reject) => {
     const xhr = new XMLHttpRequest();
     xhr.open(method, withBase(path));

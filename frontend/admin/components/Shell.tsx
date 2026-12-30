@@ -26,7 +26,7 @@
  * full-screen camera.
  */
 
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useTransition } from 'react';
 import { Blocks, CircleHelp, DoorOpen, Ellipsis, House, Monitor, Palette, Search, Settings as SettingsIcon, Sofa, Users, Zap, type LucideIcon } from 'lucide-react';
 import { isOn, useFeatures } from './features/useFeatures';
 import { openHelp } from './help/HelpSheet';
@@ -40,18 +40,15 @@ import { openShortcuts, typingIn } from './Shortcuts';
 import type { DeviceUse } from '../api';
 import type { EntityInfo } from '../types';
 import { highlightArrival, slideIn } from '../lib/motion';
-import { registerCatalogPartsIndex, setSurface, t } from '../../src/core/i18n.js';
+import { addressReady } from '../lib/lazyPage';
+import { setSurface, t } from '../../src/core/i18n.js';
 // The admin's words (docs/TRANSLATING.md); the screens' are bundled with
 // core/i18n.js. English bundles the rail's, signing in's and a few more; the
-// rest come a page's at a time (lib/adminEnglishWords.ts, hooks/useAdminWords.ts).
+// rest are one file per language, in before the first page (lib/adminEnglishWords.ts).
 import '../lib/adminEnglishWords';
 // The admin's own catalog decides its direction: a right-to-left language with
 // no admin words yet leaves the admin in English, left to right (core/i18n.js).
 setSurface('admin');
-// Other languages' admin words, one file per feature as English's, each fetched
-// the first time one of its sentences is said (hooks/useAdminWords.ts). The
-// list of them is fetched itself, before a language but English is first said.
-registerCatalogPartsIndex(() => import('../lib/adminCatalogParts'));
 
 /** A tab inside a section; `value` is its segment in the hash ('' for the first). */
 export interface SectionTab {
@@ -247,19 +244,32 @@ function sectionFromHash(): string {
  * within it: `#/settings/backup` is the Settings area's Backups tab,
  * `#/screens/tv/office` the office TV's page.
  */
-export function useSubRoute(section: string): [string[], (path: string) => void] {
+/**
+ * A move to the address now in the hash. To a page whose code is here
+ * (lib/lazyPage.tsx addressReady), drawn at once; to one whose code is on its
+ * way, a transition: the page on screen stays, whole, until the next one is
+ * ready, rather than the main area going blank or to placeholder rows in
+ * between (December 2026).
+ */
+function navigate(start: (move: () => void) => void, move: () => void): void {
+  if (addressReady(window.location.hash.replace(/^#/, ''))) move();
+  else start(move);
+}
+
+export function useSubRoute(section: string): [string[], (path: string) => void, boolean] {
   const read = () => hashSegments().slice(1);
   const [route, setRoute] = useState(read);
+  const [pending, startRoute] = useTransition();
   useEffect(() => {
-    const onHash = () => setRoute(read());
+    const onHash = () => navigate(startRoute, () => setRoute(read()));
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
   const go = useCallback((path: string) => {
     window.location.hash = `#/${section}${path ? `/${path}` : ''}`;
-    setRoute(path.split('/').filter(Boolean));
+    navigate(startRoute, () => setRoute(path.split('/').filter(Boolean)));
   }, [section]);
-  return [route, go];
+  return [route, go, pending];
 }
 
 /**
@@ -269,23 +279,25 @@ export function useSubRoute(section: string): [string[], (path: string) => void]
  * document from `/admin` — a real path would 404 on reload, which is exactly when
  * somebody most wants the page they were on.
  */
-export function useSection(): [string, (id: string) => void] {
+export function useSection(): [string, (id: string) => void, boolean] {
   const [section, setSectionState] = useState(sectionFromHash);
+  // Moving to a page whose code is on its way is a transition (`navigate`).
+  const [pending, startSection] = useTransition();
 
   useEffect(() => {
     // Back and forward have to work. Without this the browser's own buttons move
     // the URL and leave the screen behind, which is worse than having no routing.
-    const onHash = () => setSectionState(sectionFromHash());
+    const onHash = () => navigate(startSection, () => setSectionState(sectionFromHash()));
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
 
   const setSection = useCallback((id: string) => {
     window.location.hash = `#/${id}`;
-    setSectionState(id);
+    navigate(startSection, () => setSectionState(id));
   }, []);
 
-  return [section, setSection];
+  return [section, setSection, pending];
 }
 
 /** What the band says about the house. Anything unknown is simply not shown. */
@@ -364,6 +376,8 @@ export interface ShellProps {
   jumpTargets?: JumpTarget[];
   /** More of them read when the palette first opens: the rooms, the people, the help articles. */
   loadJumpTargets?: () => Promise<JumpTarget[]>;
+  /** The next page is on its way (its code): the page on screen stays, marked busy. */
+  busy?: boolean;
   children: React.ReactNode;
 }
 
@@ -388,6 +402,7 @@ export function Shell({
   vitals = {},
   jumpTargets = [],
   loadJumpTargets,
+  busy = false,
   children,
 }: ShellProps) {
   const current = SECTIONS.find((candidate) => candidate.id === section) ?? SECTIONS[0];
@@ -595,7 +610,7 @@ export function Shell({
         </div>
       </header>
 
-      <main className="hda-main" id="hda-main" aria-label={current.label} tabIndex={-1}>
+      <main className="hda-main" id="hda-main" aria-label={current.label} tabIndex={-1} aria-busy={busy || undefined}>
         {children}
       </main>
 

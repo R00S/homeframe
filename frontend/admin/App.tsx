@@ -7,7 +7,7 @@
  */
 
 import { ChangePassword } from './components/ChangePassword';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { api, ApiError, SIGNED_OUT_EVENT, type AdminUser, type DashboardSummary, type HouseStatus, type PanelInfo } from './api';
 import { ConfirmHost } from './components/ui/confirm';
 import { Skeleton } from './components/ui/ad';
@@ -16,6 +16,7 @@ import { installListMotion } from './lib/motion';
 import { usePageTop } from './lib/pageTop';
 import { useAdminEvents } from './hooks/useAdminEvents';
 import { useAdminWords } from './hooks/useAdminWords';
+import { adminWordsReady } from './lib/adminEnglishWords';
 import { HelpHost, openHelp } from './components/help/HelpSheet';
 import { ShortcutsHost } from './components/Shortcuts';
 import { DeviceUsesHost } from './components/DeviceUses';
@@ -87,7 +88,7 @@ function safeDecode(segment: string): string {
 }
 
 export function App() {
-  // The admin's words in its language, a page's at a time (hooks/useAdminWords.ts).
+  // A language's words arriving redraws the admin (hooks/useAdminWords.ts).
   useAdminWords();
   // Every page's lists show their changes (a row deleted, put back, moved), once, here (#373).
   useEffect(() => installListMotion(document.body), []);
@@ -101,9 +102,9 @@ export function App() {
   const [current, setCurrent] = useState<Dashboard | null>(null);
   const [error, setError] = useState<string | null>(null);
   // Which rail section is showing, from the URL hash.
-  const [section, setSection] = useSection();
+  const [section, setSection, sectionPending] = useSection();
   // The rest of the hash: the section's tab, or a drill-down inside it.
-  const [route, go] = useSubRoute(section);
+  const [route, go, routePending] = useSubRoute(section);
   // Names everywhere; ids beside them only with "Show ids" on (#359).
   const withIds = useShowIds();
   // Every page opens at its top (#356): a section, a tab or an item's page.
@@ -180,7 +181,9 @@ export function App() {
   useEffect(() => {
     (async () => {
       try {
-        const { user } = await api.me();
+        // The admin's words, in beside the main bundle (index.html preloads them):
+        // nothing is drawn that would say an id.
+        const [{ user }] = await Promise.all([api.me(), adminWordsReady]);
         setPersonLocale(user.locale ?? null);
         setAccount(user);
         setAuthed(true);
@@ -194,7 +197,7 @@ export function App() {
         // Only "not signed in" is a sign-in page; anything else (the server
         // down, a 500) is said as itself below rather than as a sign-in loop.
         if (!(cause instanceof ApiError) || cause.status !== 401) throw cause;
-        const { setup_complete } = await api.setupStatus();
+        const [{ setup_complete }] = await Promise.all([api.setupStatus(), adminWordsReady]);
         setAuthed(setup_complete ? false : 'first-run');
         return;
       }
@@ -377,6 +380,7 @@ export function App() {
       vitals={vitals}
       jumpTargets={jumpTargets}
       loadJumpTargets={loadJumpTargets}
+      busy={sectionPending || routePending}
     >
       <ConfirmHost />
         <UndoHost />
@@ -386,6 +390,11 @@ export function App() {
       <div className="hda-page">
         {!drilled && <PageHead title={meta.label} hint={meta.hint} />}
         {!drilled && <SectionTabs section={meta} value={tab} onChange={go} />}
+        {/* One boundary for every page loaded on demand (lib/lazyPage.tsx). A
+            move between pages is a transition (useSection), so a page whose code
+            is still on its way leaves the last one on screen rather than this
+            fallback; only an address opened straight onto such a page shows it. */}
+        <Suspense fallback={<Skeleton />}>
         {editingId ? (
           current?.id === editingId ? (
             <BoardEditor
@@ -422,6 +431,7 @@ export function App() {
             onProfilesChanged={refreshProfiles}
           />
         )}
+        </Suspense>
       </div>
     </Shell>
     </HouseStatusContext.Provider>
