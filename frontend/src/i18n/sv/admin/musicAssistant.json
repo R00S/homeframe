@@ -1,0 +1,6 @@
+{
+  "admin.musicAssistant.hint": "Valfritt – behövs bara för musikrutan. Music Assistant är en egen server, skild från Home Assistant-tillägget.",
+  "admin.musicAssistant.tokenHint": "Bara om servern ber om en.",
+  "admin.musicAssistant.notAnswering": "Sparat, men Music Assistant svarade inte: {error}. Adressen behålls; rätta den och testa igen.",
+  "admin.musicAssistant.consequence": "Musikrutan blir tyst tills en server är ansluten igen."
+}

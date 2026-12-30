@@ -1,0 +1,15 @@
+{
+  "admin.calendarGoers.title": "Delade kalendrar",
+  "admin.calendarGoers.hint": "Home Assistants kalenderhändelser säger inte vem som ska gå. För en kalender som hela hushållet delar kan du ange vem händelserna gäller, så att de får besked om när de senast ska gå. Ett namn i titeln (”Alex: tandläkare”) säger alltid vem.",
+  "admin.calendarGoers.who": "Vem händelserna gäller",
+  "admin.calendarGoers.who.everyone": "Alla i Personer",
+  "admin.calendarGoers.who.people": "Personerna som väljs här",
+  "admin.calendarGoers.who.title": "Bara personerna som nämns i titeln",
+  "admin.calendarGoers.people": "Vilka som går",
+  "admin.calendarGoers.nobody": "Ingen är vald, så kalendern ger ingen besked om när de ska gå, om inte en titel nämner någon.",
+  "admin.calendarGoers.noPeople": "Det finns inga personer under Personer än.",
+  "admin.calendarGoers.owned": "Redan en kalender för {names} under Personer: deras händelser når dem ändå.",
+  "admin.calendarGoers.remove": "Sluta använda {calendar} som delad kalender",
+  "admin.calendarGoers.removeShort": "Ta bort",
+  "admin.calendarGoers.add": "Lägg till en delad kalender"
+}

@@ -1,0 +1,16 @@
+{
+  "admin.voice.held.profile_off": "Röstassistenten är avstängd eftersom den här skärmen har profilen {profile}, och den profilens röst är avstängd. Slå på den under Personer → Behörigheter.",
+  "admin.voice.held.ended": "Röstassistenten är avstängd eftersom den här gästens vistelse har slutat.",
+  "admin.voice.held.routing": "Den här skärmen har profilen {profile}, så dess röst går bara genom Homeframe-integrationens avgränsade assistent. Den är avstängd tills Home Assistant har dirigerat den dit (Personer → Behörigheter → Avgränsad röst säger varför).",
+  "admin.voice.ios.intro": "Körs i appen på den här enheten, som en skärm för ett rum. Medan appen är i förgrunden lyssnar den efter väckningsordet på enheten själv och strömmar sedan det du säger till Home Assistants Assist; en tryckning på mikroforknappen fungerar också. En iPhone eller iPad kan inte lyssna från bakgrunden av en annan app eller med skärmen låst. Lägg till den i Home Assistant under ESPHome-integrationen som {name}.",
+  "admin.voice.ios.saved": "Sparat. Appen tar upp det direkt.",
+  "admin.voice.ios.sensitivity.hint": "Mer känslig hör väckningsordet på längre avstånd och väcker oftare av misstag. Appen tar upp en ändring direkt.",
+  "admin.voice.sensitivity.hint": "Mer känslig hör väckningsordet på längre avstånd och väcker oftare av misstag. Surfplattan tar upp en ändring direkt.",
+  "admin.voice.scoped": "Den här skärmen har profilen {profile}: dess röstassistent gör bara det som profilen tillåter (Personer → Behörigheter).",
+  "admin.voice.main.label": "Huvudskärm för röst",
+  "admin.voice.main.hint": "När någon ber i det här rummet att visa något och inte anger någon skärm, går det hit.",
+  "admin.voice.main.none": "Alla skärmar i rummet",
+  "admin.voice.main.saved": "Rösten i {room} visar nu saker på {screen}.",
+  "admin.voice.main.cleared": "Rösten i {room} visar nu saker på alla skärmar i rummet.",
+  "admin.voice.noHomeAssistant": "Lyssnar inte efter väckningsordet: Home Assistant är inte anslutet till {name}, och den lyssnar bara medan Home Assistant är det. Lägg till {name} under ESPHome-integrationen, eller kontrollera att Home Assistant kan nå den här skärmen."
+}

@@ -1,0 +1,10 @@
+{
+  "admin.depState.working": "Fungerar",
+  "admin.depState.configured": "Inställd",
+  "admin.depState.found": "Hittad, inte inställd",
+  "admin.depState.notWorking": "Fungerar inte",
+  "admin.depState.missing": "Hittas inte",
+  "admin.depState.unchecked": "Inte kontrollerad",
+  "admin.depState.notSetUp": "Inte inställd",
+  "admin.depState.uncheckedTitle": "Homeframe kan inte kontrollera den här härifrån."
+}

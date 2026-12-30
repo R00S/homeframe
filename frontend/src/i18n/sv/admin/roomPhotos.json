@@ -1,0 +1,23 @@
+{
+  "admin.roomPhotos.title": "Foton i det här rummet",
+  "admin.roomPhotos.open": "Ändra",
+  "admin.roomPhotos.close": "Stäng",
+  "admin.roomPhotos.legend": "Foton i {name}",
+  "admin.roomPhotos.hint": "Det varje skärm i det här rummet visar i sin ram eller i vila, om skärmen inte har egna album eller säger något annat på sin sida. En TV i rummet visar dem också.",
+  "admin.roomPhotos.mode.label": "Det här rummet visar",
+  "admin.roomPhotos.mode.none": "Varje skärms egna foton",
+  "admin.roomPhotos.mode.own": "Egna album och regler",
+  "admin.roomPhotos.mode.same": "Samma som ett annat rum",
+  "admin.roomPhotos.same.label": "Samma som",
+  "admin.roomPhotos.same.hint": "Det rummets album och regler, vad de än blir.",
+  "admin.roomPhotos.same.choose": "Välj ett rum",
+  "admin.roomPhotos.albums.hint": "Album skapas i Bilder. Välj minst ett.",
+  "admin.roomPhotos.leaveOut.hint": "Foton och klipp som Immich har märkt med någon av dem visas aldrig på det här rummets skärmar.",
+  "admin.roomPhotos.save.button": "Spara rummets foton",
+  "admin.roomPhotos.save.busy": "Sparar…",
+  "admin.roomPhotos.save.done": "Sparat. {name}s skärmar hämtar fotona inom några minuter.",
+  "admin.roomPhotos.save.cleared": "Sparat. Varje skärm i {name} visar sina egna foton igen.",
+  "admin.roomPhotos.summary.none": "varje skärms egna",
+  "admin.roomPhotos.summary.same": "samma som {name}",
+  "admin.roomPhotos.summary.own": "{count, plural, one {# album} other {# album}}"
+}
