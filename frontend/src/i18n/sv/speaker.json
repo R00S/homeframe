@@ -1,0 +1,13 @@
+{
+  "rooms.group": "Spelar tillsammans i {count} rum",
+  "rooms.join": "Lägg till {room} i gruppen",
+  "rooms.leave": "Ta bort {room} från gruppen",
+  "rooms.cant.label": "Kan inte ansluta",
+  "rooms.cant.tv": "TV-ljud, som inte kan delas",
+  "rooms.cant.app": "Spelar {app}, som inte kan delas",
+  "rooms.cant.gone": "Inte tillgänglig just nu",
+  "rooms.cant.source": "TV:ns ljud kan inte delas",
+  "rooms.hint.tv": "{room} spelar TV, som inte kan delas till andra rum.",
+  "rooms.hint.app": "{room} spelar {app}, som inte kan delas till andra rum.",
+  "rooms.hint.other": "{room} spelar en annan app, som inte kan delas till andra rum."
+}
