@@ -22,6 +22,13 @@ browser, CDP, power, painting) stay in the screen's Diagnostics.
 
 Inputs are the shapes the admin listings already serve, so this module is pure
 and the fixtures in tests/unit/test_screen_status.py are the contract.
+
+Every sentence is said in English (`word`, `detail`, `seen_label`: an older
+admin's, and the logs') and by its word id and values (`word_id`,
+`detail_id`, `params`, `seen_label_id`), which the admin says in its own
+language from frontend/src/i18n/<lang>/admin/screenStatus.json (#332,
+core/said.py). A device in a sentence goes as its code (`device`: pi, pc,
+tablet, phone), so each language words it in its own grammar.
 """
 
 from __future__ import annotations
@@ -31,6 +38,8 @@ from collections.abc import Iterable
 from dataclasses import asdict, dataclass
 from datetime import UTC, datetime
 from typing import Any, Literal
+
+from homeframe.core.said import Said
 
 State = Literal["working", "asleep", "offline", "attention", "setup"]
 Tone = Literal["ok", "idle", "warn", "alert"]
@@ -43,6 +52,9 @@ WORDS: dict[str, str] = {
     "attention": "Needs attention",
     "setup": "Setting up",
 }
+
+#: The word ids of the screens' status (admin screenStatus.json).
+W = "admin.screenStatus."
 
 # Three missed 30-second reports: one dropped packet is not a fault, a locked-up
 # Pi is not "fine" for ten minutes.
@@ -73,17 +85,35 @@ class ScreenStatus:
     # The words the admin puts before `seen`'s time, when it says it at all
     # beyond silence: "Last checked in" for someone's own app at rest.
     seen_label: str | None = None
+    # The same, as word ids and their values (module docstring).
+    word_id: str = ""
+    detail_id: str = ""
+    params: dict[str, Any] | None = None
+    seen_label_id: str | None = None
 
     def public(self) -> dict[str, Any]:
         return asdict(self)
 
 
 def _status(
-    state: State, tone: Tone, detail: str, seen: str | None = None, seen_label: str | None = None
+    state: State, tone: Tone, detail: Said, seen: str | None = None,
+    seen_label: Said | None = None,
 ) -> ScreenStatus:
     return ScreenStatus(
-        state=state, word=WORDS[state], tone=tone, detail=detail, seen=seen, seen_label=seen_label
+        state=state, word=WORDS[state], tone=tone, detail=str(detail), seen=seen,
+        seen_label=str(seen_label) if seen_label is not None else None,
+        word_id=W + "state." + state, detail_id=detail.id,
+        params=detail.word().get("params", {}),
+        seen_label_id=seen_label.id if seen_label is not None else None,
     )
+
+
+def _say(text: str, id: str, **params: Any) -> Said:  # noqa: A002
+    return Said(text, W + id, **params)
+
+
+#: A device's code in a sentence (`device`), from the word English says.
+DEVICE_CODES = {"Pi": "pi", "mini PC": "pc", "tablet": "tablet", "phone": "phone"}
 
 
 def _parse(value: str | None) -> datetime | None:
@@ -114,7 +144,7 @@ def _get(record: Any, key: str) -> Any:
     return getattr(record, key, None)
 
 
-def _silent_monitors(monitors: Any) -> tuple[str, bool]:
+def _silent_monitors(monitors: Any) -> tuple[Said, bool]:
     """The words for the monitors that stopped answering over their cable
     (`PanelHealth.ddc_monitors`), and whether that was on a wake from a
     standby asked for over the cable. "This screen’s monitor" when the
@@ -122,14 +152,17 @@ def _silent_monitors(monitors: Any) -> tuple[str, bool]:
     listed = [one for one in monitors or [] if _get(one, "status") == "unanswered"]
     not_woken = any(_get(one, "power") == "wake_failed" for one in listed)
     if not listed or len(monitors) < 2:
-        return "This screen’s monitor", not_woken
-    names = []
+        return _say("This screen’s monitor", "monitor.this"), not_woken
+    names: list[Any] = []
     for one in listed:
         parts = [part for part in (_get(one, "connector"), _get(one, "name")) if part]
-        names.append(" ".join(str(part) for part in parts) or f"bus {_get(one, 'bus')}")
+        bus = _get(one, "bus")
+        names.append(" ".join(str(part) for part in parts)
+                     or _say(f"bus {bus}", "monitor.bus", bus=bus))
     if len(names) == 1:
-        return f"This screen’s monitor on {names[0]}", not_woken
-    return f"This screen’s monitors on {' and '.join(names)}", not_woken
+        return _say(f"This screen’s monitor on {names[0]}", "monitor.on", name=names[0]), not_woken
+    joined = ", ".join(str(name) for name in names[:-1]) + f" and {names[-1]}"
+    return _say(f"This screen’s monitors on {joined}", "monitor.onMany", names=names), not_woken
 
 
 # --- panels: wall screens, tablets and browsers ---------------------------------
@@ -173,11 +206,13 @@ def _is_phone(panel: dict[str, Any]) -> bool:
 
 def panel_status(panel: dict[str, Any], now: datetime) -> ScreenStatus:
     if not panel.get("has_token"):
-        return _status("setup", "idle", "It has not been paired yet. Add it from Add a screen.")
+        return _status("setup", "idle", _say(
+            "It has not been paired yet. Add it from Add a screen.", "notPaired"))
     board = panel.get("board")
     if not (_get(board, "board_id") if board else panel.get("dashboard_id")):
         return _status(
-            "attention", "warn", "It has no board to show. Choose one for it or for its room."
+            "attention", "warn",
+            _say("It has no board to show. Choose one for it or for its room.", "noBoard"),
         )
     if panel.get("kind") == "fully":
         return _fully_status(panel, now)
@@ -201,11 +236,22 @@ def _browser_status(panel: dict[str, Any], now: datetime) -> ScreenStatus:
     seen = panel.get("browser_last_seen") or panel.get("last_seen")
     if panel.get("screen_connected") is True or _fresh(seen, now):
         if _asleep(panel):
-            return _status("asleep", "idle", "Its screen is off on its own schedule.", seen)
-        return _status("working", "ok", "Its page is open and checking in.", seen)
+            return _status("asleep", "idle", _asleep_words(), seen)
+        return _status(
+            "working", "ok", _say("Its page is open and checking in.", "browser.working"), seen)
     if not seen:
-        return _status("setup", "idle", "Waiting for it to open its board for the first time.")
-    return _status("offline", "alert", "Its page is closed, or the device is off or asleep.", seen)
+        return _status("setup", "idle", _say(
+            "Waiting for it to open its board for the first time.", "browser.waiting"))
+    return _status("offline", "alert", _say(
+        "Its page is closed, or the device is off or asleep.", "browser.offline"), seen)
+
+
+def _asleep_words() -> Said:
+    return _say("Its screen is off on its own schedule.", "asleep")
+
+
+def _showing() -> Said:
+    return _say("Showing its board.", "showing")
 
 
 def _latest(*stamps: str | None) -> str | None:
@@ -228,18 +274,28 @@ def _personal_status(panel: dict[str, Any], now: datetime) -> ScreenStatus:
     )
     device = "phone" if device_kind(panel) == "phone" else "tablet"
     owner = panel.get("owner_name")
-    whose = f"{owner}’s {device}" if owner else f"its person’s {device}"
+    whose = (
+        _say(f"{owner}’s {device}", "whose.owner", owner=owner, device=device) if owner
+        else _say(f"its person’s {device}", "whose.none", device=device)
+    )
     age = _age(seen, now)
     if panel.get("screen_connected") is True or (age is not None and age <= PERSONAL_FRESH_S):
-        return _status("working", "ok", f"Checks in from {whose}.", seen)
+        return _status(
+            "working", "ok", _say(f"Checks in from {whose}.", "personal.working", whose=whose),
+            seen,
+        )
     if seen is None:
-        return _status("setup", "idle", f"Waiting for {whose} to check in for the first time.")
+        return _status("setup", "idle", _say(
+            f"Waiting for {whose} to check in for the first time.", "personal.waiting",
+            whose=whose,
+        ))
     return _status(
         "asleep",
         "idle",
-        f"The app is closed or the {device} is off the network. It checks in when it can.",
+        _say(f"The app is closed or the {device} is off the network. It checks in when it can.",
+             "personal.resting", device=device),
         seen,
-        "Last checked in",
+        _say("Last checked in", "seen.checkedIn"),
     )
 
 
@@ -265,7 +321,7 @@ def _kiosk_crash(health: Any, now: datetime) -> str | None:
     return exited.group(1) if exited else None
 
 
-def _not_shown(health: Any, device: str) -> tuple[Tone, str] | None:
+def _not_shown(health: Any, device: str) -> tuple[Tone, Said] | None:
     """Why the board is not reaching the display though its browser runs, as
     the screen's own agent found it (agent onscreen.py, #189), with what to do
     about it (#217). None when the agent says it is shown, or says nothing."""
@@ -273,39 +329,58 @@ def _not_shown(health: Any, device: str) -> tuple[Tone, str] | None:
         return None
     reason = _get(health, "screen_why_not")
     kind, _, how = (reason if isinstance(reason, str) else "").partition(":")
-    line = (
+    code = DEVICE_CODES[device]
+    line = _say(
         f"On the {device}, paste the install line from Add a screen again: it turns the "
-        f"desktop off when the {device} starts (nothing is removed) and restarts it."
+        f"desktop off when the {device} starts (nothing is removed) and restarts it.",
+        "notShown.line", device=code,
     )
     if kind == "desktop-session":
-        return "alert", (
+        return "alert", _say(
             f"A desktop (or its login screen) has this {device}’s display, so the board is "
-            f"running where nobody can see it. {line}"
+            f"running where nobody can see it. {line}",
+            "notShown.desktopSession", device=code, line=line,
         )
     if kind == "desktop-at-boot":
-        return "warn", (
+        return "warn", _say(
             f"This {device} is set to start a desktop when it starts, and the desktop takes "
-            f"the display from the board. {line}"
+            f"the display from the board. {line}",
+            "notShown.desktopAtBoot", device=code, line=line,
         )
     if kind == "seatd-not-running":
-        return "alert", (
+        return "alert", _say(
             f"The board can’t reach this {device}’s display or its touchscreen, because a "
             f"program it needs (seatd) isn’t running. On the {device}, run: "
-            "sudo systemctl enable --now seatd"
+            "sudo systemctl enable --now seatd",
+            "notShown.seatd", device=code,
         )
     if kind == "backlight-write-failed":
         # The backlight's own sentence, further down, says this one.
         return None
     if kind == "kiosk-crashing":
-        crashed = f" ({how})" if how else ""
-        return "alert", (
-            f"The screen’s browser keeps crashing as it starts{crashed}, so the screen isn’t "
-            f"showing its board. On the {device}, run sudo hadash-doctor and report what it "
-            "prints."
-        )
-    return "alert", (
+        return "alert", _crashing(device, how)
+    return "alert", _say(
         f"The {device} says its board isn’t reaching the display. On the {device}, run "
-        "sudo hadash-doctor and report what it prints."
+        "sudo hadash-doctor and report what it prints.",
+        "notShown.other", device=code,
+    )
+
+
+def _crashing(device: str, how: str | None) -> Said:
+    """The kiosk dies as it starts: with how it ended ("SIGSEGV"), when known."""
+    code = DEVICE_CODES[device]
+    if how:
+        return _say(
+            f"The screen’s browser keeps crashing as it starts ({how}), so the screen isn’t "
+            f"showing its board. On the {device}, run sudo hadash-doctor and report what it "
+            "prints.",
+            "crashingHow", device=code, how=how,
+        )
+    return _say(
+        "The screen’s browser keeps crashing as it starts, so the screen isn’t "
+        f"showing its board. On the {device}, run sudo hadash-doctor and report what it "
+        "prints.",
+        "crashing", device=code,
     )
 
 
@@ -323,24 +398,31 @@ def _agent_status(
         else "tablet" if tablet
         else ("mini PC" if panel.get("platform") == "pc" else "Pi")
     )
+    code = DEVICE_CODES[device]
 
     if not _fresh(agent_seen, now):
         if connected is True or _fresh(browser_seen, now):
             return _status(
                 "attention",
                 "warn",
-                f"The board is showing, but the Homeframe service on the {device} has stopped. "
-                "Restart the device.",
+                _say(
+                    f"The board is showing, but the Homeframe service on the {device} has "
+                    "stopped. Restart the device.",
+                    "agent.serviceStopped", device=code,
+                ),
                 agent_seen,
             )
-        where = (
-            "It may be switched off or off the network."
-            if not tablet
-            else "It may be off or off the network."
-        )
-        return _status(
-            "offline", "alert", f"Homeframe can’t reach this {device}. {where}", agent_seen
-        )
+        if not tablet:
+            unreachable = _say(
+                f"Homeframe can’t reach this {device}. It may be switched off or off the network.",
+                "agent.unreachable", device=code,
+            )
+        else:
+            unreachable = _say(
+                f"Homeframe can’t reach this {device}. It may be off or off the network.",
+                "agent.unreachableTablet", device=code,
+            )
+        return _status("offline", "alert", unreachable, agent_seen)
 
     hidden = None if tablet else _not_shown(health, device)
     if hidden:
@@ -355,26 +437,23 @@ def _agent_status(
             # restarts.py, #189): a compositor killed at every start leaves
             # the text console on the screen, and "restart the screen" does
             # not help.
-            return _status(
-                "attention",
-                "alert",
-                f"The screen’s browser keeps crashing as it starts ({crashed}), so the "
-                f"screen isn’t showing its board. On the {device}, run sudo hadash-doctor "
-                "and report what it prints.",
-                agent_seen,
-            )
+            return _status("attention", "alert", _crashing(device, crashed), agent_seen)
         return _status(
             "attention",
             "alert",
-            f"The {device} is on, but the screen isn’t showing its board. "
-            "Restart the screen from its page.",
+            _say(
+                f"The {device} is on, but the screen isn’t showing its board. "
+                "Restart the screen from its page.",
+                "agent.notShowing", device=code,
+            ),
             agent_seen,
         )
     if _get(health, "page_painting") is False:
         return _status(
             "attention",
             "alert",
-            "The screen has frozen on its last picture. Restart the screen from its page.",
+            _say("The screen has frozen on its last picture. Restart the screen from its page.",
+                 "agent.frozen"),
             agent_seen,
         )
     blocked = [why for why in _get(health, "touch_blocked") or () if why != "asked" and not tablet]
@@ -386,17 +465,23 @@ def _agent_status(
             return _status(
                 "attention",
                 "warn",
-                "This screen kept stopping as it started, so it now runs without touch. "
-                "A mouse and a keyboard still work. See the screen’s Device page.",
+                _say(
+                    "This screen kept stopping as it started, so it now runs without touch. "
+                    "A mouse and a keyboard still work. See the screen’s Device page.",
+                    "touch.crashLoop",
+                ),
                 agent_seen,
             )
         return _status(
             "attention",
             "warn",
-            "This screen’s touch panel is sending touches nobody made, so the screen runs "
-            "without touch to stay up. Homeframe keeps listening and switches touch back "
-            "on when the panel goes quiet. A mouse and a keyboard still work. See the "
-            "screen’s Device page.",
+            _say(
+                "This screen’s touch panel is sending touches nobody made, so the screen runs "
+                "without touch to stay up. Homeframe keeps listening and switches touch back "
+                "on when the panel goes quiet. A mouse and a keyboard still work. See the "
+                "screen’s Device page.",
+                "touch.ghostOff",
+            ),
             agent_seen,
         )
     if not tablet and _get(health, "touch_faults") and not panel.get("ignore_touch"):
@@ -405,8 +490,11 @@ def _agent_status(
         return _status(
             "attention",
             "warn",
-            "This screen’s touch panel is sending touches nobody made, so taps may do "
-            "nothing or open things by themselves. See the screen’s Device page.",
+            _say(
+                "This screen’s touch panel is sending touches nobody made, so taps may do "
+                "nothing or open things by themselves. See the screen’s Device page.",
+                "touch.ghost",
+            ),
             agent_seen,
         )
     voice_trouble = None if tablet else panel.get("voice_trouble")
@@ -418,9 +506,12 @@ def _agent_status(
         return _status(
             "attention",
             "warn",
-            f"The voice assistant on this {device} can’t hear: its microphone sends no "
-            "sound. Unplug the microphone and plug it back in, or restart the "
-            f"{device}. See the screen’s Device page.",
+            _say(
+                f"The voice assistant on this {device} can’t hear: its microphone sends no "
+                "sound. Unplug the microphone and plug it back in, or restart the "
+                f"{device}. See the screen’s Device page.",
+                "voice.deaf", device=code,
+            ),
             agent_seen,
         )
     if voice_trouble == "disconnected":
@@ -429,14 +520,19 @@ def _agent_status(
         return _status(
             "attention",
             "warn",
-            f"The voice assistant on this {device} has lost its connection to Home "
-            "Assistant, so it won’t answer its wake word. Homeframe restarts it; if this "
-            "stays, reload the ESPHome integration in Home Assistant.",
+            _say(
+                f"The voice assistant on this {device} has lost its connection to Home "
+                "Assistant, so it won’t answer its wake word. Homeframe restarts it; if this "
+                "stays, reload the ESPHome integration in Home Assistant.",
+                "voice.disconnected", device=code,
+            ),
             agent_seen,
         )
     if not tablet and _get(health, "cdp_ok") is False:
         return _status(
-            "attention", "warn", "Homeframe can’t reload this screen until it restarts.", agent_seen
+            "attention", "warn",
+            _say("Homeframe can’t reload this screen until it restarts.", "agent.noReload"),
+            agent_seen,
         )
     if not tablet and _get(health, "backlight_unanswered"):
         # A display whose backlight did not answer a write (agent
@@ -445,9 +541,12 @@ def _agent_status(
         return _status(
             "attention",
             "warn",
-            "This screen’s backlight did not answer, so Homeframe leaves it alone and the "
-            "screen rests on a black page. If touch acts up, unplug the screen once. "
-            "See the screen’s Device page.",
+            _say(
+                "This screen’s backlight did not answer, so Homeframe leaves it alone and the "
+                "screen rests on a black page. If touch acts up, unplug the screen once. "
+                "See the screen’s Device page.",
+                "agent.backlight",
+            ),
             agent_seen,
         )
     if not tablet and _get(health, "ddc") == "unanswered":
@@ -460,17 +559,23 @@ def _agent_status(
             return _status(
                 "attention",
                 "warn",
-                f"{which} did not answer after Homeframe woke it from standby over its "
-                "cable. If it is dark, press its power button. Homeframe no longer puts "
-                "it in standby that way.",
+                _say(
+                    f"{which} did not answer after Homeframe woke it from standby over its "
+                    "cable. If it is dark, press its power button. Homeframe no longer puts "
+                    "it in standby that way.",
+                    "monitor.notWoken", which=which,
+                ),
                 agent_seen,
             )
         return _status(
             "attention",
             "warn",
-            f"{which} stopped answering brightness commands, so night dim "
-            "can’t change it. It may be switched off at its own button. Homeframe looks "
-            "again the next time the brightness should change.",
+            _say(
+                f"{which} stopped answering brightness commands, so night dim "
+                "can’t change it. It may be switched off at its own button. Homeframe looks "
+                "again the next time the brightness should change.",
+                "monitor.silent", which=which,
+            ),
             agent_seen,
         )
     if (
@@ -486,16 +591,23 @@ def _agent_status(
         return _status(
             "attention",
             "warn",
-            "This display’s brightness can’t be controlled: its screen may be dark, "
-            "or stay on at full brightness. Check the display’s cable and power.",
+            _say(
+                "This display’s brightness can’t be controlled: its screen may be dark, "
+                "or stay on at full brightness. Check the display’s cable and power.",
+                "agent.brightness",
+            ),
             agent_seen,
         )
     if _get(health, "power_ok") is False:
         detail = (
-            "Its screen only goes black at night instead of off. "
-            f"Set the {device}’s screen timeout to a few minutes."
+            _say(
+                "Its screen only goes black at night instead of off. "
+                f"Set the {device}’s screen timeout to a few minutes.",
+                "agent.blackTablet", device=code,
+            )
             if tablet
-            else "Homeframe can’t switch this screen off at night, so it only goes black."
+            else _say("Homeframe can’t switch this screen off at night, so it only goes black.",
+                      "agent.black")
         )
         return _status("attention", "warn", detail, agent_seen)
     android = panel.get("android")
@@ -509,12 +621,17 @@ def _agent_status(
         return _status(
             "attention",
             "warn",
-            f"Battery {battery}% and not charging. Plug the tablet in.",
+            _battery_tablet(battery),
             agent_seen,
         )
     if _asleep(panel):
-        return _status("asleep", "idle", "Its screen is off on its own schedule.", agent_seen)
-    return _status("working", "ok", "Showing its board.", agent_seen)
+        return _status("asleep", "idle", _asleep_words(), agent_seen)
+    return _status("working", "ok", _showing(), agent_seen)
+
+
+def _battery_tablet(battery: int) -> Said:
+    return _say(f"Battery {battery}% and not charging. Plug the tablet in.", "battery.tablet",
+                battery=battery)
 
 
 def _fully_status(panel: dict[str, Any], now: datetime) -> ScreenStatus:
@@ -522,20 +639,30 @@ def _fully_status(panel: dict[str, Any], now: datetime) -> ScreenStatus:
     seen = panel.get("agent_last_seen") or panel.get("last_seen")
     unreachable = _get(device, "unreachable")
     if not seen:
-        reason = (
-            f" It said: {unreachable}"
-            if unreachable
-            else " Check its address and that Fully’s remote admin is on."
-        )
-        return _status("offline", "alert", "Homeframe hasn’t reached this tablet yet." + reason)
+        if unreachable:
+            return _status("offline", "alert", _say(
+                f"Homeframe hasn’t reached this tablet yet. It said: {unreachable}",
+                "fully.notYetSaid", said=unreachable,
+            ))
+        return _status("offline", "alert", _say(
+            "Homeframe hasn’t reached this tablet yet. Check its address and that Fully’s "
+            "remote admin is on.",
+            "fully.notYet",
+        ))
     if not _fresh(seen, now) or unreachable:
-        reason = f" It said: {unreachable}" if unreachable else " It may be off or off the network."
-        return _status("offline", "alert", "The tablet has stopped answering." + reason, seen)
+        if unreachable:
+            stopped = _say(f"The tablet has stopped answering. It said: {unreachable}",
+                           "fully.stoppedSaid", said=unreachable)
+        else:
+            stopped = _say("The tablet has stopped answering. It may be off or off the network.",
+                           "fully.stopped")
+        return _status("offline", "alert", stopped, seen)
     if _get(device, "page_ok") is False:
         return _status(
             "attention",
             "alert",
-            "Something else is covering the board. Homeframe brings it back on the next check.",
+            _say("Something else is covering the board. Homeframe brings it back on the next "
+                 "check.", "fully.covered"),
             seen,
         )
     battery = _get(device, "battery_level")
@@ -545,11 +672,11 @@ def _fully_status(panel: dict[str, Any], now: datetime) -> ScreenStatus:
         and _get(device, "plugged_in") is not True
     ):
         return _status(
-            "attention", "warn", f"Battery {battery}% and not charging. Plug the tablet in.", seen
+            "attention", "warn", _battery_tablet(battery), seen
         )
     if _get(device, "screen_on") is False or _asleep(panel):
-        return _status("asleep", "idle", "Its screen is off on its own schedule.", seen)
-    return _status("working", "ok", "Showing its board.", seen)
+        return _status("asleep", "idle", _asleep_words(), seen)
+    return _status("working", "ok", _showing(), seen)
 
 
 def _kiosk_status(panel: dict[str, Any], now: datetime) -> ScreenStatus:
@@ -558,28 +685,41 @@ def _kiosk_status(panel: dict[str, Any], now: datetime) -> ScreenStatus:
     seen = panel.get("agent_last_seen") or panel.get("last_seen")
     unreachable = _get(device, "unreachable")
     if not seen:
-        reason = f" It said: {unreachable}" if unreachable else ""
-        return _status(
-            "offline", "alert", "Homeframe hasn’t heard from its screen app yet." + reason
-        )
+        if unreachable:
+            return _status("offline", "alert", _say(
+                f"Homeframe hasn’t heard from its screen app yet. It said: {unreachable}",
+                "kiosk.notYetSaid", said=unreachable,
+            ))
+        return _status("offline", "alert", _say(
+            "Homeframe hasn’t heard from its screen app yet.", "kiosk.notYet"))
     if not _fresh(seen, now) or unreachable:
-        reason = f" It said: {unreachable}" if unreachable else " It may be off or off the network."
-        return _status("offline", "alert", "Its screen app has stopped answering." + reason, seen)
+        if unreachable:
+            stopped = _say(f"Its screen app has stopped answering. It said: {unreachable}",
+                           "kiosk.stoppedSaid", said=unreachable)
+        else:
+            stopped = _say(
+                "Its screen app has stopped answering. It may be off or off the network.",
+                "kiosk.stopped")
+        return _status("offline", "alert", stopped, seen)
     if _get(device, "page_ok") is False:
         return _status(
             "attention",
             "alert",
-            "Its screen app is showing another page. Homeframe sends it back on the next check.",
+            _say("Its screen app is showing another page. Homeframe sends it back on the next "
+                 "check.", "kiosk.otherPage"),
             seen,
         )
     battery = _get(device, "battery_level")
     if isinstance(battery, int) and battery < LOW_BATTERY and _get(device, "charging") is False:
         return _status(
-            "attention", "warn", f"Battery {battery}% and not charging. Plug it in.", seen
+            "attention", "warn",
+            _say(f"Battery {battery}% and not charging. Plug it in.", "battery.plug",
+                 battery=battery),
+            seen,
         )
     if _get(device, "screen_on") is False or _asleep(panel):
-        return _status("asleep", "idle", "Its screen is off on its own schedule.", seen)
-    return _status("working", "ok", "Showing its board.", seen)
+        return _status("asleep", "idle", _asleep_words(), seen)
+    return _status("working", "ok", _showing(), seen)
 
 
 # --- TVs ---------------------------------------------------------------------------
@@ -592,33 +732,36 @@ def tv_status(tv: dict[str, Any], now: datetime) -> ScreenStatus:
     apple = isinstance(state, dict) and state.get("platform") == "tvos"
     if not tv.get("app_version"):
         if apple:
-            return _status("setup", "idle", "Open Homeframe on the Apple TV to finish.")
-        return _status("setup", "idle", "Install the Homeframe app on it from its page.")
+            return _status("setup", "idle", _say(
+                "Open Homeframe on the Apple TV to finish.", "tv.openApple"))
+        return _status("setup", "idle", _say(
+            "Install the Homeframe app on it from its page.", "tv.install"))
     if apple and not tv.get("connected"):
         # An Apple TV app is connected only while it is open on the screen
         # (docs/APPLE-TV.md): closed is its usual state, not a fault.
         return _status(
-            "asleep", "idle", "Homeframe isn't open on it. An Apple TV connects only while it is.",
+            "asleep", "idle",
+            _say("Homeframe isn't open on it. An Apple TV connects only while it is.",
+                 "tv.appleClosed"),
             seen,
         )
     if tv.get("connected"):
         if (tv.get("state") or {}).get("awake") is False:
-            return _status("asleep", "idle", "Its screen is off.", seen)
+            return _status("asleep", "idle", _say("Its screen is off.", "tv.off"), seen)
         return _status("working", "ok", _tv_doing(tv.get("state") or {}), seen)
-    return _status(
-        "offline", "alert", "It may be switched off at the wall, or off the network.", seen
-    )
+    return _status("offline", "alert", _say(
+        "It may be switched off at the wall, or off the network.", "tv.offline"), seen)
 
 
-def _tv_doing(state: dict[str, Any]) -> str:
+def _tv_doing(state: dict[str, Any]) -> Said:
     """What a working TV is doing, from its last heartbeat."""
     if state.get("screensaver_active"):
-        return "Showing its screensaver."
+        return _say("Showing its screensaver.", "tv.screensaver")
     if state.get("home_visible"):
-        return "On its home screen."
+        return _say("On its home screen.", "tv.home")
     if state.get("foreground"):
-        return f"Watching {state['foreground']}."
-    return "Showing its board."
+        return _say(f"Watching {state['foreground']}.", "tv.watching", app=state["foreground"])
+    return _showing()
 
 
 # --- e-ink -------------------------------------------------------------------------
@@ -627,7 +770,8 @@ def _tv_doing(state: dict[str, Any]) -> str:
 def eink_status(display: dict[str, Any], now: datetime) -> ScreenStatus:
     seen = display.get("last_seen")
     if display.get("status") == "pending" or not seen:
-        return _status("setup", "idle", "Waiting for the display to check in for the first time.")
+        return _status("setup", "idle", _say(
+            "Waiting for the display to check in for the first time.", "eink.waiting"))
     refresh = display.get("refresh") or {}
     longest = (
         max(int(refresh.get(k) or 0) for k in ("day_seconds", "active_seconds", "away_seconds"))
@@ -641,7 +785,7 @@ def eink_status(display: dict[str, Any], now: datetime) -> ScreenStatus:
         return _status(
             "offline",
             "alert",
-            "It has missed its last few refreshes. Its battery may be flat.",
+            _say("It has missed its last few refreshes. Its battery may be flat.", "eink.missed"),
             seen,
         )
     battery = display.get("battery_percent")
@@ -650,11 +794,14 @@ def eink_status(display: dict[str, Any], now: datetime) -> ScreenStatus:
         return _status(
             "attention",
             "warn",
-            f"Battery {battery}%. Charge it soon; "
-            "it keeps showing its last picture when it runs out.",
+            _say(
+                f"Battery {battery}%. Charge it soon; "
+                "it keeps showing its last picture when it runs out.",
+                "eink.battery", battery=battery,
+            ),
             seen,
         )
-    return _status("working", "ok", "Refreshing on schedule.", seen)
+    return _status("working", "ok", _say("Refreshing on schedule.", "eink.ok"), seen)
 
 
 # --- small ESP32 touchscreens (homeframe/esp) ----------------------------------------
@@ -670,21 +817,26 @@ def esp_status(screen: dict[str, Any], now: datetime) -> ScreenStatus:
     if not seen:
         return _status(
             "setup", "idle",
-            "Waiting for the screen to check in. Install its config from ESPHome first.",
+            _say("Waiting for the screen to check in. Install its config from ESPHome first.",
+                 "esp.waiting"),
         )
     age = _age(seen, now)
     if age is None or age > ESP_SILENT_AFTER_S:
         return _status(
             "offline", "alert",
-            "It has stopped checking in. It may be unplugged or off the Wi-Fi.", seen,
+            _say("It has stopped checking in. It may be unplugged or off the Wi-Fi.",
+                 "esp.offline"),
+            seen,
         )
     rssi = screen.get("rssi")
     if isinstance(rssi, int) and rssi <= ESP_WEAK_WIFI_DBM:
         return _status(
             "attention", "warn",
-            f"Its Wi-Fi is weak ({rssi} dBm). It may miss updates and be slow to answer.", seen,
+            _say(f"Its Wi-Fi is weak ({rssi} dBm). It may miss updates and be slow to answer.",
+                 "esp.weak", rssi=rssi),
+            seen,
         )
-    return _status("working", "ok", "Checking in every minute.", seen)
+    return _status("working", "ok", _say("Checking in every minute.", "esp.ok"), seen)
 
 
 # --- the house's totals -----------------------------------------------------------------

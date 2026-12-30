@@ -22,6 +22,7 @@ With none of these, Packages shows nothing, and the page says what to add.
 - **The Packages tile:** "At the door" (lit up), "2 coming", "1 delivered", or "None today". When a package is at the door, the tile shows its picture: Frigate's own still of the package when the camera is Frigate's, else the camera's latest picture from Home Assistant. Tap it to see the door's camera. Add it to a board under **Rooms**, from the room's list of tiles. It's offered once Packages is on.
 - **The TV:** on a TV whose **At home** card shows packages, the same line, in the TV's language, and on its morning screen. A TV set up with a packages counter from Home Assistant shows this line in its place whenever there's something to say.
 - **The morning brief:** a **Packages today** part you can turn on under **Household → Morning brief**. It's said in the house's language (English, German or Arabic so far).
+- **Small ESP32 touchscreens:** the line under the weather says it, the same line a followed team's game and the air use. A game on now comes first, then a package at the door, then the air, then today's deliveries. It's hidden while none of them has anything to say. A screen set up before needs its config installed again to get that line. In a Japanese or Chinese house the line is in that language.
 - **E-ink displays:** the same line under the date, after trash day. On a small display with room for one line, it's shown when there's no event to show.
 
 ## Alerts

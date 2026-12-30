@@ -9,7 +9,7 @@ import { ApiError, api, type DashboardSummary, type PanelInfo, type WhoSeesWhat 
 import { capitalise } from '../lib/utils';
 import { confirmDialog } from './ui/confirm';
 import { Button, Chip, Empty, EmptyState, Status, Table } from './ui/ad';
-import { screenOf, statusLine, useHouseStatus } from '../lib/houseStatus';
+import { screenOf, screenWord, statusLine, useHouseStatus } from '../lib/houseStatus';
 import { PageHead } from './Shell';
 import { RowMenu } from './RowMenu';
 import { isWindowBoard } from '../lib/boards';
@@ -315,7 +315,7 @@ function PanelChip({ panel }: { panel: PanelInfo }) {
   const tone = screen?.status.tone ?? 'idle';
   return (
     <Chip tone={tone} title={screen ? statusLine(screen) : undefined}>
-      <bdi>{panel.name}</bdi>{screen ? ` · ${screen.status.word}` : ''}
+      <bdi>{panel.name}</bdi>{screen ? ` · ${screenWord(screen.status)}` : ''}
     </Chip>
   );
 }

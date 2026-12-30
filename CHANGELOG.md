@@ -10,6 +10,198 @@ follow semantic versioning (docs/VERSIONING.md).
 Changes on the main branch since the last release. Each pull request a user
 would notice adds a line here; the release moves them under a new version.
 
+## [0.4.0]
+
+Fixes for the TV's doorbell camera (it ends the screensaver and only says LIVE
+over moving video) and for doorbell discovery, and the admin no longer blinks
+when you change pages. New, most of it off until you turn it on: party games with
+phones as controllers, TV time for kids (on Apple TV too), console and internet
+time, allowance money, energy, packages, leave-by times, air quality, guest
+Wi-Fi, chores made by sensors, Jellyfin, Emby and Twitch on the TV, and custom
+links. Plus Swedish, thanks to R00S.
+
+### Changes
+
+- **Lighter start-up (#327):** the words of the chore chart, the bedside's
+  alarms and sleep sounds, one thing's sheet and a room's, the menu's timers,
+  Wi-Fi and inbox, the media center, music mode, the photo sheet, a task's
+  details and the device sheets now come with those parts instead of with
+  every screen, in every language. So do the list motion's glides and fades
+  and the Alarms sheet's styles. All are fetched right after the first paint,
+  so they still open at once. About 7 KB less at start. A phone's face now
+  asks for its stylesheet together with its code, not after it, so a phone's
+  first boot is blank for a shorter moment.
+- **What the server says, in the admin's language (#332):** a screen's status line ("Working", "Homeframe can't reach this Pi…"), a rule's reasons ("shown in Kitchen, confirmed by the AI check"), each TV's result after Update all and the TV page's preview sample (its clock, date and temperature follow the house) are in German and Arabic now. The status board's messages are in Japanese and Chinese too (machine drafts). The server still sends the English beside them, so older admins read what they did.
+- **Custom links (#339):** put your own pages in a board's ⋮ menu: a Home
+  Assistant app's own page, one of your dashboards, or any site. A tap opens
+  it full screen with Back and a close button in the corner, on wall screens,
+  tablets and phones. Add, change, reorder and remove links under **Boards →
+  a board → Settings → Links**, typing any address or picking a page from
+  Home Assistant's sidebar. Kid and Guest screens show only the links you
+  tick for them. A page that does not let other sites show it (Home Assistant
+  by default) gets a plain message with its address, and the help says what
+  to change. It is a feature under **Features**, off until you turn it on.
+- **Alerts while a TV is on another input (#340):** when a TV shows a console, a cable box or another HDMI device, its alerts can now go somewhere you'll see them: a pop-up through any Home Assistant notify (an LG webOS TV shows one over any input), a speaker announcement, a quick light flash, or phones. Urgent alerts (doorbell, smoke, leak) always go; the rest wait on the TV or go to phones. Homeframe knows from the TV's source or an HDMI switch's input, or from the TV being on while the Homeframe app is asleep. No console mods needed. Set it on the TV's page under "Alerts while another input is on".
+- **Console time (#341):** a kid's console time can now be counted and limited like TV time. Under Chores → Screen time → Consoles, pick what tells Homeframe a console is on: its PlayStation or Xbox media player from Home Assistant, or the smart plug it's plugged into (its switch, or its power sensor above a number of watts). Pick who usually plays it, and the chore chart's "Who's playing?" switches to another kid with a tap, or to a grown-up with their PIN. A few minutes before the time runs out, the walls and TVs in the console's room and the kid's phone get a heads-up, then a "time is up". If you choose, Homeframe then turns off the plug or the console's media player, or runs your script: off by default, because cutting the power mid-game loses what isn't saved. Rewards can add console minutes, and the chart shows "Console · 20 min left". Stock consoles only: nothing is installed or modded.
+- **Game mode and playing now (#342):** an opt-in way to know when someone's gaming, built on the consoles set up for console time. "Playing now" says who is playing what on the walls' lines, the People sheet and the admin's TV page, with the game's name when the console's integration gives one (a PlayStation or Xbox media player, the PS5 MQTT bridge, Steam), and never on a Guest screen; a Kid screen shows no names. Each TV can have a game mode, off until turned on: when a console in its room turns on, the lights dim, an HDMI switch moves to the console and alerts that can wait are held off that TV, and when the game stops everything is put back as it was, unless somebody changed it in the meantime. Rules can start on a game starting or stopping, narrowed by the console and the game, and say `{console}`, `{game}` and `{person}`. Turn it on under Features → Game mode and playing now.
+- **Twitch Live now (#343):** a Live now row on the TV home screen with the Twitch channels you follow that are streaming, from Home Assistant's Twitch integration: the channel, the game, the stream's title and picture, and how many are watching. OK opens the channel in the Twitch app (or the app, when the link can't name the channel); without the app the TV says to install it. Pictures come through the Homeframe server. Off until turned on for a TV under Home screen → Extras; it sits under Live TV in the row order and is hidden while nobody is live or in guest mode.
+- **TV time for kids (#344):** Homeframe for TV can ask "Who's watching?" (Chores → Screen time picks the TVs). A kid picks their face; a grown-up uses their PIN. Each kid gets daily TV minutes (a different amount on weekends if you like), apps that are blocked for them or don't count, and optionally "chores first": their apps stay locked until the chores due so far are done. A reward can now add TV minutes, so finishing chores unlocks TV time. Five minutes before the end the TV gives a heads-up, then goes back to Homeframe's home screen with the kid's apps locked; a grown-up's PIN adds time or opens "chores first" for the day. Time left today shows on the chore chart, under each kid's face. The minutes live in a shared screen-time ledger that console time (#341) and internet time (#345) will use too.
+- **Internet time (#345, beta):** a kid's devices can count against daily internet minutes, like TV and console time, and be paused at your router through its Home Assistant integration when the time is up, at bedtime (until the morning time you pick), or while chores come first. Give each kid their devices from your router's own list in the admin: UniFi Network and FRITZ!Box Tools block one device with their switch, OPNsense with a firewall rule's switch, and AdGuard Home or Pi-hole with a script of yours; the admin says what each one can and can't block. The kid's phone gets a heads-up first. Rewards can add internet minutes, and a grown-up can pause or resume a kid's internet from the chore chart (with their PIN on a wall) or by voice ("pause Sam's internet for an hour"). Homeframe only lets go what it paused. Off until you turn it on.
+- **Allowance money (#346, beta):** chore points can turn into money in each child's allowance wallet, at a rate per point or from chores that pay a set amount (both work together). A wallet can have a savings goal with a bar. A child's balance, what came in this week and their last few earnings show under their face and on their chart, and on their own phone. A grown-up marks money paid out, all or part of it, in cash or by a transfer: in the admin, or at the chart with their PIN on a wall. Every payout stays in the ledger and in Activity. Bookkeeping only: Homeframe moves no money. Off until you turn it on under Household → Chores → Allowance wallets.
+- **Energy on the screens (#347, beta, off until you turn it on):** from Home Assistant's energy settings, read on their own and changeable under Household → Energy. The Energy tile shows what the house uses now, and its card adds solar, what goes to the grid, the home battery's charge and today against a normal day, each only where the house has it. The walls say when it's a good time to run the dishwasher or laundry (solar to spare, or cheap power from a tariff sensor) and when the car is done charging; the morning brief says yesterday's use against a normal day and the solar made; a TV can show the most timely of these on its info card (tick Energy under Info panel).
+- **Packages (#348, beta, off until turned on under Features):** the screens say how many
+  packages come today, which ones were delivered, and when a package is at the door, from what
+  Home Assistant already has: Mail and Packages, 17TRACK, or a camera's package sensor (Frigate,
+  UniFi Protect, Reolink). A line on the wall's glance, a Packages tile, a line on the TV's
+  At home card and morning screen, and a Packages part for the morning brief. Optional alerts
+  under Household → Packages: a delivery, a package at the door with its camera, and a reminder
+  to bring it in at dusk, in the rain or after a while. Homeframe never asks for a carrier, store
+  or email sign-in.
+- **Leave-by for calendar events (#349, beta):** before an event with a place, the walls say "Leave in 10 min for Dentist", the person's face in the top row gets a countdown badge, and the TV in their room shows a chip. It starts as a quiet line an hour ahead, leads the lines from 15 minutes before, says "Time to leave" at the time, and goes five minutes later without nagging; a chip put away on the TV stays away. Only the people an event names, or whose calendar it is on, get it, and not once they have left. The drive comes from the person's travel-time sensors, or from Home Assistant's Waze Travel Time (free, no key) with traffic now, looked up only for the next few hours, cached and rate-limited. Turn on "Leave-by for events" under Features. English, German and Arabic.
+- **Air quality, pollen and UV (#350):** an opt-in line on the wall screens, under the weather, only when it matters: bad air outside or in a room, a stuffy room, high pollen or strong sun ("UV high (7), wear sunscreen"). The readings come from the house's own Home Assistant sensors (AirNow, PurpleAir, Google Pollen, OpenUV, a PM2.5 or CO2 sensor), found on their own. The morning brief says the day's pollen and highest UV, and an alert you can turn on says to close the windows when the air turns bad. Levels follow the US AQI and the UV index and can be changed under Settings → Calendars & weather → Air, pollen and UV.
+- **Guest Wi-Fi (#351):** the guests' Wi-Fi as a code a phone's camera joins
+  with, on Guest screens, on the walls and tablets you tick, and on a new
+  Guest Wi-Fi tile. Kid and Guest screens show the code but not the password
+  in words, unless you choose otherwise. The password can come from a Home
+  Assistant entity, for a router that changes it. It is a feature under
+  **Features**, switched on when you save a network, and saving a new network
+  asks you to confirm it is your guest network. A house that had the Wi-Fi
+  card before keeps it on. Set it up under **Settings → On its own → The
+  guests' Wi-Fi**.
+- **Chores made by sensors (#352):** an opt-in way for the house's own sensors to make chores when something needs doing and clear them once it's done: a dry plant ("Water the fern"), a full litter box, a filter's life running low, a clean dishwasher. Each rule makes one chore for a person or up for grabs, with points like any chore; a hold time and a margin keep a wobbling sensor from making it again and again. Presets are suggested from the house's Home Assistant entities, and a rule editor covers any other sensor (below, above, equal to, or a state, from its state or an attribute). Set it up under Household → Chores → Chores made by sensors.
+- **Chores made by sensors, follow-ups (#352):** a rule's chore can take turns like any other; a chore its sensor cleared shows in the chore's history as cleared by the sensor, with no points; the Now column reads each sensor once even while the feature is off, without following it; preset chores are named after the plant's device or room in the admin's language; and the chore, routine and reward forms are translated into German and Arabic.
+- **Named pages on the TV and e-ink (#353):** on a TV the page names act like
+  its other tab rows: the highlight comes into the row on the page that's
+  showing, Left from the tiles goes back to that page's name, Back on another
+  page shows Home again, and a page no longer jumps back to Home while you're
+  still choosing in it. An e-ink display can stay on one of its board's named
+  pages (Settings → Show), still showing an open door from the other pages, and
+  its pages never turn on their own more often than every 15 minutes (30 on a
+  display set to grays), since each turn is a full refresh of the panel.
+- **Jellyfin and Emby (#354):** connect either one under Settings → Connections (its address and an API key, kept encrypted) and the TVs get the same things Plex gives them: New, Continue watching, Next up, Favorites and Coming soon rows that open a title in the Jellyfin or Emby TV app, the server's titles in the TV's search, Mark watched, Watch on TV from a tablet, and the seasonal rows when Plex is not set up. The media center tile names the server, and the first run's "What do you have?" asks about it. Each TV's rows are off until turned on under Extras.
+- **Games and TV time for kids (#355):** the household picks whether games on Homeframe for TV count as a kid's TV time, under Household → Chores → Games. Off by default, as before: Games opens whoever is watching and nothing is counted. On: opening Games while a kid is watching takes the same check as any app (time left, bedtime, chores first), the minutes on the Games screen come off their TV time, the heads-up shows before the end, and the game closes when time is up. Walls and tablets never count it.
+- **Two more games (#355, beta):** **Draw it, guess it**: one phone draws a word and the drawing shows up on the TV or wall as it's drawn, while everyone else guesses on their phones by typing it, or for young players by picking from six. Word lists for kids or the whole family, in English, German and Arabic, with points for fast guesses and for the drawer. Nobody's guesses show on the shared screen. **Photo flashback**: "What year was this?" and "Where was this?", about the photos the screen already shows (Immich photos with a date, and a place where Immich knows it). The photo stays on the shared screen, and phones only get the answers. A screen without enough dated photos says so and doesn't offer it.
+- **Games with phones as controllers (#355, beta):** a new opt-in Games feature. Open Games from a wall's or tablet's house menu, or from the Games button on Homeframe for TV, and phones join by scanning the QR code or typing a short code, in the browser with no app or account. A signed-in Homeframe phone plays as its person; anyone else types a name and plays as a guest, seeing only the game. A phone that sleeps comes back to its seat. Two games to start: the Kids' quiz (spelling and math, each child at their own level, on their own phone), which can pay chore points or TV minutes once a grown-up sets the amounts under Household → Chores → Games, and Household trivia, with questions from your own house (rooms, lights, chores, points, birthdays) and only what the players are allowed to see. Off until you turn it on under Features.
+- **One page design across the admin (#356):** a board's editor now opens inside the normal page, so the menu and Jump to (Ctrl K) stay, with Back above the board's name as on a screen's page; at a phone's width its rows wrap and Save and Publish stay on the screen. A room's board is edited in one place: its tiles and scenes, its settings and Arrange tiles sit side by side, opened from the room's **Tiles & scenes**, from Design, or from a wall screen's new **Edit what this shows**. The TV's page takes the wall screen's design (Back, its name and status, a preview beside the fields) with its fields in five tabs, and its one Save stays at the top as you scroll, phones included, with *Not saved* beside it. Every page opens at its top. A More… menu on a scrolled page no longer jumps to the top and opens out of sight. Add on Alerts, Alarms and People opens its form where you are looking with the first field ready. Leaving Look, Language and units, Night, Permissions, People, Seasons, Music mode or Blind limits with a typed change not saved now asks first (Look used to drop a °C change silently).
+- **Admin fixes from the usability review (#357):** a page opened directly or
+  refreshed shows every name (Permissions' cards on a phone, the rule presets).
+  A device picker whose device is gone says so in words, with Choose another
+  and Clear. Add a device offers lights, blinds, fans, thermostats, speakers
+  and cameras too. "1 of 8 screens needs attention" opens that screen, and a
+  screen still being set up counts in the total. Home puts Diagnose and Restart
+  beside a screen that is offline or not showing its board, says what to try
+  when Home Assistant is not connected (the side menu's line goes to
+  Connections), and names a published board that uses a device Home Assistant
+  no longer has: the board, the tile or setting, and the device. Pairing a
+  tablet or TV opens a keyboard with a colon, so an iPhone can type the port.
+- **Finding things in the admin, in plain words (#358):** Jump to finds
+  everyday words ("photo", "camera", "celsius", "wifi", "night", "password",
+  "kid"), single settings, rooms, people and help articles. Help is in the
+  menu, its articles grouped by task, with numbered steps. Settings has eight
+  pages: Integrations joined Connections, Language and units moved there from
+  Design, API and assistants is under Advanced, and On its own is
+  Automations → Ready-made. Night and Trash day have their own pages, and
+  light groups are under Rooms. Old links and bookmarks still open the right
+  page.
+- Adding a tablet asks what it needs (the Android version) before anything is
+  made, then its room, and names it from the room; there is no id to type.
+- One text size for the whole house (Design → Look), the least every screen
+  draws at; a screen can still be set larger on its own page.
+- People shows a Guest as Guest, and someone added by hand as "Added here"
+  rather than "kid profile". Plainer words for alerts, rules, permissions, the
+  morning brief, night modes and chores; Permissions says a wall follows its
+  own profile; a screen's Diagnostics links to Device health; Pictures and
+  Screensavers point to each other.
+- **Tools for a house with many screens (#359):** Screens, Rooms and Boards get a find box, a filter and an order once they hold more than six. With more than six walls and tablets, tick several and give them the same night hours, theme, text size or profile at once. Jump to lists every device of a kind ("camera") or finds one by its exact id, and says where each is used: boards, rules, alerts and screens; the device picker says the same. A board's History says who published each version and what changed, and shows a version before you roll back to it. Duplicate a board from its row, and swap a tile's device by its exact id when a device is replaced. Press "?" for the keyboard shortcuts (Ctrl K, Ctrl S, Ctrl Z). A "Show ids" switch in Account puts ids beside the names. Settings → Backups now makes a nightly backup and keeps the last 7, with when the last one was made and downloaded. The API keys page links to the full API reference.
+- **Alerts on another input, follow-ups (#363):** an alert still up when the TV switches to a console now goes on to the pop-up, speaker, lights or phones. Alerts the TV app missed while offline show up when it reconnects. The pop-up and the spoken words are in the TV's language. The pop-up targets are a picker with Home Assistant's notify entities and notify actions (you can still type one), you can pick the text-to-speech engine, and **Send a test** tries the targets.
+- **TV time for kids on Apple TV (#364):** on an Apple TV set to ask who's watching, the home screen shows who is watching and their time left, and opens the picker: each kid's photo, a kid's own PIN, Grown-up with a grown-up's PIN. While Homeframe is open it gives the heads-up and says when time is up or it's bedtime, and a grown-up's PIN adds 15, 30 or 60 minutes, lets a kid watch before the chores, or adds 15 minutes of console time. tvOS doesn't let one app see or stop another, so an Apple TV counts no time and locks no app; the help says so.
+- **TV time for kids, round two (#364):** the "Who's watching?" faces on the TV are each kid's photo from People. A kid can have a PIN for the picker (Screen time, in their form), so a sibling with no time left can't pick them. A grown-up can add 15 minutes from the chore chart: a tap on their own phone, their PIN on a wall. Live TV stops when time runs out, a TV that restarts offline no longer hands back about a minute, and time counted offline before midnight goes to that day. The TV's own page in the admin says whether it asks who's watching, with a link to Screen time.
+- **Leave-by leftovers (#365):** a person's own phone says when to leave for
+  their next event with a place, in its status card, and marks their face. A
+  calendar the whole house shares can now say who its events are for (Design
+  → Look → Shared calendars): everyone in People, the people chosen, or only
+  the people a title names, so a shared house calendar gives a leave-by too.
+  The leave-by lines have Japanese and Chinese words.
+- **Admin fixes leftovers (#366):** e-ink displays are in the Screens list with
+  their status, and the list has Add a screen above it. A light picked in Add
+  a device stays its own tile, even one the room's Lights tile also holds. Home
+  names every board setting a gone device is in. A Home Assistant camera
+  picked while Frigate is in use shows Frigate's picture and video when it is
+  one of Frigate's cameras. Pairing a tablet or TV takes the address and the
+  port in two boxes, each with a number pad on a phone.
+- **Console time leftovers (#367):** a kid's TV time and console time can each have a **Bedtime**: from then on it's over for the day whatever minutes are left, with the same heads-up first and, for a console, the same action at the end. Minutes a grown-up adds at bedtime go past it. A Nintendo Switch can be put to rest by its own parental controls (Home Assistant's Nintendo Switch Parental Controls: Homeframe sets "Max screentime today" to 0, and puts it back when time is added), and an Xbox can be turned off by its remote. A grown-up can add 15 minutes of console time on a TV that asks who's watching, with their PIN. A kid's page on the chart and their own phone show their minutes left and which console is counting now. The chart's "Who's playing?" pick survives a server restart, a game over midnight splits between the two days, and a kid on two consoles at once is counted once.
+- **Admin findability, the leftovers (#368):** a message can go to
+  **Everyone**: every screen and TV in the house and every phone with
+  Homeframe, with its words, and Got it on one clears it everywhere (also
+  `"everyone": true` in the API's `notify_person`).
+- Pairing a screen by its code, and setting one up by hand, ask for the room
+  first and name the screen from it, as adding a tablet, a Pi or a TV does.
+- A screen's text size can be **The house's** or one of its own, smaller than
+  the house's or larger.
+- Jump to opens a room or a person at its own row on the page and marks it
+  for a moment.
+- Language and units speaks its own words: the clock section and its **Save
+  language and units** button are translated, and Look and Night each have
+  their own Save.
+- **Scene tiles with a live status (PR #369, thanks R00S):** a scene tile can show a small live value from another entity (`status_entity`): a weather entity shows its icon and temperature, anything else its level. A board can also hide its weather line with `weather.line: false`; weather alerts still show.
+- **Guest Wi-Fi on the TV (#370):** the TVs you tick, and Guest TVs, get a
+  Wi-Fi button on Homeframe for TV's home screen that shows the join code full
+  screen, with the password in words where the TV's profile allows. Hidden
+  networks work now (tick **This is a hidden network**), and a network name
+  made only of hex digits, like "CAFE", is quoted in the code so phones read
+  it as a name. Saving the Wi-Fi no longer throws away unsaved changes in the
+  settings above it. The help now says what the UniFi integration offers for
+  the guest password.
+- **Air quality leftovers (#371):** a damp or dry room gets a gentle nudge ("Bathroom: damp (68%), open a window", "Bedroom: dry air (24%), run a humidifier"), with levels you can change. A kid's screen or phone says the day outside in one simple line instead: "Play inside today", "Hat and sunscreen to play outside" or "Lots of pollen outside today". The air line now shows on TVs (tick it on the TV's info card), e-ink displays, the basic view for old iPads, phones and ESP32 touchscreens, and the spoken morning brief says it after the weather. A room's bad-air alert goes to that room's screens and TVs only. Words in Japanese and Chinese. The demo house has air sensors.
+- **Packages on ESP32 screens (#372):** small ESP32 touchscreens say a package at the door, or today's deliveries, on the line under the weather. A game on now comes first, then a package at the door, then the air, then today's deliveries. Install the screen's config again to get the line. The packages line now has Japanese and Chinese words too.
+- **Packages, more (#372):** a Guest screen is told a package is at the door but never which
+  camera or its picture, on the tile, the glance or an alert. The Packages tile shows the
+  package's picture while it's at the door: Frigate's own still of it, else the camera's latest.
+  The morning brief says the packages line in the house's language. 17TRACK's deliveries for
+  the day survive a restart. A new opt-in, "Send these to our phones too", puts the package
+  alerts on each adult's phone (Homeframe's app, the Home Assistant app or ntfy, as set up
+  under People), and takes the one for a package at the door back once it's brought in. E-ink
+  displays show the packages line under the date.
+- **Motion that shows what happened (#373):** ticking a chore, a shopping item or a to-do now draws the check in. A row that leaves a list slides out of the way instead of jumping, and the rows under it close up. Faces joining who's home, a chore chart or the TV's who's-watching picker fan in. Notices stack newest on top. On a phone you can swipe a chore or to-do row to tick it, and the button is still there. In the admin, toasts stack instead of replacing each other, deleted rows close up (Undo still works), a moved row lifts while it travels, Save buttons show a check once the save worked, pages show skeleton rows while they load, sections and drawers open smoothly, a saved setting flashes once, Jump to slides its results in and highlights where you landed, and live status fades between states. Everything uses one set of timings, is transform and opacity only on the screens, and is off with reduced motion, on low-tier screens, under the screensaver and on e-paper.
+- **Alarms after a power cut (#375):** when the server comes back before Home Assistant, it now uses the house's time zone from the start instead of UTC until Home Assistant answers. An alarm you turned off on a bedside screen during the outage now stays off. Before, the server could refuse that Dismiss and ring the alarm again once Home Assistant was back.
+- **Apple TV catches up with Android TV (#376):** the guests' Wi-Fi card (the code to join, and the password where the house allows it), the air, pollen and UV line in At home, the room board's named pages as tabs on the home screen, and a Watch screen with Twitch's Live now and the Jellyfin and Emby rows. tvOS can't start a title in another app, so a poster opens Jellyfin or Emby on its home. The admin's "TVs that ask who's watching" now says what an Apple TV there can and can't do.
+- **Two TV app crashes fixed (#377):** a press on the remote could close
+  Homeframe for TV when it went to something that was no longer on screen:
+  Down into the Plex row after switching to a tab that has the same title,
+  Down from Search's box with the built-in keyboard open or the recent
+  searches scrolled along, or Left from a house guide page whose name had
+  scrolled out of the list. Those presses now go to the nearest thing that
+  way. Players that can't be seen now let go of their stream: the morning
+  brief's clip and the camera grid no longer keep playing behind a Live TV
+  channel, which could run a 3 GB TV out of memory.
+- **Doorbell camera on the TV (#378, #379):** a Home Assistant camera opened
+  full screen or in the doorbell window no longer gives up on live video after
+  one failed start. The TV tries again a few times over about a minute, and
+  waits longer for the first video from a camera that has to wake up. While it
+  starts it says "Starting live video…", and LIVE only shows once video is
+  playing. If video never starts, it says live video isn't available, that the
+  picture is the camera's last saved one, and OK tries again. Why it failed
+  shows in the admin under Screens → Device health → TV check-in → Show
+  recent events.
+  Choosing the full-screen camera on the doorbell pop-up while the screensaver
+  runs now ends the screensaver, so the camera is in front instead of behind it.
+- **Doorbell discovery (#380):** ignore `sound` and `occupancy` binary sensors and crying/dog/pet/sound detection sensors, and prefer entities ending in a doorbell word when a doorbell device exposes multiple sensors.
+- **The admin no longer blinks when you change pages (#332):** opening a page
+  for the first time hid the whole admin, menu and all, until that page's
+  words arrived, so it looked like it reloaded on every click. Now only the
+  page waits, the menu stays put, and every page's words are fetched a few at
+  a time right after the admin opens instead of one by one over its first
+  minute. The admin's scripts and styles now leave the server compressed
+  (about 1.8 MB down to roughly a quarter) and the browser keeps them, so
+  moving around never asks for them again. Two parts of a page asking for the
+  same list at once send one request.
+- **Swedish screens:** the screens' words now speak Swedish: the home screens and the files beside them (music, calendar, meals, groceries, doorbell, intercom, live TV, on-demand, speaker, talk, wall watch, YouTube and send).
+  The basic view and the e-ink faces now have Swedish words too, with Swedish dates and the 24-hour clock.
+- **Swedish TV app:** the TV app's words are now in Swedish, and Swedish is in the TV's language list.
+- **Swedish tablet app:** the tablet app's words are now in Swedish.
+- **Swedish voice answers:** the household actions' and grants' voice answers now speak Swedish.
+  The admin is not translated yet.
+
 ## [0.3.11]
 
 Security fixes: a shared wall screen now asks for an adult's PIN before it

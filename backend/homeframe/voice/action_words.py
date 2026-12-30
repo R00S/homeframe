@@ -27,7 +27,7 @@ whole sentence, so a new English answer never breaks a translation.
 Pure but for `request_language`: every answer can be pinned in a test. The
 Arabic is Modern Standard Arabic written by the project, waiting for a native
 speaker's review; the German is machine-drafted (informal "du"), waiting for
-one too (docs/TRANSLATING.md).
+one too (docs/TRANSLATING.md). The Swedish is native Swedish (informal "du").
 """
 
 from __future__ import annotations
@@ -662,6 +662,218 @@ WORDS: dict[str, dict[str, str]] = {
         "tv_alert.try.title": "Homeframe-Test",
         "tv_alert.try.line": (
             "So erreichen dich Hinweise, während {tv} einen anderen Eingang zeigt."),
+    },
+    "sv": {
+        # Native Swedish, informal "du".
+        # The screens an answer is about.
+        "target.every": "alla skärmar",
+        "target.tv": "TV:n",
+        "target.room": "{kind} i {room}",
+        "target.kind.screen": "skärmen",
+        "target.kind.tv": "TV:n",
+        # What `show` puts on a screen (voice/actions.py VIEWS).
+        "view.calendar": "kalendern",
+        "view.photos": "fotona",
+        "view.brief": "morgonöversikten",
+        "view.weather": "vädret",
+        "view.cameras": "kamerorna",
+        "view.shopping": "inköpslistan",
+        # Finding the screens.
+        "screens.none": "Det finns inga skärmar än.",
+        "screens.noTv": "Det finns ingen TV i {room}.",
+        "screens.noScreen": "Det finns ingen skärm i {room}.",
+        "screens.notFound": "Jag hittade ingen skärm som heter {name}.",
+        "which.tv": "Vilken TV?",
+        "which.screen": "Vilken skärm?",
+        "which.camera": "Vilken kamera?",
+        # Doing it.
+        "notNow": "Jag kunde inte göra det nu.",
+        "notTv": "{target!c} är inte en TV.",
+        "off.target": "{target!c} är avstängd.",
+        "off.tv": "TV:n är av.",
+        "off.tvs": "TV-apparaterna är av.",
+        "notConnected": "{target!c} är inte ansluten just nu.",
+        "camera.notFound": "Jag hittade ingen kamera som heter {name}.",
+        "camera.on": "Okej, kameran {camera} visas på {target}.",
+        "show.what": (
+            "Jag kan visa kalendern, vädret, inköpslistan, kamerorna, fotona eller "
+            "morgonöversikten."),
+        "show.cant": "{target!c} kan inte visa {view}.",
+        "show.gapOff": "{view!c} är avstängd på {target}.",
+        "show.gapMissing": "{view!c} är inte inställd på {target}.",
+        "show.calendarToday": "Okej, dagens kalender visas på {target}.",
+        "show.doneOne": "Okej, {view} visas på {target}.",
+        "show.doneMany": "Okej, {view} visas på {target}.",
+        "shopping.empty": "Inköpslistan är tom.",
+        "clear.done": "Okej, allt på {target} är rensat.",
+        "list.what": "Vad ska jag lägga till?",
+        "list.added": "Jag lade till {item} i listan {name}.",
+        # What's on.
+        "who.unknown": "Jag vet inte vem som frågar.",
+        "who.noOne": "Jag vet ingen person eller något rum som heter {name}.",
+        "calendar.private": "{name}s kalender är privat.",
+        "events.none": "Inget står i kalendern i dag.",
+        "events.noneFor": "{name} har inget i dag.",
+        "events.today": "I dag: {events}.",
+        "events.todayFor": "{name} har {events} i dag.",
+        "event.allDay": "{title} hela dagen",
+        "event.allDayFor": "{title} hela dagen för {who}",
+        "event.at": "{title} klockan {time}",
+        "event.atFor": "{title} klockan {time} för {who}",
+        "events.more": "{count} till",
+        "clock.hourAm": "{hour} på morgonen",
+        "clock.hourPm": "{hour} på kvällen",
+        "clock.minuteAm": "{hour}:{minute} på morgonen",
+        "clock.minutePm": "{hour}:{minute} på kvällen",
+        # A list of things, said: "a och b", "a, b och c".
+        "list.two": "{first} och {second}",
+        "list.many": "{rest} och {last}",
+        "list.sep": ", ",
+        "list.all": "{items}",
+        # Grants by voice (voice/grant.py).
+        "grant.notSetUp": "Behörigheterna är inte inställda.",
+        "grant.notKnown": "Bara en vuxen jag känner igen kan ge åtkomst med rösten.",
+        "grant.sensitive": (
+            "Jag kan inte ge {thing} med rösten. En administratör kan ge det i "
+            "Homeframes behörigheter, med en bekräftelse."),
+        "grant.what": (
+            "Jag kan ge lamporna, fläktarna, persiennerna, värmen, TV:n, musiken, listorna "
+            "eller kalendrarna med rösten."),
+        "grant.howLong": "Hur länge?",
+        "grant.tooLong": (
+            "Med rösten kan åtkomst gälla i upp till ett dygn. För längre tid, använd "
+            "Homeframes behörighetssida."),
+        "grant.whoUnknown": "Jag vet inte vem {who} är.",
+        "grant.whoFor": "Vem gäller det?",
+        "grant.already": "Du kan redan göra det.",
+        "grant.notNeeded": (
+            "{name} behöver det inte: bara ett barn eller en gäst får åtkomst med rösten."),
+        "grant.stayEnded": (
+            "{name}s vistelse är slut. En administratör kan förlänga den i Homeframe."),
+        "grant.denied": (
+            "En administratör har ställt in att {name} aldrig får ha det, så jag kan inte ge det."),
+        "grant.notLimited": "{place!c} är inte begränsad, så det finns inget att ge.",
+        "grant.failed": "Jag kunde inte ge det.",
+        # What is never given by voice (voice/grant_words.py SENSITIVE).
+        "sensitive.locks": "låsen",
+        "sensitive.doors": "dörrarna",
+        "sensitive.garage": "garaget",
+        "sensitive.gate": "grinden",
+        "sensitive.alarm": "larmet",
+        "sensitive.cameras": "kamerorna",
+        "sensitive.admin": "admin-sidorna",
+        # Said back when a grant by voice is given (voice/grant.py).
+        "grant.doneUse": "Okej, {name} får använda {place} i {duration}, till {time}.",
+        "grant.doneCan": "Okej, {name} får {words} i {duration}, till {time}.",
+        "duration.hour": "{count} timme",
+        "duration.hours": "{count} timmar",
+        "duration.minute": "{count} minut",
+        "duration.minutes": "{count} minuter",
+        "duration.both": "{hours} och {minutes}",
+        # What a grant lets one do (permissions/service.py grant_words).
+        "grantWords.cameras": "se kamerorna",
+        "grantWords.music": "styra musiken",
+        "grantWords.media": "använda TV:n och musiken",
+        "grantWords.climate": "ändra värmen och kylan",
+        "grantWords.lists": "ändra listorna",
+        "grantWords.calendars": "ändra kalendrarna",
+        "grantWords.lights": "styra lamporna",
+        "grantWords.switches": "styra strömbrytarna",
+        "grantWords.fans": "styra fläktarna",
+        "grantWords.covers": "styra persiennerna",
+        "grantWords.vacuums": "styra dammsugarna",
+        "grantWords.switch": "styra {capability}",
+        "grantWords.things": "använda {names}",
+        "grantWords.someThings": "använda några saker",
+        # Messages by voice (voice/message.py, voice/message_words.py).
+        "message.phone": "Okej, jag skickar det till {who}s telefon.",
+        "message.phones": "Okej, jag skickar det till allas telefoner.",
+        "message.tell": "Okej, jag säger till {who}.",
+        "message.tell.phoneToo": "Okej, jag säger till {who}, även i deras telefon.",
+        "message.tell.phonesToo": "Okej, jag säger till {who}, även i deras telefoner.",
+        "message.tell.whenHome": "Okej, jag säger till {who} när de är hemma.",
+        "message.remind": "Okej, jag påminner {who}.",
+        "message.remind.phoneToo": "Okej, jag påminner {who}, även i deras telefon.",
+        "message.remind.phonesToo": "Okej, jag påminner {who}, även i deras telefoner.",
+        "message.remind.whenHome": "Okej, jag påminner {who} när de är hemma.",
+        "message.ask": "Okej, jag frågar {who}.",
+        "message.ask.phoneToo": "Okej, jag frågar {who}, även i deras telefon.",
+        "message.ask.phonesToo": "Okej, jag frågar {who}, även i deras telefoner.",
+        "message.ask.whenHome": "Okej, jag frågar {who} när de är hemma.",
+        "message.everyone": "alla",
+        "message.unknown": "Jag vet ingen som heter {name}.",
+        "message.whoFor": "Vem är meddelandet till?",
+        "message.what": "Vad ska jag säga till {who}?",
+        "message.nobodyHome": "Det finns ingen annan hemma att säga till.",
+        "message.failed": "Jag kunde inte skicka det.",
+        # A Kid or Guest screen's voice, refused (permissions/voice.py SPEECH).
+        "refusal.kid": "Det behövs en vuxen.",
+        "refusal.guest": "Det är inte tillgängligt på den här skärmen.",
+        # A song to the queue from a scoped screen (voice/scoped.py queue_song).
+        "song.which": "Vilken låt?",
+        "song.noRoom": "Jag vet inte vilket rum det här är.",
+        "song.noMusic": "Det finns ingen musik i det här rummet.",
+        "song.notPlaying": "Inget spelas här. Starta musiken först.",
+        "song.notFound": "Jag hittade inte {song}.",
+        "song.by": "{name} med {artist}",
+        "song.added": "Jag lade till {song}.",
+        "song.addedInLine": "Jag lade till {song}. Den är {place}.",
+        "song.queued": "Jag lade till {song} i kön.",
+        "song.unreachable": "Jag kunde inte nå musiken just nu.",
+        # A grant the permissions refuse (permissions/grants.py), spoken.
+        "grant.refusedWith": "{reason}.",
+        "grantRefused.passed": "Den tiden har redan passerat",
+        "grantRefused.max": "En behörighet kan gälla i högst {days} dagar",
+        "grantRefused.maxSensitive": (
+            "Åtkomst till ett lås, larmet eller en garageport kan gälla i högst {days} dagar"),
+        "grantRefused.kid": (
+            "En barnprofil får aldrig lås, larmet, garageportar, grindar eller dörrar, inte ens "
+            "en kort stund"),
+        "grantRefused.toWho": (
+            "Lås, larmet, garageportar, grindar och dörrar kan bara ges till en person eller en "
+            "väggskärm, inte till en TV eller besökare"),
+        "grantRefused.confirm": "Bekräfta åtkomst till ett lås, larmet eller en garageport",
+        "grantRefused.tooMany": "Det finns för många behörigheter; återkalla några först",
+        # A guest's song the house says no to (music/guest.py).
+        "guestRefused.single": "Gäster kan lägga till låtar en åt gången",
+        "guestRefused.limitOne": (
+            "Kön har redan {count} låt från gäster. Lägg till en till när en har spelats."),
+        "guestRefused.limitMany": (
+            "Kön har redan {count} låtar från gäster. Lägg till en till när en har spelats."),
+        "guestRefused.endOnly": "Gäster kan lägga till låtar sist i kön",
+        "guestRefused.notNow": "Gäster kan lägga till låtar i kön, inte spela dem direkt",
+        "guestRefused.playingRoom": "Gäster kan lägga till låtar i ett rum som redan spelar",
+        "guestRefused.nothingThere": "Inget spelas där. Be värden starta musiken.",
+        "guestRefused.notActive": "Ingen musik spelas just nu",
+        # Where a guest's song landed ("3:e i kön").
+        "ordinal.st": "{n}:a",
+        "ordinal.nd": "{n}:a",
+        "ordinal.rd": "{n}:e",
+        "ordinal.th": "{n}:e",
+        "song.inLine": "{ordinal} i kön",
+        # The messages service's own refusals, as far as a voice says them.
+        "message.noPhone": "{name} har ingen telefon med Homeframe.",
+        "message.noScreens": "{name} har inga skärmar att visa ett meddelande på.",
+        "message.noScreensAnywhere": (
+            "Det finns inga skärmar eller telefoner att visa ett meddelande på."),
+        "message.phoneRoom": (
+            "Ett meddelande till ett rum visas på rummets skärmar: skicka det till en person "
+            "för att nå deras telefon."),
+        "message.noRoom": "Det finns inget rum som heter {name} här.",
+        "message.noPerson": "Det finns ingen som heter {name} här.",
+        "message.theRoom": "rummet {room!l}",
+        # The realtime assistant's refusals (voice/realtime/gate.py, session.py).
+        "realtime.sensitive": ("Jag kan inte göra det med rösten. Använd appen eller skärmen."),
+        "realtime.cannot": "Jag kan inte göra det här.",
+        "realtime.notFound": "Jag hittar inte det.",
+        "realtime.cantDoIt": "Det går inte att göra mot det.",
+        "realtime.failed": "Det gick inte.",
+        # A TV's alerts while another input is on (tv/other_input.py, #363).
+        "tv_alert.door": "Någon är vid {place}",
+        "tv_alert.test": "Test: {words}",
+        "tv_alert.try.title": "Homeframe-test",
+        "tv_alert.try.line": (
+            "Så här når aviseringar dig medan {tv} visar en annan ingång."),
     },
 }
 

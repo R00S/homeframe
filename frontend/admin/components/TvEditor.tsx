@@ -23,7 +23,7 @@ import { api, ApiError } from '../api';
 import { ArrowLeft } from 'lucide-react';
 import { allowanceApi } from '../api/allowance';
 import { passDraft, useUnsavedGuard } from '../hooks/useUnsavedGuard';
-import { screenOf, statusLine, useHouseStatus } from '../lib/houseStatus';
+import { screenOf, screenWord, statusLine, useHouseStatus } from '../lib/houseStatus';
 import { ROW_ORDERS, rowOrderName, rowOrderOf, tvHub, type AdbAction, type HaEntityLite, type TvAlbum, type TvConfig, type TvEntities, type TvGameMode, type TvInfo, type TvLeaveBy, type NotifyTarget, type OtherInputTry, type TvOtherInput, type TvVehicle } from '../tvhub';
 import { playingApi, type PlayingRow, type TvPlaying } from '../api/playing';
 import { isOn, useFeatures } from './features/useFeatures';
@@ -935,7 +935,7 @@ export function TvEditor({ id, onBack, tab }: {
         <h1 className="hda-h1 hda-objhead__name"><bdi>{tv.name}</bdi></h1>
         {screen ? (
           <span className="hda-objhead__status">
-            <StatusWord tone={screen.status.tone}>{screen.status.word}</StatusWord>
+            <StatusWord tone={screen.status.tone}>{screenWord(screen.status)}</StatusWord>
             {statusDetail ? <small>{statusDetail}</small> : null}
           </span>
         ) : null}

@@ -141,7 +141,23 @@ struct TVHomeView: View {
                 .scrollClipDisabled()
                 .focusSection()
             }
+            // The room board's named pages (#353): a row of their names and the picked page's tiles.
+            if BoardPages.shown(house.config.pages) {
+                TVPagesRow(house: house)
+            }
+            ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 24) {
+                // TV time for kids (#344): who's watching and their time left; opens the picker.
+                if house.kidTime != nil {
+                    TVClock(seconds: 15) { now in
+                        let words = KidTimeTile.words(house, now: now)
+                        TVTile(symbol: "person.crop.circle", title: words.title, detail: words.detail) {
+                            house.show(.kidTime)
+                        }
+                        .focused($focus, equals: .nav("kidtime"))
+                        .accessibilityIdentifier("tile-kidtime")
+                    }
+                }
                 if !house.config.cameras.isEmpty || !house.config.cameraMessage.isEmpty {
                     TVTile(symbol: "video.fill", title: TVL10n.cameras,
                            detail: house.config.cameras.isEmpty ? "" : TVL10n.cameraCount(house.config.cameras.count)) {
@@ -158,6 +174,18 @@ struct TVHomeView: View {
                     .focused($focus, equals: .nav("music"))
                     .accessibilityIdentifier("tile-music")
                 }
+                // Twitch's Live now (#343) and Jellyfin's and Emby's rows (#354).
+                if house.watchShown {
+                    TVTile(symbol: "play.rectangle.on.rectangle.fill", title: TVL10n.watchTitle) { house.show(.watch) }
+                        .focused($focus, equals: .nav("watch"))
+                        .accessibilityIdentifier("tile-watch")
+                }
+                // The guests' Wi-Fi (#370): the code to join with.
+                if house.bundle.wifi {
+                    TVTile(symbol: "wifi", title: TVL10n.wifiTitle) { house.show(.wifi) }
+                        .focused($focus, equals: .nav("wifi"))
+                        .accessibilityIdentifier("tile-wifi")
+                }
                 TVTile(symbol: "sun.horizon.fill", title: TVL10n.brief) { house.show(.brief) }
                     .focused($focus, equals: .nav("brief"))
                     .accessibilityIdentifier("tile-brief")
@@ -168,6 +196,10 @@ struct TVHomeView: View {
                     .focused($focus, equals: .nav("settings"))
                     .accessibilityIdentifier("tile-settings")
             }
+            .padding(.horizontal, 20).padding(.vertical, 18)
+            }
+            .padding(.horizontal, -20).padding(.vertical, -18)
+            .scrollClipDisabled()
             .focusSection()
         }
         .defaultFocus($focus, house.lights.isEmpty ? .nav("brief") : .control("lights"))
@@ -256,7 +288,8 @@ private struct AtHomeCard: View {
 
     var body: some View {
         let lines = HomeLogic.infoLines(house.config, states: house.states,
-                                        hour: Calendar.current.component(.hour, from: now), playing: false)
+                                        hour: Calendar.current.component(.hour, from: now), playing: false,
+                                        air: house.bundle.air)
         if !lines.isEmpty {
             TVCard(title: TVL10n.atHome) {
                 ForEach(lines) { line in
@@ -321,5 +354,29 @@ private struct NowPlayingBlock: View {
             .disabled(!house.bundle.access.musicFull)
         }
         .focusSection()
+    }
+}
+
+/// The home screen's who's-watching tile (Android's KidTimeChip): "Robin" and
+/// "35 min left", "Grown-up watching", or "Who's watching?".
+enum KidTimeTile {
+    @MainActor
+    static func words(_ house: TVHouse, now: Date) -> (title: String, detail: String) {
+        guard let info = house.kidTime else { return ("", "") }
+        if info.viewer == KidTimeLogic.adult { return (TVL10n.kidWatchingAdult, "") }
+        guard let kid = KidTimeLogic.viewer(info) else { return (TVL10n.kidWho, "") }
+        return (kid.name, state(kid, house, now: now))
+    }
+
+    /// What a kid's face says beside their name, here and on the picker.
+    @MainActor
+    static func state(_ kid: KidDay, _ house: TVHouse, now: Date) -> String {
+        switch KidTimeLogic.state(kid, nowMs: house.kidServerNow(now)) {
+        case .free: return TVL10n.kidNoLimit
+        case .chores: return TVL10n.kidAfterChores
+        case .bedtime: return TVL10n.kidBedtime
+        case .done: return TVL10n.kidDone
+        case .left: return TVL10n.kidLeft(KidTimeLogic.minutes(house.kidLeft(kid, localNow: now)))
+        }
     }
 }

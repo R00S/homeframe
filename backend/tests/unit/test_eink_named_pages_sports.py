@@ -289,3 +289,61 @@ def test_a_chinese_houses_screen_font_holds_the_airs_words() -> None:
         line = air_words.line("zh-CN", notice)
         assert {ch for ch in line if ord(ch) > 0x7F} <= glyphs, line
     assert air_words.glyphs("ja") != air_words.glyphs("zh")
+
+
+def _packages_out(monkeypatch, *, door: bool, air: str | None, packages: str | None,
+                  games=()):
+    async def gathered(ctx, display, now, cjk=False):
+        face = replace(sample_face(now), alerts=[], air=air, packages=packages)
+        return Gathered(face, Presence(), [], [], list(games))
+
+    monkeypatch.setattr(esp_state, "gather", gathered)
+    monkeypatch.setattr(esp_state, "screen_locale", lambda ctx, screen: "en-US")
+    monkeypatch.setattr(esp_state, "at_the_door", lambda ctx, locale: door)
+    screen = EspScreen(id="kitchen-remote", name="Kitchen remote", model="guition_4848s040")
+    return esp_state.state_for(SimpleNamespace(), screen, NOW)
+
+
+async def test_the_lines_of_the_moment_go_game_door_air_then_the_days_packages(
+    monkeypatch,
+) -> None:
+    """#372: a game, else a package at the door, else the air, else today's packages."""
+    teams = sports.lines(VIEW, NOW, True, "en-US")
+    door, today, air = "A package is at the door", "2 packages today", "Tree pollen high today"
+    out = await _packages_out(monkeypatch, door=True, air=air, packages=door, games=teams)
+    assert out["sports"].startswith("Kraken")
+    out = await _packages_out(monkeypatch, door=True, air=air, packages=door)
+    assert out["sports"] == door
+    out = await _packages_out(monkeypatch, door=False, air=air, packages=today)
+    assert out["sports"] == air
+    out = await _packages_out(monkeypatch, door=False, air=None, packages=today)
+    assert out["sports"] == today
+    out = await _packages_out(monkeypatch, door=False, air=None, packages=None)
+    assert "sports" not in out
+
+
+def test_packages_give_a_screen_the_line_with_no_game_or_air() -> None:
+    only = yaml.load(config_yaml(EspSpec(  # noqa: S506 - a SafeLoader subclass
+        id="kitchen-remote", name="Kitchen remote", model="guition_4848s040",
+        server="http://192.0.2.10:8080", room="Kitchen", controls=FULL, packages=True)),
+        Loader=_Loader)
+    assert "sports_label" in _ids(only["lvgl"]["pages"][0])
+    assert "sports_text" in {g["id"] for g in only["globals"]}
+    assert config_yaml(EspSpec(id="k", name="K", model="guition_4848s040",
+                               server="http://192.0.2.10:8080", packages=True, air=True)) == \
+        config_yaml(EspSpec(id="k", name="K", model="guition_4848s040",
+                            server="http://192.0.2.10:8080", sports=True))
+
+
+def test_a_chinese_houses_screen_font_holds_the_packages_words() -> None:
+    from homeframe.deliveries import words as pw
+
+    for tag in ("zh-CN", "zh-TW", "ja"):
+        glyphs = set(pw.glyphs(tag))
+        assert glyphs, tag
+        for view in ({"on": True, "porch": True},
+                     {"on": True, "today": 3, "delivered": ["UPS", "Amazon"]},
+                     {"on": True, "today": 1, "delivered_count": 2}):
+            line = pw.line(tag, view)
+            assert line and {ch for ch in line if ord(ch) > 0x7F} <= glyphs, (tag, line)
+    assert set(pw.glyphs("en-US")) <= {"·"}

@@ -55,6 +55,8 @@ enum HAStates {
         out.formUnion(config.entities.ids)
         out.formUnion(config.musicPlayers)
         out.formUnion(lights)
+        // The room board's named pages (#353): their tiles show state too.
+        out.formUnion(BoardPages.allIds(config.pages))
         return out.filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }.sorted()
     }
 

@@ -19,7 +19,7 @@ vi.mock('../api', () => ({
 }));
 
 import { api } from '../api';
-import { EntityListPicker, EntityPicker, _resetEntityCache } from './EntityPicker';
+import { EntityListPicker, EntityPicker, _resetEntityCache, loadEntities } from './EntityPicker';
 import { setShowIds } from '../lib/showIds';
 import { registerCatalog } from '../../src/core/i18n.js';
 import adminWords from '../../src/i18n/en/admin';
@@ -220,5 +220,30 @@ describe('EntityPicker, a device Home Assistant no longer has (#357)', () => {
     render(<EntityPicker value="light.old_porch" onChange={vi.fn()} label="Light" allowClear={false} />);
     await screen.findByText(/no longer in Home Assistant/);
     expect(screen.queryByRole('button', { name: 'Clear' })).toBeNull();
+  });
+});
+
+describe('a big house’s entities (#383)', () => {
+  const house = Array.from({ length: 1234 }, (_, index) => entity(`sensor.s${String(index).padStart(4, '0')}`, `S ${index}`));
+
+  it('reads them a page at a time from a server that pages', async () => {
+    mocked.searchEntities?.mockImplementation(async ({ offset = 0, limit }: { offset?: number; limit: number }) => ({
+      total: house.length, offset, entities: house.slice(offset, offset + limit),
+    }));
+    const all = await loadEntities();
+    expect(all.map((e) => e.entity_id)).toEqual(house.map((e) => e.entity_id));
+    // 1,234 entities: three reads, none by domain.
+    expect(mocked.searchEntities).toHaveBeenCalledTimes(3);
+    expect(mocked.listDomains).not.toHaveBeenCalled();
+  });
+
+  it('widens by domain on an older server that has no offset', async () => {
+    mocked.listDomains?.mockResolvedValue({ domains: ['sensor'] });
+    mocked.searchEntities?.mockImplementation(async ({ domain, limit }: { domain?: string[]; limit: number }) => ({
+      total: house.length, entities: domain ? house : house.slice(0, limit),
+    }));
+    const all = await loadEntities();
+    expect(all).toHaveLength(house.length);
+    expect(mocked.listDomains).toHaveBeenCalledTimes(1);
   });
 });

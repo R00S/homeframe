@@ -1,0 +1,16 @@
+{
+  "liveTv.title": "På TV nu",
+  "liveTv.none": "Inga kanaler",
+  "liveTv.unit": "{count, plural, one {kanal} other {# kanaler}}",
+  "liveTv.nothing": "Inget på",
+  "liveTv.break": "Paus",
+  "liveTv.next": "Nästa kl {time}: {title}",
+  "liveTv.watchOn": "Titta på {tv}",
+  "liveTv.noTvs": "Ingen Homeframe-TV att visa det på än.",
+  "liveTv.starting": "Sätter på {tv}…",
+  "liveTv.started": "{channel} är på {tv}.",
+  "liveTv.failed": "{tv} tog inte emot det. Kontrollera att TV:n är på.",
+  "liveTv.empty": "Inga kanaler än.",
+  "liveTv.group.antenna": "Antenn",
+  "liveTv.group.tunarr": "Dina kanaler"
+}

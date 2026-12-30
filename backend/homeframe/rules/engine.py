@@ -43,6 +43,7 @@ from typing import Any
 
 from homeframe.core.directives import DirectiveBus
 from homeframe.core.logging import get_logger
+from homeframe.core.said import Said, and_list
 from homeframe.ha.states import StateStore
 from homeframe.models.panel import Panel
 from homeframe.models.rules import GAME_TRIGGERS, Condition, ContextRule, Trigger
@@ -50,6 +51,9 @@ from homeframe.rules.history import RuleHistory
 from homeframe.storage.panels import PanelStore
 
 log = get_logger(__name__)
+
+#: The word ids of the reasons a rule fired or held back (rules/history.py).
+R = "admin.engine.reason."
 
 # What a `set_screensaver` rule may ask for. Anything else falls back to black,
 # which is the safe answer for a typo — a dark panel is never wrong, where a
@@ -348,7 +352,8 @@ class RuleEngine:
         """Evaluate gates and emit directives. Returns panels reached."""
         if not self._conditions_met(rule):
             self.suppressed_count += 1
-            self.history.record(rule.id, "skipped", "a condition was not met")
+            self.history.record(
+                rule.id, "skipped", Said("a condition was not met", R + "condition"))
             return 0
 
         now = time.monotonic()
@@ -357,13 +362,14 @@ class RuleEngine:
             # FR-R-4: rapid triggers respect cooldown (no flapping).
             self.suppressed_count += 1
             log.debug("rule_cooldown", rule_id=rule.id)
-            self.history.record(rule.id, "skipped", "it fired moments ago (cooldown)")
+            self.history.record(
+                rule.id, "skipped", Said("it fired moments ago (cooldown)", R + "cooldown"))
             return 0
 
         if self._in_quiet_hours(rule):
             self.suppressed_count += 1
             log.info("rule_suppressed_quiet_hours", rule_id=rule.id)
-            self.history.record(rule.id, "skipped", "quiet hours")
+            self.history.record(rule.id, "skipped", Said("quiet hours", R + "quiet"))
             return 0
 
         if rule.action.type in HOUSE_ACTIONS:
@@ -371,7 +377,7 @@ class RuleEngine:
 
         targets = self._resolve_targets(rule)
         if not targets:
-            self.history.record(rule.id, "skipped", "no screen to show it on")
+            self.history.record(rule.id, "skipped", Said("no screen to show it on", R + "noScreen"))
             return 0
 
         delivered = 0
@@ -391,21 +397,24 @@ class RuleEngine:
             )
             screens = "screen" if delivered == 1 else "screens"
             self.history.record(
-                rule.id, "fired", f"reached {delivered} {screens}",
+                rule.id, "fired",
+                Said(f"reached {delivered} {screens}", R + "reached", count=delivered),
                 panels=[panel.id for panel in targets],
             )
         else:
-            self.history.record(rule.id, "skipped", "no screen took it")
+            self.history.record(rule.id, "skipped", Said("no screen took it", R + "noneTook"))
         return delivered
 
     def _fire_house(self, rule: ContextRule, now: float) -> int:
         """An alert, a note or the morning brief, once, for the scope's rooms."""
         rooms = self._scope_rooms(rule)
         if rooms is None:
-            self.history.record(rule.id, "skipped", "nobody is in a room it covers")
+            self.history.record(
+                rule.id, "skipped", Said("nobody is in a room it covers", R + "nobodyInScope"))
             return 0
         if self._outputs is None:
-            self.history.record(rule.id, "skipped", "screens are not connected here")
+            self.history.record(
+                rule.id, "skipped", Said("screens are not connected here", R + "notConnected"))
             return 0
         action = rule.action
         if action.type == "house_alert":
@@ -417,18 +426,24 @@ class RuleEngine:
                 rooms=rooms,
                 seconds=action.seconds or 0,
             )
-            what = "alert raised"
+            what = Said("alert raised", R + "alertRaised")
         elif action.type == "note":
             self._outputs.note(action.message or "", rooms, action.hours or 4)
-            what = "note added"
+            what = Said("note added", R + "noteAdded")
         else:
             self._outputs.morning(rooms)
-            what = "morning brief shown"
+            what = Said("morning brief shown", R + "briefShown")
         self._last_fired[rule.id] = now
         self.fired_count += 1
-        where = "every screen" if rooms == ["all"] else ", ".join(rooms)
+        where = (
+            Said("every screen", R + "everyScreen") if rooms == ["all"]
+            else Said(and_list(rooms), R + "rooms", rooms=list(rooms))
+        )
         log.info("rule_fired", rule_id=rule.id, action=action.type, rooms=rooms)
-        self.history.record(rule.id, "fired", f"{what}: {where}", rooms=rooms)
+        self.history.record(
+            rule.id, "fired", Said(f"{what}: {where}", R + "house", what=what, where=where),
+            rooms=rooms,
+        )
         return 1
 
     def _scope_rooms(self, rule: ContextRule) -> list[str] | None:

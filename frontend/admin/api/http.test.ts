@@ -127,3 +127,38 @@ describe('uploads', () => {
     expect(((await sending.catch((cause: unknown) => cause)) as ApiError).message).toBe('The upload did not reach the server.');
   });
 });
+
+describe('reads on their way', () => {
+  it('sends one request for the same read asked twice at once, each caller with its own copy', async () => {
+    const fetch = reply(200, { people: [{ id: 'p1' }] });
+    vi.stubGlobal('fetch', fetch);
+    const [first, second] = await Promise.all([
+      request<{ people: { id: string }[] }>('GET', '/api/people'),
+      request<{ people: { id: string }[] }>('GET', '/api/people'),
+    ]);
+    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(second).toEqual(first);
+    expect(second).not.toBe(first);
+    // Not kept: the next read asks the server again (a poll sees what changed).
+    await request('GET', '/api/people');
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
+
+  it('keeps different reads apart and never shares across a write', async () => {
+    let answer: () => void = () => undefined;
+    const fetch = vi.fn((_url: URL, init?: RequestInit) => {
+      const response = new Response(JSON.stringify({ ok: true }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+      // The first read is still out while the save goes and comes back.
+      if (fetch.mock.calls.length === 1 && init?.method === 'GET') return new Promise<Response>((resolve) => { answer = () => resolve(response); });
+      return Promise.resolve(response);
+    });
+    vi.stubGlobal('fetch', fetch);
+    const before = request('GET', '/api/rooms');
+    await request('PUT', '/api/rooms/kitchen', { name: 'Galley' });
+    const after = request('GET', '/api/rooms');
+    const other = request('GET', '/api/rooms', undefined, { q: 'k' });
+    answer();
+    await Promise.all([before, after, other]);
+    expect(fetch).toHaveBeenCalledTimes(4);
+  });
+});

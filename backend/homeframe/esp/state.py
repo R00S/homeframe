@@ -1,8 +1,8 @@
 """What a room screen asks for once a minute: the date, the weather line, the
 alert of the moment, whether it is night, and the line of the moment: the
 household's game where the room's board has a Sports tile (#316,
-eink/sports.py), else the air's most pressing line with the air feature on
-(#371, air/words.py), on the same line of the screen.
+eink/sports.py), else a package at the door (#372), else the air's most pressing line
+(#371, air/words.py), else today's packages, on the same line of the screen.
 
 All of it comes from where the e-ink displays get theirs (eink/data.py
 `gather`): the room's board for the weather, the alert watcher for the room's
@@ -118,6 +118,17 @@ def weather_line(weather: Any, tag: str = "en-US") -> str:
     return sent(line, MAX_WEATHER, tag)
 
 
+def at_the_door(ctx, locale: str) -> bool:
+    """A package is at the door now (deliveries/service.py `tv_line`)."""
+    try:
+        from homeframe.deliveries.service import deliveries_of
+
+        said = deliveries_of(ctx).tv_line(locale)
+    except Exception:  # noqa: BLE001 - no packages is no package at the door
+        return False
+    return bool(said and said["porch"])
+
+
 async def state_for(ctx, screen: EspScreen, now: datetime | None = None) -> dict[str, Any]:
     now = now or datetime.now()
     # In the house's own digits: Arabic-Indic ones where it writes them.
@@ -144,8 +155,17 @@ async def state_for(ctx, screen: EspScreen, now: datetime | None = None) -> dict
     if gathered.sports:
         game = gathered.sports[0]
         out["sports"] = sent(f"{game.label} {game.value}".strip(), MAX_SPORTS, locale)
-    elif gathered.face.air:
-        out["sports"] = sent(gathered.face.air, MAX_SPORTS, locale)
+    else:
+        # No game: a package at the door, then the air, then today's packages
+        # (#372): the door is the one that wants someone to get up now, and a
+        # bad-air line is the next most pressing; the day's count can wait.
+        face = gathered.face
+        if face.packages and at_the_door(ctx, locale):
+            said = face.packages
+        else:
+            said = face.air or face.packages
+        if said:
+            out["sports"] = sent(said, MAX_SPORTS, locale)
     if gathered.presence.asleep is not None:
         out["night"] = bool(gathered.presence.asleep)
     return out

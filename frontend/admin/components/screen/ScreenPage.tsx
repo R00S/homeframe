@@ -26,7 +26,7 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNod
 
 import { api, ApiError, type AccountInfo, type DashboardSummary, type PanelInfo, type RoomInfo, type ScreenTextSize, type TextSize } from '../../api';
 import { boardModeHash, isWindowBoard } from '../../lib/boards';
-import { KIND_WORDS, screenOf, statusLine, useHouseStatus, useRefreshHouseStatus } from '../../lib/houseStatus';
+import { KIND_WORDS, screenOf, screenWord, statusLine, useHouseStatus, useRefreshHouseStatus } from '../../lib/houseStatus';
 import { capitalise } from '../../lib/utils';
 import { useAction } from '../action';
 import { PanelConsole } from '../PanelConsole';
@@ -197,7 +197,7 @@ export function ScreenPage({ id, tab = '', dashboards, go }: {
       <a className="hda-back" href="#/screens" onClick={(event) => { if (event.metaKey || event.ctrlKey) return; event.preventDefault(); go(''); }}>
         <ArrowLeft className="hda-flip-rtl" aria-hidden="true" />{t('admin.screen.page.back')}
       </a>
-      <ObjectHead panel={panel} word={screen?.status.word} tone={screen?.status.tone} detail={screen ? statusLine(screen, Date.now()) : ''}
+      <ObjectHead panel={panel} word={screen ? screenWord(screen.status) : undefined} tone={screen?.status.tone} detail={screen ? statusLine(screen, Date.now()) : ''}
         onRenamed={(next, before) => {
           setPanel(next);
           refreshHouse();

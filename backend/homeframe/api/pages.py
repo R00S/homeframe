@@ -19,7 +19,6 @@ from pathlib import Path
 
 from fastapi import APIRouter, Depends, FastAPI, Response
 from fastapi.responses import HTMLResponse
-from fastapi.staticfiles import StaticFiles
 
 from homeframe.auth.deps import get_context
 from homeframe.core.context import AppContext
@@ -137,4 +136,21 @@ def font_css(ctx: AppContext = Depends(get_context)) -> Response:
 def mount_pages(app: FastAPI) -> None:
     # After the router, so /pages/font.css and /pages/unsupported.html are
     # answered above rather than looked for on disk.
-    app.mount("/pages", StaticFiles(directory=PAGES_DIR), name="pages")
+    from homeframe.core.compress import PrecompressedFiles
+
+    # The icons a browser asks for on every page of the admin (#383): kept a
+    # day. The pages' scripts keep their names across versions and are asked
+    # again each time, as before.
+    app.mount(
+        "/pages",
+        PrecompressedFiles(directory=PAGES_DIR, cache_control=icon_cache),
+        name="pages",
+    )
+
+
+#: The icons served from /pages (icon_links), kept for a day.
+ICON_FILES = frozenset({"favicon.svg", "favicon-32.png", "apple-touch-icon.png"})
+
+
+def icon_cache(path: str) -> str | None:
+    return "public, max-age=86400" if path in ICON_FILES else None

@@ -1,7 +1,9 @@
 /**
  * Games (#355), inside Household → Chores: what the Kids' quiz pays a child
  * of the house when they finish one (chore points for each right answer, up
- * to a day's most; TV minutes once a day for a pass), and each child's level.
+ * to a day's most; TV minutes once a day for a pass), each child's level, and
+ * whether games on a TV count as a kid's TV time (the household picks; off
+ * out of the box, as Games always was).
  * Every amount starts at zero: nothing pays until a grown-up sets it here,
  * and every payout is theirs (approved by them in the ledger). Shown only
  * where the house turned Games on.
@@ -93,6 +95,13 @@ export function Games({ people }: { people: ChoreMember[] }) {
         {amount('tv_minutes', t('admin.games.tvMinutes'), t('admin.games.tvMinutes.hint'))}
         {amount('pass_percent', t('admin.games.passPercent'), t('admin.games.passPercent.hint'))}
       </div>
+      <Field label={t('admin.games.tvTime')} hint={t('admin.games.tvTime.hint')}>
+        <Select value={draft.counts_as_tv_time ? 'counts' : 'free'}
+          onChange={(event) => setDraft({ ...draft, counts_as_tv_time: event.target.value === 'counts' })}>
+          <option value="free">{t('admin.games.tvTime.free')}</option>
+          <option value="counts">{t('admin.games.tvTime.counts')}</option>
+        </Select>
+      </Field>
       {kids.length === 0 ? <Note>{t('admin.games.noKids')}</Note> : (
         <Table>
           <caption className="sr-only">{t('admin.games.levels')}</caption>

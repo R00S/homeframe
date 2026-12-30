@@ -180,7 +180,7 @@ On a TV running Homeframe for TV, a kid's TV time can be counted and limited. It
 - **TV a day**: the minutes they get each day, with a different amount on weekends if you fill it in. A new day starts with the day's own minutes again: nothing carries over.
 - **Chores first**: their TV apps stay locked until the chores and routines due so far today are done. One that only starts later (dishes after 6:00 PM) doesn't count until then.
 - **Bedtime** (optional): from this time on, their TV time is over for the day, even with minutes left. The heads-up comes the same few minutes before it, and at bedtime the TV goes home with their apps locked, as when the time runs out. The TV keeps the time itself, by the server's clock even if its own is off, so it stops at bedtime even without a connection. Minutes a grown-up adds during the heads-up or after bedtime go past it: 15 more minutes at bedtime is 15 minutes from then.
-- **Apps**: every app counts toward their time unless you mark it **Free** (it doesn't count) or **Blocked** (it never opens for them). The list is the apps the TVs have reported. Homeframe's own Live TV counts; its home screen, pages and screensaver never do.
+- **Apps**: every app counts toward their time unless you mark it **Free** (it doesn't count) or **Blocked** (it never opens for them). The list is the apps the TVs have reported. Homeframe's own Live TV counts; its home screen, pages and screensaver never do. [Games](party-games.md#games-and-tv-time) counts only if you pick **Count as TV time** under Household → Chores → **Games**.
 - **PIN on the TV** (optional): without one, a kid picks their face with a tap. With one, picking their face takes their PIN (or a grown-up's), so a brother or sister with no time left can't pick them instead. It can't be a grown-up's PIN or another kid's. Leave it empty to keep the one they have, or tick **No PIN** to take it away.
 - **TVs that ask who's watching**: tick the TVs this applies to (the living room, a kid's bedroom). On those TVs a kid picks their face, their photo from People, before an app opens. **Grown-up** needs a grown-up's PIN, the same one that approves a reward, and then nothing is counted or locked. Each day, and each time the TV wakes, it asks again. The TV's own page in the admin says whether it asks, with a link here.
 - **A reward can add TV time**: in a reward's form, **Adds time** is the minutes it unlocks that day, and **Time for** says TV or Console. Spending points on it works like any reward, with a grown-up's approval.
@@ -188,6 +188,19 @@ On a TV running Homeframe for TV, a kid's TV time can be counted and limited. It
 The time left shows on the chore chart, under each kid's face ("TV · 25 min left"), and on the TV's home screen. A few minutes before it runs out (5 by default, **Heads-up before time's up**) the TV says so over whatever is playing. At the end it goes back to Homeframe's home screen and their apps stay locked. Live TV stops too. There a grown-up can type their PIN to add 15, 30 or 60 minutes, or, before the chores are done, let them watch anyway for today. On the chore chart, a kid's page has **TV · +15 min**: on a grown-up's own phone it's a tap, on a wall it asks for a grown-up's PIN, and it isn't there on a kid's own phone. **15 more minutes today** in the admin's row menu does the same. Each of these is recorded in Activity.
 
 The TV counts on its own clock between reports, so a TV that loses its connection still stops at zero, even if the app restarts while it's offline. Time counted offline before midnight goes to that day, not the next. [Console time](#console-time) uses the same daily minutes, and internet time will too.
+
+### On an Apple TV
+
+An Apple TV can be one of the TVs that ask who's watching, but it does much less than an Android TV or Google TV. tvOS doesn't let one app see, count or stop another, so **Homeframe on an Apple TV doesn't count TV time and can't lock any app**. Netflix, YouTube or Disney+ on an Apple TV aren't counted and keep playing. What it does, while Homeframe is open:
+
+- **Who's watching?**: the home screen's first tile shows who is watching and their time left ("Robin · 35 min left"). It opens the picker: each kid's photo, their PIN if they have one, and **Grown-up** with a grown-up's PIN. It asks again each day. The pick is the server's, so it shows on the chore chart too.
+- **Time left, chores and bedtime** as the server keeps them, from what the house's Android TVs counted. Bedtime goes by the server's clock.
+- **The heads-up and time's up**: if their time runs out (or bedtime comes) while Homeframe is on screen, it says so a few minutes before, then shows time's up. Homeframe's own screens (cameras, music, lists) never count, as on an Android TV.
+- **A grown-up's PIN** adds 15, 30 or 60 minutes, lets them watch before the chores are done, or adds 15 minutes of [console time](#console-time).
+
+In the admin, the list of TVs that ask says this under it when an Apple TV is in the list.
+
+To limit apps on an Apple TV itself, use the Apple TV's own **Restrictions** (Settings → General → Restrictions). They limit apps and content by age rating; they don't count minutes.
 
 ## Console time
 

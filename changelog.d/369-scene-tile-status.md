@@ -1,1 +1,0 @@
-- **Scene tiles with a live status (PR #369, thanks R00S):** a scene tile can show a small live value from another entity (`status_entity`): a weather entity shows its icon and temperature, anything else its level. A board can also hide its weather line with `weather.line: false`; weather alerts still show.

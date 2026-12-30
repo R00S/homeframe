@@ -65,6 +65,9 @@ def search_entities(
     include_hidden: bool = Query(default=False),
     include_disabled: bool = Query(default=False),
     limit: int = Query(default=100, ge=1, le=MAX_SEARCH_LIMIT),
+    # Where the page starts in the full match list (#383): the picker reads a
+    # big house's entities in pages of `limit` instead of once per domain.
+    offset: int = Query(default=0, ge=0),
     ctx: AppContext = Depends(get_context),
     _admin: User = Depends(require_admin),
 ) -> dict:
@@ -82,7 +85,8 @@ def search_entities(
     return {
         "total": len(results),
         "limit": limit,
-        "entities": [entity.to_dict() for entity in results[:limit]],
+        "offset": offset,
+        "entities": [entity.to_dict() for entity in results[offset : offset + limit]],
     }
 
 

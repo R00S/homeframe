@@ -10,6 +10,12 @@ enum TVScreen: Hashable {
     case brief
     case lists
     case settings
+    /// TV time for kids (#344): who's watching, or why time is up.
+    case kidTime
+    /// The guests' Wi-Fi card (#370).
+    case wifi
+    /// Jellyfin's and Emby's rows (#354) and Twitch's Live now (#343).
+    case watch
 
     /// A screen by its name: a Top Shelf link, a server command, a debug launch argument.
     static func named(_ name: String, item: String? = nil) -> TVScreen? {
@@ -21,6 +27,9 @@ enum TVScreen: Hashable {
         case "brief", "morning": return .brief
         case "lists": return .lists
         case "settings": return .settings
+        case "kid_time": return .kidTime
+        case "wifi": return .wifi
+        case "watch": return .watch
         default: return nil
         }
     }
@@ -70,6 +79,21 @@ final class TVHouse: ObservableObject {
     /// The list the page opens on: the one asked for ("show the shopping list").
     @Published var chosenList = 0
     private var wantedList: String?
+    /// TV time for kids (#344, KidTimeLogic.swift): the server's block; nil on a TV that doesn't ask.
+    @Published private(set) var kidTime: KidTimeInfo?
+    /// The server's answer to the kid-time screen's last request: its op, and "" when it worked.
+    @Published private(set) var kidAnswer: KidAnswer?
+    /// The server's clock less this box's, in ms, from the last block (#367: bedtime is the server's).
+    private(set) var kidSkewMs: Double = 0
+    private var kidWarned = ""
+    private var kidShownUp = ""
+    private var kidLastLeft: (key: String, left: Int)?
+    private var kidDay = ""
+    private var kidLoop: Task<Void, Never>?
+    /// The Watch screen's rows (#354, #343), as last read; empty until read.
+    @Published private(set) var mediaServers: [MediaServer] = []
+    @Published private(set) var twitchLive: [TwitchChannel] = []
+    @Published private(set) var watchLoaded = false
 
     let pairing: TVPairing
     private(set) var server: TVServer
@@ -106,6 +130,11 @@ final class TVHouse: ObservableObject {
                 if !ok { self?.say(TVL10n.didNotWork, error) }
             },
             notesChanged: { [weak self] in self?.hub.refreshConfig() },
+            kidTime: { [weak self] message in self?.apply(kidTime: message) },
+            kidResult: { [weak self] message in
+                let ok = message["ok"].bool == true
+                self?.kidAnswer = KidAnswer(op: message["op"].str, code: ok ? "" : (message["code"].string ?? "failed"))
+            },
             report: { [weak self] hello in
                 guard let self else { return [:] }
                 return self.identity.report(hello: hello, homeVisible: self.path.isEmpty,
@@ -123,11 +152,21 @@ final class TVHouse: ObservableObject {
                 await self?.refreshIfDue()
             }
         }
+        kidLoop = Task { [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(nanoseconds: 5 * 1_000_000_000)
+                self?.kidTick()
+            }
+        }
     }
 
     func stop() {
         refresh?.cancel()
         refresh = nil
+        kidLoop?.cancel()
+        kidLoop = nil
+        // The next time it is open is a new look: a kid whose time ran out meanwhile is not told again.
+        kidLastLeft = nil
         hub.stop()
     }
 
@@ -155,6 +194,8 @@ final class TVHouse: ObservableObject {
             hub.start(hub: next.hubURL, token: pairing.token)
             return
         }
+        // Who's watching and each kid's TV time (#344); absent on a TV that doesn't ask.
+        apply(kidTime: message["kid_time"])
         resubscribe()
         writeShelf()
     }
@@ -203,6 +244,113 @@ final class TVHouse: ObservableObject {
         default:
             break
         }
+    }
+
+    // MARK: TV time for kids (#344, #364, #367)
+
+    /// The `kid_time` block, from the config or its own message; straight from the
+    /// server, so its stamp says how far off this box's clock is.
+    func apply(kidTime block: J, localNow: Date = Date()) {
+        let next = KidTimeInfo(block)
+        if let next, next.atMs > 0 {
+            kidSkewMs = KidTimeLogic.skew(next, localMs: localNow.timeIntervalSince1970 * 1000)
+        }
+        kidTime = next
+        if next == nil { path.removeAll { $0 == .kidTime } }
+        kidTick(localNow: localNow)
+    }
+
+    /// The server's time now, in ms, by this box's clock and the last measured skew.
+    func kidServerNow(_ localNow: Date = Date()) -> Double {
+        localNow.timeIntervalSince1970 * 1000 + kidSkewMs
+    }
+
+    /// A kid's seconds left now (the server's, and their bedtime by the server's clock).
+    func kidLeft(_ kid: KidDay, localNow: Date = Date()) -> Int {
+        KidTimeLogic.leftSeconds(kid, nowMs: kidServerNow(localNow))
+    }
+
+    /// Every few seconds while open, and when a block comes: a new day asks
+    /// "Who's watching?" again; the heads-up comes once before the end; time
+    /// running out while open brings the kid-time screen up, over any of
+    /// Homeframe's screens. Nothing is counted here: tvOS lets no app see another.
+    func kidTick(localNow: Date = Date()) {
+        guard let info = kidTime else { return }
+        let today = KidTimeLogic.localDay(localNow)
+        if KidTimeLogic.newDay(last: kidDay, today: today) { kidAsk() }
+        kidDay = today
+        guard let kid = KidTimeLogic.viewer(info), kid.limited, kid.gateOpen else {
+            kidLastLeft = nil
+            return
+        }
+        let left = kidLeft(kid, localNow: localNow)
+        let key = KidTimeLogic.key(info)
+        if KidTimeLogic.shouldWarn(leftS: left, warnMinutes: info.warnMinutes, warned: kidWarned, key: key) {
+            kidWarned = key
+            banner = TVBanner(title: TVL10n.kidWarnTitle(kid.name),
+                              message: TVL10n.kidMinutesLeft(KidTimeLogic.minutes(left)), camera: nil, seconds: 12)
+        }
+        let before = kidLastLeft?.key == key ? kidLastLeft?.left : nil
+        if KidTimeLogic.timeRanOut(before: before, now: left, shown: kidShownUp, key: key) {
+            kidShownUp = key
+            path = [.kidTime]
+        }
+        kidLastLeft = (key, left)
+    }
+
+    /// Pick who's watching: a kid (their PIN when they have one), or "adult" with a grown-up's PIN.
+    @discardableResult
+    func kidPick(_ person: String, pin: String = "") -> Bool { kidSend(KidTimeLogic.pick(person, pin: pin)) }
+
+    /// A PIN typed on the kid-time screen's pad.
+    @discardableResult
+    func kidPin(_ target: KidPinFor, pin: String) -> Bool { kidSend(KidTimeLogic.send(target, pin: pin)) }
+
+    /// Nobody is watching yet: a new day began.
+    func kidAsk() {
+        kidWarned = ""
+        kidSend(KidTimeLogic.ask)
+    }
+
+    /// The screen's answer is cleared first: what comes back is this request's.
+    @discardableResult
+    private func kidSend(_ message: [String: Any]) -> Bool {
+        kidAnswer = nil
+        return hub.send(message)
+    }
+
+    // MARK: guest Wi-Fi (#370), the Watch screen (#354, #343)
+
+    /// Guest mode is on and hides the personal rows (the Android TV app's `guest`).
+    var guest: Bool {
+        let id = config.entities.guestMode
+        return !id.isEmpty && states[id]?.state == "on" && config.guestHidePersonal
+    }
+
+    /// The Jellyfin and Emby rows are on for this TV and the house has a server.
+    var libraryShown: Bool { config.libraryRows && !bundle.mediaServers.isEmpty && !guest }
+    /// Twitch's Live now is on for this TV.
+    var twitchShown: Bool { config.twitchLive && !guest }
+    var watchShown: Bool { libraryShown || twitchShown }
+
+    /// The guests' Wi-Fi card, asked for when its screen opens; nil when refused or unanswered.
+    func wifiCard() async -> WifiCard? {
+        WifiCard(answer: await hub.request(["type": "tv_wifi"]))
+    }
+
+    /// Read the Watch screen's rows from the server; a failed read keeps what was shown.
+    func refreshWatch() async {
+        async let library: J? = libraryShown ? server.get("/api/tv/library") : nil
+        async let twitch: J? = twitchShown ? server.get("/api/tv/twitch") : nil
+        let (read, live) = await (library, twitch)
+        if let read { mediaServers = MediaRows.servers(read) } else if !libraryShown { mediaServers = [] }
+        if let live { twitchLive = MediaRows.live(live) } else if !twitchShown { twitchLive = [] }
+        watchLoaded = true
+    }
+
+    /// A picture the server named ("/media/..."), as an address on it.
+    func mediaURL(_ path: String) -> URL? {
+        MediaRows.onServer(path) ? server.url(path: path) : nil
     }
 
     // MARK: the lists page (#241) and a task's details (#239)

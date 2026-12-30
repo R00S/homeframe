@@ -142,11 +142,32 @@ async function loadGroups(): Promise<Record<string, string[]>> {
   }
 }
 
+/** The most entities the server sends in one page (backend api/ha.py MAX_SEARCH_LIMIT). */
+const PAGE = 500;
+
 async function loadAllEntities(): Promise<EntityInfo[]> {
-  const first = await api.searchEntities({ limit: 500 });
+  const first = await api.searchEntities({ limit: PAGE });
   const all = [...first.entities];
   // `total` is the unlimited match count, so we know how many pages remain.
-  // The API has no offset, so widen by domain when the instance is large.
+  // A server that pages (#383, it says `offset`) gives the rest a page at a
+  // time: a house of 2,200 entities in five reads, not one per domain.
+  if (first.total > all.length && typeof first.offset === 'number') {
+    const pages = await Promise.all(
+      Array.from({ length: Math.ceil(first.total / PAGE) - 1 }, (_, index) =>
+        api.searchEntities({ limit: PAGE, offset: (index + 1) * PAGE })),
+    );
+    const seen = new Set(all.map((entity) => entity.entity_id));
+    for (const page of pages) {
+      for (const entity of page.entities) {
+        if (!seen.has(entity.entity_id)) {
+          seen.add(entity.entity_id);
+          all.push(entity);
+        }
+      }
+    }
+    return all;
+  }
+  // An older server has no offset: widen by domain.
   if (first.total > all.length) {
     const { domains } = await api.listDomains();
     const perDomain = await Promise.all(

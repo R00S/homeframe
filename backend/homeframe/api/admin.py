@@ -48,14 +48,23 @@ def admin_available(settings: Settings) -> bool:
 
 
 def mount_admin_assets(app, settings: Settings) -> None:
-    from fastapi.staticfiles import StaticFiles
+    from homeframe.core.compress import IMMUTABLE, PrecompressedFiles
+
+    # Every file here is named by its content (vite.admin.config.js:
+    # `admin-[name]-[hash]`), so the browser keeps it and never asks again;
+    # `index.html` (no-store, above) names the new files after an update. Each
+    # goes as the build compressed it (core/compress.py).
 
     # Mount the asset subdirectory only. Mounting the whole build output would
     # serve `index.html` through a static route, which has no auth dependency —
     # quietly undoing the check on `/admin` above.
     assets = admin_dir(settings) / "admin-assets"
     if assets.is_dir():
-        app.mount("/admin-assets", StaticFiles(directory=assets), name="admin-assets")
+        app.mount(
+            "/admin-assets",
+            PrecompressedFiles(directory=assets, cache_control=lambda _path: IMMUTABLE),
+            name="admin-assets",
+        )
 
 
 @router.get("/", include_in_schema=False, response_model=None)

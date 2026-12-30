@@ -48,6 +48,27 @@ Household trivia is for the family only. Guests can't join it, and a screen set 
 
 If the house doesn't know enough yet (rooms and lights from Home Assistant, chores, points or birthdays), the screen says so instead of starting.
 
+### Draw it, guess it
+
+One player draws a word on their phone and everyone else guesses what it is. It needs at least two players, and guests can play.
+
+- **Drawing:** when it's your turn, your phone offers three words. Pick one within a few seconds, or the first one is picked for you. Then draw it with your finger. You get seven colors, an eraser, a thin or thick pen, **Undo** for the last line and **Clear** to start over. The drawing shows up on the shared screen as you draw.
+- **Guessing:** the screen shows the drawing and a blank for each letter. Halfway through the time, the first letter shows. Type your guess on your phone. Capital letters, accents and "the" or "a" in front don't matter. If you're one letter off, only your phone says "So close!". Nobody's guesses show on the shared screen, wrong or right. Only who got it shows.
+- **For young players:** pick **Guessing: Pick from six**. Each phone then shows six words to tap instead of a box to type in. Everyone gets one try a turn.
+- **Scores:** a right guess scores 200 points, plus up to 300 more the sooner it comes. The drawer gets 100 for each player who got it. The turn ends when the time runs out or when everyone has it, and the word shows on the screen.
+
+When you open it, pick the **Words** (**Kids** for the easiest ones, such as a cat, the sun or a ball, or **Whole family** to add harder ones, such as a lighthouse or a submarine), the **Seconds to draw** and the **Rounds**. Everyone draws once each round. The words are in English, German and Arabic, following the house's language. Other languages get the English words for now.
+
+### Photo flashback
+
+"What year was this photo taken?" and "Where was this photo taken?", about your own photos. The photo shows on the shared screen, and the four answers on each phone. Guests can play.
+
+- **Which photos:** the ones the screen already shows when it's resting: its screensaver's or Frame's albums, or its room's photos. The people it leaves out and its photo rules (favorites only, archived photos left out) count too. A game never shows a photo that screen wouldn't. Up to 40 of them are picked each time.
+- **What they need:** the date the photo was taken, so only photos from [Immich](immich.md) are used. An uploaded photo's date is the day it was added, so uploads, shared albums and the built-in pictures are left out. For "where" questions, Immich has to know the place, and there have to be at least four different places among the photos. Otherwise the game asks about the year.
+- **Not offered:** a screen without at least 3 dated photos shows Photo flashback grayed out, and says why.
+
+Pick how many questions and whether to **Ask about** the year, the place or both. Scoring is the same as Household trivia: faster right answers score more.
+
 ## What the Kids' quiz pays
 
 Out of the box the quiz pays nothing. Under Household → Chores → **Games**, a grown-up can set:
@@ -58,10 +79,23 @@ Out of the box the quiz pays nothing. Under Household → Chores → **Games**, 
 
 Only a child of the house earns anything, and only when they play on their own signed-in phone. Guests never earn anything. Every payout shows in the chores ledger as a game, approved by the grown-up who set the amounts.
 
+## Games and TV time
+
+If your kids have [TV time](chores.md#tv-time-for-kids), you pick whether games on the TV count toward it. Under Household → Chores → **Games**, set **Games on the TV and TV time**:
+
+- **Don't count as TV time** (the default): Games opens on the TV whoever is watching, and none of the time spent in it comes off anyone's TV time. Running out of TV time, bedtime and chores first don't stop it.
+- **Count as TV time**: on a TV that asks who's watching, Games works like any other app for a kid with TV time. It opens only if they have time left, it isn't bedtime, and their chores are done (when chores come first). The minutes on the Games screen come off their TV time. The heads-up shows before the end. When the time runs out, or at bedtime, the game closes and the TV goes back to Homeframe's home screen. A grown-up watching, or a kid without a daily limit, plays as before.
+
+Only the TV counts. Games on a wall or tablet is never counted or stopped by TV time, because walls and tablets don't keep TV time. The Kids' quiz can still pay TV minutes either way.
+
+The default is off because that's how Games has always worked, and because a quiz that pays TV minutes would otherwise use them up while it earns them.
+
 ## Privacy and safety
 
 - **A join code only opens that one game.** It doesn't sign a phone in to Homeframe, doesn't reach the house's boards, cameras or controls, and never gives admin access. The QR code's link and the typed code stop working when the game ends.
 - **Guests see only the game:** the questions, the other players' names and the scores. Guests' phones never see faces. Faces only show on the shared screen.
+- **Photos stay on the shared screen.** In Photo flashback, no phone gets a photo, a family member's or a guest's. Phones get the question and the answers. The photo comes from the game itself, only while the game lasts.
+- **Drawings are lines, not pictures.** A drawing goes from the phone to the screen as lines and points, kept to a set size and pace, and it's gone when the turn ends. What someone types as a guess only shows on their own phone.
 - **Kid profiles count.** A child's phone joins as that child, plays at their level, and sees only what their profile allows.
 - **Nothing leaves your house.** The games run on your Homeframe server, and the spelling words are spoken by the phone itself.
 - **Games live in memory.** Restarting the server ends any game in progress. Scores aren't kept afterward, apart from the points and minutes a child earned.

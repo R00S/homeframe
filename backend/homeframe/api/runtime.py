@@ -23,7 +23,6 @@ from urllib.parse import quote
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from fastapi.responses import HTMLResponse, RedirectResponse, Response
-from fastapi.staticfiles import StaticFiles
 
 from homeframe.api.pages import icon_links, page_html
 from homeframe.api.panels import PANEL_TOKEN_COOKIE, _authenticate_panel
@@ -103,7 +102,15 @@ def mount_runtime_assets(app, settings: Settings) -> None:
     """
     assets = settings.resolved_runtime_dir / "assets"
     if assets.is_dir():
-        app.mount("/assets", StaticFiles(directory=assets), name="runtime-assets")
+        from homeframe.core.compress import PrecompressedFiles, hashed_only
+
+        # Kept by a browser too, not only by a panel's service worker (a phone
+        # opening its board, #383); `vendor/` keeps its own names, so it is not.
+        app.mount(
+            "/assets",
+            PrecompressedFiles(directory=assets, cache_control=hashed_only),
+            name="runtime-assets",
+        )
 
 
 def _network_side(request: Request, ctx: AppContext):

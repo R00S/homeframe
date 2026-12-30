@@ -31,6 +31,7 @@ from homeframe.rules.engine import RuleEngine
 from homeframe.storage.json_store import JsonStore
 from homeframe.storage.panels import PanelStore
 from homeframe.storage.people import PeopleStore
+from tests.doubles.icu_en import says_its_english
 
 TZ = timezone(timedelta(hours=-7))
 NOON = datetime(2026, 10, 31, 12, 5, tzinfo=TZ)
@@ -177,7 +178,12 @@ def world(tmp_path):
 
 
 def history(world, rule_id="visitors"):
-    return world.engine.history.recent(rule_id)
+    entries = world.engine.history.recent(rule_id)
+    # Every reason carries its words for the admin's language, and they say
+    # the same English (#332, admin engine.json).
+    for entry in entries:
+        says_its_english("engine", entry["reason"], entry.get("reason_id"), entry.get("params"))
+    return entries
 
 
 # --- the model ------------------------------------------------------------------

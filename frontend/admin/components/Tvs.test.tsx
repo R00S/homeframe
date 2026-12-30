@@ -21,6 +21,7 @@ const mocks = vi.hoisted(() => ({
   rotateTvToken: vi.fn(),
   idleQueue: vi.fn(),
   deployWhenIdle: vi.fn(),
+  deployAll: vi.fn(),
   command: vi.fn(),
   homeRows: vi.fn(),
   saveHomeRows: vi.fn(),
@@ -203,8 +204,8 @@ describe('TV app updates', () => {
     mocks.deployWhenIdle.mockResolvedValue({ queued: ['living_room', 'office'] });
     render(<Updates tvs={[OFFICE]} onChanged={vi.fn()} />);
     fireEvent.click(await screen.findByRole('button', { name: 'Update when idle' }));
-    expect(await screen.findByText(/Queued: Living room, Office\./)).toBeTruthy();
-    expect(await screen.findByText(/Waiting to update when idle: Living room, Office/)).toBeTruthy();
+    expect(await screen.findByText(/Queued: Living room and Office\./)).toBeTruthy();
+    expect(await screen.findByText(/Waiting to update when idle: Living room and Office/)).toBeTruthy();
   });
 });
 
@@ -244,6 +245,44 @@ describe('in German and Arabic (#332)', () => {
       fireEvent.click(await screen.findByRole('button', { name: 'التحديث عند الخمول' }));
       expect(await screen.findByText(/في قائمة الانتظار: \u2068?Office\u2069?\./)).toBeTruthy();
       expect(screen.getByText(/Homeframe 1\.4\.2 على التلفاز/)).toBeTruthy();
+    } finally {
+      await setLocale('en-US');
+    }
+  });
+});
+
+describe('each TV\'s update result in the admin\'s language (#332)', () => {
+  const answer = {
+    apk: 'homeframe-1.apk',
+    results: { office: 'updated', living_room: 'updated by the Amazon Appstore', garage: 'failed: device offline' },
+    outcomes: {
+      office: { id: 'admin.tvs.result.updated' },
+      living_room: { id: 'admin.tvs.result.store', params: { store: 'amazon' } },
+      garage: { id: 'admin.tvs.result.failed', params: { detail: 'device offline' } },
+    },
+  };
+
+  it('says the catalog\'s English, which is the server\'s', async () => {
+    mocks.confirmDialog.mockResolvedValue(true);
+    mocks.deployAll.mockResolvedValue(answer);
+    render(<Updates tvs={[OFFICE]} onChanged={vi.fn()} />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Update all now' }));
+    expect(await screen.findByText(/Office\W*: updated · \W*Living room\W*: updated by the Amazon Appstore · \W*Garage\W*: failed: device offline/)).toBeTruthy();
+  });
+
+  it('says each result in German, and the English of one with no id (an older server)', async () => {
+    const { registerCatalog, setLocale } = await import('../../src/core/i18n.js');
+    const { translatedAdmin } = await import('../../src/i18n/translated-admin');
+    registerCatalog('de', translatedAdmin('de'));
+    try {
+      await setLocale('de');
+      mocks.confirmDialog.mockResolvedValue(true);
+      mocks.deployAll.mockResolvedValue({ ...answer, outcomes: { office: answer.outcomes.office, garage: answer.outcomes.garage } });
+      render(<Updates tvs={[OFFICE]} onChanged={vi.fn()} />);
+      fireEvent.click(await screen.findByRole('button', { name: translatedAdmin('de')['admin.tvs.updateAll']! }));
+      const said = await screen.findByText(/fehlgeschlagen: device offline/);
+      expect(said.textContent).toMatch(/Office\W*: aktualisiert/);
+      expect(said.textContent).toContain('updated by the Amazon Appstore');
     } finally {
       await setLocale('en-US');
     }

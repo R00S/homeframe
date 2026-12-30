@@ -7,7 +7,7 @@
  * editor) is a chunk of its own instead, so the first load does not carry it.
  *
  * Opened, it should still be there at once: every page is fetched ahead, in
- * idle time after the admin first shows (`prefetchPages`), one at a time. Only
+ * idle time after the admin first shows (`prefetchPages`), two at a time. Only
  * a visit that beats the fetch (a bookmark straight to the page, a click in
  * the first moments) waits for the chunk, and shows skeleton rows in the
  * page's place until it is in — after a short wait, so a quick fetch never
@@ -43,6 +43,8 @@ export function lazyPage<P extends object>(load: () => Promise<ComponentType<P>>
 
 /** Longest a prefetch waits for an idle moment before it fetches anyway. */
 const PREFETCH_TIMEOUT_MS = 2000;
+/** How many pages are fetched ahead at once. */
+const PREFETCH_LANES = 2;
 
 let prefetching = false;
 
@@ -61,5 +63,6 @@ export function prefetchPages(): void {
     if (!load) return;
     load().catch(() => undefined).finally(() => idle(next));
   };
-  idle(next);
+  // Two lanes, so a page opened in the first seconds is more often in already.
+  for (let lane = 0; lane < PREFETCH_LANES; lane += 1) idle(next);
 }
