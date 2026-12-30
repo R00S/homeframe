@@ -132,11 +132,12 @@ TRACKS = [
 
 
 def _states(capture: dict[str, Any]) -> dict[str, dict[str, Any]]:
-    """Every entity the server sent the demo's screens (their `states` frames)."""
+    """Every entity the server sent the demo's screens (their `states` frames,
+    and the first states a `hello=2` hello carries)."""
     out: dict[str, dict[str, Any]] = {}
     for frames in capture.get("sockets", {}).values():
         for frame in frames:
-            if isinstance(frame, dict) and frame.get("type") == "states":
+            if isinstance(frame, dict) and frame.get("type") in ("states", "hello"):
                 for entity_id, state in (frame.get("states") or {}).items():
                     out[entity_id] = {"s": str(state.get("state", "")),
                                       "a": dict(state.get("attributes") or {})}
