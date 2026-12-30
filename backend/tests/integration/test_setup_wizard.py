@@ -182,7 +182,8 @@ def test_entity_search_by_ids(client: TestClient, ha: MockHA) -> None:
     )
     everything = client.get("/api/ha/entities", params={"limit": 500}).json()
     ids = sorted(e["entity_id"] for e in everything["entities"])[:2]
-    named = client.get("/api/ha/entities", params={"ids": [*ids, "light.not_there"], "limit": 500}).json()
+    asked = {"ids": [*ids, "light.not_there"], "limit": 500}
+    named = client.get("/api/ha/entities", params=asked).json()
     assert sorted(e["entity_id"] for e in named["entities"]) == ids
     assert named["total"] == 2
 

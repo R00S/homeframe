@@ -18,5 +18,8 @@ import { onWords } from '../../src/core/i18n.js';
 
 export function useAdminWords(): void {
   const [, redraw] = useReducer((n: number) => n + 1, 0);
-  useEffect(() => onWords(() => redraw()), []);
+  useEffect(() => {
+    const stop = onWords(() => redraw());
+    return () => { stop(); };
+  }, []);
 }
