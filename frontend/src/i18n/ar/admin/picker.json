@@ -78,5 +78,7 @@
   "admin.picker.kind.tts": "النطق",
   "admin.picker.kind.stt": "تحويل الكلام إلى نص",
   "admin.picker.kind.wake_word": "كلمات التنبيه",
-  "admin.picker.kind.assist_satellite": "الأجهزة الصوتية الفرعية"
+  "admin.picker.kind.assist_satellite": "الأجهزة الصوتية الفرعية",
+  "admin.picker.unlisted": "{count, plural, one {جهاز واحد من Home Assistant غير مدرج هنا: ليس له معرّف خاص به (معرّف فريد)، لذا لا يمكن اختياره.} other {# أجهزة من Home Assistant غير مدرجة هنا: ليس لها معرّف خاص بها (معرّف فريد)، لذا لا يمكن اختيارها.}}",
+  "admin.picker.unlistedWhy": "السبب وطريقة إضافتها"
 }

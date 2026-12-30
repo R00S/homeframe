@@ -14,7 +14,7 @@ export const haApi = {
     limit?: number;
     /** Where the page starts in the whole match list (#383); a server before it ignores it and says no `offset`. */
     offset?: number;
-  }) => request<{ total: number; offset?: number; entities: EntityInfo[] }>('GET', '/api/ha/entities', undefined, query),
+  }) => request<{ total: number; offset?: number; entities: EntityInfo[]; unlisted?: string[] }>('GET', '/api/ha/entities', undefined, query),
   listAreas: () => request<{ areas: AreaInfo[] }>('GET', '/api/ha/areas'),
   listDomains: () => request<{ domains: string[] }>('GET', '/api/ha/domains'),
   /** Each group's direct members (a member may be a group with its own entry). */

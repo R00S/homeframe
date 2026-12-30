@@ -9,7 +9,7 @@
 
 ## Connect Home Assistant and the household
 - [Connecting Home Assistant](home-assistant.md) · [Rooms and areas](rooms-and-areas.md) · [Arranging a board](arranging-boards.md) · [A house with many screens](many-screens.md) · [People](people.md) · [Who can do what, one person at a time](who-can-do-what.md) · [Chores the house knows about](chores.md) · [Chores made by sensors](sensor-chores.md) · [Allowance money](allowance-money.md) · [Game mode and playing now](game-mode.md) · [Internet time](internet-time.md) · [Games with phones as controllers](party-games.md) · [Trash day](trash-day.md) · [Pets](pets.md) · [Household records](household-records.md)
-- [The Homeframe integration](homeframe-integration.md) · [Your own scripts](your-own-scripts.md) · [Timers and helpers](home-assistant-helpers.md) · [AI assistants and the automation API](ai-assistants.md)
+- [Devices missing from the picker](missing-devices.md) · [The Homeframe integration](homeframe-integration.md) · [Your own scripts](your-own-scripts.md) · [Timers and helpers](home-assistant-helpers.md) · [AI assistants and the automation API](ai-assistants.md)
 - [Alerts on phones](phone-notifications.md) · [MQTT broker](mqtt.md)
 
 ## Show the day: calendars, weather, lists

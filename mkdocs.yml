@@ -112,6 +112,7 @@ nav:
       - Choosing your features: help/choosing-your-features.md
       - Without Home Assistant: STANDALONE.md
       - Connecting Home Assistant: help/home-assistant.md
+      - Devices missing from the picker: help/missing-devices.md
       - Rooms and areas: help/rooms-and-areas.md
       - Arranging a board: help/arranging-boards.md
       - A house with many screens: help/many-screens.md
