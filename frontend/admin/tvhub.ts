@@ -129,6 +129,8 @@ export interface TvState {
   safe_mode?: boolean;
   /** The app's application id (sent by builds since the id became project-neutral). */
   package?: string;
+  /** `tvos` for an Apple TV, else Android TV (backend tv/platform.py). */
+  platform?: string;
   [key: string]: unknown;
 }
 

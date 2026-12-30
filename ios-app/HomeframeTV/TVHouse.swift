@@ -12,6 +12,10 @@ enum TVScreen: Hashable {
     case settings
     /// TV time for kids (#344): who's watching, or why time is up.
     case kidTime
+    /// The guests' Wi-Fi card (#370).
+    case wifi
+    /// Jellyfin's and Emby's rows (#354) and Twitch's Live now (#343).
+    case watch
 
     /// A screen by its name: a Top Shelf link, a server command, a debug launch argument.
     static func named(_ name: String, item: String? = nil) -> TVScreen? {
@@ -24,6 +28,8 @@ enum TVScreen: Hashable {
         case "lists": return .lists
         case "settings": return .settings
         case "kid_time": return .kidTime
+        case "wifi": return .wifi
+        case "watch": return .watch
         default: return nil
         }
     }
@@ -84,6 +90,10 @@ final class TVHouse: ObservableObject {
     private var kidLastLeft: (key: String, left: Int)?
     private var kidDay = ""
     private var kidLoop: Task<Void, Never>?
+    /// The Watch screen's rows (#354, #343), as last read; empty until read.
+    @Published private(set) var mediaServers: [MediaServer] = []
+    @Published private(set) var twitchLive: [TwitchChannel] = []
+    @Published private(set) var watchLoaded = false
 
     let pairing: TVPairing
     private(set) var server: TVServer
@@ -307,6 +317,40 @@ final class TVHouse: ObservableObject {
     private func kidSend(_ message: [String: Any]) -> Bool {
         kidAnswer = nil
         return hub.send(message)
+    }
+
+    // MARK: guest Wi-Fi (#370), the Watch screen (#354, #343)
+
+    /// Guest mode is on and hides the personal rows (the Android TV app's `guest`).
+    var guest: Bool {
+        let id = config.entities.guestMode
+        return !id.isEmpty && states[id]?.state == "on" && config.guestHidePersonal
+    }
+
+    /// The Jellyfin and Emby rows are on for this TV and the house has a server.
+    var libraryShown: Bool { config.libraryRows && !bundle.mediaServers.isEmpty && !guest }
+    /// Twitch's Live now is on for this TV.
+    var twitchShown: Bool { config.twitchLive && !guest }
+    var watchShown: Bool { libraryShown || twitchShown }
+
+    /// The guests' Wi-Fi card, asked for when its screen opens; nil when refused or unanswered.
+    func wifiCard() async -> WifiCard? {
+        WifiCard(answer: await hub.request(["type": "tv_wifi"]))
+    }
+
+    /// Read the Watch screen's rows from the server; a failed read keeps what was shown.
+    func refreshWatch() async {
+        async let library: J? = libraryShown ? server.get("/api/tv/library") : nil
+        async let twitch: J? = twitchShown ? server.get("/api/tv/twitch") : nil
+        let (read, live) = await (library, twitch)
+        if let read { mediaServers = MediaRows.servers(read) } else if !libraryShown { mediaServers = [] }
+        if let live { twitchLive = MediaRows.live(live) } else if !twitchShown { twitchLive = [] }
+        watchLoaded = true
+    }
+
+    /// A picture the server named ("/media/..."), as an address on it.
+    func mediaURL(_ path: String) -> URL? {
+        MediaRows.onServer(path) ? server.url(path: path) : nil
     }
 
     // MARK: the lists page (#241) and a task's details (#239)

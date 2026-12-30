@@ -198,6 +198,8 @@ An Apple TV can be one of the TVs that ask who's watching, but it does much less
 - **The heads-up and time's up**: if their time runs out (or bedtime comes) while Homeframe is on screen, it says so a few minutes before, then shows time's up. Homeframe's own screens (cameras, music, lists) never count, as on an Android TV.
 - **A grown-up's PIN** adds 15, 30 or 60 minutes, lets them watch before the chores are done, or adds 15 minutes of [console time](#console-time).
 
+In the admin, the list of TVs that ask says this under it when an Apple TV is in the list.
+
 To limit apps on an Apple TV itself, use the Apple TV's own **Restrictions** (Settings → General → Restrictions). They limit apps and content by age rating; they don't count minutes.
 
 ## Console time

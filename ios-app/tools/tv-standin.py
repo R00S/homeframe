@@ -1,5 +1,6 @@
-"""A stand-in for a Homeframe server's TV side, for the Apple TV app's TV time
-screens (#364) in a simulator: HomeframeTVUITests/TVKidTimeUITests.swift.
+"""A stand-in for a Homeframe server's TV side, for the Apple TV app's UI tests
+in a simulator: TV time (#364, HomeframeTVUITests/TVKidTimeUITests.swift) and
+what caught up with Android TV (#376, TVCatchUpUITests.swift).
 Python's standard library only, so it runs on a Mac as it is.
 
 It pairs any TV at once (no admin), then serves the TV socket (/api/tv/ws)
@@ -7,13 +8,15 @@ with a config that carries a `kid_time` block, and answers the kid-time ops as
 backend tv/kid_time.py does. Kids: Robin (no PIN, console time), Sam (PIN
 4321), Kai (no limit). The grown-up PIN is 1234.
 
-    python3 tools/kid-time-standin.py 18531 who     # nobody picked yet
-    python3 tools/kid-time-standin.py 18531 up      # Robin picked, no time left
+    python3 tools/tv-standin.py 18531 who     # nobody picked yet
+    python3 tools/tv-standin.py 18531 up      # Robin picked, no time left
     (also: chores, bedtime)
+    python3 tools/tv-standin.py 18531 catchup # no TV time; guest Wi-Fi, the air
+                                              # line, named pages, Jellyfin, Twitch
 
 Then pair the simulator with it once:
     xcrun simctl launch booted app.homeframe.ios -hf.debug.server http://127.0.0.1:18531
-and run the UI tests with TEST_RUNNER_HF_KID=who (or up). Loopback only.
+and run the UI tests with TEST_RUNNER_HF_KID=who (or up, or catchup). Loopback only.
 """
 
 from __future__ import annotations
@@ -25,6 +28,7 @@ import struct
 import sys
 import threading
 import time
+import zlib
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 18531
@@ -65,7 +69,66 @@ def block() -> dict:
                 "warn_minutes": 5, "pin": True, "day": time.strftime("%Y-%m-%d"), "at_ms": now_ms()}
 
 
+CATCHUP = SCENARIO == "catchup"
+# What the server's catch-up features send (#376), shaped as backend tv/tv_api.py does.
+CATCHUP_CONFIG = {
+    "info_panel": ["air"],
+    # The room's own row too, so the home screen is seen with every row it can have.
+    "room_lights": ["light.lamp", "light.desk"],
+    "quick_controls": ["scene.movie"],
+    "library_rows": True,
+    "twitch_live": True,
+    "pages": [
+        {"name": "Lights", "tiles": [{"entity": "light.lamp", "label": "Lamp"},
+                                     {"entity": "light.desk", "label": ""}]},
+        {"name": "Movie", "tiles": [{"entity": "scene.movie", "label": "Movie time"}]},
+        {"name": "Away", "tiles": []},
+    ],
+    "entities": {"names": {"light.desk": "Desk"}},
+}
+STATES = {
+    "light.lamp": {"s": "on", "a": {"friendly_name": "Lamp", "brightness": 200}},
+    "light.desk": {"s": "off", "a": {"friendly_name": "Desk lamp"}},
+    "scene.movie": {"s": "2026-12-29T18:00:00", "a": {"friendly_name": "Movie"}},
+}
+WIFI = {"ssid": "Den Guests", "security": "WPA", "qr": "WIFI:T:WPA;S:Den Guests;P:sunny-otter-42;;",
+        "password": "sunny-otter-42", "hidden": False}
+
+
+def card(key: str, title: str, **extra) -> dict:
+    return {"rating_key": key, "server": "jellyfin", "type": "movie", "title": title,
+            "poster": f"/media/jellyfin/image/{key}/poster", **extra}
+
+
+LIBRARY = {"servers": [{"kind": "jellyfin", "name": "Basement", "app": "org.jellyfin.androidtv", "rows": {
+    "new": [card("m1", "The Long Summer", year=2025), card("m2", "Night Train", year=2024)],
+    "continue": [card("e1", "Harbor Lights", type="episode", episode="S2E5", episode_title="The Fog",
+                      progress=0.4)],
+    "next_up": [], "favorites": [card("m3", "Paper Moon", year=1973)]}}]}
+TWITCH = {"live": [
+    {"id": "11", "name": "FarmDays", "login": "farmdays", "game": "Cozy Farm", "title": "Spring planting",
+     "viewers": 85, "thumbnail": "/media/twitch/image/11/thumb?v=1", "avatar": ""},
+    {"id": "12", "name": "Speedy", "login": "speedy_runs", "game": "Kart Racer", "title": "Any% runs",
+     "viewers": 1, "thumbnail": "", "avatar": ""},
+]}
+
+
+def png(rgb: tuple[int, int, int], width: int = 40, height: int = 60) -> bytes:
+    """A plain picture, for the posters and thumbnails."""
+    def chunk(kind: bytes, data: bytes) -> bytes:
+        return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
+    rows = b"".join(b"\0" + bytes(rgb) * width for _ in range(height))
+    head = struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0)
+    return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", head) + chunk(b"IDAT", zlib.compress(rows)) + chunk(b"IEND", b"")
+
+
 def config() -> dict:
+    if CATCHUP:
+        return {"type": "config", "tv": {"id": "standin-tv", "room": "den", "name": "Den TV"},
+                "config": CATCHUP_CONFIG, "access": {}, "wifi": True,
+                "air": {"text": "Pollen high: trees", "kind": "pollen"},
+                "media_servers": [{"kind": "jellyfin", "name": "Basement", "app": "org.jellyfin.androidtv"}],
+                "twitch": True}
     return {"type": "config", "tv": {"id": "standin-tv", "room": "den", "name": "Den TV"},
             "config": {}, "access": {}, "kid_time": block()}
 
@@ -156,9 +219,29 @@ class Handler(BaseHTTPRequestHandler):
         else:
             self._json({}, 404)
 
+    def _bytes(self, data: bytes, kind: str) -> None:
+        self.send_response(200)
+        self.send_header("Content-Type", kind)
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
     def do_GET(self) -> None:
         if self.path != "/api/tv/ws":
-            self._json({}, 404)
+            print("GET", self.path, "key" if self.headers.get("x-device-token") == "standin-key" else "no key",
+                  flush=True)
+            if self.headers.get("x-device-token") != "standin-key":
+                self._json({"detail": "no key"}, 401)
+            elif self.path == "/api/tv/library" and CATCHUP:
+                self._json(LIBRARY)
+            elif self.path == "/api/tv/twitch" and CATCHUP:
+                self._json(TWITCH)
+            elif self.path.startswith("/media/twitch/image/"):
+                self._bytes(png((100, 65, 165), 64, 36), "image/png")
+            elif self.path.startswith("/media/jellyfin/image/"):
+                self._bytes(png((40, 90, 140)), "image/png")
+            else:
+                self._json({}, 404)
             return
         # The WebSocket handshake's own hash, not a secret.
         digest = hashlib.sha1(
@@ -179,6 +262,13 @@ class Handler(BaseHTTPRequestHandler):
             msg = json.loads(text)
             if msg.get("type") == "get_config":
                 send(config())
+            elif msg.get("type") == "ha_subscribe":
+                held = {k: v for k, v in STATES.items() if k in (msg.get("entity_ids") or [])}
+                send({"type": "ha_states", "a": held})
+            elif msg.get("type") == "tv_wifi":
+                print("tv_wifi", flush=True)
+                send({"type": "tv_answer", "id": msg.get("id"), "ok": CATCHUP,
+                      **({"wifi": WIFI} if CATCHUP else {"error": "not here"})})
             elif msg.get("type") == "kid_time":
                 print("kid_time", json.dumps(msg), flush=True)
                 code = answer(msg)

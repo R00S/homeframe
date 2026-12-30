@@ -1675,6 +1675,132 @@
         }
       }
     },
+    "library.continue" : {
+      "comment" : "The Watch screen: titles started.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "متابعة المشاهدة"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue watching"
+          }
+        }
+      }
+    },
+    "library.favorites" : {
+      "comment" : "The Watch screen: favorite titles.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "المفضلة"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Favorites"
+          }
+        }
+      }
+    },
+    "library.hint" : {
+      "comment" : "The Watch screen: what Select does on a poster; %@ is Jellyfin or Emby.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "اضغط لفتح تطبيق %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Select opens the %@ app"
+          }
+        }
+      }
+    },
+    "library.install" : {
+      "comment" : "The Watch screen: the app isn't on this Apple TV; %@ is its name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ثبّت تطبيق %@ على جهاز Apple TV هذا لفتحه"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Install the %@ app on this Apple TV to open it"
+          }
+        }
+      }
+    },
+    "library.new" : {
+      "comment" : "The Watch screen: Jellyfin's or Emby's newest titles.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "جديد"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New"
+          }
+        }
+      }
+    },
+    "library.nextUp" : {
+      "comment" : "The Watch screen: the next episodes.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "التالي"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next up"
+          }
+        }
+      }
+    },
+    "library.row" : {
+      "comment" : "The Watch screen: a row's title; %1$@ the server's name, %2$@ the list.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ · %2$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@"
+          }
+        }
+      }
+    },
     "lights.allOff" : {
       "comment" : "The lights screen's first row while any light is on.",
       "extractionState" : "manual",
@@ -3871,6 +3997,24 @@
         }
       }
     },
+    "pages.empty" : {
+      "comment" : "Home: a named page with no tiles this TV can use.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "لا شيء في هذه الصفحة يمكن للتلفاز تشغيله"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing on this page the TV can switch"
+          }
+        }
+      }
+    },
     "person.away" : {
       "comment" : "After a person's name on the home screen: they are not at home.",
       "extractionState" : "manual",
@@ -4753,6 +4897,132 @@
         }
       }
     },
+    "twitch.hint" : {
+      "comment" : "The Watch screen: what Select does on a channel.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "اضغط للفتح في Twitch"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Select opens Twitch"
+          }
+        }
+      }
+    },
+    "twitch.live" : {
+      "comment" : "The Watch screen: the mark on a live channel.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "مباشر"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LIVE"
+          }
+        }
+      }
+    },
+    "twitch.row" : {
+      "comment" : "The Watch screen: Twitch's row.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "مباشر الآن على Twitch"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Live now on Twitch"
+          }
+        }
+      }
+    },
+    "twitch.watching.many" : {
+      "comment" : "The Watch screen: how many watch a channel; %lld is the count.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld مشاهدين"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld watching"
+          }
+        }
+      }
+    },
+    "twitch.watching.one" : {
+      "comment" : "The Watch screen: one person watching a channel.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "مشاهد واحد"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld watching"
+          }
+        }
+      }
+    },
+    "watch.nothing" : {
+      "comment" : "The Watch screen: no rows.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "لا شيء لعرضه الآن"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing to show right now"
+          }
+        }
+      }
+    },
+    "watch.title" : {
+      "comment" : "The Watch screen's heading and home tile: Twitch, Jellyfin and Emby.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "شاهد"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Watch"
+          }
+        }
+      }
+    },
     "weather.clear" : {
       "comment" : "A weather condition, at night.",
       "extractionState" : "manual",
@@ -4983,6 +5253,168 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Windy"
+          }
+        }
+      }
+    },
+    "wifi.ask" : {
+      "comment" : "Guest Wi-Fi: when the password isn't shown in words.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "لا توجد كاميرا؟ اطلب كلمة المرور."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No camera? Ask for the password."
+          }
+        }
+      }
+    },
+    "wifi.code" : {
+      "comment" : "Guest Wi-Fi: the QR code, for VoiceOver.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "رمز الانضمام إلى شبكة واي فاي"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Code to join the Wi-Fi"
+          }
+        }
+      }
+    },
+    "wifi.hidden" : {
+      "comment" : "Guest Wi-Fi: a network that doesn't announce its name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "الشبكة مخفية: على الحاسوب المحمول، أضِفها باسمها."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The network is hidden: on a laptop, add it by its name."
+          }
+        }
+      }
+    },
+    "wifi.loading" : {
+      "comment" : "Guest Wi-Fi: while the card is asked for.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "لحظة"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One moment"
+          }
+        }
+      }
+    },
+    "wifi.network" : {
+      "comment" : "Guest Wi-Fi: the label over the network's name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "الشبكة"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Network"
+          }
+        }
+      }
+    },
+    "wifi.none" : {
+      "comment" : "Guest Wi-Fi: no card from the server.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "لم يتم إعداد شبكة واي فاي بعد: اسأل مضيفك."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Wi-Fi is not set up yet: ask your host."
+          }
+        }
+      }
+    },
+    "wifi.password" : {
+      "comment" : "Guest Wi-Fi: the label over the password.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "كلمة المرور"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Password"
+          }
+        }
+      }
+    },
+    "wifi.scan" : {
+      "comment" : "Guest Wi-Fi: how to join.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "وجّه كاميرا هاتفك إلى الرمز للانضمام."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Point your phone's camera at the code to join."
+          }
+        }
+      }
+    },
+    "wifi.title" : {
+      "comment" : "Guest Wi-Fi: the screen's heading and the home tile.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "واي فاي الضيوف"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guest Wi-Fi"
           }
         }
       }

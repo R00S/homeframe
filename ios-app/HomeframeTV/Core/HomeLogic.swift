@@ -180,7 +180,7 @@ enum HomeLogic {
     /// version knows `people`, `doors` and `now_playing`; the Android TV app's
     /// other lines (pets, packages, laundry, timers, alarms, the sun) are not here yet.
     static func infoLines(_ config: TVConfig, states: [String: EntityState], hour: Int,
-                          playing: Bool = true, limit: Int = 6) -> [InfoLine] {
+                          playing: Bool = true, air: AirLine? = nil, limit: Int = 6) -> [InfoLine] {
         let house = config.entities
         var out: [InfoLine] = []
         // A TV whose editor chose nothing still says who is home.
@@ -225,11 +225,25 @@ enum HomeLogic {
                     out.append(InfoLine(text: "\(title)\(artist) · \(MusicLogic.speakerName(player))",
                                         symbol: "music.note"))
                 }
+            case "air":
+                // The air, pollen and UV (#371): the server's line, in the house's words.
+                guard let air else { continue }
+                out.append(InfoLine(text: air.text, symbol: airSymbol(air.kind)))
             default:
                 continue
             }
         }
         return Array(out.prefix(limit))
+    }
+
+    /// The air line's symbol by what it is about (InfoPanel.kt `air`).
+    static func airSymbol(_ kind: String) -> String {
+        switch kind {
+        case "pollen": return "leaf.fill"
+        case "uv": return "sun.max.fill"
+        case "damp", "dry": return "humidity.fill"
+        default: return "aqi.medium"
+        }
     }
 
     /// The people at home, by name, for the greeting.

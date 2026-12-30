@@ -1143,4 +1143,101 @@ enum TVL10n {
     static var kidAppleLimit: String {
         String(localized: "kidtime.appleLimit", defaultValue: "On Apple TV, Homeframe shows TV time and takes a grown-up's PIN, but it can't count or stop other apps: tvOS doesn't let one app see another.")
     }
+
+    // MARK: catching up with Android TV (#376)
+
+    /// Guest Wi-Fi: the screen's heading and the home tile.
+    static var wifiTitle: String {
+        String(localized: "wifi.title", defaultValue: "Guest Wi-Fi")
+    }
+    /// Guest Wi-Fi: while the card is asked for.
+    static var wifiLoading: String {
+        String(localized: "wifi.loading", defaultValue: "One moment")
+    }
+    /// Guest Wi-Fi: no card from the server.
+    static var wifiNone: String {
+        String(localized: "wifi.none", defaultValue: "The Wi-Fi is not set up yet: ask your host.")
+    }
+    /// Guest Wi-Fi: the label over the network's name.
+    static var wifiNetwork: String {
+        String(localized: "wifi.network", defaultValue: "Network")
+    }
+    /// Guest Wi-Fi: the label over the password.
+    static var wifiPassword: String {
+        String(localized: "wifi.password", defaultValue: "Password")
+    }
+    /// Guest Wi-Fi: how to join.
+    static var wifiScan: String {
+        String(localized: "wifi.scan", defaultValue: "Point your phone's camera at the code to join.")
+    }
+    /// Guest Wi-Fi: when the password isn't shown in words.
+    static var wifiAsk: String {
+        String(localized: "wifi.ask", defaultValue: "No camera? Ask for the password.")
+    }
+    /// Guest Wi-Fi: the QR code, for VoiceOver.
+    static var wifiCode: String {
+        String(localized: "wifi.code", defaultValue: "Code to join the Wi-Fi")
+    }
+    /// Guest Wi-Fi: a network that doesn't announce its name.
+    static var wifiHidden: String {
+        String(localized: "wifi.hidden", defaultValue: "The network is hidden: on a laptop, add it by its name.")
+    }
+    /// The Watch screen's heading and home tile: Twitch, Jellyfin and Emby.
+    static var watchTitle: String {
+        String(localized: "watch.title", defaultValue: "Watch")
+    }
+    /// The Watch screen: no rows.
+    static var watchNothing: String {
+        String(localized: "watch.nothing", defaultValue: "Nothing to show right now")
+    }
+    /// The Watch screen: Twitch's row.
+    static var twitchRow: String {
+        String(localized: "twitch.row", defaultValue: "Live now on Twitch")
+    }
+    /// The Watch screen: what Select does on a channel.
+    static var twitchHint: String {
+        String(localized: "twitch.hint", defaultValue: "Select opens Twitch")
+    }
+    /// The Watch screen: the mark on a live channel.
+    static var twitchLiveMark: String {
+        String(localized: "twitch.live", defaultValue: "LIVE")
+    }
+    /// The Watch screen: a row's title; %1$@ the server's name, %2$@ the list.
+    static func libraryRow(_ a: String, _ b: String) -> String {
+        String(format: String(localized: "library.row", defaultValue: "%1$@ · %2$@"), a, b)
+    }
+    /// The Watch screen: Jellyfin's or Emby's newest titles.
+    static var libraryNew: String {
+        String(localized: "library.new", defaultValue: "New")
+    }
+    /// The Watch screen: titles started.
+    static var libraryContinue: String {
+        String(localized: "library.continue", defaultValue: "Continue watching")
+    }
+    /// The Watch screen: the next episodes.
+    static var libraryNextUp: String {
+        String(localized: "library.nextUp", defaultValue: "Next up")
+    }
+    /// The Watch screen: favorite titles.
+    static var libraryFavorites: String {
+        String(localized: "library.favorites", defaultValue: "Favorites")
+    }
+    /// The Watch screen: what Select does on a poster; %@ is Jellyfin or Emby.
+    static func libraryHint(_ value: String) -> String {
+        String(format: String(localized: "library.hint", defaultValue: "Select opens the %@ app"), value)
+    }
+    /// The Watch screen: the app isn't on this Apple TV; %@ is its name.
+    static func libraryInstall(_ value: String) -> String {
+        String(format: String(localized: "library.install", defaultValue: "Install the %@ app on this Apple TV to open it"), value)
+    }
+    /// Home: a named page with no tiles this TV can use.
+    static var pagesEmpty: String {
+        String(localized: "pages.empty", defaultValue: "Nothing on this page the TV can switch")
+    }
+    /// The Watch screen: how many watch a channel (one/many by hand, as the other counts).
+    static func twitchWatching(_ count: Int) -> String {
+        count == 1
+            ? String(format: String(localized: "twitch.watching.one", defaultValue: "%lld watching"), count)
+            : String(format: String(localized: "twitch.watching.many", defaultValue: "%lld watching"), count)
+    }
 }
