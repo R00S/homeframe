@@ -103,7 +103,7 @@ def test_the_pin_that_was_typed_names_its_account_and_is_never_written(house, ha
         ("lock", "unlock", LOCK, {"require_pin": True, "pin": PIN}),
     ])
     # The check is what it was: no PIN and a wrong PIN open nothing.
-    assert asked["code"] == "pin_required" and wrong["code"] == "pin_required"
+    assert asked["code"] == "pin_required" and wrong["code"] == "pin_wrong"
     assert right["success"] is True, right
     assert [(c.domain, c.service) for c in ha.service_calls] == [("lock", "unlock")]
     trail = guarded(admin)
@@ -140,7 +140,7 @@ def test_each_adults_own_pin_names_them_and_a_kids_opens_nothing(house, ha) -> N
         ("lock", "unlock", LOCK, {"require_pin": True, "pin": "9753"}),
     ])
     assert by_sam["success"] is True and by_admin["success"] is True
-    assert by_kit["code"] == "pin_required"
+    assert by_kit["code"] == "pin_wrong"
     assert [(c.domain, c.service) for c in ha.service_calls] == [
         ("lock", "unlock"), ("lock", "lock")]
     assert [(e["outcome"], e["detail"]["account"]) for e in guarded(admin)] == [
@@ -168,7 +168,7 @@ def test_an_upgraded_house_keeps_its_wall_pin_until_an_adult_sets_one(house, ha)
         ("lock", "unlock", LOCK, {"require_pin": True, "pin": "1111"}),
     ])
     assert opened["success"] is True, opened
-    assert wrong["code"] == "pin_required"
+    assert wrong["code"] == "pin_wrong"
     first = guarded(admin)[0]
     assert (first["outcome"], first["detail"]["by"], first["detail"]["account"]) == (
         "ok", "household_pin", None)
@@ -180,7 +180,7 @@ def test_an_upgraded_house_keeps_its_wall_pin_until_an_adult_sets_one(house, ha)
         ("lock", "lock", LOCK, {"require_pin": True, "pin": "5791"}),
         ("lock", "lock", LOCK, {"require_pin": True, "pin": "8642"}),
     ])
-    assert old["code"] == "pin_required" and sams["success"] is True
+    assert old["code"] == "pin_wrong" and sams["success"] is True
     assert guarded(admin)[-1]["detail"]["account"] == "sam"
     assert "5791" not in json.dumps([{k: v for k, v in e.items() if k != "at"}
                                      for e in ctx.audit.tail(400)])

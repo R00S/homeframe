@@ -76,8 +76,11 @@ export function BoardEditor({
   onClose,
   onOpen,
   initialMode,
+  focusTile,
 }: {
   initial: Dashboard;
+  /** A tile's key in Arrange mode (`#/design/board/<id>/arrange/<key>`): Home's link to a tile whose device is gone. */
+  focusTile?: string;
   profiles: DeviceProfile[];
   onClose: () => void;
   /** The mode in the address (`#/design/board/<id>/<mode>`): `tiles` from a room or a screen. */
@@ -147,6 +150,11 @@ export function BoardEditor({
   const shownMode: BoardMode = mode === 'tiles' && roomId === null ? 'settings' : mode;
   /** The Tiles mode, once opened, stays mounted while another mode shows. */
   const [tilesSeen, setTilesSeen] = useState(mode === 'tiles');
+  /** Bumped by a rollback: the room's tiles are read again, so Publish there
+   *  cannot put back what the rollback took away. */
+  const [restored, setRestored] = useState(0);
+  /** Picks in the room's tiles not published yet: a rollback drops them too. */
+  const [tilesDirty, setTilesDirty] = useState(false);
   /** Another mode: the address says it (Back from elsewhere returns to it), without a new history entry. */
   const chooseMode = (next: BoardMode) => {
     setMode(next);
@@ -506,7 +514,7 @@ export function BoardEditor({
               title: t('admin.board.rollback.title', { version }),
               body: [
                 t('admin.board.rollback.body', { name: editor.dashboard.name, version }),
-                editor.dirty ? t('admin.board.rollback.dropped') : '',
+                editor.dirty || tilesDirty ? t('admin.board.rollback.dropped') : '',
               ].filter(Boolean).join(' '),
               action: t('admin.board.rollback.action', { version }),
             }))) return;
@@ -515,6 +523,11 @@ export function BoardEditor({
             try {
               await api.rollback(editor.dashboard.id, version);
               editor.replaceDocument(await api.getDashboard(editor.dashboard.id));
+              // Everything on this page shows the restored board at once: the
+              // room's tiles, the live frame and the draft frame.
+              setRestored((n) => n + 1);
+              setPublished((n) => n + 1);
+              setDraftSaved((n) => n + 1);
               setVersions(null);
               setStatus({ tone: 'ok', message: t('admin.board.rollback.done', { version }) });
             } catch (cause) {
@@ -582,7 +595,7 @@ export function BoardEditor({
               shows: picks not published yet are not dropped by a look at Arrange. */}
           {roomId && tilesSeen ? (
             <div hidden={shownMode !== 'tiles'} data-board-tiles="">
-              <RoomWindow roomId={roomId} onPublished={tilesPublished} />
+              <RoomWindow key={`tiles-${restored}`} roomId={roomId} onPublished={tilesPublished} onDirty={setTilesDirty} />
             </div>
           ) : null}
           {shownMode === 'tiles' && roomId === undefined ? <Skeleton label={t('admin.board.tilesLoading')} /> : null}
@@ -595,6 +608,7 @@ export function BoardEditor({
               dashboard={editor.dashboard}
               context={named}
               onChange={(arrange) => editor.setMeta({ arrange })}
+              focus={focusTile}
               onSwap={async (key, entityId) => {
                 // Checked against what Home Assistant has, when that can be read (#359).
                 const list = await loadEntities().catch(() => [] as EntityInfo[]);

@@ -150,6 +150,7 @@ nav:
       - Upgrade: UPGRADE.md
       - Updating Homeframe: help/server-updates.md
       - Integrations and their health: INTEGRATIONS.md
+      - Monitoring: MONITORING.md
       - Tested versions: TESTED-VERSIONS.md
       - Reporting a problem: help/report-a-problem.md
       - Household report: help/household-report.md

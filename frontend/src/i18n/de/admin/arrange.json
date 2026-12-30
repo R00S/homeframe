@@ -167,5 +167,9 @@
   "admin.arrange.swap.refused.same": "Die Kachel zeigt dieses Gerät schon.",
   "admin.arrange.swap.refused.onBoard": "Das Board hat schon eine Kachel für dieses Gerät.",
   "admin.arrange.swap.refused.noTile": "Diese Kachel ist nicht mehr auf dem Board.",
-  "admin.arrange.swap.refused.unknown": "Home Assistant hat kein Gerät mit dieser ID."
+  "admin.arrange.swap.refused.unknown": "Home Assistant hat kein Gerät mit dieser ID.",
+  "admin.arrange.swap.replace": "Ersetzen durch …",
+  "admin.arrange.swap.replaceOpen": "Das Gerät hinter {label} ersetzen",
+  "admin.arrange.swap.offered": "Geräte, die {label} ersetzen könnten",
+  "admin.arrange.swap.use": "{name} verwenden"
 }

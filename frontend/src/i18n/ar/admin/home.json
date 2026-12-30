@@ -28,9 +28,6 @@
   "admin.home.setup.skipped": "{count, plural, one {تُخطّيت خطوة اختيارية واحدة} two {تُخطّيت خطوتان اختياريتان} few {تُخطّيت # خطوات اختيارية} many {تُخطّيت # خطوة اختيارية} other {تُخطّيت # خطوة اختيارية}} أثناء الإعداد",
   "admin.home.setup.skippedDetail": "{steps}. أعدّها متى شئت.",
   "admin.home.recommended.one": "فعّل {name}",
-  "admin.home.recommended.many": "{count, plural, one {ميزة موصى بها واحدة معطّلة} two {ميزتان موصى بهما معطّلتان} few {# ميزات موصى بها معطّلة} many {# ميزة موصى بها معطّلة} other {# ميزة موصى بها معطّلة}}",
-  "admin.home.recommended.names": "{names}. فعّل ما تريد.",
-  "admin.home.recommended.namesMore": "{names}، وغيرها. فعّل ما تريد.",
   "admin.home.readError": "تعذّرت قراءة الشاشات: {error}. ستُعاد المحاولة كل 30 ثانية.",
   "admin.home.looking": "جارٍ النظر في البيت…",
   "admin.home.allWorking": "كل شيء يعمل",
@@ -51,8 +48,6 @@
   "admin.home.next.heading": "ماذا تفعل بعد ذلك",
   "admin.home.next.people.title": "أضف من يعيشون هنا",
   "admin.home.next.people.detail": "أسماء وصور، لتعرض الشاشات يوم كل شخص.",
-  "admin.home.next.calendar.title": "أضف تقويمًا",
-  "admin.home.next.calendar.detail": "الصق رابطًا من Google أو iCloud أو Outlook. تعرض الشاشات ما هو قادم.",
   "admin.home.goneDevice.title": "لوحة «{board}» تستخدم جهازًا لم يعد موجودًا",
   "admin.home.goneDevice.tile": "البلاطة «{tile}» تستخدم {device}، ولم يعد موجودًا في Home Assistant. افتح اللوحة لتختار جهازًا آخر أو تزيل البلاطة.",
   "admin.home.goneDevice.setting": "{where}: لم يعد {device} موجودًا في Home Assistant. افتح اللوحة لتختار جهازًا آخر.",
@@ -76,5 +71,10 @@
   "admin.home.goneDevice.where.setting": "إعداد اللوحة «{name}»",
   "admin.home.goneDevice.where.widget": "الأداة «{name}»",
   "admin.home.goneDevice.where.other": "إعدادات اللوحة",
-  "admin.home.goneDevice.where.ambient_light": "مستشعر الضوء، في إعدادات اللوحة"
+  "admin.home.goneDevice.where.ambient_light": "مستشعر الضوء، في إعدادات اللوحة",
+  "admin.home.suggestion.heading": "اقتراح",
+  "admin.home.suggestion.notNow": "ليس الآن",
+  "admin.home.suggestion.stop": "أوقف الاقتراحات",
+  "admin.home.suggestion.stopped": "لا مزيد من الاقتراحات هنا. في «الميزات» كل ما يستطيعه Homeframe.",
+  "admin.home.goneDevice.tileReplace": "البلاطة «{tile}» تستخدم {device}، ولم يعد موجودًا في Home Assistant. افتحها لتستبدل الجهاز."
 }

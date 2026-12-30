@@ -697,5 +697,12 @@
   "window.tile.setupNote.weather": "أضف الطقس من لوحة الإدارة، في الإعدادات ← التقويمات والطقس.",
   "window.tile.setupNote.calendar": "أضف تقويمًا من لوحة الإدارة، في الإعدادات ← التقويمات والطقس.",
   "window.tile.setupNote.photos": "أضف صورًا من لوحة الإدارة، في التصميم ← الصور.",
-  "window.tile.setupNote.other": "أعدّ هذا من لوحة الإدارة."
+  "window.tile.setupNote.other": "أعدّ هذا من لوحة الإدارة.",
+  "window.note.thingPinMissing": "يحتاج {what} إلى رمز PIN: لم يتغيّر شيء",
+  "window.note.pinMissing": "يحتاج هذا إلى رمز PIN: لم يتغيّر شيء",
+  "window.note.thingPinWrong": "رمز PIN خاطئ: {what} لم يتغيّر",
+  "window.note.pinWrong": "رمز PIN خاطئ: لم يتغيّر شيء",
+  "window.note.pinLockedMinutes": "محاولات خاطئة كثيرة: حاول مرة أخرى بعد {n} دقيقة",
+  "window.note.pinLockedHours": "محاولات خاطئة كثيرة: حاول مرة أخرى بعد {n} ساعة",
+  "window.note.pinLocked": "محاولات خاطئة كثيرة: حاول لاحقًا"
 }

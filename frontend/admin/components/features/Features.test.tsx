@@ -19,6 +19,10 @@ import { ConnectionsOverview } from './ConnectionsOverview';
 import { FeatureGate } from './FeatureGate';
 import { DependencyBadge } from './DependencyBadge';
 import { _setFeatures } from './useFeatures';
+import { _resetShowBeta, setShowBeta } from '../../lib/showBeta';
+
+// The rows below are about everything a feature says: beta ones shown, as with the switch on.
+beforeEach(() => setShowBeta(true));
 
 const MA = {
   id: 'music_assistant', name: 'Music Assistant', kind: 'service', core: false, state: 'missing' as const,
@@ -150,6 +154,52 @@ describe('Features', () => {
     _setFeatures({ ...CATALOG, features: CATALOG.features.map((f) => (f.id === 'music_mode' ? { ...f, enabled: true } : f)) });
     const off = document.getElementById('features-off')!;
     expect(await within(off).findByRole('region', { name: 'Set up what Whole-home music needs' })).toBeTruthy();
+  });
+});
+
+describe('beta features wait behind Show beta (review, Dec 29)', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    setShowBeta(false);
+    _resetShowBeta();
+    _setFeatures(CATALOG);
+  });
+
+  it('a new home sees none until it asks, a search finds them, and the switch is remembered', () => {
+    const { unmount } = render(<Features />);
+    expect(screen.queryByRole('listitem', { name: 'Tablet as a voice assistant' })).toBeNull();
+    expect(document.querySelector('[data-beta-hidden]')!.textContent).toMatch(/^1 beta feature is hidden/);
+    // A search always finds it.
+    fireEvent.change(screen.getByLabelText('Find a feature'), { target: { value: 'wake word' } });
+    expect(screen.getByRole('listitem', { name: 'Tablet as a voice assistant' })).toBeTruthy();
+    fireEvent.change(screen.getByLabelText('Find a feature'), { target: { value: '' } });
+    expect(screen.queryByRole('listitem', { name: 'Tablet as a voice assistant' })).toBeNull();
+    fireEvent.click(screen.getByRole('switch', { name: 'Show beta features (1)' }));
+    expect(screen.getByRole('listitem', { name: 'Tablet as a voice assistant' })).toBeTruthy();
+    expect(document.querySelector('[data-beta-hidden]')).toBeNull();
+    unmount();
+    // Remembered in this browser: the next visit opens with them shown.
+    _resetShowBeta();
+    render(<Features />);
+    expect(screen.getByRole('switch', { name: 'Show beta features (1)' }).getAttribute('aria-checked')).toBe('true');
+    expect(screen.getByRole('listitem', { name: 'Tablet as a voice assistant' })).toBeTruthy();
+  });
+
+  it('never hides a beta feature that is on', () => {
+    _setFeatures({ ...CATALOG, features: CATALOG.features.map((f) => (f.id === 'tablet_voice' ? { ...f, enabled: true } : f)) });
+    render(<Features />);
+    expect(screen.getByRole('listitem', { name: 'Tablet as a voice assistant' })).toBeTruthy();
+    expect(screen.queryByRole('switch', { name: /Show beta/ })).toBeNull();
+  });
+
+  it('asks what the home should do, from Features too', () => {
+    render(<Features />);
+    const ask = screen.getByRole('button', { name: 'What do you want your home to do?' });
+    expect(ask.getAttribute('aria-expanded')).toBe('false');
+    fireEvent.click(ask);
+    expect(screen.getByRole('region', { name: 'What do you want your home to do?' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'See everything' }));
+    expect(screen.queryByRole('region', { name: 'What do you want your home to do?' })).toBeNull();
   });
 });
 

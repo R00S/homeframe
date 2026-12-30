@@ -11,6 +11,7 @@ import type { FeatureInfo } from '../../api/features';
 import { HelpLink } from '../help/HelpSheet';
 import { Button } from '../ui/ad';
 import { CONNECTION_FOR } from './connectionFor';
+import { whereSetUp } from './ConnectionsOverview';
 import { DependencyState, inSentence } from './DependencyBadge';
 import { depName, depWhat, featureName, featureWhere, needExplanation } from './names';
 import { featureById, refreshFeatures, useFeatures } from './useFeatures';
@@ -44,12 +45,25 @@ export function TurnOn({ feature, onClose }: { feature: FeatureInfo; onClose: ()
                   <DependencyState dep={dep} />
                 </header>
                 <p className="m-0 text-sm text-ink-2">{needExplanation(now.id, need) || depWhat(dep)}</p>
-                {form ? <form.Form /> : (
-                  <p className="m-0 text-sm">
-                    {t('admin.features.walk.inHa')}{' '}
-                    {need.help ? <HelpLink article={need.help}>{t('admin.features.howToSetUp', { what: inSentence(dep) })}</HelpLink> : null}
-                  </p>
-                )}
+                {form ? <form.Form /> : (() => {
+                  // Set up on another page of the admin (a calendar link, a screen): one press there, no article to read.
+                  const where = whereSetUp(dep);
+                  if (where && 'href' in where) {
+                    return (
+                      <p className="m-0">
+                        <a className="hda-btn hda-btn--sm" href={where.href}>{t('admin.features.walk.setUpThere', { what: inSentence(dep) })}</a>
+                      </p>
+                    );
+                  }
+                  // A setting on the device itself (a TV's developer mode) is not "in Home Assistant".
+                  const elsewhere = dep.kind === 'hardware' || dep.kind === 'device_app';
+                  return (
+                    <p className="m-0 text-sm">
+                      {elsewhere ? t('admin.features.walk.onDevice') : t('admin.features.walk.inHa')}{' '}
+                      {need.help ? <HelpLink article={need.help}>{t('admin.features.howToSetUp', { what: inSentence(dep) })}</HelpLink> : null}
+                    </p>
+                  );
+                })()}
               </li>
             );
           })}

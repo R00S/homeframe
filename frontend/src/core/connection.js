@@ -569,6 +569,8 @@ export class PanelConnection {
             // sees for an off-board target. Without it every refusal was
             // the same string and nothing upstream could act on one.
             if (message.code) error.code = message.code;
+            // How long a screen waits after too many wrong PINs, in seconds.
+            if (Number.isFinite(message.retry_after)) error.retryAfter = message.retry_after;
             pending.reject(error);
           }
         }

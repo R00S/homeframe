@@ -639,5 +639,12 @@
   "window.tile.setupNote.weather": "在管理页面的 Settings → Calendars & weather 中添加天气。",
   "window.tile.setupNote.calendar": "在管理页面的 Settings → Calendars & weather 中添加日历。",
   "window.tile.setupNote.photos": "在管理页面的 Design → Pictures 中添加照片。",
-  "window.tile.setupNote.other": "在管理页面中设置。"
+  "window.tile.setupNote.other": "在管理页面中设置。",
+  "window.note.thingPinMissing": "{what}需要 PIN：未作更改",
+  "window.note.pinMissing": "这需要 PIN：未作更改",
+  "window.note.thingPinWrong": "PIN 错误：{what}没有变化",
+  "window.note.pinWrong": "PIN 错误：未作更改",
+  "window.note.pinLockedMinutes": "PIN 错误次数过多：请 {n} 分钟后再试",
+  "window.note.pinLockedHours": "PIN 错误次数过多：请 {n} 小时后再试",
+  "window.note.pinLocked": "PIN 错误次数过多：请稍后再试"
 }

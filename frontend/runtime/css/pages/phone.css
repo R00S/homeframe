@@ -149,6 +149,11 @@ button.hd-ph__line--open {
   cursor: pointer;
 }
 button.hd-ph__line--open::after { content: ''; position: absolute; inset: -.7em 0; }
+/* Send a photo (review, Dec 29): a control of its own, not a line, so it is a
+   finger's height itself, with the line's glyph centered beside its words. */
+button.hd-ph__send-photo { align-items: center; min-height: var(--hd-touch-min); }
+button.hd-ph__send-photo svg { margin-top: 0; }
+button.hd-ph__send-photo::after { content: none; }
 
 /* Security: the Doors sheet's rows, on the page. */
 .hd-ph__security .hd-win__row { gap: .5em; }

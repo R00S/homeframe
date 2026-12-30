@@ -125,6 +125,15 @@ export { dayWeatherLine, hourStrip, isMorningFor, isNightFor, leaveByLine, nextE
 export { snapshotFor } from './window-common.js';
 export { tileValue } from './window-tiles.js';
 
+/** Too many wrong PINs, and when to try again: minutes under two hours, then
+ * hours, or "later" when the server gave no time. */
+export function pinLockedWords(seconds) {
+  if (!Number.isFinite(seconds) || seconds <= 0) return t('window.note.pinLocked');
+  const minutes = Math.max(1, Math.ceil(seconds / 60));
+  if (minutes < 120) return t('window.note.pinLockedMinutes', { n: minutes });
+  return t('window.note.pinLockedHours', { n: Math.ceil(minutes / 60) });
+}
+
 /** Windows showing night now; the document goes dark while any is. */
 const nightWindows = new Set();
 /** Windows mounted right now (a remount overlaps the old and the new). */
@@ -159,6 +168,15 @@ function createWindowFace(ctx) {
       if (code === 'pin_not_configured') {
         return w.showNote(what ? t('window.note.thingPinNotSet', { what }) : t('window.note.pinNotSet'), 'info');
       }
+      // A PIN refused says why, not "try again" (outside review, 2026-12-30):
+      // the pad closed with none typed, a wrong one, or too many wrong ones.
+      if (code === 'pin_required') {
+        return w.showNote(what ? t('window.note.thingPinMissing', { what }) : t('window.note.pinMissing'), 'info');
+      }
+      if (code === 'pin_wrong') {
+        return w.showNote(what ? t('window.note.thingPinWrong', { what }) : t('window.note.pinWrong'), 'warning');
+      }
+      if (code === 'pin_locked') return w.showNote(pinLockedWords(error.retryAfter), 'warning');
       w.showNote(code === 'rate_limited' ? t('window.note.rateLimited')
         : code === 'not_allowed' ? t('window.note.notAllowed')
           : what ? t(slow ? 'window.note.thingSlow' : 'window.note.thingFailed', { what })

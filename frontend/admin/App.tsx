@@ -393,6 +393,7 @@ export function App() {
               initial={current}
               profiles={profiles}
               initialMode={route[2]}
+              focusTile={route[2] === 'arrange' && route[3] ? safeDecode(route[3]) : undefined}
               onClose={() => {
                 // Out first: a failed list read must not keep somebody in the editor.
                 setCurrent(null);

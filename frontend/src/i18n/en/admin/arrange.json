@@ -167,5 +167,9 @@
   "admin.arrange.swap.refused.same": "The tile shows that device already.",
   "admin.arrange.swap.refused.onBoard": "The board has a tile for that device already.",
   "admin.arrange.swap.refused.noTile": "That tile is not on the board anymore.",
-  "admin.arrange.swap.refused.unknown": "Home Assistant has no device with that id."
+  "admin.arrange.swap.refused.unknown": "Home Assistant has no device with that id.",
+  "admin.arrange.swap.replace": "Replace with…",
+  "admin.arrange.swap.replaceOpen": "Replace the device behind {label}",
+  "admin.arrange.swap.offered": "Devices that could take {label}’s place",
+  "admin.arrange.swap.use": "Use {name}"
 }

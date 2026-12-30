@@ -85,6 +85,8 @@ function domainOf(entityId) {
  * binary_sensor whose tap navigates to the camera that watches it), because an
  * author asking for something specific is different from a default guessing.
  */
+/** The server's PIN refusals: none typed, a wrong one, too many wrong ones. */
+const PIN_REFUSALS = new Set(['pin_required', 'pin_wrong', 'pin_locked']);
 const REPORT_ONLY_DOMAINS = new Set(['binary_sensor', 'sensor']);
 
 /** True when this entity's domain has no service to call. */
@@ -287,7 +289,9 @@ export async function runAction(action, ctx, entityId) {
     try {
       await run();
     } catch (error) {
-      if (error?.code !== 'pin_required') throw error;
+      // A wrong PIN and too many of them are told the same way (`pin_wrong`,
+      // `pin_locked`): the server's words say which.
+      if (!PIN_REFUSALS.has(error?.code)) throw error;
       ctx.notify?.(error.message || t('confirm.pinNeeded'), 'error');
     }
   };

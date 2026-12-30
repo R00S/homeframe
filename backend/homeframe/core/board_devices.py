@@ -20,40 +20,45 @@ from __future__ import annotations
 import asyncio
 from typing import Any
 
+from homeframe.core import arrange
 from homeframe.core.logging import get_logger
 from homeframe.models.dashboard import _collect_from_value
 
 log = get_logger(__name__)
 
-def _places(dashboard: Any) -> list[tuple[str, str, set[str]]]:
-    """(place, label, entities) for each part of a board that names devices:
-    a window tile by its label, a setting of the window by its key, any other
-    widget by its type."""
-    out: list[tuple[str, str, set[str]]] = []
+def _places(dashboard: Any) -> list[tuple[str, str, set[str], str]]:
+    """(place, label, entities, key) for each part of a board that names
+    devices: a window tile by its label (and its key in the arrangement,
+    core/arrange.py `tile_keys`, so Home's link lands on that very tile), a
+    setting of the window by its key, any other widget by its type."""
+    out: list[tuple[str, str, set[str], str]] = []
     for page in dashboard.pages:
         for widget in page.widgets:
             config = widget.config or {}
             if widget.type != "window":
                 found: set[str] = set()
                 _collect_from_value(config, found)
-                out.append(("widget", widget.type, found))
+                out.append(("widget", widget.type, found, ""))
                 continue
             for key, value in config.items():
                 if key == "tiles" and isinstance(value, list):
+                    # Keyed as the admin's Arrange mode keys them (BoardArrange.tsx `windowTiles`).
+                    keys = iter(arrange.tile_keys([t for t in value if isinstance(t, dict)]))
                     for tile in value:
+                        tile_key = next(keys, "") if isinstance(tile, dict) else ""
                         found = set()
                         _collect_from_value(tile, found)
                         label = str(tile.get("label") or "") if isinstance(tile, dict) else ""
-                        out.append(("tile", label, found))
+                        out.append(("tile", label, found, tile_key))
                     continue
                 found = set()
                 _collect_from_value({key: value}, found)
-                out.append(("setting", key, found))
+                out.append(("setting", key, found, ""))
     # The board's own light sensor (its Settings), which no widget names: the
     # board is dimmed by it, so a gone one is as much the board's as a tile's.
     light = getattr(dashboard, "ambient_light_entity", None)
     if light:
-        out.append(("setting", "ambient_light", {light}))
+        out.append(("setting", "ambient_light", {light}, ""))
     return out
 
 
@@ -78,7 +83,7 @@ def find(ctx: Any, live: set[str] | None = None) -> list[dict[str, Any]]:
     rows: list[dict[str, Any]] = []
     for board in sorted(ctx.dashboards.list_published(), key=lambda b: (b.name or b.id).lower()):
         seen: set[tuple[str, str, str]] = set()
-        for place, label, entities in _places(board):
+        for place, label, entities, tile_key in _places(board):
             for entity_id in sorted(entities):
                 key = (place, label, entity_id)
                 if key in seen or there(entity_id):
@@ -90,6 +95,7 @@ def find(ctx: Any, live: set[str] | None = None) -> list[dict[str, Any]]:
                     "place": place,
                     "label": label,
                     "entity_id": entity_id,
+                    **({"tile_key": tile_key} if tile_key else {}),
                 })
     return rows
 

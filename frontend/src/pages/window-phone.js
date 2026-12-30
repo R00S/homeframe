@@ -278,10 +278,18 @@ export function installPhone(w, doc = globalThis.document) {
   function statusCard() {
     const who = el('div', { class: 'hd-ph__who' });
     const lines = el('div', { class: 'hd-ph__lines' });
+    // A person's own phone sends a photo to the screens from here (outside
+    // review, Dec 29), not only from the ⋮ menu: the photo sheet (window-photo.js).
+    const sendPhoto = w.canSendPhoto?.() ? el('button', {
+      class: ['hd-ph__line', 'hd-ph__line--open', 'hd-ph__send-photo'],
+      attrs: { type: 'button', 'data-control': '', 'data-send-photo': '' },
+      children: [glyph('camera'), el('span', { text: t('window.menu.sendPhoto') })],
+      on: { click: (event) => w.openSendPhoto?.(null, event.currentTarget) },
+    }) : null;
     const node = el('section', {
       class: ['hd-ph__card', 'hd-ph__status'],
       attrs: { 'aria-label': 'Status' },
-      children: [w.quietNode, who, lines],
+      children: [w.quietNode, who, lines, ...(sendPhoto ? [sendPhoto] : [])],
     });
     const peopleIds = idsOf(config.people) ?? [];
     painters.push((states) => {

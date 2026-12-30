@@ -4,10 +4,20 @@ Homeframe does a lot, but nothing beyond the core is switched on until you ask f
 
 Homeframe works with Plex, Jellyfin and Emby: see [Plex and Seasons](plex.md) and [Jellyfin and Emby](jellyfin-emby.md).
 
+## What do you want your home to do?
+
+Once your first screen works, Home asks one question at a time: **What do you want your home to do?** There are seven answers: see who's at the door, give the kids their own screen, put the family calendar on the wall, show your photos, play music in any room, see the cameras, and make the TV part of the house. Each says what it needs before you start. **Set it up** turns on what's behind it, walks you through only what's still missing, with the form right there, and ends with something to try. **Features** has all seven too (the button at the top), and **See everything** is the whole list.
+
+Home shows one suggestion at a time. **Not now** puts it away for a week, and **Stop suggesting** ends them in this browser. Features always has everything.
+
+## Beta features
+
+A **Beta** feature is built and tested but hasn't run in real homes for long. Features lists them only after you switch on **Show beta features**, which this browser remembers. A search always finds them, and one that's on always shows.
+
 ## The three tiers
 
 - **Core** features are always on and need only Home Assistant: boards, rooms, alerts, photos, notes, night mode, the PIN and backups.
-- **Recommended** features are offered under Home → Finish setting up, because most households want them and most already have what they need: weather, calendar, the shopping list, the morning brief, rules, alarms, TVs, tablets and Raspberry Pi screens.
+- **Recommended** features are suggested on Home, one at a time, because most households want them and most already have what they need: weather, calendar, the shopping list, the morning brief, rules, alarms, TVs, tablets and Raspberry Pi screens.
 - **Optional** features need something extra in your homelab, such as a camera recorder, a music server or a photo library. Turn them on when you have, or want, that piece.
 
 ## What each badge means

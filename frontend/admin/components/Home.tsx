@@ -12,7 +12,10 @@
 import { useEffect, useState } from 'react';
 
 import { api, type GoneDevice, type Integration, type IntegrationsView, type LiveAlert, type ScreenHealth, type SetupProgress, type StatusScreen } from '../api';
-import type { AttentionItem, FeatureCatalog, FeatureInfo } from '../api/features';
+import type { AttentionItem, FeatureCatalog } from '../api/features';
+import type { MomentsOverview } from '../api/moments';
+import { GOALS, GoalCard, goalsFor, goalWorking, useMoments } from './goals/Goals';
+import { firstSuggestion, notNow, stopSuggesting, suggestionsStopped } from '../lib/suggestions';
 import type { HaPlace, MovedPort } from '../api/system';
 import { useFeatures } from './features/useFeatures';
 import { attentionLine, featureName, featureSummary } from './features/names';
@@ -21,7 +24,7 @@ import { needsAttention, oneNeedingAttention, statusLine, useHouseStatus, useHou
 import { problemSentence } from '../lib/integrations';
 import { tvHub, type TvCheckin } from '../tvhub';
 import { HouseholdInbox } from './HouseholdInbox';
-import { Chip, EmptyState, Status, StatusWord } from './ui/ad';
+import { Button, Chip, EmptyState, Status, StatusWord } from './ui/ad';
 import { Section } from './Shell';
 import { IntegrationsBanner } from './IntegrationsBanner';
 import { ScreenFix } from './health/HealthCard';
@@ -61,8 +64,6 @@ export interface HouseState {
   unread?: string[];
   /** Features that are on and have stopped (/api/features `attention`). */
   features?: AttentionItem[];
-  /** Recommended features not turned on yet, for "Finish setting up". */
-  recommended?: FeatureInfo[];
   /** Ports another app held, so the server used others (/api/server/ports). */
   ports?: MovedPort[];
   /** Every connected service and its state (/api/integrations): the broken ones are rows. */
@@ -71,14 +72,6 @@ export interface HouseState {
   haPlace?: HaPlace | null;
   /** This browser's time zone (`America/Chicago`). */
   browserZone?: string;
-}
-
-/** What a new house's "next" list may suggest beyond the to-do rows (#332). */
-export interface NextFacts {
-  /** How many people the household has, when it was read. */
-  people?: number;
-  /** The feature catalog, for whether a calendar is on and has anything to show. */
-  catalog?: FeatureCatalog | null;
 }
 
 /** UTC by any of its names, so UTC and Etc/UTC are one zone. */
@@ -178,9 +171,12 @@ export function concerns(state: HouseState, now = Date.now()): Concern[] {
       key: `gone-${gone.board_id}-${gone.place}-${gone.label}-${gone.entity_id}`, tone: 'warn',
       title: t('admin.home.goneDevice.title', { board: gone.board_name }),
       detail: gone.place === 'tile' && gone.label
-        ? t('admin.home.goneDevice.tile', { tile: gone.label, device })
+        ? t(gone.tile_key ? 'admin.home.goneDevice.tileReplace' : 'admin.home.goneDevice.tile', { tile: gone.label, device })
         : t('admin.home.goneDevice.setting', { where: goneWhere(gone), device }),
-      href: `#/design/board/${encodeURIComponent(gone.board_id)}`,
+      // A tile: its row in Arrange mode, "Replace with…" open (one press here, one there).
+      href: gone.place === 'tile' && gone.tile_key
+        ? `#/design/board/${encodeURIComponent(gone.board_id)}/arrange/${encodeURIComponent(gone.tile_key)}`
+        : `#/design/board/${encodeURIComponent(gone.board_id)}`,
     });
   }
   // Features that are on and stopped, one row per broken thing they need
@@ -261,16 +257,6 @@ export function concerns(state: HouseState, now = Date.now()): Concern[] {
       });
     }
   }
-  const offered = state.recommended ?? [];
-  if (offered.length) {
-    const names = offered.slice(0, 3).map((feature) => featureName(feature)).join(', ');
-    list.push({
-      key: 'recommended', tone: 'idle',
-      title: offered.length === 1 ? t('admin.home.recommended.one', { name: featureName(offered[0]!) }) : t('admin.home.recommended.many', { count: offered.length }),
-      detail: offered.length === 1 ? featureSummary(offered[0]!) : t(offered.length > 3 ? 'admin.home.recommended.namesMore' : 'admin.home.recommended.names', { names }),
-      href: '#/features',
-    });
-  }
   return list.sort((a, b) => RANK[a.tone] - RANK[b.tone]);
 }
 
@@ -290,35 +276,98 @@ export function isNewHouse(state: Pick<HouseState, 'screens' | 'setup'>, now = D
   return Number.isFinite(finished) && now - finished < NEW_FOR_MS;
 }
 
-/** The calendar sources: a link, an account, or Home Assistant's calendars. */
-const CALENDAR_DEPS = ['calendar_links', 'calendar_accounts', 'ha_calendar'];
-
 /** The longest "next" list: a short one is read, a long one is a chore. */
 const NEXT_MAX = 4;
 
 /**
  * A new house's next steps: its to-do rows (setup to finish, a screen to set
- * up, recommended features), then what most homes do in their first week
- * that nothing else asks for yet. Short: four at most.
+ * up). Short: four at most. What most homes do next is not here: it is Home's
+ * one suggestion (`suggestionIds`), one at a time.
  */
-export function nextSteps(todo: Concern[], facts: NextFacts): Concern[] {
-  const list = [...todo];
-  if (facts.people !== undefined && facts.people <= 1) {
-    list.push({
-      key: 'next-people', tone: 'idle', title: t('admin.home.next.people.title'),
-      detail: t('admin.home.next.people.detail'), href: '#/people',
-    });
+export function nextSteps(todo: Concern[]): Concern[] {
+  return todo.slice(0, NEXT_MAX);
+}
+
+/** What Home's one suggestion may be, in the order they are offered. */
+export interface SuggestionFacts {
+  /** Whether a screen works yet: the goals are asked only after the first one does. */
+  screenWorks: boolean;
+  catalog: FeatureCatalog | null;
+  /** The doorbells, for the door's goal; undefined while being read. */
+  moments?: MomentsOverview | null;
+  /** How many people the household has, when it was read. */
+  people?: number;
+  /** Features of what "What do you have?" was answered without: not suggested. */
+  declined?: Set<string>;
+}
+
+/**
+ * Every suggestion Home could make now, best first: the outcomes not working
+ * yet (once a screen works), the household with nobody in it, then the
+ * recommended features still off. Home shows the first not put away
+ * (lib/suggestions.ts), and never more than one.
+ */
+export function suggestionIds(facts: SuggestionFacts): string[] {
+  const ids: string[] = [];
+  if (facts.screenWorks && facts.catalog && facts.moments !== undefined) {
+    for (const goal of goalsFor(facts.catalog)) {
+      if (!goalWorking(goal, { catalog: facts.catalog, moments: facts.moments })) ids.push(`goal:${goal.id}`);
+    }
   }
-  const catalog = facts.catalog;
-  const calendarOn = catalog?.features.some((feature) => feature.id === 'calendar' && feature.enabled);
-  const calendarFed = catalog?.dependencies.some((dep) => CALENDAR_DEPS.includes(dep.id) && dep.state === 'working');
-  if (catalog && calendarOn && !calendarFed) {
-    list.push({
-      key: 'next-calendar', tone: 'idle', title: t('admin.home.next.calendar.title'),
-      detail: t('admin.home.next.calendar.detail'), href: '#/settings/sources',
-    });
+  if (facts.people !== undefined && facts.people <= 1) ids.push('people');
+  for (const feature of facts.catalog?.features ?? []) {
+    if (feature.tier === 'recommended' && !feature.enabled && !facts.declined?.has(feature.id)) ids.push(`feature:${feature.id}`);
   }
-  return list.slice(0, NEXT_MAX);
+  return ids;
+}
+
+/** The one suggestion, with Not now, Stop suggesting and See everything. */
+function HomeSuggestion({ id, catalog, moments, onMoments, onPut }: {
+  id: string;
+  catalog: FeatureCatalog | null;
+  moments: MomentsOverview | null | undefined;
+  onMoments: () => void;
+  /** Put away: `stop` for every suggestion. */
+  onPut: (stop: boolean) => void;
+}) {
+  const goal = id.startsWith('goal:') ? GOALS.find((entry) => `goal:${entry.id}` === id) : undefined;
+  const feature = id.startsWith('feature:') ? catalog?.features.find((entry) => `feature:${entry.id}` === id) : undefined;
+  const actions = (
+    <div className="flex flex-wrap items-center gap-xs" data-suggestion-actions="">
+      <Button size="sm" variant="quiet" onClick={() => { notNow(id); onPut(false); }}>{t('admin.home.suggestion.notNow')}</Button>
+      <Button size="sm" variant="quiet" onClick={() => { stopSuggesting(); onPut(true); }}>{t('admin.home.suggestion.stop')}</Button>
+      <a className="hda-btn hda-btn--sm hda-btn--quiet" href={goal ? '#/features/goals' : '#/features'}>{t('admin.goals.seeEverything')}</a>
+    </div>
+  );
+  if (goal) {
+    return (
+      <Section title={t('admin.goals.ask')} id="home-suggestion">
+        <ul className="m-0 grid list-none p-0" data-suggestion={id}>
+          <GoalCard goal={goal} moments={moments} onMoments={onMoments} />
+        </ul>
+        {actions}
+      </Section>
+    );
+  }
+  const row = id === 'people'
+    ? { title: t('admin.home.next.people.title'), detail: t('admin.home.next.people.detail'), href: '#/people' }
+    : feature
+      ? { title: t('admin.home.recommended.one', { name: featureName(feature) }), detail: featureSummary(feature), href: `#/features/${feature.id}` }
+      : null;
+  if (!row) return null;
+  return (
+    <Section title={t('admin.home.suggestion.heading')} id="home-suggestion">
+      <div className="grid gap-sm" data-suggestion={id}>
+        <a href={row.href} className="flex min-h-12 items-start gap-3 py-xs text-ink no-underline hover:text-accent-text">
+          <span className="min-w-0">
+            <span className="block font-semibold">{row.title}</span>
+            <span className="block text-sm text-ink-2">{row.detail}</span>
+          </span>
+        </a>
+        {actions}
+      </div>
+    </Section>
+  );
 }
 
 /** This browser's own time zone, or nothing when it does not say. */
@@ -342,6 +391,11 @@ export function Home() {
   // For a new house's "next" list: whether anybody but the first account lives here.
   const [people, setPeople] = useState<number | undefined>(undefined);
   const refreshHouse = useRefreshHouseStatus();
+  // The doorbells, for the door's goal: read only once a screen works and suggestions are wanted.
+  const [moments, readMoments] = useMoments();
+  // "Not now" or "Stop suggesting" this visit: no other suggestion takes its place until Home is opened again.
+  const [putAway, setPutAway] = useState(() => suggestionsStopped());
+  const [stopped, setStopped] = useState(false);
   // Device health's read of the screens that want somebody, for their
   // Diagnose and Restart (#357): read only while one does, again when they change.
   const [health, setHealth] = useState<ScreenHealth[]>([]);
@@ -415,7 +469,6 @@ export function Home() {
     ...state,
     integrations: services?.integrations ?? [],
     features: features?.attention ?? [],
-    recommended: (features?.features ?? []).filter((feature) => feature.tier === 'recommended' && !feature.enabled && !declined.has(feature.id)),
     screens: house.screens,
     goneDevices: house.gone_devices ?? [],
     haConnected: house.ha.connected,
@@ -432,8 +485,12 @@ export function Home() {
   // "Everything's working", "Home Assistant connected" and "Nothing needs
   // attention" all at once. The band still says how Home Assistant is.
   const next = problems === 0 && isNewHouse({ screens: house.screens, setup: state.setup })
-    ? nextSteps(list, { people, catalog: features })
+    ? nextSteps(list)
     : [];
+  // One suggestion at a time, below the list: never in it, never two.
+  const suggestion = putAway ? null : firstSuggestion(suggestionIds({
+    screenWorks: counts.working > 0, catalog: features, moments, people, declined,
+  }));
   const nextMode = next.length > 0 && !state.unread?.length;
   const shown = nextMode ? next : list;
 
@@ -519,6 +576,16 @@ export function Home() {
           </ul>
         )}
       </Section>
+      {suggestion ? (
+        <HomeSuggestion
+          id={suggestion}
+          catalog={features}
+          moments={moments}
+          onMoments={readMoments}
+          onPut={(stop) => { setPutAway(true); setStopped(stop); }}
+        />
+      ) : null}
+      {stopped ? <p className="hda-empty m-0" data-suggestions-stopped="">{t('admin.home.suggestion.stopped')}</p> : null}
       <HouseholdInbox />
     </>
   );
