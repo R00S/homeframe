@@ -1,0 +1,4 @@
+{
+  "admin.trips.calendarsFailed": "Kalendrarna kunde inte läsas just nu ({error}); detta är den senaste listan som kunde läsas.",
+  "admin.trips.none": "Inga resor de närmaste {days} dagarna."
+}

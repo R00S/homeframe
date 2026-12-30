@@ -1,0 +1,5 @@
+{
+  "admin.groups.more": "+{count} till",
+  "admin.groups.automatic": "Automatisk",
+  "admin.groups.automaticAs": "Automatisk ({domain})"
+}

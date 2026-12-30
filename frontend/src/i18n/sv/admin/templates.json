@@ -1,0 +1,6 @@
+{
+  "admin.templates.gallery": "Bläddra i galleriet",
+  "admin.templates.fromGallery": "Från communitygalleriet, installerad {when}",
+  "admin.templates.builtInConflict": "Du har en inbyggd mall som heter ”{name}”. Den här installeras bredvid den.",
+  "admin.templates.alreadyHave": "Du har redan ”{name}”."
+}

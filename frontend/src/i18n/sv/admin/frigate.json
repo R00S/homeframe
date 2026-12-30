@@ -1,0 +1,21 @@
+{
+  "admin.frigate.hint": "Valfritt: Home Assistants kameror visas utan det. Frigate lägger till sina egna kameror, vad de upptäcker och ansikten. Att spara testar adressen och räknar kamerorna.",
+  "admin.frigate.usernameHint": "Bara om Frigate frågar efter en.",
+  "admin.frigate.loginStored": "En inloggning är sparad och behålls. Skriv ett nytt par för att ersätta den.",
+  "admin.frigate.halfLogin": "Ange både ett användarnamn och ett lösenord, eller inget av dem.",
+  "admin.frigate.clearLogin": "Ta bort den sparade inloggningen (för en Frigate som inte längre frågar efter en)",
+  "admin.frigate.rtspUsername": "go2rtc RTSP-användarnamn",
+  "admin.frigate.rtspUsernameHint": "Bara om go2rtc:s RTSP-server frågar efter ett lösenord (go2rtc → rtsp → användarnamn/lösenord i Frigates konfiguration).",
+  "admin.frigate.rtspPassword": "go2rtc RTSP-lösenord",
+  "admin.frigate.rtspPasswordChange": "go2rtc RTSP-lösenord (ändra)",
+  "admin.frigate.rtspStored": "Ett lösenord är sparat och behålls. Skriv ett nytt för att ändra det; töm båda för att ta bort inloggningen.",
+  "admin.frigate.halfRtsp": "Ange både ett RTSP-användarnamn och lösenord, eller inget av dem.",
+  "admin.frigate.cameras": "{count, plural, one {# kamera} other {# kameror}}",
+  "admin.frigate.connected": "Ansluten. {count, plural, one {# kamera} other {# kameror}}.",
+  "admin.frigate.consequence": "Kamerarutor slutar strömma tills Frigate är anslutet igen.",
+  "admin.frigate.names.title": "Kameranamn",
+  "admin.frigate.names.hint": "Vad huset kallar varje kamera, på skärmar och med rösten.",
+  "admin.frigate.names.saved": "Sparade {count, plural, one {# namn} other {# namn}}. Publicera ett rums fönster igen för att hämta dem.",
+  "admin.frigate.names.nameFor": "Namn för {camera}",
+  "admin.frigate.names.save": "Spara namn"
+}

@@ -1,0 +1,21 @@
+{
+  "admin.mediaServer.hint": "Valfritt. {name}s rader på TV-apparaterna (Nya, Fortsätt titta, Nästa, Favoriter), {name} i TV:ns sökning, Titta på TV och säsongsraderna när Plex inte är inställt. När du sparar frågar den {name} efter dess namn.",
+  "admin.mediaServer.addressHint": "Var {name}s webbsida öppnas. TV-apparaterna når den aldrig: deras affischer kommer via Homeframe.",
+  "admin.mediaServer.keyHint.jellyfin": "I Jellyfins administratörsinställningar: API-nycklar → lägg till en nyckel. Sparas krypterad på den här servern; TV-apparaterna ser den aldrig.",
+  "admin.mediaServer.keyHint.emby": "I Emby: Inställningar → Avancerat → API-nycklar → Ny API-nyckel. Sparas krypterad på den här servern; TV-apparaterna ser den aldrig.",
+  "admin.mediaServer.user": "Användare (valfritt)",
+  "admin.mediaServer.userHint": "Vems Fortsätt titta, Nästa och Favoriter som TV-apparaterna visar, efter namnet du loggar in med. Tomt: dess första administratör.",
+  "admin.mediaServer.save": "Anslut",
+  "admin.mediaServer.saving": "Frågar {name}…",
+  "admin.mediaServer.saved": "Ansluten till {server}. TV-apparaterna har dess rader inom en minut.",
+  "admin.mediaServer.version": "{name} {version}",
+  "admin.mediaServer.readNow": "Läs nu",
+  "admin.mediaServer.reading": "Läser…",
+  "admin.mediaServer.read": "Läst. TV-apparaterna har de nya raderna inom en minut.",
+  "admin.mediaServer.couldNotRead": "Kunde inte läsa {name}.",
+  "admin.mediaServer.lastRead": "Rader lästa {ago}.",
+  "admin.mediaServer.notRead": "Inte läst än.",
+  "admin.mediaServer.lastTry": "Senaste försök: {error}",
+  "admin.mediaServer.turnOn": "En TV visar dem när dess Extra → Jellyfin- och Emby-rader är på.",
+  "admin.mediaServer.forgetConsequence": "Dess rader försvinner från TV-apparaterna, och dess nyckel tas bort från den här servern."
+}

@@ -592,9 +592,12 @@ EXEMPT = (
     "frontend/src/core/spelling.test.js",
     "frontend/src/core/locale.test.js",
     "*/values-en-rGB/*",
-    # Another language's own words: German writes "Organisation" (#304).
+    # Another language's own words: German writes "Organisation" (#304); Swedish
+    # writes "organisation", "modeller" and "pyjamas".
     "frontend/src/i18n/de/*",
     "*/values-de/*",
+    "frontend/src/i18n/sv/*",
+    "*/values-sv/*",
     "*/licences.json",
     "THIRD_PARTY_NOTICES.md",
     "LICENSE",
