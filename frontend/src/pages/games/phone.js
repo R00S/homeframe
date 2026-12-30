@@ -140,7 +140,7 @@ export function createPlayPage({ search = '', storage = globalThis.localStorage,
       attrs: { type: 'text', autocomplete: 'nickname', maxlength: '20', 'aria-label': t('games.phone.name'), placeholder: t('games.phone.name'), dir: 'auto' },
     });
     const go = hg.btn('button', { class: ['is-primary'], attrs: { type: 'submit', disabled: busy }, text: busy ? t('games.phone.joining') : t('games.phone.join') });
-    const form = el('form', { class: 'hd-games__form', children: [secret ? null : code, askName || !secret ? name : null, go] });
+    const form = hg.form('form', { children: [secret ? null : code, askName || !secret ? name : null, go] });
     form.addEventListener('submit', (event) => {
       event.preventDefault();
       const typed = code.value.trim().toUpperCase();
@@ -206,7 +206,8 @@ export function createPlayPage({ search = '', storage = globalThis.localStorage,
       parts.push(hg.sub('p', { text: t('games.phone.title') }), joinForm());
     }
     if (said) parts.push(hg.note('p', { class: 'is-error', attrs: { role: 'alert' }, text: said }));
-    root.replaceChildren(...parts);
+    // In place: a drawing pad or a guess being typed stays put (./parts.js).
+    hg.placeChildren(root, parts);
     root.dataset.phase = state?.session?.phase ?? 'join';
   }
 

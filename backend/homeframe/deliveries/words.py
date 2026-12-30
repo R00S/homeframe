@@ -4,7 +4,8 @@ The walls and phones say their lines from the frontend's catalogs
 (frontend/src/i18n/*/screens.json, `packages.*`); a TV and an alert get
 their words from here, already said in the house's (or the TV's) language.
 English, German (informal "du", machine-drafted, waiting for a native
-speaker as the rest of the German is) and Arabic; any other language gets
+speaker as the rest of the German is), Arabic, and the lines a screen says in
+Japanese and Chinese (the rest of those stay English); any other language gets
 English, as eink/words.py does for a word it lacks.
 """
 
@@ -88,6 +89,36 @@ WORDS: dict[str, dict[str, str]] = {
         "brief_porch": "طرد عند الباب.",
         "sender": "الطرود",
     },
+    "ja": {
+        "today_one": "今日の荷物：1個",
+        "today_other": "今日の荷物：{count}個",
+        "delivered": "配達済み：{names}",
+        "delivered_some_one": "1個配達済み",
+        "delivered_some_other": "{count}個配達済み",
+        "joined": "{first} · {second}",
+        "list": "{rest}、{last}",
+        "porch": "玄関に荷物があります",
+    },
+    "zh": {
+        "today_one": "今天有 1 个包裹",
+        "today_other": "今天有 {count} 个包裹",
+        "delivered": "已送达：{names}",
+        "delivered_some_one": "已送达 1 个",
+        "delivered_some_other": "已送达 {count} 个",
+        "joined": "{first} · {second}",
+        "list": "{rest}、{last}",
+        "porch": "有包裹在门口",
+    },
+    "zh-Hant": {
+        "today_one": "今天有 1 個包裹",
+        "today_other": "今天有 {count} 個包裹",
+        "delivered": "已送達：{names}",
+        "delivered_some_one": "已送達 1 個",
+        "delivered_some_other": "已送達 {count} 個",
+        "joined": "{first} · {second}",
+        "list": "{rest}、{last}",
+        "porch": "門口有包裹",
+    },
 }
 
 
@@ -162,3 +193,10 @@ def brief(tag: str | None, facts: dict | None) -> str:
     if facts.get("delivered"):
         out.append(say(tag, "brief_delivered", names=names(tag, list(facts["delivered"]))))
     return " ".join(out)
+
+
+def glyphs(tag: str | None) -> str:
+    """Every character the packages line may need in the tag's language, for an
+    ESP32 screen's font in a Chinese or Japanese house (esp/text.py)."""
+    table = WORDS.get(language(tag), WORDS["en"])
+    return "".join(sorted({ch for text in table.values() for ch in text if ord(ch) > 0x7F}))

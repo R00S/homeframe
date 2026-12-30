@@ -1,0 +1,785 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Swedish, native (written by a Swedish speaker, informal "du"). Uses the words of the Swedish screens catalog (frontend/src/i18n/sv). docs/TRANSLATING.md -->
+<resources>
+    <string name="key_service_desc">Låt fjärrkontrollens volymknappar styra rummets musikhögtalare medan musik spelas.</string>
+    <!-- Home (HomeUi.kt): docs/TRANSLATING.md -->
+    <string name="home_up_next">Härnäst</string>
+    <string name="home_at_home">Hemma</string>
+    <string name="home_weather_loading">Laddar väder</string>
+    <string name="home_ha_offline">Home Assistant offline</string>
+    <!-- What a screen reader (TalkBack) says for controls drawn as a glyph or a mark (Spoken.kt, #133) -->
+    <string name="a11y_previous">Föregående låt</string>
+    <string name="a11y_next">Nästa låt</string>
+    <string name="a11y_play">Spela</string>
+    <string name="a11y_pause">Pausa</string>
+    <string name="a11y_volume_up">Höj volymen</string>
+    <string name="a11y_volume_down">Sänk volymen</string>
+    <string name="a11y_shuffle">Blanda</string>
+    <string name="a11y_delete">Ta bort</string>
+    <string name="a11y_settings">Inställningar</string>
+    <!-- %1$s: the light's name -->
+    <string name="a11y_brightness">Ljusstyrka %1$s</string>
+    <!-- %1$s: the camera's name; it is one of this TV's favorite cameras -->
+    <string name="a11y_favorite_camera">%1$s, favorit</string>
+    <!-- Setting up a TV nobody has set up (PairUi.kt, #213) -->
+    <string name="pair_title">Ställ in Homeframe</string>
+    <string name="pair_nothing_answered">Ingen Homeframe-server svarade i det här nätverket.</string>
+    <string name="pair_looking">Letar efter din Homeframe-server i det här nätverket…</string>
+    <string name="pair_which_server">Fler än en Homeframe-server svarade. Vilken är din?</string>
+    <!-- %1$s: the server's name, %2$s: its address -->
+    <string name="pair_server_choice">%1$s · %2$s</string>
+    <string name="pair_type_address">Skriv en adress</string>
+    <string name="pair_no_server_yet">Ingen Homeframe-server än?</string>
+    <string name="pair_try_demo">Prova ett demohus</string>
+    <string name="pair_bad_address">Det är inte en adress. Prova något som 192.168.0.20:8080.</string>
+    <string name="pair_address">Skriv adressen där du öppnar Homeframe-admin.</string>
+    <string name="pair_connect">Anslut</string>
+    <string name="pair_search_again">Sök igen</string>
+    <!-- %1$s: the server's address -->
+    <string name="pair_cant_reach">Kan inte nå %1$s. Försöker igen…</string>
+    <string name="pair_lost_server">Tappade servern en stund. Ber om en ny kod…</string>
+    <string name="pair_code_how">I Homeframe-admin öppnar du Skärmar → Lägg till skärm. Välj den här TV:n under Hittade i nätverket eller ange den här koden:</string>
+    <!-- %1$s: the server's address -->
+    <string name="pair_server">Server: %1$s</string>
+    <string name="pair_other_server">Använd en annan server</string>
+    <!-- Alerts over other apps (OverlayAccess.kt) -->
+    <string name="overlay_title">Varningar över andra appar</string>
+    <string name="overlay_allowed">"✓  Tillåtet på den här TV:n"</string>
+    <string name="overlay_not_allowed">Inte tillåtet än</string>
+    <string name="overlay_what">Medan du tittar på en annan app kan Homeframe visa dörrklockan, en kamera, en timer eller ett meddelande ovanpå den, och hämta fram en kamera eller Hem när huset ber om det. Android kallar det ”Visa över andra appar”, och bara TV:ns inställningar kan slå på det.</string>
+    <string name="overlay_without">Utan det fungerar Homeframes egna skärmar som vanligt: Hem, vädret, lampor, musik och kameror, och varningar visas när Homeframe är på skärmen. Bara det som skulle visas över en annan app saknas.</string>
+    <string name="overlay_how">I listan som öppnas väljer du Homeframe och slår på det, och trycker sedan på Tillbaka för att komma hit. (Inställningar → Appar → Särskild appåtkomst → Visa över andra appar.)</string>
+    <!-- %1$s: the adb command, left to right -->
+    <string name="overlay_no_page">Den här TV:ns inställningar har ingen sida för ”Visa över andra appar”, så Homeframe kan inte be om det här. En dator i samma nätverk kan slå på det via ADB: %1$s</string>
+    <string name="overlay_open">Öppna inställningen</string>
+    <string name="overlay_not_now">Inte nu</string>
+    <string name="overlay_done">Klart</string>
+    <string name="overlay_ok">OK</string>
+    <string name="overlay_not_in_build">Finns inte i den här versionen av Homeframe</string>
+    <string name="overlay_amazon">Amazon Appstore-versionen av Homeframe har inte det här, så det kan inte slås på här, inte ens via ADB. Versionen som en Homeframe-server installerar på TV:n har det.</string>
+    <!-- The weather screen (WeatherUi.kt) -->
+    <string name="weather_unavailable">Vädret är inte tillgängligt just nu.</string>
+    <string name="weather_high_low">"Hög %1$s°  ·  Låg %2$s°"</string>
+    <string name="weather_feels_like">Känns som %1$s°</string>
+    <string name="weather_humidity">Luftfuktighet %1$s%%</string>
+    <!-- %1$s: the speed, %2$s: its unit -->
+    <string name="weather_wind">Vind %1$s %2$s</string>
+    <string name="weather_next_hours">Kommande timmar</string>
+    <string name="weather_this_week">Den här veckan</string>
+    <string name="weather_today">I dag</string>
+    <!-- An official weather alert's line (WeatherAlerts.kt): how severe, until when (%1$s: a time, with the weekday on another day), how many more -->
+    <string name="weather_alert_extreme">Extrem</string>
+    <string name="weather_alert_severe">Allvarlig</string>
+    <string name="weather_alert_moderate">Måttlig</string>
+    <string name="weather_alert_minor">Liten</string>
+    <string name="weather_alert_until">till %1$s</string>
+    <string name="weather_alert_more">+%1$d fler</string>
+    <!-- The full text of an official weather alert (WeatherAlertUi.kt): OK on its line on the weather screen opens it -->
+    <string name="weather_alert_read">Tryck på OK för att läsa hela varningen</string>
+    <!-- %1$s: who sent the alert (the weather service's office) -->
+    <string name="weather_alert_from">Från %1$s</string>
+    <string name="weather_alert_what_to_do">Vad du ska göra</string>
+    <!-- %1$d: which alert this is, %2$d: how many there are -->
+    <string name="weather_alert_count">Varning %1$d av %2$d</string>
+    <string name="weather_alert_keys">"Upp och ner för att rulla  ·  Tillbaka för att stänga"</string>
+    <string name="weather_alert_keys_more">"Upp och ner för att rulla  ·  Vänster och höger för nästa varning  ·  Tillbaka för att stänga"</string>
+    <string name="weather_alert_no_text">Vädertjänsten skickade ingen mer text för den här varningen.</string>
+    <!-- A slideshow photo's caption (Captions.kt): %1$s is a year -->
+    <string name="caption_this_day">På den här dagen · %1$s</string>
+    <!-- %1$s: the day the photo was taken, %2$s: how long ago -->
+    <string name="caption_near">%1$s · %2$s</string>
+    <string name="caption_last_year">förra året</string>
+    <plurals name="caption_years_ago">
+        <item quantity="one">%1$s år sedan</item>
+        <item quantity="other">%1$s år sedan</item>
+    </plurals>
+    <!-- %1$s: a year -->
+    <string name="caption_week">Den här veckan i %1$s</string>
+    <!-- %1$s: a person's name -->
+    <string name="caption_birthday">%1$s fyller år</string>
+    <!-- A child's drawing: %1$s whose it is, %2$s the month and year it was drawn -->
+    <string name="caption_drawing">%1$s · %2$s</string>
+    <!-- The sleep timer menu (SleepMenu.kt) -->
+    <string name="sleep_title">Insomningstimer</string>
+    <!-- %1$s: minutes and seconds, 12:30 -->
+    <string name="sleep_off_in">TV:n stängs av om %1$s</string>
+    <string name="sleep_off_after">TV:n stängs av efter…</string>
+    <string name="sleep_end_episode">"Slut på avsnittet  ·  %1$s min"</string>
+    <string name="sleep_end_movie">"Slut på filmen  ·  %1$s min"</string>
+    <!-- 15, 30 or 45 -->
+    <string name="sleep_minutes">%1$s minuter</string>
+    <string name="sleep_one_hour">1 timme</string>
+    <string name="sleep_hours">%1$sh</string>
+    <string name="sleep_hours_minutes">%1$sh %2$sm</string>
+    <string name="sleep_cancel">Avbryt timern</string>
+    <!-- A remote hint: the Back button closes this -->
+    <string name="hint_back_close">"Tillbaka  stäng"</string>
+    <!-- The night board (NightUi.kt) and the morning brief (MorningUi.kt) -->
+    <string name="night_goodnight">God natt</string>
+    <!-- The names of who is home follow on the next line -->
+    <string name="night_goodnight_to">God natt,</string>
+    <!-- %1$s: the day and date -->
+    <string name="night_tomorrow_is">I morgon är det %1$s</string>
+    <string name="night_weather">Vädret i morgon</string>
+    <string name="night_tomorrow">I morgon</string>
+    <string name="night_tonight">I kväll</string>
+    <string name="brief_high_low">Hög %1$s° · Låg %2$s°</string>
+    <string name="brief_high_low_rain">Hög %1$s° · Låg %2$s° · %3$s%% regn</string>
+    <string name="brief_nothing_on">Inget i kalendern</string>
+    <string name="brief_all_day">Hela dagen</string>
+    <string name="night_any_button">Tryck på valfri knapp för att titta på TV</string>
+    <string name="morning_good_morning">God morgon</string>
+    <string name="morning_good_afternoon">God eftermiddag</string>
+    <string name="morning_good_evening">God kväll</string>
+    <!-- %1$s: the greeting; the names of who is home follow on the next line -->
+    <string name="morning_greeting_to">%1$s,</string>
+    <string name="morning_weather">Väder</string>
+    <string name="morning_today">I dag</string>
+    <string name="morning_before_you_go">Innan du går</string>
+    <string name="morning_any_button">Tryck på valfri knapp för hemskärmen</string>
+    <!-- Cameras (CamerasActivity.kt) -->
+    <string name="cameras_title">Kameror</string>
+    <string name="cameras_live">DIREKT</string>
+    <string name="cameras_favorite_remove">Ta bort från favoriter</string>
+    <string name="cameras_favorite_add">Lägg till i favoriter</string>
+    <string name="cameras_full_screen">Titta i fullskärm</string>
+    <string name="cameras_sound_off">Ljud av</string>
+    <string name="cameras_sound_on">Ljud på</string>
+    <!-- Remote hints under a full-screen camera -->
+    <string name="cameras_hint_mute">"◀ ▶  byt kamera     OK  tysta     Tillbaka  alla kameror"</string>
+    <string name="cameras_hint_unmute">"◀ ▶  byt kamera     OK  slå på ljud     Tillbaka  alla kameror"</string>
+    <string name="cameras_reconnecting">Återansluter…</string>
+    <string name="cameras_connecting">Ansluter…</string>
+    <string name="cameras_cant_reach">Kan inte nå kameran</string>
+    <string name="cameras_recent">SENASTE AKTIVITET</string>
+    <string name="cameras_nothing_seen">Inget sett på sistone</string>
+    <string name="cameras_no_connection">Ingen kameranslutning</string>
+    <!-- Said where a camera would be when the server has no Frigate connection (#240). -->
+    <string name="cameras_need_frigate">Kameror kräver Frigate: anslut det i admin under Anslutningar.</string>
+    <!-- The built-in keyboard (Keyboard.kt) -->
+    <string name="key_space">Mellanslag</string>
+    <string name="key_clear">Rensa</string>
+    <string name="key_search">Sök</string>
+    <string name="key_on_phone">Skriv på telefonen i stället</string>
+    <!-- A title in Plex (PlexHero.kt, HomeUi.kt) -->
+    <!-- %1$s: minutes left -->
+    <string name="plex_resume_left">"▶  Fortsätt  ·  %1$s min kvar"</string>
+    <string name="plex_play">"▶  Spela"</string>
+    <string name="plex_trailer">Trailer</string>
+    <!-- An announcement and a camera alert over what is on (Announce.kt, Alerts.kt) -->
+    <string name="announce_title">Meddelande</string>
+    <!-- A remote hint: OK or the Back button closes this -->
+    <string name="hint_ok_back_close">"OK eller Tillbaka  stäng"</string>
+    <!-- A doorbell alert's quick replies, said at the door's speaker (Alerts.kt) -->
+    <string name="door_reply_label">Säg vid dörren</string>
+    <!-- %1$s is the reply that was said, such as "Be right there" -->
+    <string name="door_said">Sagt vid dörren: “%1$s”</string>
+    <string name="door_reply_wait">Vänta en stund efter den förra</string>
+    <string name="door_reply_over">Dörrklockan ringer inte längre</string>
+    <string name="door_reply_failed">Högtalaren vid dörren tog inte emot det</string>
+    <!-- A pop-up chip's own words (ChipLogic.kt ChipWords, Alerts.kt) -->
+    <string name="chip_watch_live">Titta direkt</string>
+    <string name="chip_continue">Fortsätt</string>
+    <string name="chip_ok">OK</string>
+    <!-- A remote hint: OK or Back dismisses this chip -->
+    <string name="chip_hint_dismiss">"OK eller Tillbaka  stäng"</string>
+    <!-- A remote hint. %1$s: what OK does, such as "Lock" or "Watch live" -->
+    <string name="chip_hint_press">"OK  %1$s  ·  Tillbaka  stäng"</string>
+    <!-- %1$s: a button's name, such as "Lock" -->
+    <string name="chip_working">%1$s…</string>
+    <!-- A button that didn't work. %1$s: its name, such as "Lock" -->
+    <string name="chip_failed">"%1$s fungerade inte  ·  OK för att försöka igen"</string>
+    <!-- %1$s: the button's name; %2$s: why, in Home Assistant's words -->
+    <string name="chip_failed_why">"%1$s fungerade inte (%2$s)  ·  OK för att försöka igen"</string>
+    <!-- Stands for a button whose name is gone, in chip_failed -->
+    <string name="chip_that">Det</string>
+    <!-- On a chip shown over another Homeframe screen: act on it on the home screen -->
+    <string name="chip_on_home">På Hem</string>
+    <!-- The doorbell's chip. %1$s: the door, in the household's words, such as "the front door" -->
+    <string name="door_someone">Någon är vid %1$s</string>
+    <!-- A test ring from the settings. %1$s: door_someone -->
+    <string name="door_test">Test: %1$s</string>
+    <string name="door_kind">Dörrklocka</string>
+    <!-- A remote hint on the doorbell's picture-in-picture camera that has quick replies -->
+    <string name="door_pip_hint">"Ner  säg vid dörren  ·  OK eller Tillbaka  stäng"</string>
+    <!-- The connection notification (HubService.kt) -->
+    <string name="notify_channel">Anslutning till ditt hem</string>
+    <string name="notify_channel_desc">Visas medan Homeframe är anslutet till din Homeframe-server.</string>
+    <string name="notify_demo">Visar demohuset</string>
+    <string name="notify_connected">Homeframe är anslutet till ditt hem</string>
+    <!-- The apps row, All apps and Settings (EditUi.kt) -->
+    <string name="icon_themed">Tema</string>
+    <string name="icon_banner">Appbanner</string>
+    <string name="icon_custom">Egen ikon</string>
+    <string name="apps_cameras">Kameror</string>
+    <string name="apps_search">Sök</string>
+    <string name="apps_all">Alla appar</string>
+    <string name="apps_move_hint">Använd ◀ ▶ för att flytta · OK för att avsluta</string>
+    <string name="apps_move">Flytta</string>
+    <string name="apps_remove_from_home">Ta bort från Hem</string>
+    <string name="apps_add_to_home">Lägg till på Hem</string>
+    <!-- %1$s: the icon style now, %2$s: the one OK changes it to -->
+    <string name="apps_icon_change">Ikon: %1$s → %2$s</string>
+    <string name="apps_info">Appinfo</string>
+    <string name="apps_hold_ok">Håll in OK på en app för att lägga till den på Hem</string>
+    <string name="apps_hide_hidden">Dölj dolda appar</string>
+    <!-- %1$s: how many -->
+    <string name="apps_show_hidden">Visa dolda (%1$s)</string>
+    <string name="apps_on_home">På Hem</string>
+    <string name="apps_hidden">Dold</string>
+    <string name="apps_unhide">Visa</string>
+    <string name="apps_hide">Dölj från Alla appar</string>
+    <string name="licences_title">Licenser för öppen källkod</string>
+    <string name="licences_unreadable">Meddelandena kunde inte läsas.</string>
+    <string name="settings_title">Inställningar</string>
+    <string name="settings_leave_demo_home">"Lämna demot  ·  tillbaka till den här TV:ns eget hem"</string>
+    <string name="settings_leave_demo_setup">"Lämna demot  ·  tillbaka till att ställa in den här TV:n"</string>
+    <string name="settings_on">På</string>
+    <string name="settings_off">Av</string>
+    <string name="settings_layout">Layout</string>
+    <string name="settings_theme">Tema</string>
+    <string name="settings_text_size">Textstorlek</string>
+    <string name="settings_size_normal">Normal</string>
+    <string name="settings_size_large">Stor</string>
+    <string name="settings_size_larger">Större</string>
+    <string name="settings_background">Byt bakgrund</string>
+    <string name="settings_never">Aldrig</string>
+    <string name="settings_every_min">Var %1$s min</string>
+    <string name="settings_every_h">Var %1$s h</string>
+    <string name="settings_next_background">Nästa bakgrund nu</string>
+    <string name="settings_screensaver">Skärmsläckare efter %1$s min · ställs in i admin</string>
+    <string name="settings_slideshow">Starta bildspelet</string>
+    <string name="settings_new_in_plex">Rad med Nytt i Plex</string>
+    <string name="settings_coming_soon">Kommande i Plex-raden</string>
+    <string name="settings_house_info">Husinformation</string>
+    <string name="settings_bedtime">Läggdagsläge</string>
+    <string name="settings_alerts">Popup-varningar</string>
+    <string name="settings_camera_alert">När en kameravarning öppnas</string>
+    <string name="settings_camera_alert_pause">Pausa programmet, fullskärm</string>
+    <string name="settings_camera_alert_pip">Kamera stor, fortsätt titta</string>
+    <string name="settings_notes">Familjeanteckningar</string>
+    <string name="settings_overlay_allowed">"Varningar över andra appar  ·  Tillåtet"</string>
+    <string name="settings_overlay_not_allowed">"Varningar över andra appar  ·  Inte tillåtet"</string>
+    <string name="settings_overlay_not_in_build">"Varningar över andra appar  ·  Finns inte i den här versionen"</string>
+    <string name="settings_all_apps">Alla appar (lägg till, dölj, ändra ordning)</string>
+    <string name="settings_stock_home">Google TV-hemskärmen</string>
+    <string name="settings_restore_stock">Återställ Google TV-hemmet (appens sida: Aktivera)</string>
+    <string name="settings_android">Android-inställningar</string>
+    <string name="settings_back">Tillbaka</string>
+    <string name="settings_hub_connected">Hubben ansluten</string>
+    <string name="settings_hub_offline">Hubben offline</string>
+    <string name="settings_ha_connected">Home Assistant ansluten</string>
+    <string name="settings_ha_offline">Home Assistant offline</string>
+    <string name="settings_admin_note">Foton, album, egna ikoner, kalendrar och snabbkontroller ställs in i Homeframe-admin.</string>
+    <string name="settings_saved_note">Ändringar här sparas också i hubben.</string>
+    <!-- Home: status lines, Up next, the Plex row (HomeUi.kt) -->
+    <string name="home_apps">Appar</string>
+    <string name="home_hub_offline">TV-hubben offline · inställningarna kan vara inaktuella</string>
+    <!-- %1$s: the time of the last reading -->
+    <string name="home_ha_offline_as_of">"Home Assistant offline  ·  senast %1$s"</string>
+    <string name="home_today">I dag</string>
+    <string name="home_tomorrow">I morgon</string>
+    <string name="home_now">Nu</string>
+    <!-- %1$s: Today, Tomorrow or a weekday -->
+    <string name="home_day_all_day">"%1$s  ·  Hela dagen"</string>
+    <!-- %1$s: Today, Tomorrow or a weekday, %2$s: the time -->
+    <string name="home_day_time">"%1$s  ·  %2$s"</string>
+    <string name="home_plex_silent">Plex svarar inte just nu</string>
+    <string name="plex_tab_new">Nytt i Plex</string>
+    <string name="plex_tab_continue">Fortsätt</string>
+    <string name="plex_tab_this_week">Den här veckan</string>
+    <string name="plex_tab_watchlist">Tittlista</string>
+    <string name="plex_tab_leaving">Försvinner snart</string>
+    <string name="plex_tab_downloading">Laddar ner</string>
+    <string name="plex_tab_coming_soon">Kommer snart</string>
+    <!-- %1$s: how many -->
+    <string name="plex_new_today">%1$s nya i dag</string>
+    <string name="plex_still_downloading">Laddar fortfarande ner</string>
+    <string name="plex_not_yet">Inte i Plex än</string>
+    <string name="plex_request">Begär</string>
+    <!-- %1$s: the title, with its year -->
+    <string name="plex_request_title">Begär %1$s?</string>
+    <string name="plex_requested">Begärde %1$s</string>
+    <string name="plex_request_failed">Kunde inte skicka förfrågan just nu</string>
+    <string name="plex_cancel">Avbryt</string>
+    <string name="plex_watch_trailer">Titta på trailern</string>
+    <string name="plex_mark_watched">Markera som sedd</string>
+    <string name="plex_marked_watched">Markerad som sedd</string>
+    <string name="plex_mark_unwatched">Markera som osedd</string>
+    <string name="plex_marked_unwatched">Markerad som osedd</string>
+    <string name="plex_hide_from_new">Dölj från Nytt i Plex</string>
+    <string name="plex_hidden_from_new">Dold från Nytt i Plex</string>
+    <string name="plex_open">Öppna Plex</string>
+    <string name="home_demo_label">"Demohus  ·  påhittade data, inget är verkligt"</string>
+    <string name="home_opening_demo">Öppnar demohuset…</string>
+    <string name="home_connecting">Ansluter till ditt hem…</string>
+    <!-- The music screen (MusicUi.kt) -->
+    <string name="music_title">Musik</string>
+    <string name="music_start_mode">Starta musikläge</string>
+    <!-- %1$s: this room's name -->
+    <string name="music_here">Här: %1$s</string>
+    <string name="music_everywhere">Överallt</string>
+    <string name="music_cancel">Avbryt</string>
+    <string name="music_tab_now">Spelar nu</string>
+    <string name="music_tab_playlists">Spellistor</string>
+    <string name="music_tab_mode">"♪  Musikläge"</string>
+    <string name="music_tab_start_mode">"♪  Starta musikläge"</string>
+    <string name="music_tab_search">Sök</string>
+    <string name="music_tab_add">Lägg till låtar</string>
+    <string name="music_mode_on">Musikläget är på</string>
+    <!-- The home screen's music mode chip while the music follows someone. %1$s: the person's name -->
+    <string name="music_mode_following">Musikläge · följer %1$s</string>
+    <!-- A temporary grant to this TV (#150), on the home screen: %1$s what it gives ("TV and music", "Porch light"), %2$s how long it has left ("42 min left", "until 9:00 PM") -->
+    <string name="grant_chip">%1$s · %2$s</string>
+    <!-- %1$d: whole minutes, rounded up -->
+    <string name="grant_minutes_left">%1$d min kvar</string>
+    <!-- %1$s: a time in the TV's clock, "9:00 PM" -->
+    <string name="grant_until">till %1$s</string>
+    <string name="grant_what_lights">Lampor</string>
+    <string name="grant_what_switches">Brytare</string>
+    <string name="grant_what_fans">Fläktar</string>
+    <string name="grant_what_covers">Persienner och rullgardiner</string>
+    <string name="grant_what_climate">Värme och kyla</string>
+    <string name="grant_what_media">TV och musik</string>
+    <string name="grant_what_lists">Listor</string>
+    <string name="grant_what_calendars">Kalendrar</string>
+    <string name="grant_what_vacuums">Dammsugare</string>
+    <string name="grant_what_cameras">Kameror</string>
+    <string name="grant_what_music">Musik</string>
+    <string name="grant_what_other">Extra åtkomst</string>
+    <string name="music_nothing_yet">Inget spelas än</string>
+    <!-- %1$s: the rooms, "Kitchen + Den" -->
+    <string name="music_playing_in">Spelar i %1$s</string>
+    <string name="music_open_mode">Öppna musikläget</string>
+    <string name="music_mode_there_full">"Rum, volym, kö, sökning och Avsluta finns där.  Tillbaka  stäng"</string>
+    <string name="music_mode_there_guest">"Det som spelas och kön finns där.  Tillbaka  stäng"</string>
+    <string name="music_nothing_on_speakers">Inget spelas på högtalarna</string>
+    <string name="music_pick_something">Välj något från Spellistor eller Sök</string>
+    <string name="music_host_can_start">Din värd kan starta musiken.</string>
+    <!-- %1$s: the speakers, "Kitchen + Den" -->
+    <string name="music_now_playing_in">"SPELAR NU  ·  %1$s"</string>
+    <string name="music_guest_can_add">Gäst · du kan lägga till låtar medan musikläget är på</string>
+    <string name="music_not_available">Musik är inte tillgängligt på den här skärmen</string>
+    <string name="music_speakers">HÖGTALARE</string>
+    <string name="music_speaker_playing">Spelar</string>
+    <string name="music_speaker_joined">"Med  ·  OK för att ta bort"</string>
+    <string name="music_speaker_join">OK för att ansluta</string>
+    <string name="music_move_here">Flytta musiken hit</string>
+    <!-- Music that follows a person, on the music mode screen (MusicModeUi.kt FollowPanel) -->
+    <string name="music_follow_title">Musik som följer en person</string>
+    <string name="music_follow_open">Följ en person</string>
+    <!-- %1$s: the person's name -->
+    <string name="music_follow_on">Följer %1$s</string>
+    <!-- %1$s: the person's name -->
+    <string name="music_follow_start">Följ %1$s</string>
+    <string name="music_follow_stop">Sluta följa</string>
+    <string name="music_follow_resume">Fortsätt</string>
+    <string name="music_follow_none">Ingen kan följas än. Homeframe behöver en klocka eller telefon som talar om vilket rum en person är i.</string>
+    <string name="music_follow_keys">"OK  välj  ·  Tillbaka  stäng"</string>
+    <!-- %1$s: the person's name -->
+    <string name="music_follow_waiting_away">%1$s lämnade hemmet. Musiken spelas här en stund till.</string>
+    <string name="music_follow_waiting_lost">Homeframe tappade bort %1$s. Musiken spelas här en stund till.</string>
+    <string name="music_follow_paused_away">Pausad, eftersom %1$s lämnade hemmet.</string>
+    <string name="music_follow_paused_lost">Pausad, eftersom Homeframe tappade bort %1$s.</string>
+    <string name="music_follow_back">%1$s är tillbaka. Välj Fortsätt för att spela igen.</string>
+    <!-- %1$s: the person's name; %2$s: a room -->
+    <string name="music_follow_left">%1$s lämnade, så %2$s stannade. De andra rummen spelar vidare.</string>
+    <!-- %1$s: a room -->
+    <string name="music_follow_kept_no_speaker">Ingen högtalare att spela på i %1$s.</string>
+    <string name="music_follow_kept_asleep">Någon sover i %1$s.</string>
+    <string name="music_follow_kept_busy">%1$s spelar något annat.</string>
+    <!-- %1$s: the person's name; %2$s: a room -->
+    <string name="music_follow_kept_not_allowed">%1$s får inte spela musik i %2$s.</string>
+    <!-- %1$s: a room -->
+    <string name="music_follow_kept_night">%1$s är ett sovrum, och det är natt.</string>
+    <string name="music_follow_kept_excluded">Musiken följer inte in i %1$s.</string>
+    <string name="music_follow_still_in">Spelar fortfarande i %1$s.</string>
+    <string name="music_follow_log">VART MUSIKEN TOG VÄGEN</string>
+    <!-- %1$s: the person's name; %2$s, %3$s: rooms -->
+    <string name="music_follow_move">%1$s gick från %2$s till %3$s</string>
+    <!-- %1$s: the person's name; %2$s: a room -->
+    <string name="music_follow_move_first">%1$s är i %2$s</string>
+    <!-- A short chip when the music follows someone into this TV's room. %1$s: the person's name -->
+    <string name="music_follow_here">Musiken följde %1$s hit</string>
+    <!-- The home screen's music card while the music follows someone. %1$s: the person's name, %2$s: the rooms -->
+    <string name="room_now_following">"Spelar nu  ·  följer %1$s  ·  %2$s"</string>
+    <!-- The room on Home: now playing, the thermostat, the lights (RoomUi.kt) -->
+    <!-- %1$s: the rooms, "Kitchen + Den" -->
+    <string name="room_now_playing">"Spelar nu  ·  %1$s"</string>
+    <string name="room_stop_here">Stoppa här</string>
+    <string name="room_play_here_too">Spela här också</string>
+    <string name="room_move_music">Flytta musiken hit</string>
+    <!-- %1$s: the temperature it would be set to -->
+    <string name="climate_warmer">"Varmare  ·  %1$s°"</string>
+    <string name="climate_cooler">"Svalare  ·  %1$s°"</string>
+    <!-- A heat/cool range: low and high -->
+    <string name="climate_warmer_range">"Varmare  ·  %1$s–%2$s°"</string>
+    <string name="climate_cooler_range">"Svalare  ·  %1$s–%2$s°"</string>
+    <string name="climate_turn_off">Slå av</string>
+    <!-- %1$s: the mode, in Home Assistant's own word (heat, cool) -->
+    <string name="climate_turn_on">Slå på: %1$s</string>
+    <!-- %1$s: the room's name -->
+    <string name="lights_title">%1$s lampor</string>
+    <string name="lights_all_off">Släck alla</string>
+    <string name="lights_all_on">Tänd alla</string>
+    <string name="light_unavailable">Inte tillgänglig</string>
+    <string name="light_on">På</string>
+    <string name="light_on_percent">På · %1$s%%</string>
+    <string name="light_off">Av</string>
+    <!-- Search (SearchUi.kt) -->
+    <string name="search_stopped">Slutade lyssna</string>
+    <string name="search_listening">"Lyssnar… säg en titel, en artist eller en låt  ·  OK för att stoppa"</string>
+    <string name="search_placeholder">Sök filmer, serier, musik…</string>
+    <string name="search_stop_listening">"■  Sluta lyssna"</string>
+    <string name="search_ask_speaker">"🎤  Fråga högtalaren"</string>
+    <string name="search_how">Tryck på OK på rutan för att skriva, eller fråga högtalaren i det här rummet.</string>
+    <string name="search_recent">Senaste</string>
+    <string name="search_clear">Rensa</string>
+    <string name="search_in_plex">I Plex</string>
+    <!-- %1$s: what was searched for -->
+    <string name="search_nothing_in_plex">Inget i Plex för ”%1$s”</string>
+    <string name="search_nothing_to_request">Inget mer att begära för ”%1$s”</string>
+    <string name="search_every_season">Alla säsonger finns i Plex eller är begärda</string>
+    <string name="search_youtube">Sök på YouTube efter ”%1$s”</string>
+    <string name="search_music">Musik</string>
+    <!-- %1$s: Playlists, Artists, Albums, Songs or Radio -->
+    <string name="search_music_kind">Musik · %1$s</string>
+    <!-- %1$s: the title -->
+    <string name="search_already_in_plex">%1$s finns redan i Plex</string>
+    <string name="search_show">Serie</string>
+    <string name="search_movie">Film</string>
+    <!-- %1$s: the next episode -->
+    <string name="search_next_episode">Nästa: %1$s</string>
+    <!-- The calendar page (#241): a week at a time -->
+    <string name="calendar_title">Kalender</string>
+    <!-- %1$s: the week's first day, %2$s: its last -->
+    <string name="calendar_range">%1$s – %2$s</string>
+    <string name="calendar_earlier">Tidigare</string>
+    <string name="calendar_this_week">Den här veckan</string>
+    <string name="calendar_later">Senare</string>
+    <string name="calendar_free">Inget inbokat</string>
+    <string name="calendar_more">+%1$d fler</string>
+    <string name="calendar_none">Inga kalendrar är valda för den här TV:n.</string>
+    <string name="calendar_unavailable">Kalendern kan inte läsas just nu.</string>
+    <!-- The lists page (#241): the shopping list and the house's other lists -->
+    <string name="lists_title">Listor</string>
+    <string name="lists_loading">Laddar listorna…</string>
+    <string name="lists_unavailable">Listorna kan inte läsas just nu.</string>
+    <string name="lists_none">Det finns inga listor för den här TV:n.</string>
+    <string name="lists_empty">Inget på den här listan.</string>
+    <string name="lists_read_only">Bara att titta på i den här TV:n.</string>
+    <string name="lists_due_overdue">Försenad</string>
+    <string name="lists_due_today">Ska göras i dag</string>
+    <string name="lists_due_today_at">Ska göras i dag %1$s</string>
+    <string name="lists_due_tomorrow">Ska göras i morgon</string>
+    <string name="lists_due_tomorrow_at">Ska göras i morgon %1$s</string>
+    <string name="lists_due_on">Ska göras %1$s</string>
+    <string name="lists_priority_high">Hög prioritet</string>
+    <string name="lists_priority_medium">Medelprioritet</string>
+    <string name="lists_priority_low">Låg prioritet</string>
+    <string name="lists_waiting">Väntar på att synkas</string>
+    <!-- The house guide: the house's own pages about how things work, on the TV -->
+    <string name="guide_title">Guide</string>
+    <string name="guide_loading">Öppnar guiden…</string>
+    <string name="guide_unavailable">Guiden kan inte läsas just nu.</string>
+    <string name="guide_none">Guiden har inga sidor än.</string>
+    <string name="guide_page_unavailable">Den här sidan kan inte läsas just nu.</string>
+    <string name="lists_details">Detaljer</string>
+    <string name="lists_details_of">Detaljer för %1$s</string>
+    <string name="lists_details_due">Ska göras</string>
+    <string name="lists_details_time">Tid</string>
+    <string name="lists_details_today">I dag</string>
+    <string name="lists_details_tomorrow">I morgon</string>
+    <string name="lists_details_no_date">Inget datum</string>
+    <string name="lists_details_no_time">Ingen tid</string>
+    <string name="lists_details_day_earlier">En dag tidigare</string>
+    <string name="lists_details_day_later">En dag senare</string>
+    <string name="lists_details_time_earlier">Tidigare</string>
+    <string name="lists_details_time_later">Senare</string>
+    <string name="lists_details_priority">Prioritet</string>
+    <string name="lists_details_no_priority">Ingen</string>
+    <string name="lists_details_high">Hög</string>
+    <string name="lists_details_medium">Medel</string>
+    <string name="lists_details_low">Låg</string>
+    <string name="lists_details_parent">Underuppgift till</string>
+    <string name="lists_details_no_parent">Inte en underuppgift</string>
+    <string name="lists_details_hidden_parent">En uppgift som inte visas</string>
+    <string name="lists_details_save">Spara</string>
+    <string name="lists_details_cancel">Avbryt</string>
+    <string name="lists_details_saving">Sparar…</string>
+    <string name="lists_details_failed">Kunde inte ändra uppgiften.</string>
+    <string name="mm_looking">Letar efter musikläge…</string>
+    <string name="mm_ended">Musikläget har avslutats</string>
+    <string name="mm_back_home">"Tillbaka  hem"</string>
+    <string name="mm_end_confirm">Avsluta musikläget? Musiken stoppas i alla rum.</string>
+    <string name="mm_keep_playing">Fortsätt spela</string>
+    <string name="mm_end">Avsluta musikläge</string>
+    <string name="mm_caps">MUSIKLÄGE</string>
+    <string name="mm_shuffle_on">Blanda · På</string>
+    <string name="mm_shuffle_off">Blanda · Av</string>
+    <string name="mm_volume">Volym</string>
+    <string name="mm_up_next">HÄRNÄST</string>
+    <string name="mm_queue">Kö</string>
+    <string name="mm_rooms_volume">Rum &amp; volym</string>
+    <string name="mm_keys_adjusting">"◀ ▶  ändra volymen   ·   OK eller Tillbaka  klar"</string>
+    <string name="mm_keys_volume">"OK  ändra volymen   ·   volymknapparna fungerar också"</string>
+    <string name="mm_keys_guest_add">"Gäst · du kan lägga till låtar   ·   OK  välj   ·   Tillbaka  hem"</string>
+    <string name="mm_keys_guest">"OK  visa kön   ·   Tillbaka  hem"</string>
+    <string name="mm_keys_full">"OK  välj   ·   Tillbaka  hem (musiken fortsätter spela)   ·   medieknappar fungerar överallt"</string>
+    <string name="mm_adjusting">"Justerar  ·  OK för att bli klar"</string>
+    <string name="mm_rooms_keys_adjusting">"◀ ▶  volym  ·  OK / Tillbaka  klar"</string>
+    <string name="mm_keys_select_close">"OK  välj  ·  Tillbaka  stäng"</string>
+    <string name="mm_every_room">Alla rum</string>
+    <string name="mm_moves_together">Ändrar dem tillsammans</string>
+    <string name="mm_all">Alla</string>
+    <string name="mm_unmute_all">Slå på ljud för alla</string>
+    <string name="mm_mute_all">Tysta alla</string>
+    <string name="mm_unmute">Slå på ljud</string>
+    <string name="mm_mute">Tysta</string>
+    <string name="mm_unavailable">Inte tillgänglig</string>
+    <string name="mm_room_playing">"Spelar  ·  OK för att ta bort"</string>
+    <string name="mm_room_cannot_join">"Kan inte gå med  ·  starta om högtalaren"</string>
+    <string name="mm_room_not_in">"Inte med  ·  OK för att lägga till"</string>
+    <string name="mm_room_tv_sound">"  ·  TV-ljud"</string>
+    <string name="mm_this_tv">"  (den här TV:n)"</string>
+    <string name="mm_keys_options_close">"OK  alternativ  ·  Tillbaka  stäng"</string>
+    <string name="mm_keys_close">"Tillbaka  stäng"</string>
+    <string name="mm_playing_now">Spelar nu</string>
+    <string name="mm_played">Spelade</string>
+    <string name="mm_clear_queue">Rensa kön</string>
+    <string name="mm_queue_empty_add">Inget i kön än. Lägg till låtar för att starta en.</string>
+    <string name="mm_queue_empty">Inget i kön än.</string>
+    <string name="mm_clear_confirm">Rensa kön? Låten som spelas nu ligger kvar.</string>
+    <string name="mm_keep_queue">Behåll kön</string>
+    <string name="mm_keys_search_full">"OK  skriv / alternativ  ·  Tillbaka  stäng"</string>
+    <string name="mm_keys_search_guest">"OK  skriv / lägg till  ·  Tillbaka  stäng"</string>
+    <string name="mm_title">Musikläge</string>
+    <string name="ml_not_playing_guest">Musik spelas inte just nu. Din värd kan starta den.</string>
+    <string name="ml_guest_one">Gäster kan lägga till låtar en i taget</string>
+    <string name="ml_play_next">Spela härnäst</string>
+    <string name="ml_add_queue">Lägg till i kön</string>
+    <string name="ml_play_now">Spela nu</string>
+    <string name="ml_add_the_queue">Lägg till i kön</string>
+    <string name="ml_play_mode">Spela i musikläge</string>
+    <string name="ml_next_mode">Spela härnäst i musikläge</string>
+    <string name="ml_add_mode">Lägg till i musiklägets kö</string>
+    <string name="ml_play_here">Spela här</string>
+    <string name="ml_no_playlists">Inga spellistor i Music Assistant än</string>
+    <string name="ml_search">Sök musik</string>
+    <string name="ml_type_or_mic">Skriv eller använd mikrofonen…</string>
+    <string name="ml_stopped_listening">Slutade lyssna</string>
+    <string name="ml_listening">"Lyssnar… säg en låt, artist eller album  ·  OK för att stoppa"</string>
+    <string name="ml_play_in">Spela i %1$s</string>
+    <string name="ml_nothing_found">Inget hittades för ”%1$s”</string>
+    <string name="room_leave_demo">Lämna demot</string>
+    <string name="room_bedtime_in">"Läggdags om %1$s  ·  Avbryt"</string>
+    <string name="room_lights_off_in">"Lampor av om %1$s  ·  Avbryt"</string>
+    <string name="room_timer">Timer %1$s</string>
+    <string name="room_press_again">Tryck igen: %1$s</string>
+    <string name="room_feed">Mata %1$s</string>
+    <string name="room_feed_pets">Mata djuren</string>
+    <string name="room_lights_on">Lampor på</string>
+    <string name="room_lights_off">Lampor av</string>
+    <string name="room_goodnight_toast">God natt om 2 minuter. Tryck igen för att avbryta.</string>
+    <!-- The home screen's "at home" lines (InfoPanel.kt, HomeUi.kt AtHome) -->
+    <string name="info_ago_minutes">%1$d min sedan</string>
+    <string name="info_ago_hours">%1$d tim sedan</string>
+    <string name="info_ago_days">%1$d d sedan</string>
+    <string name="info_was_leaving">Skulle gå %1$s</string>
+    <string name="info_was_leaving_named">%1$s skulle gå %2$s</string>
+    <string name="info_leaving_in">Går om %1$d min · %2$s</string>
+    <string name="info_leaving_in_named">%1$s går om %2$d min · %3$s</string>
+    <string name="info_leave_by">Gå senast %1$s</string>
+    <string name="brief_slept">Sov %1$s</string>
+    <string name="brief_slept_named">%1$s sov %2$s</string>
+    <string name="brief_dur_h">%1$dh</string>
+    <string name="brief_dur_m">%1$dm</string>
+    <string name="brief_dur_hm">%1$dh %2$dm</string>
+    <string name="info_leave_by_named">%1$s går senast %2$s</string>
+    <string name="info_person_where">%1$s · %2$s</string>
+    <string name="info_home">hemma</string>
+    <string name="info_away">borta</string>
+    <string name="info_front_door">Ytterdörren</string>
+    <string name="info_garage">Garaget</string>
+    <string name="info_unlocked">%1$s olåst</string>
+    <string name="info_open">Öppet: %1$s</string>
+    <string name="info_locked_up">Huset låst</string>
+    <string name="info_pets">Husdjur</string>
+    <string name="info_breakfast_due">%1$s: dags för frukost</string>
+    <string name="info_dinner_due">%1$s: dags för middag</string>
+    <string name="info_fed">%1$s fick mat %2$s</string>
+    <string name="info_fed_by">%1$s fick mat %2$s av %3$s</string>
+    <plurals name="info_packages">
+        <item quantity="one">Paket vid dörren</item>
+        <item quantity="other">%1$d paket vid dörren</item>
+    </plurals>
+    <string name="info_washer_done">Tvättmaskinen är klar</string>
+    <string name="info_dryer_done">Torktumlaren är klar</string>
+    <string name="info_timer">%1$s timer</string>
+    <string name="info_timer_left">%1$s timer · %2$d min kvar</string>
+    <string name="info_sleep_timer_left">TV:ns insomningstimer · %1$d min kvar</string>
+    <string name="info_severe_weather">Varning för svårt väder</string>
+    <string name="info_alarm">Alarm %1$s</string>
+    <string name="info_alarm_who">"Alarm %1$s  ·  %2$s"</string>
+    <string name="info_sunrise">Soluppgång %1$s</string>
+    <string name="info_sunrise_tomorrow">Soluppgång i morgon %1$s</string>
+    <string name="info_sunset">Solnedgång %1$s</string>
+    <!-- Sports on the home screen's info card (#311, Sports.kt) -->
+    <string name="sports_vs">%1$s mot %2$s</string>
+    <string name="sports_at">%1$s hos %2$s</string>
+    <string name="sports_score">%1$s–%2$s</string>
+    <string name="sports_final">%1$s · slut, %2$s</string>
+    <string name="sports_final_plain">%1$s · slut</string>
+    <string name="sports_tbd">tid ej fastställd</string>
+    <string name="info_tomorrow">"I morgon %1$s° / %2$s°  %3$s"</string>
+    <string name="info_tomorrow_rain">"I morgon %1$s° / %2$s°  %3$s, %4$d%% regn"</string>
+    <string name="info_rain_around">Regn väntas runt %1$s</string>
+    <string name="info_rain_soon">Regn väntas snart</string>
+    <!-- The morning and night boards' own rotating notes ({pets} names the pets; MorningUi.kt, NightUi.kt) -->
+    <string-array name="morning_notes">
+        <item>Ha en underbar dag.</item>
+        <item>Du gör det här huset till ett hem.</item>
+        <item>Kaffe först, sedan erövrar du dagen.</item>
+        <item>{pets} älskar dig väldigt mycket.</item>
+        <item>I dag blir en bra dag.</item>
+        <item>Stolt över dig. Kör hårt!</item>
+        <item>Glöm inte att krama varandra innan ni går.</item>
+        <item>Små steg tar dig ändå framåt.</item>
+        <item>Du är älskad mer än du vet.</item>
+        <item>Gör dagen lite ljusare för någon.</item>
+    </string-array>
+    <string-array name="night_notes">
+        <item>Sov gott.</item>
+        <item>I dag var en bra dag.</item>
+        <item>{pets} ligger och sover.</item>
+        <item>Vila dig – i morgon är din.</item>
+        <item>Vilken tur att dela det här huset med dig.</item>
+        <item>God natt.</item>
+        <item>Det som är kvar kan vänta till i morgon.</item>
+        <item>Dröm sött.</item>
+    </string-array>
+    <!-- Live TV (Tunarr, #310) -->
+    <string name="settings_live_tv">Live TV-rad</string>
+    <string name="settings_sports">Sport på hemskärmen</string>
+    <string name="live_row">Live TV</string>
+    <string name="live_next">Nästa %1$s · %2$s</string>
+    <string name="live_season_episode">S%1$s · A%2$s</string>
+    <string name="live_episode">Avsnitt %1$s</string>
+    <string name="live_nothing">Inget spelas</string>
+    <string name="live_break">Paus</string>
+    <string name="live_tuning">Ställer in…</string>
+    <string name="live_no_sound">Den här kanalens ljud stöds inte på den här TV:n</string>
+    <string name="live_keys">Upp och ner byter kanal · Meny öppnar tablån · Tillbaka går hem</string>
+    <string name="live_demo">Demohuset har ingen Tunarr, så inget spelas här.</string>
+    <!-- Pages row (#309), screensaver faces (#312), row order (#310) -->
+    <string name="pages_empty">Inget på den här sidan som TV:n kan byta</string>
+    <string name="settings_saver_face">Skärmsläckare</string>
+    <string name="saver_face_profile">Som skärmsläckare</string>
+    <string name="saver_face_photos">Foton</string>
+    <string name="saver_face_classic">Tid och datum</string>
+    <string name="saver_face_big">Stor tid</string>
+    <string name="saver_face_analog">Analog</string>
+    <string name="saver_face_word">I ord (engelska)</string>
+    <string name="saver_face_flip">Flippklocka</string>
+    <string name="saver_face_night">Natt: dimmad och varm</string>
+    <string name="settings_home_rows">Radordning</string>
+    <string name="rows_plex">Plex</string>
+    <string name="rows_apps">Appar</string>
+    <string name="rows_house">Husets standard (%1$s)</string>
+    <string name="live_guide">Tablå</string>
+    <string name="live_group_antenna">Antenn</string>
+    <string name="live_group_home">Egna kanaler</string>
+    <string name="live_guide_watch">Titta</string>
+    <string name="live_guide_time">Tidigare eller senare</string>
+    <string name="live_guide_now">Tillbaka till nu</string>
+    <string name="live_guide_close">Stäng</string>
+    <string name="live_guide_back_key">Tillbaka</string>
+    <string name="live_today">I dag</string>
+    <string name="live_tomorrow">I morgon</string>
+    <string name="live_on_now">Spelas nu</string>
+    <string name="live_ended">Slut</string>
+    <string name="live_starts_in">Börjar om %1$s min</string>
+    <string name="live_starts_at">Börjar %1$s</string>
+    <string name="live_left">%1$s min kvar</string>
+    <string name="live_minutes">%1$s min</string>
+    <string name="live_hours">%1$s tim</string>
+    <string name="live_hours_minutes">%1$s tim %2$s min</string>
+    <string name="live_no_guide">Ingen tablå för den här kanalen</string>
+    <plurals name="live_channels">
+        <item quantity="one">%1$d kanal</item>
+        <item quantity="other">%1$d kanaler</item>
+    </plurals>
+    <!-- TV time for kids (#344): who's watching, the time left, and a grown-up's PIN (KidTimeUi.kt) -->
+    <string name="kid_time_who">Vem tittar?</string>
+    <string name="kid_time_who_body">Välj ditt ansikte för att börja.</string>
+    <string name="kid_time_grown_up">Vuxen</string>
+    <string name="kid_time_watching_adult">Vuxen tittar</string>
+    <string name="kid_time_left">%1$d min kvar</string>
+    <string name="kid_time_done">Klart för i dag</string>
+    <string name="kid_time_after_chores">Efter syslorna</string>
+    <string name="kid_time_no_limit">Ingen gräns</string>
+    <string name="kid_time_chip">%1$s · %2$s</string>
+    <string name="kid_time_warn_title">%1$s, TV-tiden är nästan slut</string>
+    <string name="kid_time_up_title">TV-tiden är slut för i dag, %1$s</string>
+    <string name="kid_time_up_body">En vuxen kan lägga till mer tid med sin PIN-kod.</string>
+    <string name="kid_time_chores_title">Sysslor först, %1$s</string>
+    <string name="kid_time_blocked_title">Den appen är inte för %1$s</string>
+    <string name="kid_time_blocked_body">Välj en annan, eller fråga en vuxen.</string>
+    <string name="kid_time_switch">Byt vem som tittar</string>
+    <string name="kid_time_more">Mer tid (vuxen)</string>
+    <string name="kid_time_let">Låt dem titta (vuxen)</string>
+    <string name="kid_time_more_minutes">+%1$d min</string>
+    <string name="kid_time_pin">En vuxens PIN-kod</string>
+    <string name="kid_time_pin_kid">%1$s PIN-kod, eller en vuxens</string>
+    <string name="kid_time_pin_wrong_kid">PIN-koden är inte rätt</string>
+    <string name="kid_time_pin_ok">OK</string>
+    <string name="kid_time_pin_delete">Radera</string>
+    <string name="kid_time_pin_wrong">Det är inte en vuxens PIN-kod</string>
+    <string name="kid_time_pin_wait">För många försök. Vänta några minuter.</string>
+    <string name="kid_time_pin_none">Ingen vuxen har en PIN-kod än. Ställ in en i Homeframe-appen.</string>
+    <string name="kid_time_failed">Det gick inte. Kontrollera anslutningen och försök igen.</string>
+    <string name="kid_time_back">Tillbaka</string>
+    <string name="kid_time_bedtime">Läggdags</string>
+    <string name="kid_time_bedtime_title">Det är läggdags, %1$s</string>
+    <string name="kid_time_bedtime_body">TV-tiden är slut för i kväll. En vuxen kan lägga till mer med sin PIN-kod.</string>
+    <string name="kid_time_console">Mer speltid (vuxen)</string>
+    <string name="kid_time_console_more">%1$s · +%2$d min</string>
+    <string name="kid_time_pin_console">En vuxens PIN-kod: %1$d min mer speltid för %2$s</string>
+    <plurals name="kid_time_minutes_left">
+        <item quantity="one">%1$d minut kvar</item>
+        <item quantity="other">%1$d minuter kvar</item>
+    </plurals>
+    <plurals name="kid_time_chores_body">
+        <item quantity="one">%1$d syssla kvar innan TV</item>
+        <item quantity="other">%1$d sysslor kvar innan TV</item>
+    </plurals>
+    <!-- Words added on main after this translation; Swedish drafts to check. -->
+    <string name="wifi_title">Gäst-wifi</string>
+    <string name="wifi_loading">Ett ögonblick</string>
+    <string name="wifi_none">Wifi är inte konfigurerat än: fråga din värd.</string>
+    <string name="wifi_network">Nätverk</string>
+    <string name="wifi_password">Lösenord</string>
+    <string name="wifi_scan">Rikta telefonens kamera mot koden för att ansluta.</string>
+    <string name="wifi_ask">Ingen kamera? Fråga efter lösenordet.</string>
+    <string name="wifi_code">Kod för att ansluta till wifi</string>
+    <string name="wifi_hidden">Nätverket är dolt: på en dator lägger du till det med dess namn.</string>
+    <string name="games_title">Spel</string>
+    <string name="games_opening">Öppnar spel…</string>
+    <string name="games_failed">Spelen kunde inte öppnas. Försök igen om en stund.</string>
+    <string name="library_tab_next_up">Nästa</string>
+    <string name="library_tab_favorites">Favoriter</string>
+    <string name="library_tab_on">%1$s · %2$s</string>
+    <string name="library_install_app">Installera appen %1$s på den här tv:n för att öppna den</string>
+    <string name="library_mark_failed">Kunde inte nå %1$s</string>
+    <string name="library_open_app">Öppna %1$s</string>
+    <string name="search_in_library">I %1$s</string>
+    <string name="search_nothing_in_library">Inget i %2$s för ”%1$s”</string>
+    <string name="settings_library_rows">Rader från Jellyfin och Emby</string>
+    <string name="twitch_row">Live nu på Twitch</string>
+    <string name="twitch_live_mark">LIVE</string>
+    <plurals name="twitch_watching">
+        <item quantity="one">%1$d tittar</item>
+        <item quantity="other">%1$d tittar</item>
+    </plurals>
+    <string name="settings_twitch_live">Twitch: raden Live nu</string>
+</resources>

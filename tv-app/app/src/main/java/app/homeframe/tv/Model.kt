@@ -319,6 +319,9 @@ data class Bundle(
     val wifi: Boolean = false,
     /** This TV has games with phones as controllers (#355, Games.kt): Home has a Games button; absent: none. */
     val games: Boolean = false,
+    /** Games count as a kid's TV time here (#355): the house's choice (Household → Chores → Games).
+     *  Opening Games is then checked as an app and its minutes counted; absent: neither. */
+    val games_tv_time: Boolean = false,
 )
 
 /** Whether Search shows Seerr's results ([search]: Seerr is set up on the hub) and whether this TV

@@ -23,6 +23,18 @@ Android TV, and no later version can change these.
   it. The admin then shows the Apple TV as asleep ("Homeframe isn't open on
   it"), not as a fault, and anything sent to it waits for nothing: it is not
   delivered later.
+- **No TV time limits on other apps.** The Android TV app counts a kid's
+  minutes in any app and locks their apps when time is up. An Apple TV app
+  cannot see which app is on screen or stop one, so on an Apple TV TV time
+  for kids is the picker, the time left and a grown-up's PIN, inside
+  Homeframe only ([how](help/chores.md#on-an-apple-tv)).
+- **It can't start a show in another app.** An Apple TV app opens another
+  only by a link that app registered. Jellyfin's tvOS app (Swiftfin) opens a
+  title only by a link with the server's and user's ids, which Homeframe's
+  rows don't carry; Emby for TV opens no title by link yet; Twitch documents
+  its links for phones only. So the Watch screen's posters open Jellyfin or
+  Emby on its home, and a Twitch channel is tried by its link, then Twitch's
+  home. Without the app, the TV says to install it.
 - **It is not the home screen.** The Android TV app replaces the TV's home
   screen and starts your other apps. On an Apple TV, Homeframe is one app
   among the others.
@@ -73,6 +85,25 @@ Android TV, and no later version can change these.
   keep a connection to the house, so it is as old as the last time the app
   was open, and each camera picture carries its time.
 
+- **TV time for kids.** On a TV set to ask who's watching, the home screen shows who is watching and their time left, and opens the picker (photos, a kid's own PIN, Grown-up with a grown-up's PIN). The heads-up and time's up show while Homeframe is open, and a grown-up's PIN adds TV or console minutes or lets a kid watch before the chores. **It counts nothing and locks no app**: tvOS doesn't let one app see another. See [TV time for kids on an Apple TV](help/chores.md#on-an-apple-tv).
+
+- **Guest Wi-Fi.** On a TV set to show the guests' Wi-Fi (or a Guest TV), a
+  home tile opens the code a phone's camera joins with, the network's name,
+  and the password in words where the house allows it (not on a Kid or Guest
+  TV unless the house says so; the server decides). The card is asked for
+  when the screen opens, so the password is never in the TV's config.
+- **The air line.** The At home card says the air, pollen or UV when the TV's
+  info card is set to show the air.
+- **Named pages.** A room board with two named pages or more shows their
+  names as tabs over the home screen's tiles, and the picked page's tiles
+  beside them. Menu on a later page shows the first again, and a later page
+  goes back to the first a minute after the focus leaves the row, or when the
+  home screen is left.
+- **Watch.** With Jellyfin's and Emby's rows or Twitch's Live now on for the
+  TV, a Watch tile opens the followed channels live now and each server's
+  New, Continue watching, Next up and Favorites. Select opens the app (see
+  above for how far). Guest mode hides them, as on Android TV.
+
 Not in this version: changing anything about a camera, the photo screensaver, intercom, voice, and
 the sensors' details beyond people and doors.
 
@@ -108,6 +139,15 @@ changes it), the same one Android TVs use.
   never moved the picture** (the same for a reference HLS server, so it is
   the simulator, not this stream), and the app went back to stills as it
   should. Moving live video is unproven until a real Apple TV.
+- TV time for kids (12-29) was driven with the simulator's remote (tvOS
+  26.2) against a stand-in for the server's TV socket
+  (`ios-app/tools/tv-standin.py`): a kid's PIN, a wrong PIN, a grown-up's
+  PIN adding 15 minutes, and the picker in Arabic. Not against a real server.
+- Guest Wi-Fi, the air line, named pages and the Watch screen (12-29) were
+  driven with the simulator's remote (tvOS 26.2) against the same stand-in,
+  in English and Arabic; the code was read back by Core Image's QR reader in
+  the unit tests. Opening Jellyfin, Emby or Twitch is untried: the simulator
+  has none of them, so only "install the app" was seen.
 - **Nothing is proven on a real Apple TV**, with a real Siri Remote, on a real
   network or against a real house. Signing and the App Store are untried.
 

@@ -48,6 +48,14 @@ struct TVServer: Sendable {
         return (.ok(MusicLogic.replySession(J(data: data))), data)
     }
 
+    /// A JSON GET on the server (`/api/tv/library`, `/api/tv/twitch`); nil when it did not answer 2xx.
+    func get(_ path: String) async -> J? {
+        guard let request = request(path), let (data, response) = try? await transport.send(request),
+              (200..<300).contains(response.statusCode) else { return nil }
+        let body = J(data: data)
+        return body.raw is [String: Any] ? body : nil
+    }
+
     /// A picture's bytes; the key goes only to the server's own addresses
     /// (a Frigate the TV reads directly is asked without it).
     func image(_ url: URL) async -> Data? {

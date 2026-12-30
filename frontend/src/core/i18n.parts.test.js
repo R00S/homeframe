@@ -77,6 +77,26 @@ describe('a catalog in parts', () => {
     expect(wordsPending()).toBeNull();
   });
 
+  it('fetches ahead a few at a time when asked to, each part once', async () => {
+    let out = 0;
+    let most = 0;
+    const slow = (words) => {
+      const load = () => {
+        load.calls += 1;
+        out += 1;
+        most = Math.max(most, out);
+        return new Promise((resolve) => setTimeout(() => { out -= 1; resolve(words); }, 5));
+      };
+      load.calls = 0;
+      return load;
+    };
+    const loads = ['e1', 'e2', 'e3', 'e4', 'e5', 'e6', 'e7'].map((group) => [`../i18n/et/admin/${group}.json`, slow({ [`admin.${group}.title`]: group })]);
+    registerCatalogParts(Object.fromEntries(loads));
+    await prefetchCatalogParts('et', (next) => next(), 3);
+    expect(most).toBe(3);
+    for (const [, load] of loads) expect(load.calls).toBe(1);
+  });
+
   it('leaves English when a part fails, without asking again on every redraw', async () => {
     const broken = part({}, { fail: true });
     registerCatalogParts({ '../i18n/nl/admin/broken.json': broken });

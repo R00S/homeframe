@@ -426,8 +426,11 @@ class AppContext:
         # rename never leaves the entity picker holding a stale snapshot, and
         # re-establish the scoped entity subscription so panels keep updating
         # across an HA restart without reconnecting themselves.
-        # No TZ chosen: local time is Home Assistant's (core/timezone.py).
-        ha.on_connect(timezone.follower(ha))
+        # No TZ chosen: local time is Home Assistant's (core/timezone.py), the one
+        # it gave last until it answers (#375).
+        zone_kept = settings.data_dir / "timezone.json"
+        timezone.recall(zone_kept)
+        ha.on_connect(timezone.follower(ha, zone_kept))
         ha.on_connect(registry.refresh)
         ha.on_connect(states.on_ha_connected)
         ha.on_connect(templates.on_ha_connected)

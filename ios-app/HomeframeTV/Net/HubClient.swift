@@ -49,6 +49,9 @@ final class HubClient {
         var command: (_ action: String, _ data: J) -> Void = { _, _ in }
         var actionResult: (_ action: String, _ ok: Bool, _ error: String) -> Void = { _, _, _ in }
         var notesChanged: () -> Void = {}
+        /// TV time for kids (#344): the day as it stands now, and the answer to the screen's request.
+        var kidTime: (J) -> Void = { _ in }
+        var kidResult: (J) -> Void = { _ in }
         /// The hello's and heartbeat's words, asked for each time.
         var report: (_ hello: Bool) -> [String: Any] = { _ in [:] }
     }
@@ -178,6 +181,10 @@ final class HubClient {
             handlers.actionResult(message["action"].str, message["ok"].bool ?? false, message["error"].str)
         case "notes_changed":
             handlers.notesChanged()
+        case "kid_time":
+            handlers.kidTime(message)
+        case "kid_time_result":
+            handlers.kidResult(message)
         default:
             break
         }

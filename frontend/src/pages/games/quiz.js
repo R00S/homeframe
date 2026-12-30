@@ -82,8 +82,8 @@ export function phone(view, ctx) {
       parts.push(hg.sub('p', { text: t('games.quiz.spellNoSound', { letter: q.say.slice(0, 1), count: [...q.say].length }) }));
     }
   }
-  parts.push(hg.options('div', { attrs: { role: 'group' }, children: q.options.map((option, i) => el('button', {
-    class: 'hd-games__option', attrs: { type: 'button', dir: 'auto' }, text: optionText(q, option),
+  parts.push(hg.options('div', { attrs: { role: 'group' }, children: q.options.map((option, i) => hg.option('button', {
+    attrs: { type: 'button', dir: 'auto' }, text: optionText(q, option),
     dataset: { choice: i },
     on: { click: () => ctx.send({ choice: i, n: q.n }) },
   })) }));

@@ -157,7 +157,8 @@ def test_the_line_in_three_languages() -> None:
     assert words.line("en", {"on": True, "today": 0}) == ""
     assert words.line("en", {"on": False, "today": 3}) == ""
     # A language with no words of its own: English.
-    assert words.line("ja", {"on": True, "today": 3}) == "3 packages today"
+    assert words.line("ko", {"on": True, "today": 3}) == "3 packages today"
+    assert words.line("ja", {"on": True, "today": 3}) == "今日の荷物：3個"
 
 
 def test_the_brief_says_it_when_its_part_is_on() -> None:

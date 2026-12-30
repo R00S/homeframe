@@ -214,7 +214,11 @@ export interface RuleDecision {
   at: number;
   rule_id: string;
   outcome: 'fired' | 'skipped';
+  /** Why, in English: for an older admin, and what a reason with no id says. */
   reason: string;
+  /** The reason's word id (`admin.engine.reason.*`) and its values, from a server that sends them (#332). */
+  reason_id?: string;
+  params?: Record<string, unknown>;
   camera?: string;
   label?: string;
   score?: number;

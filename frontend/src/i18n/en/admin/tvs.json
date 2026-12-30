@@ -68,5 +68,13 @@
   "admin.tvs.announce.label": "Announcement",
   "admin.tvs.announce.where": "Where",
   "admin.tvs.announce.every": "Every screen",
-  "admin.tvs.announce": "Announce"
+  "admin.tvs.announce": "Announce",
+  "admin.tvs.result.store": "updated by {store, select, amazon {the Amazon Appstore} other {Google Play}}",
+  "admin.tvs.result.apple": "updated on the Apple TV",
+  "admin.tvs.result.moved": "moved to the new TV app",
+  "admin.tvs.result.updated": "updated",
+  "admin.tvs.result.movedOldToken": "moved to the new TV app (not back with its new token yet; still on the old one)",
+  "admin.tvs.result.updatedOldToken": "updated (not back with its new token yet; still on the old one)",
+  "admin.tvs.result.failed": "failed: {detail}",
+  "admin.tvs.result.line": "{room}: {outcome}"
 }

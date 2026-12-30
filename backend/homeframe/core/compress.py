@@ -15,7 +15,10 @@ from __future__ import annotations
 from starlette.middleware.gzip import GZipMiddleware
 from starlette.types import ASGIApp, Receive, Scope, Send
 
-COMPRESSED_PREFIXES = ("/assets/", "/pages/", "/fonts/", "/admin/assets/")
+# `/admin-assets/` is the admin's bundle and its chunks (api/admin.py): named
+# `/admin/assets/` here until December 2026, a path nothing is served at, so
+# the admin's 1.2 MB script and 0.6 MB stylesheet left uncompressed.
+COMPRESSED_PREFIXES = ("/assets/", "/pages/", "/fonts/", "/admin-assets/")
 
 
 class StaticGZipMiddleware:

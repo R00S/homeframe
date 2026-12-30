@@ -25,7 +25,7 @@ import { SettingsSection } from './components/Settings';
 import { wearFace } from './components/HouseAppearance';
 import { PageHead, SECTIONS, SectionTabs, Shell, useSection, useSubRoute, type JumpTarget, type Vitals } from './components/Shell';
 import { isWindowBoard } from './lib/boards';
-import { HouseStatusContext, oneNeedingAttention } from './lib/houseStatus';
+import { HouseStatusContext, oneNeedingAttention, screenWord } from './lib/houseStatus';
 import { rowId, spotlight } from './lib/spotlight';
 import type { Dashboard, DeviceProfile } from './types';
 import { BoardEditor } from './components/BoardEditor';
@@ -341,7 +341,7 @@ export function App() {
     ...(houseStatus?.screens ?? []).map((screen) => ({
       group: t('admin.jump.group.screens'),
       label: screen.name,
-      detail: screen.status.word,
+      detail: screenWord(screen.status),
       onPick: () => { window.location.hash = screen.href.slice(1); },
     })),
   ];

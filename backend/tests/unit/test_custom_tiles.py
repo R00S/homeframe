@@ -763,7 +763,10 @@ def test_a_manifests_translations_are_held_to_the_same_rules(translations: dict,
 
 def test_the_examples_speak_every_language_the_admin_ships() -> None:
     folders = (ROOT / "frontend" / "src" / "i18n").glob("*")
-    admin = sorted(p.name for p in folders if p.name != "en" and any(p.glob("admin/*.json")))
+    # A language the admin is in: its rail is (nav.json). Japanese and Chinese
+    # hold only the status board's words so far (#332), so the admin is English there.
+    admin = sorted(
+        p.name for p in folders if p.name != "en" and (p / "admin" / "nav.json").exists())
     assert admin, "no translated admin found"
     for name in ("big-number", "light-switch"):
         read = manifest.parse((EXAMPLES / name / "manifest.json").read_bytes())

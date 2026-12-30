@@ -12,8 +12,26 @@ from datetime import UTC, datetime, timedelta
 import pytest
 
 from homeframe.core import screen_status as ss
+from tests.doubles.icu_en import says_its_english
 
 NOW = datetime(2026, 11, 29, 9, 0, tzinfo=UTC)
+
+
+@pytest.fixture(autouse=True)
+def every_status_carries_its_words(monkeypatch: pytest.MonkeyPatch):
+    """Every status these fixtures reach says the catalog's English (#332,
+    admin screenStatus.json): its word, its sentence and its seen label."""
+    made = ss._status
+
+    def checked(*args, **kwargs):
+        status = made(*args, **kwargs)
+        says_its_english("screenStatus", status.word, status.word_id, {})
+        says_its_english("screenStatus", status.detail, status.detail_id, status.params)
+        if status.seen_label is not None:
+            says_its_english("screenStatus", status.seen_label, status.seen_label_id, {})
+        return status
+
+    monkeypatch.setattr(ss, "_status", checked)
 
 
 def iso(seconds_ago: float) -> str:

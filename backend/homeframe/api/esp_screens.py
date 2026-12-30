@@ -39,6 +39,8 @@ from homeframe.core.locale import hour12 as clock_hour12
 from homeframe.core.logging import get_logger
 from homeframe.core.ratelimit import RateLimiter
 from homeframe.core.timezone import house_zone_name
+from homeframe.deliveries.service import deliveries_of
+from homeframe.deliveries.words import glyphs as packages_glyphs
 from homeframe.eink.data import board_for, room_name, window_config
 from homeframe.eink.sports import has_sports_tile
 from homeframe.esp import config as esp_config
@@ -153,8 +155,14 @@ async def spec_for(ctx: AppContext, screen: EspScreen, server: str) -> Spec:
     # The air's line (#371) with the feature on; in a Chinese or Japanese house
     # its words' characters go in the font as well.
     air = air_of(ctx).on()
-    if air and words.glyphs:
-        more = set(words.glyphs) | set(air_glyphs(locale))
+    # Packages (#372) say their line on the same one.
+    packages = deliveries_of(ctx).on()
+    if (air or packages) and words.glyphs:
+        more = set(words.glyphs)
+        if air:
+            more |= set(air_glyphs(locale))
+        if packages:
+            more |= set(packages_glyphs(locale))
         words = replace(words, glyphs="".join(sorted(more)))
     controls = Controls()
     if with_ha and screen.room_id:
@@ -174,7 +182,7 @@ async def spec_for(ctx: AppContext, screen: EspScreen, server: str) -> Spec:
         home_assistant=with_ha, controls=controls, palette=palette_for(ctx, screen),
         version=__version__, timezone=house_zone_name(), words=words, rotation=screen.rotation,
         sports=has_sports_tile(window_config(ctx, board_for(ctx, screen))),
-        air=air,
+        air=air, packages=packages,
     )
 
 

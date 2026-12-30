@@ -131,9 +131,10 @@ the screen's events.
 - The runtime's tests (`frontend/src/runtime/alarm-ring.test.js`) ring an
   alarm with the server away, after a reload, and send the Dismiss later.
 - The outage checks (`scripts/uiqa-outage.sh`, [CI](CI.md)) stop the real
-  server under a screen in Chromium, wait for an alarm to ring, start the
-  server again and check the screen catches up, then do the same with Home
-  Assistant.
+  server under a screen in Chromium, wait for an alarm to ring and dismiss
+  it, start the server again with Home Assistant still away (as after a power
+  cut) and check the server takes that Dismiss and never rings the alarm, then
+  do the same with Home Assistant alone.
 - The tablet app's and the Pi agent's unit tests cover the watchdogs, the
   backoff and what is reported.
 - The tablet app's unit tests (`AlarmRulesTest`) work out an offline tablet's

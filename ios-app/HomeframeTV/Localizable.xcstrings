@@ -1009,6 +1009,798 @@
         }
       }
     },
+    "kidtime.afterChores" : {
+      "comment" : "TV time: under a kid's name while chores come first.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "بعد المهام"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "After chores"
+          }
+        }
+      }
+    },
+    "kidtime.appleLimit" : {
+      "comment" : "TV time: what an Apple TV does and does not do, under the picker and in Settings.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "على Apple TV، يعرض Homeframe وقت التلفاز ويقبل رمز PIN لشخص بالغ، لكنه لا يستطيع احتساب التطبيقات الأخرى أو إيقافها: لا يسمح tvOS لتطبيق برؤية تطبيق آخر."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On Apple TV, Homeframe shows TV time and takes a grown-up's PIN, but it can't count or stop other apps: tvOS doesn't let one app see another."
+          }
+        }
+      }
+    },
+    "kidtime.bedtime" : {
+      "comment" : "TV time: under a kid's name once their bedtime has come.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "وقت النوم"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bedtime"
+          }
+        }
+      }
+    },
+    "kidtime.bedtime.body" : {
+      "comment" : "TV time: under the bedtime title.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "انتهى وقت التلفاز لهذه الليلة. يمكن لشخص بالغ إضافة وقت برمز PIN الخاص به."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TV time is over for tonight. A grown-up can add more with their PIN."
+          }
+        }
+      }
+    },
+    "kidtime.bedtime.title" : {
+      "comment" : "TV time: the screen at bedtime; %@ is the kid's name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "حان وقت النوم يا %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It's bedtime, %@"
+          }
+        }
+      }
+    },
+    "kidtime.chores.body.many" : {
+      "comment" : "TV time: under the chores title; %lld is how many chores are left (2 or more).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld مهمة قبل التلفاز"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld chores to go before TV"
+          }
+        }
+      }
+    },
+    "kidtime.chores.body.one" : {
+      "comment" : "TV time: under the chores title, with one chore to go.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "مهمة واحدة قبل التلفاز"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 chore to go before TV"
+          }
+        }
+      }
+    },
+    "kidtime.chores.title" : {
+      "comment" : "TV time: the screen while chores come first; %@ is the kid's name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "المهام أولًا يا %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chores first, %@"
+          }
+        }
+      }
+    },
+    "kidtime.console" : {
+      "comment" : "TV time: above the buttons that add console minutes with a grown-up's PIN.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "وقت لعب إضافي (شخص بالغ)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More console time (grown-up)"
+          }
+        }
+      }
+    },
+    "kidtime.console.more" : {
+      "comment" : "TV time: a console-minutes button; %1$@ is the kid's name, %2$lld the minutes.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ · +%2$lld دقيقة"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · +%2$lld min"
+          }
+        }
+      }
+    },
+    "kidtime.done" : {
+      "comment" : "TV time: under a kid's name when today's time is used up.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "انتهى لهذا اليوم"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Done for today"
+          }
+        }
+      }
+    },
+    "kidtime.failed" : {
+      "comment" : "TV time: a request that didn't go through.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "لم ينجح ذلك. تحقّق من الاتصال وحاول مرة أخرى."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That didn't work. Check the connection and try again."
+          }
+        }
+      }
+    },
+    "kidtime.grownUp" : {
+      "comment" : "TV time: the picker's button for a grown-up (takes their PIN).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "شخص بالغ"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grown-up"
+          }
+        }
+      }
+    },
+    "kidtime.left" : {
+      "comment" : "TV time: under a kid's name; %lld is the minutes they have left today.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "متبقٍ %lld دقيقة"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld min left"
+          }
+        }
+      }
+    },
+    "kidtime.let" : {
+      "comment" : "TV time: the button that lets a kid watch before the chores are done.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "السماح بالمشاهدة (شخص بالغ)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Let them watch (grown-up)"
+          }
+        }
+      }
+    },
+    "kidtime.minutesLeft.many" : {
+      "comment" : "TV time: the heads-up; %lld is the minutes left (2 or more).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "متبقية %lld دقيقة"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld minutes left"
+          }
+        }
+      }
+    },
+    "kidtime.minutesLeft.one" : {
+      "comment" : "TV time: the heads-up with one minute left.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "متبقية دقيقة واحدة"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 minute left"
+          }
+        }
+      }
+    },
+    "kidtime.more" : {
+      "comment" : "TV time: above the buttons that add minutes with a grown-up's PIN.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "وقت إضافي (شخص بالغ)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More time (grown-up)"
+          }
+        }
+      }
+    },
+    "kidtime.more.minutes" : {
+      "comment" : "TV time: a button that adds minutes; %lld is how many.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "+%lld دقيقة"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+%lld min"
+          }
+        }
+      }
+    },
+    "kidtime.noLimit" : {
+      "comment" : "TV time: under a kid's name when their TV time has no daily limit.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "بلا حد"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No limit"
+          }
+        }
+      }
+    },
+    "kidtime.pin" : {
+      "comment" : "TV time: the PIN pad's heading for a grown-up.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "رمز PIN لشخص بالغ"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A grown-up's PIN"
+          }
+        }
+      }
+    },
+    "kidtime.pin.console" : {
+      "comment" : "TV time: the PIN pad's heading for console minutes; %1$lld is the minutes, %2$@ the kid's name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "رمز PIN لشخص بالغ: %1$lld دقيقة لعب إضافية لـ %2$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A grown-up's PIN: %1$lld more min of console time for %2$@"
+          }
+        }
+      }
+    },
+    "kidtime.pin.delete" : {
+      "comment" : "TV time: the PIN pad's button that takes the last digit away.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "حذف"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete"
+          }
+        }
+      }
+    },
+    "kidtime.pin.digits" : {
+      "comment" : "TV time: the PIN pad's dots for VoiceOver; %lld is how many digits are in.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "تم إدخال %lld أرقام"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld digits entered"
+          }
+        }
+      }
+    },
+    "kidtime.pin.kid" : {
+      "comment" : "TV time: the PIN pad's heading for picking a kid who has a PIN; %@ is the kid's name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "رمز PIN الخاص بـ %@ أو رمز شخص بالغ"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@'s PIN, or a grown-up's"
+          }
+        }
+      }
+    },
+    "kidtime.pin.none" : {
+      "comment" : "TV time: no grown-up has a PIN, so Grown-up can't be picked.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "لا يملك أي شخص بالغ رمز PIN بعد. عيّنه في تطبيق Homeframe."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No grown-up has a PIN yet. Set one in the Homeframe app."
+          }
+        }
+      }
+    },
+    "kidtime.pin.ok" : {
+      "comment" : "TV time: the PIN pad's button that sends the PIN.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "موافق"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        }
+      }
+    },
+    "kidtime.pin.wait" : {
+      "comment" : "TV time: too many wrong PINs.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "محاولات كثيرة. انتظر بضع دقائق."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Too many tries. Wait a few minutes."
+          }
+        }
+      }
+    },
+    "kidtime.pin.wrong" : {
+      "comment" : "TV time: a PIN that isn't a grown-up's.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "هذا الرمز ليس لشخص بالغ"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That PIN isn't a grown-up's"
+          }
+        }
+      }
+    },
+    "kidtime.pin.wrongKid" : {
+      "comment" : "TV time: a kid's or grown-up's PIN that isn't right, when picking a kid who has a PIN.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "هذا الرمز غير صحيح"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That PIN isn't right"
+          }
+        }
+      }
+    },
+    "kidtime.switch" : {
+      "comment" : "TV time: the button back to the picker.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "تغيير من يشاهد"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Switch who's watching"
+          }
+        }
+      }
+    },
+    "kidtime.up.body" : {
+      "comment" : "TV time: under the time's-up title.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "يمكن لشخص بالغ إضافة وقت برمز PIN الخاص به."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A grown-up can add more time with their PIN."
+          }
+        }
+      }
+    },
+    "kidtime.up.title" : {
+      "comment" : "TV time: the screen when time is up; %@ is the kid's name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "انتهى وقت التلفاز لهذا اليوم يا %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TV time is up for today, %@"
+          }
+        }
+      }
+    },
+    "kidtime.warn.title" : {
+      "comment" : "TV time: the heads-up's title; %@ is the kid's name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@، وقت التلفاز على وشك الانتهاء"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, TV time is almost up"
+          }
+        }
+      }
+    },
+    "kidtime.watchingAdult" : {
+      "comment" : "TV time: the home screen's tile while a grown-up is watching.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "يشاهد شخص بالغ"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grown-up watching"
+          }
+        }
+      }
+    },
+    "kidtime.who" : {
+      "comment" : "TV time: the picker's heading, and the home screen's tile with nobody picked.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "من يشاهد؟"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Who's watching?"
+          }
+        }
+      }
+    },
+    "kidtime.who.body" : {
+      "comment" : "TV time: under the picker's heading.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "اختر وجهك للبدء."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick your face to start."
+          }
+        }
+      }
+    },
+    "library.continue" : {
+      "comment" : "The Watch screen: titles started.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "متابعة المشاهدة"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue watching"
+          }
+        }
+      }
+    },
+    "library.favorites" : {
+      "comment" : "The Watch screen: favorite titles.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "المفضلة"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Favorites"
+          }
+        }
+      }
+    },
+    "library.hint" : {
+      "comment" : "The Watch screen: what Select does on a poster; %@ is Jellyfin or Emby.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "اضغط لفتح تطبيق %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Select opens the %@ app"
+          }
+        }
+      }
+    },
+    "library.install" : {
+      "comment" : "The Watch screen: the app isn't on this Apple TV; %@ is its name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ثبّت تطبيق %@ على جهاز Apple TV هذا لفتحه"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Install the %@ app on this Apple TV to open it"
+          }
+        }
+      }
+    },
+    "library.new" : {
+      "comment" : "The Watch screen: Jellyfin's or Emby's newest titles.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "جديد"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New"
+          }
+        }
+      }
+    },
+    "library.nextUp" : {
+      "comment" : "The Watch screen: the next episodes.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "التالي"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next up"
+          }
+        }
+      }
+    },
+    "library.row" : {
+      "comment" : "The Watch screen: a row's title; %1$@ the server's name, %2$@ the list.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ · %2$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@"
+          }
+        }
+      }
+    },
     "lights.allOff" : {
       "comment" : "The lights screen's first row while any light is on.",
       "extractionState" : "manual",
@@ -3205,6 +3997,24 @@
         }
       }
     },
+    "pages.empty" : {
+      "comment" : "Home: a named page with no tiles this TV can use.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "لا شيء في هذه الصفحة يمكن للتلفاز تشغيله"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing on this page the TV can switch"
+          }
+        }
+      }
+    },
     "person.away" : {
       "comment" : "After a person's name on the home screen: they are not at home.",
       "extractionState" : "manual",
@@ -4087,6 +4897,132 @@
         }
       }
     },
+    "twitch.hint" : {
+      "comment" : "The Watch screen: what Select does on a channel.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "اضغط للفتح في Twitch"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Select opens Twitch"
+          }
+        }
+      }
+    },
+    "twitch.live" : {
+      "comment" : "The Watch screen: the mark on a live channel.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "مباشر"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LIVE"
+          }
+        }
+      }
+    },
+    "twitch.row" : {
+      "comment" : "The Watch screen: Twitch's row.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "مباشر الآن على Twitch"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Live now on Twitch"
+          }
+        }
+      }
+    },
+    "twitch.watching.many" : {
+      "comment" : "The Watch screen: how many watch a channel; %lld is the count.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld مشاهدين"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld watching"
+          }
+        }
+      }
+    },
+    "twitch.watching.one" : {
+      "comment" : "The Watch screen: one person watching a channel.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "مشاهد واحد"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld watching"
+          }
+        }
+      }
+    },
+    "watch.nothing" : {
+      "comment" : "The Watch screen: no rows.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "لا شيء لعرضه الآن"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing to show right now"
+          }
+        }
+      }
+    },
+    "watch.title" : {
+      "comment" : "The Watch screen's heading and home tile: Twitch, Jellyfin and Emby.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "شاهد"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Watch"
+          }
+        }
+      }
+    },
     "weather.clear" : {
       "comment" : "A weather condition, at night.",
       "extractionState" : "manual",
@@ -4317,6 +5253,168 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Windy"
+          }
+        }
+      }
+    },
+    "wifi.ask" : {
+      "comment" : "Guest Wi-Fi: when the password isn't shown in words.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "لا توجد كاميرا؟ اطلب كلمة المرور."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No camera? Ask for the password."
+          }
+        }
+      }
+    },
+    "wifi.code" : {
+      "comment" : "Guest Wi-Fi: the QR code, for VoiceOver.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "رمز الانضمام إلى شبكة واي فاي"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Code to join the Wi-Fi"
+          }
+        }
+      }
+    },
+    "wifi.hidden" : {
+      "comment" : "Guest Wi-Fi: a network that doesn't announce its name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "الشبكة مخفية: على الحاسوب المحمول، أضِفها باسمها."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The network is hidden: on a laptop, add it by its name."
+          }
+        }
+      }
+    },
+    "wifi.loading" : {
+      "comment" : "Guest Wi-Fi: while the card is asked for.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "لحظة"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One moment"
+          }
+        }
+      }
+    },
+    "wifi.network" : {
+      "comment" : "Guest Wi-Fi: the label over the network's name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "الشبكة"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Network"
+          }
+        }
+      }
+    },
+    "wifi.none" : {
+      "comment" : "Guest Wi-Fi: no card from the server.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "لم يتم إعداد شبكة واي فاي بعد: اسأل مضيفك."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Wi-Fi is not set up yet: ask your host."
+          }
+        }
+      }
+    },
+    "wifi.password" : {
+      "comment" : "Guest Wi-Fi: the label over the password.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "كلمة المرور"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Password"
+          }
+        }
+      }
+    },
+    "wifi.scan" : {
+      "comment" : "Guest Wi-Fi: how to join.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "وجّه كاميرا هاتفك إلى الرمز للانضمام."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Point your phone's camera at the code to join."
+          }
+        }
+      }
+    },
+    "wifi.title" : {
+      "comment" : "Guest Wi-Fi: the screen's heading and the home tile.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "واي فاي الضيوف"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guest Wi-Fi"
           }
         }
       }

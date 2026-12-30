@@ -18,6 +18,12 @@ struct TVBundle: Equatable {
     var access = TVAccess()
     /// Its language and units (#95): the server's, the units applied here (UnitsLogic).
     var language = ScreenLanguage()
+    /// The guests' Wi-Fi tile (#370): the card itself is asked for when it opens.
+    var wifi = false
+    /// The air, pollen and UV line (#371), in the house's words; nil: none.
+    var air: AirLine?
+    /// The house's Jellyfin and Emby servers (#354), by kind; empty: none.
+    var mediaServers: [String] = []
 
     init() {}
 
@@ -36,7 +42,18 @@ struct TVBundle: Equatable {
         trip = top["trip"]["text"].str.trimmingCharacters(in: .whitespaces)
         access = TVAccess(top["access"])
         language = ScreenLanguage(top["language"])
+        wifi = top["wifi"].bool ?? false
+        let airText = top["air"]["text"].str.trimmingCharacters(in: .whitespaces)
+        air = airText.isEmpty ? nil : AirLine(text: airText, kind: top["air"]["kind"].str)
+        mediaServers = top["media_servers"].array.map { $0["kind"].str }.filter { !$0.isEmpty }
     }
+}
+
+/// The air's line (#371): the server's words, and what it is about.
+struct AirLine: Equatable {
+    var text: String
+    /// "pollen", "uv", "damp", "dry", else the air itself.
+    var kind: String
 }
 
 struct QuickAction: Equatable, Identifiable {
@@ -72,6 +89,13 @@ struct TVConfig: Equatable {
     var maEntry = ""
     var morningNotes: [String] = []
     var entities = HouseEntities()
+    /// The room board's named pages (#353): shown when there are two or more.
+    var pages: [BoardPage] = []
+    /// The Jellyfin and Emby rows (#354) and Twitch's Live now (#343), as set for this TV.
+    var libraryRows = false
+    var twitchLive = false
+    /// Guest mode hides the personal rows (as the Android TV app's Plex rows).
+    var guestHidePersonal = true
 
     /// The speakers that may be playing music: this room's own first, then the
     /// house's Music Assistant players, once each.
@@ -108,6 +132,10 @@ struct TVConfig: Equatable {
         maEntry = c["ma_entry"].str
         morningNotes = c["morning_notes"].strings
         entities = HouseEntities(c["entities"])
+        pages = c["pages"].array.map(BoardPage.init)
+        libraryRows = c["library_rows"].bool ?? false
+        twitchLive = c["twitch_live"].bool ?? false
+        guestHidePersonal = c["guest_hide_personal"].bool ?? true
     }
 }
 
@@ -122,6 +150,8 @@ struct HouseEntities: Equatable {
     var petNames = ""
     var roomLightsMap = ""
     var names: [String: String] = [:]
+    /// Guest mode's switch (input_boolean.guest).
+    var guestMode = ""
 
     init() {}
 
@@ -134,6 +164,7 @@ struct HouseEntities: Equatable {
         petNames = e["pet_names"].str
         roomLightsMap = e["room_lights_map"].str
         names = e["names"].stringMap
+        guestMode = e["guest_mode"].str
     }
 
     /// What to call `id` on screen: the house's short name, else Home
@@ -150,7 +181,7 @@ struct HouseEntities: Equatable {
         var out = Set(people)
         out.formUnion(personRooms.values)
         out.formUnion(doorSensors)
-        out.formUnion([frontLock, garageDoor, roomLightsMap])
+        out.formUnion([frontLock, garageDoor, roomLightsMap, guestMode])
         return out.filter { $0.contains(".") }
     }
 }

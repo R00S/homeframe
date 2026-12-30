@@ -154,13 +154,16 @@ class Spec:
     #: The house shows the air, pollen and UV (#371): the same line says the
     #: air's most pressing line while no team plays, hidden while both are quiet.
     air: bool = False
+    #: The house shows packages (#372): the same line says a package at the door
+    #: or today's deliveries, after a game, hidden while there is nothing.
+    packages: bool = False
 
     @property
     def moment(self) -> bool:
         """The screen has the line of the moment under the weather: the game,
         else the air (its widget and its text keep the game's ids, so a screen
-        flashed for the game shows the air with no new config)."""
-        return self.sports or self.air
+        flashed for the game shows the air or the packages with no new config)."""
+        return self.sports or self.air or self.packages
 
 
 # --- names -----------------------------------------------------------------------

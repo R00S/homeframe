@@ -68,5 +68,13 @@
   "admin.tvs.announce.label": "الإعلان",
   "admin.tvs.announce.where": "أين",
   "admin.tvs.announce.every": "كل شاشة",
-  "admin.tvs.announce": "أعلن"
+  "admin.tvs.announce": "أعلن",
+  "admin.tvs.result.store": "يحدّثه {store, select, amazon {متجر Amazon Appstore} other {Google Play}}",
+  "admin.tvs.result.apple": "يُحدَّث على Apple TV",
+  "admin.tvs.result.moved": "نُقل إلى تطبيق التلفاز الجديد",
+  "admin.tvs.result.updated": "حُدّث",
+  "admin.tvs.result.movedOldToken": "نُقل إلى تطبيق التلفاز الجديد (لم يعد بمفتاحه الجديد بعد؛ ما زال على القديم)",
+  "admin.tvs.result.updatedOldToken": "حُدّث (لم يعد بمفتاحه الجديد بعد؛ ما زال على القديم)",
+  "admin.tvs.result.failed": "فشل: {detail}",
+  "admin.tvs.result.line": "{room}: {outcome}"
 }

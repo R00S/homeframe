@@ -108,7 +108,9 @@ def test_a_wall_hosts_and_a_guest_phone_plays_the_quiz(admin_client, on, panel_t
         passed = raw.post("/api/games/screens", json={}, headers=as_panel(raw, panel_token))
         assert passed.status_code == 200, passed.text
         token = passed.json()["token"]
-        assert {g["id"] for g in passed.json()["games"]} == {"quiz", "trivia"}
+        offered = {g["id"]: g["offered"] for g in passed.json()["games"]}
+        # Photo flashback is listed, not offered: this wall has no dated photos.
+        assert offered == {"quiz": True, "trivia": True, "sketch": True, "photos": False}
         with raw.websocket_connect(WS) as screen:
             screen.send_json({"type": "hello", "screen": token})
             assert screen.receive_json()["type"] == "idle"
@@ -252,3 +254,83 @@ def test_the_settings_say_nothing_pays_until_set(admin_client, on) -> None:
     got = admin_client.get("/api/games/settings").json()
     assert (got["points_per_right"], got["tv_minutes"], got["set_by"]) == (0, 0, None)
     assert json.dumps(got)
+
+
+def test_games_count_as_tv_time_only_when_the_house_picks_it(
+    admin_client, ctx, on, monkeypatch
+) -> None:
+    """The household's choice (#355): off out of the box (games neither counted
+    nor stopped by TV time); on, every TV's config says so at once."""
+    from types import SimpleNamespace
+
+    from homeframe.tv import tv_api, tvs
+
+    monkeypatch.setattr(tv_api, "permissions", SimpleNamespace(ctx=ctx))
+    pushes: list[int] = []
+
+    async def push_all() -> None:
+        pushes.append(1)
+
+    monkeypatch.setattr(tvs, "push_all", push_all)
+    assert admin_client.get("/api/games/settings").json()["counts_as_tv_time"] is False
+    assert tv_api._games_here() == {"games": True}
+
+    put = admin_client.put("/api/games/settings", json={"counts_as_tv_time": True})
+    assert put.status_code == 200, put.text
+    assert put.json()["counts_as_tv_time"] is True
+    assert tv_api._games_here() == {"games": True, "games_tv_time": True}
+    assert pushes == [1]
+    # Saving the same choice again tells the TVs nothing new.
+    admin_client.put("/api/games/settings", json={"counts_as_tv_time": True, "points_per_right": 1})
+    assert pushes == [1]
+
+    admin_client.put("/api/games/settings", json={"counts_as_tv_time": False})
+    assert tv_api._games_here() == {"games": True}
+    assert pushes == [1, 1]
+    # Games off: no Games button, and nothing about TV time either.
+    admin_client.put("/api/games/settings", json={"counts_as_tv_time": True})
+    admin_client.put("/api/features/party_games", json={"enabled": False})
+    assert tv_api._games_here() == {}
+
+
+def test_a_photo_game_serves_its_picture_to_its_screens_only(
+    admin_client, ctx, on, monkeypatch, tmp_path
+) -> None:
+    """Photo flashback (#355): the picture asked about comes from the game's
+    own address with the screens' key; a wrong key, another index or a game
+    that ended get nothing."""
+    import asyncio
+
+    from homeframe.games import photos
+    from homeframe.games.sessions import games_of
+    from homeframe.pictures import library
+
+    pool = [photos.Photo(f"i/asset-{i}", 2015 + i) for i in range(4)]
+
+    async def find(ctx, host, rng=None):
+        return pool
+
+    picture = tmp_path / "asset.webp"
+    picture.write_bytes(b"RIFF....WEBPVP8 ")
+
+    async def image_path(kind, ref, size):
+        return str(picture) if (kind, ref) == ("i", "asset-2") else None
+
+    monkeypatch.setattr(photos, "find", find)
+    monkeypatch.setattr(library, "image_path", image_path)
+    games = games_of(ctx)
+    passed = games.screen(games.screen_pass("panel:kitchen"))
+    asyncio.run(games.warm(passed))
+    session = games.open(passed, "photos", None)
+    games.join(session, Who(), "Sam")
+    games.start(session)
+    base = f"/api/games/photos/{session.id}"
+    with without_session(admin_client) as raw:
+        got = raw.get(f"{base}/2?k={session.face_key}")
+        assert got.status_code == 200 and got.content == picture.read_bytes()
+        assert "no-store" in got.headers["cache-control"]
+        assert raw.get(f"{base}/2?k=nope").status_code == 404
+        assert raw.get(f"{base}/9?k={session.face_key}").status_code == 404
+        assert raw.get(f"{base}/0?k={session.face_key}").status_code == 404
+        games.end(session)
+        assert raw.get(f"{base}/2?k={session.face_key}").status_code == 404

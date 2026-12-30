@@ -5,7 +5,8 @@
  */
 
 import type { StatusScreen } from '../api';
-import { screenOf, statusLine, useHouseStatus, useHouseStatusError } from '../lib/houseStatus';
+import { screenOf, screenWord, statusLine, useHouseStatus, useHouseStatusError } from '../lib/houseStatus';
+import { t } from '../../src/core/i18n.js';
 import { StatusWord } from './ui/ad';
 
 export function ScreenStatusCell({
@@ -20,10 +21,10 @@ export function ScreenStatusCell({
   const house = useHouseStatus();
   const error = useHouseStatusError();
   const screen = screenOf(house, source, id);
-  if (!screen) return <span className="text-ink-2">{error && !house ? 'Status unavailable' : 'Checking…'}</span>;
+  if (!screen) return <span className="text-ink-2">{error && !house ? t('admin.screenStatus.unavailable') : t('admin.screenStatus.checking')}</span>;
   return (
     <>
-      <StatusWord tone={screen.status.tone}>{screen.status.word}</StatusWord>
+      <StatusWord tone={screen.status.tone}>{screenWord(screen.status)}</StatusWord>
       <span className={sentenceClassName}>{statusLine(screen)}</span>
     </>
   );

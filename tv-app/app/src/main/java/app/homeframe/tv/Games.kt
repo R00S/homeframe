@@ -1,6 +1,7 @@
 package app.homeframe.tv
 
 import java.net.URI
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
@@ -14,6 +15,8 @@ import kotlinx.serialization.json.contentOrNull
  * the page's; this app only opens it, and only on the TV's own server.
  */
 object Games {
+    /** The Games screen is open in front (GamesActivity, resumed): for TV time (#355). */
+    val playing = MutableStateFlow(false)
     const val ASK = "tv_game"
     /** The one page the app opens: the server's game screen. */
     const val PATH = "/games/screen"

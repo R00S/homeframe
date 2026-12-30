@@ -638,7 +638,9 @@ def is_uiqa_trigger(path: str) -> bool:
 OUTAGE_FILES = ("scripts/uiqa-outage.sh", "tools/uiqa/crawl/outage.py", "demo/run.py",
                 "frontend/src/core/connection.js", "frontend/src/core/alarms.js",
                 "frontend/src/core/health.js", "frontend/runtime/main.js",
-                "backend/homeframe/alarms/service.py", "backend/homeframe/pages/sw.js")
+                "backend/homeframe/alarms/service.py", "backend/homeframe/pages/sw.js",
+                # The house's zone before Home Assistant answers (#375).
+                "backend/homeframe/core/timezone.py")
 
 
 def is_outage_trigger(path: str) -> bool:

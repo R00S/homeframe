@@ -318,7 +318,9 @@ def test_household_trivia_takes_no_guests_and_no_guest_screen(games) -> None:
     assert passed.guest
     with pytest.raises(GameError, match="not_here"):
         games.open(passed, "trivia", None)
-    assert {g["id"]: g["offered"] for g in games.catalog(passed)} == {"quiz": True, "trivia": False}
+    # Photo flashback isn't offered either: this screen's photos were never looked up.
+    assert {g["id"]: g["offered"] for g in games.catalog(passed)} == {
+        "quiz": True, "trivia": False, "sketch": True, "photos": False}
 
 
 def test_trivia_with_nothing_to_ask_does_not_start(games, monkeypatch) -> None:

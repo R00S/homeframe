@@ -66,6 +66,7 @@ from datetime import datetime
 from typing import TYPE_CHECKING, Any
 
 from homeframe.core.logging import get_logger
+from homeframe.core.said import Said, and_list
 from homeframe.frigate.config import camera_label
 from homeframe.frigate.faces import FaceSighting
 from homeframe.frigate.faces import parse as parse_face
@@ -76,6 +77,9 @@ if TYPE_CHECKING:  # pragma: no cover
     from homeframe.core.context import AppContext
 
 log = get_logger(__name__)
+
+#: The word ids of a camera rule's reasons (rules/history.py, admin engine.json).
+R = "admin.engine.reason."
 
 LISTENER_KEY = "frigate-camera-rules"
 # A paired camera "sees a person" for this long after Frigate last said so.
@@ -408,18 +412,21 @@ class CameraRules:
         if watch.pause_while:
             state = self._ctx.states.get(watch.pause_while)
             if state is not None and str(state.get("state")) == watch.pause_state:
-                self._skip_once(rule, sighting, f"paused while {watch.pause_while} is "
-                                                f"{watch.pause_state}")
+                self._skip_once(rule, sighting, Said(
+                    f"paused while {watch.pause_while} is {watch.pause_state}",
+                    R + "camera.paused", entity=watch.pause_while, state=watch.pause_state,
+                ))
                 return False
         if rule.quiet_hours is not None and not rule.quiet_hours.override and (
             rule.quiet_hours.contains(self._now().time())
         ):
-            self._skip_once(rule, sighting, "quiet hours")
+            self._skip_once(rule, sighting, Said("quiet hours", R + "quiet"))
             return False
         now = self._clock()
         last = self._last_run.get(rule.id)
         if last is not None and rule.cooldown and now - last < rule.cooldown:
-            self._skip_once(rule, sighting, "it ran moments ago (cooldown)")
+            self._skip_once(
+                rule, sighting, Said("it ran moments ago (cooldown)", R + "camera.cooldown"))
             return False
         handled[sighting.event_id] = None
         while len(handled) > REMEMBERED:
@@ -428,7 +435,7 @@ class CameraRules:
         self._running.add(rule.id)
         return True
 
-    def _skip_once(self, rule: ContextRule, sighting: Sighting, reason: str) -> None:
+    def _skip_once(self, rule: ContextRule, sighting: Sighting, reason: Said) -> None:
         key = (rule.id, sighting.event_id, reason)
         if key in self._noted:
             return
@@ -437,11 +444,11 @@ class CameraRules:
             self._noted.popitem(last=False)
         self._skip(rule, sighting, reason)
 
-    def _skip(self, rule: ContextRule, sighting: Sighting, reason: str) -> None:
+    def _skip(self, rule: ContextRule, sighting: Sighting, reason: Said) -> None:
         self._ctx.engine.suppressed_count += 1
         self.history.record(rule.id, "skipped", reason, **self._detail(sighting))
         log.info("camera_rule_skipped", rule_id=rule.id, camera=sighting.camera,
-                 label=sighting.label, event_id=sighting.event_id, reason=reason)
+                 label=sighting.label, event_id=sighting.event_id, reason=str(reason))
 
     @staticmethod
     def _detail(sighting: Sighting) -> dict[str, Any]:
@@ -456,8 +463,10 @@ class CameraRules:
         decide as before."""
         return house_empty(self._ctx) is True
 
-    def nobody_reason(self) -> str:
-        return "nobody is home" if self.nobody_home() else "nobody is in a room with a screen on"
+    def nobody_reason(self) -> Said:
+        if self.nobody_home():
+            return Said("nobody is home", R + "camera.nobodyHome")
+        return Said("nobody is in a room with a screen on", R + "camera.nobodyInRoom")
 
     def targets(self) -> list[Target]:
         """Rooms someone is in that have a screen on."""
@@ -482,33 +491,44 @@ class CameraRules:
 
     # --- gate 4 -------------------------------------------------------------
 
-    async def verify(self, rule: ContextRule, sighting: Sighting) -> tuple[bool, str]:
+    async def verify(self, rule: ContextRule, sighting: Sighting) -> tuple[bool, Said]:
         """(confirmed?, by what) — the rule's `verify`, with its fallback."""
         watch = rule.camera
         if watch.verify == "off":
-            return True, "Frigate"
-        suffix = ""
+            return True, Said("Frigate", R + "how.frigate")
+        why: Said | None = None
         if watch.verify == "ai":
-            answer, why = await self.ask_ai(rule, sighting)
+            answer, why_not = await self.ask_ai(rule, sighting)
             if answer is not None:
-                yes = "YES" in answer.upper()
-                return yes, "the AI check" if yes else "the AI check (it said no)"
-            suffix = f" ({why})"
-        if sighting.score >= watch.strict_score:
-            return True, f"Frigate's score{suffix}"
-        if sighting.label == "person" and self.paired_sees_person(rule, sighting.camera):
-            return True, f"the paired camera{suffix}"
-        under = f"Frigate's score {sighting.score:.2f} is under {watch.strict_score:.2f}"
-        return False, under + suffix
+                if "YES" in answer.upper():
+                    return True, Said("the AI check", R + "how.ai")
+                return False, Said("the AI check (it said no)", R + "how.aiNo")
+            why = why_not
 
-    async def ask_ai(self, rule: ContextRule, sighting: Sighting) -> tuple[str | None, str]:
-        """LLM Vision's answer through Home Assistant, or (None, why not)."""
+        def because(text: str, plain: str, with_why: str, **params: Any) -> Said:
+            """By what, and why not the AI check when it was asked first."""
+            if why is None:
+                return Said(text, plain, **params)
+            return Said(f"{text} ({why})", with_why, **params, why=why)
+
+        if sighting.score >= watch.strict_score:
+            return True, because("Frigate's score", R + "how.score", R + "how.scoreBecause")
+        if sighting.label == "person" and self.paired_sees_person(rule, sighting.camera):
+            return True, because("the paired camera", R + "how.paired", R + "how.pairedBecause")
+        score, strict = f"{sighting.score:.2f}", f"{watch.strict_score:.2f}"
+        return False, because(
+            f"Frigate's score {score} is under {strict}", R + "how.under", R + "how.underBecause",
+            score=score, strict=strict,
+        )
+
+    async def ask_ai(self, rule: ContextRule, sighting: Sighting) -> tuple[str | None, Said | None]:
+        """LLM Vision's answer through Home Assistant and None, or (None, why not)."""
         watch = rule.camera
         if not watch.ai_provider:
-            return None, "no AI provider set"
+            return None, Said("no AI provider set", R + "why.noProvider")
         ha = getattr(self._ctx, "ha", None)
         if ha is None:
-            return None, "Home Assistant is not connected"
+            return None, Said("Home Assistant is not connected", R + "why.noHa")
         service_data = {
             "provider": watch.ai_provider,
             "store_in_timeline": False,
@@ -529,12 +549,12 @@ class CameraRules:
             )
         except Exception as exc:  # noqa: BLE001 - unavailable is a fallback, not a failure
             log.info("camera_rule_ai_unavailable", rule_id=rule.id, error=str(exc))
-            return None, "AI unavailable"
+            return None, Said("AI unavailable", R + "why.unavailable")
         response = result.get("response") if isinstance(result, dict) else None
         text = response.get("response_text") if isinstance(response, dict) else None
         if not isinstance(text, str) or not text.strip():
-            return None, "AI gave no answer"
-        return text.strip(), ""
+            return None, Said("AI gave no answer", R + "why.noAnswer")
+        return text.strip(), None
 
     # --- the run --------------------------------------------------------------
 
@@ -555,12 +575,14 @@ class CameraRules:
             return "no-target"
         confirmed, how = await self.verify(rule, sighting)
         if not confirmed:
-            self._skip(rule, sighting, f"not confirmed: {how}")
+            self._skip(rule, sighting,
+                       Said(f"not confirmed: {how}", R + "camera.notConfirmed", how=how))
             return "not-confirmed"
         if person and watch.skip_known_faces:
             known = self.known_face(rule, sighting)
             if known:
-                self._skip(rule, sighting, f"{known} lives here (face recognized)")
+                self._skip(rule, sighting, Said(
+                    f"{known} lives here (face recognized)", R + "camera.knownFace", name=known))
                 return "known"
         outcome = self.show(rule, sighting, targets, how)
         if outcome == "shown" and targets:
@@ -570,7 +592,7 @@ class CameraRules:
         return outcome
 
     def show(
-        self, rule: ContextRule, sighting: Sighting, targets: list[Target], how: str,
+        self, rule: ContextRule, sighting: Sighting, targets: list[Target], how: Said,
         *, extras_too: bool = True,
     ) -> str:
         """Gate 6: the alert in those rooms, and the extras."""
@@ -596,22 +618,33 @@ class CameraRules:
             spoken = watch.announce_message.replace("{place}", place)
             self._call(rule, "script", watch.announce_script.split(".", 1)[1],
                        {"message": spoken})
-            extras.append("announced")
+            extras.append(Said("announced", R + "extra.announced"))
         if extras_too and watch.notify_service:
             self._call(rule, "notify", watch.notify_service.split(".", 1)[1], {
                 "title": title, "message": message,
                 "data": {"image": f"/api/camera_proxy/camera.{shown}",
                          "tag": f"camera-{shown}", "group": f"camera-{shown}"},
             })
-            extras.append("pushed to the phone")
-        where = ", ".join(target.name for target in targets) or "no screen"
-        reason = f"shown in {where}, confirmed by {how}" + (
-            f"; {' and '.join(extras)}" if extras else "")
+            extras.append(Said("pushed to the phone", R + "extra.pushed"))
+        names = [target.name for target in targets]
+        where = (
+            Said(and_list(names), R + "rooms", rooms=names) if names
+            else Said("no screen", R + "camera.noScreen")
+        )
+        if extras:
+            reason = Said(
+                f"shown in {where}, confirmed by {how}; {and_list(extras)}",
+                R + "camera.shownAnd", where=where, how=how, extras=extras,
+            )
+        else:
+            reason = Said(f"shown in {where}, confirmed by {how}", R + "camera.shown",
+                          where=where, how=how)
         ctx.engine.fired_count += 1
         self.history.record(rule.id, "fired", reason, rooms=rooms, shown=shown,
                             **self._detail(sighting))
         log.info("camera_rule_fired", rule_id=rule.id, camera=sighting.camera, shown=shown,
-                 label=sighting.label, rooms=rooms, how=how, extras=extras)
+                 label=sighting.label, rooms=rooms, how=str(how),
+                 extras=[str(extra) for extra in extras])
         return "shown"
 
     def place(self, camera: str) -> str:
@@ -721,9 +754,11 @@ class CameraRules:
                             camera=watch.cameras[0], label=watch.labels[0], score=1.0)
         targets = self.targets()
         if not targets:
-            self.history.record(rule.id, "skipped", f"test: {self.nobody_reason()}")
+            nobody = self.nobody_reason()
+            self.history.record(rule.id, "skipped",
+                                Said(f"test: {nobody}", R + "camera.test", reason=nobody))
             return {"ok": True, "panels_reached": 0}
         # Not the extras: a Test should not speak through the house or buzz a phone.
-        self.show(rule, sighting, targets, "a test", extras_too=False)
+        self.show(rule, sighting, targets, Said("a test", R + "how.test"), extras_too=False)
         reached = sum(len(target.tvs) + len(target.walls) for target in targets)
         return {"ok": True, "panels_reached": reached}

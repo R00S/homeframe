@@ -1,0 +1,1 @@
+- **Packages on ESP32 screens (#372):** small ESP32 touchscreens say a package at the door, or today's deliveries, on the line under the weather. A game on now comes first, then a package at the door, then the air, then today's deliveries. Install the screen's config again to get the line. The packages line now has Japanese and Chinese words too.

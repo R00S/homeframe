@@ -1,4 +1,5 @@
-"""The household's game settings: what the Kids' quiz pays, and each child's level.
+"""The household's game settings: what the Kids' quiz pays, each child's level,
+and whether games on a TV count as a kid's TV time.
 
 Set by a grown-up in the admin (Household → Chores → Games). Nothing pays
 until they set it: every amount starts at zero.
@@ -22,6 +23,14 @@ class GameSettings(BaseModel):
     #: Each kid's quiz level (1 easiest to 4); a kid not here plays the level
     #: the screen picks.
     levels: dict[str, int] = Field(default_factory=dict, max_length=64)
+    #: On Homeframe for TV, time on the Games screen counts as a kid's TV time
+    #: (#355): opening it takes the same check as an app (time left, bedtime,
+    #: chores first) and its minutes are theirs. Off: games are neither counted
+    #: nor stopped by TV time. Off out of the box: it is how Games has always
+    #: worked, and the quiz can pay TV minutes, which a game counted against
+    #: them would spend as it earns them. Only the TV counts it: walls and
+    #: tablets keep no TV time.
+    counts_as_tv_time: bool = False
     #: The grown-up who set the amounts (a user id): every payout is theirs.
     set_by: str | None = None
 
