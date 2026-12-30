@@ -11,12 +11,17 @@
  *
  *  - the page is held back (hidden, never longer than HOLD_MAX_MS) from the
  *    moment a render asks for a part until the redraw with its words is in:
- *    the English (or, in English, an empty label) never paints;
+ *    the English (or, in English, an empty label) never paints. Only the page
+ *    (`#hda-main`): the rail, the band and the tabs say bundled words and stay
+ *    where they are. Holding the whole admin blanked everything for a few
+ *    hundred milliseconds each time a page was first opened, which read as
+ *    the admin reloading on every click (December 2026);
  *  - each arrival redraws the whole admin (App holds this hook; nothing in the
  *    admin is memoized against it);
- *  - once the admin shows, the rest of the language's parts are fetched in
- *    idle moments, one at a time, as the pages are (lib/lazyPage.tsx), so a
- *    page opened later has its words already.
+ *  - soon after the admin shows, the rest of the language's parts are fetched,
+ *    a few at a time in idle moments, so a page opened later has its words
+ *    already: one at a time, three seconds in, a big house's 150 parts took
+ *    the first minute, and a page opened meanwhile was held back.
  *
  * A part that does not arrive (offline) leaves English: the hold ends with it
  * (an English part that does not arrive leaves its ids, as a missing word does).
@@ -27,31 +32,33 @@ import { getLocale, onLocale, onWords, onWordsWanted, prefetchCatalogParts, word
 /** Longest the page is held back for its words. */
 export const HOLD_MAX_MS = 1500;
 /** How long after the admin shows (or its language changes) the rest of the parts start arriving. */
-const PREFETCH_DELAY_MS = 3000;
+const PREFETCH_DELAY_MS = 400;
+/** How many parts are on their way at once while they are fetched ahead. */
+const PREFETCH_AT_ONCE = 4;
 
+/** What a hold hides: the page under the menus, else (before the shell is drawn) the whole admin. */
 function page(): HTMLElement | null {
   if (typeof document === 'undefined') return null;
-  return document.getElementById('admin-root') ?? document.body;
+  return document.getElementById('hda-main') ?? document.getElementById('admin-root') ?? document.body;
 }
 
-let held = false;
+let held: HTMLElement | null | false = false;
 let holdTimer: ReturnType<typeof setTimeout> | undefined;
 
 function release(): void {
   if (holdTimer !== undefined) clearTimeout(holdTimer);
   holdTimer = undefined;
-  if (!held) return;
+  if (held === false) return;
+  held?.style.removeProperty('visibility');
   held = false;
-  page()?.style.removeProperty('visibility');
 }
 
 function hold(redraw: () => void): void {
   const pending = wordsPending();
   if (!pending) return;
-  if (!held) {
-    held = true;
-    const root = page();
-    if (root) root.style.visibility = 'hidden';
+  if (held === false) {
+    held = page();
+    if (held) held.style.visibility = 'hidden';
     holdTimer = setTimeout(release, HOLD_MAX_MS);
   }
   // A failed part brings no words (no onWords): redraw anyway, and the layout
@@ -67,7 +74,7 @@ function idle(next: () => void): void {
 
 /** Whether the page is held back for its words now (for tests). */
 export function wordsHeld(): boolean {
-  return held;
+  return held !== false;
 }
 
 export function useAdminWords(): void {
@@ -94,7 +101,7 @@ export function useAdminWords(): void {
     let timer: ReturnType<typeof setTimeout> | undefined;
     const later = () => {
       if (timer !== undefined) clearTimeout(timer);
-      timer = setTimeout(() => { void prefetchCatalogParts(getLocale(), idle); }, PREFETCH_DELAY_MS);
+      timer = setTimeout(() => { void prefetchCatalogParts(getLocale(), idle, PREFETCH_AT_ONCE); }, PREFETCH_DELAY_MS);
     };
     later();
     const stop = onLocale(later);

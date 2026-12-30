@@ -99,3 +99,25 @@ describe('every page opens at its top (#356)', () => {
     await waitFor(() => expect(scrolled).toHaveBeenCalledWith(0, 0));
   });
 });
+
+describe('moving between pages keeps the admin around them', () => {
+  it('keeps the same menu, never hidden, and asks for nothing the whole admin already read', async () => {
+    const { api } = (await import('./api')) as unknown as { api: Record<string, ReturnType<typeof vi.fn>> };
+    window.innerWidth = 1280;
+    window.location.hash = '#/home';
+    render(<App />);
+    const rail = await screen.findByRole('navigation', { name: 'Areas' });
+    const main = document.getElementById('hda-main')!;
+    const reads = () => [api.me, api.listDashboards, api.listProfiles, api.getAppearance].map((read) => read.mock.calls.length);
+    const once = reads();
+    for (const hash of ['#/screens', '#/design', '#/rooms', '#/people', '#/settings', '#/home']) {
+      act(() => { window.location.hash = hash; window.dispatchEvent(new HashChangeEvent('hashchange')); });
+      await waitFor(() => expect(screen.getByRole('navigation', { name: 'Areas' }).querySelector('[aria-current="page"]')?.getAttribute('href')).toBe(hash));
+      // The same menu and the same page column, not drawn again.
+      expect(screen.getByRole('navigation', { name: 'Areas' })).toBe(rail);
+      expect(document.getElementById('hda-main')).toBe(main);
+      for (let node: HTMLElement | null = rail; node; node = node.parentElement) expect(node.style.visibility, hash).not.toBe('hidden');
+    }
+    expect(reads()).toEqual(once);
+  });
+});
