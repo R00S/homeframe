@@ -105,6 +105,12 @@ brief, e-ink, the TVs and the trip countdown read them exactly as they read
 Home Assistant's, so everything that shows a calendar or the weather works
 without changes (`backend/homeframe/standalone/`).
 
+The first board a screen gets has no devices to press, so it has the house's
+own buttons instead: the shopping list, the messages, and one for each thing
+not set up yet (the weather, a calendar, photos). Pressing one of those says
+where in the admin to set it up (`core/starter.py`, `standalone_tiles`). Home
+says nothing about Home Assistant in a house that answered No to it.
+
 ## Connecting Home Assistant later
 
 Settings → Connections → **Home Assistant**, or the **More with Home Assistant** card. Once

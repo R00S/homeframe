@@ -292,12 +292,14 @@ def _into_view(sel: str):
 
 
 GAME_SEQUENCES = {f"games:{state}:{game}": _game(game, state)
-                  for game, state in (("sketch", "setup"), ("photos", "setup"), ("sketch", "lobby"),
+                  for game, state in (("sketch", "setup"), ("photos", "setup"), ("trivia", "setup"),
+                                      ("sketch", "lobby"),
                                       ("quiz", "play"), ("trivia", "play"), ("sketch", "play"),
                                       ("photos", "play"), ("sketch", "results"), ("photos", "results"))}
 SEQUENCES.update(GAME_SEQUENCES)
 #: The new games' states, for the other languages and text sizes.
-GAMES_NEW = ["games:setup:sketch", "games:play:sketch", "games:play:photos", "games:results:sketch"]
+GAMES_NEW = ["games:setup:sketch", "games:play:sketch", "games:play:photos", "games:results:sketch",
+             "games:setup:trivia", "games:play:trivia"]
 
 # Every tile under a finger (#206): on a 5-inch 800 x 480 panel the day's lines
 # pushed the tile row 23 % off the foot of the glass, and the Now Playing card

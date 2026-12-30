@@ -37,8 +37,9 @@ from pydantic import BaseModel, Field
 
 from homeframe.api.pages import said_for_house
 from homeframe.api.panels import PANEL_TOKEN_COOKIE
+from homeframe.auth import oidc
 from homeframe.auth.csrf import CSRF_COOKIE_NAME, generate_token
-from homeframe.auth.deps import _client_ip, get_context, require_admin
+from homeframe.auth.deps import _client_ip, current_user, get_context, require_admin
 from homeframe.auth.router import secure_cookies
 from homeframe.auth.users import User
 from homeframe.core.context import AppContext
@@ -211,8 +212,28 @@ async def wait(
                 CSRF_COOKIE_NAME, generate_token(), max_age=10 * 365 * 24 * 3600,
                 httponly=False, samesite="lax", secure=secure, path="/",
             )
+        _end_personal_session(request, response, ctx, result["panel_id"])
         return _no_store(response)
     return _no_store(JSONResponse(result))
+
+
+def _end_personal_session(
+    request: Request, response: JSONResponse, ctx: AppContext, panel_id: str
+) -> None:
+    """A browser paired as a screen is the screen, nobody's: a person signed in
+    on it is signed out, as their own Sign out would (a viewer's sessions are
+    revoked, an admin's is released on this browser), so the shared screen
+    never opens anybody's pages."""
+    cookie_name = ctx.settings.session_cookie_name
+    if not request.cookies.get(cookie_name):
+        return
+    user = current_user(request, ctx)
+    if user is not None:
+        if user.role != "admin":
+            ctx.users.revoke_sessions(user)
+        log.info("pair_signed_out", panel=panel_id, user_id=user.id)
+    response.delete_cookie(cookie_name, path="/")
+    response.delete_cookie(oidc.HINT_COOKIE, path=oidc.HINT_COOKIE_PATH)
 
 
 @router.post("/api/pair/cancel")

@@ -152,7 +152,9 @@ export const usersApi = {
     person_entity_id?: string;
     dashboard_id?: string;
     away_dashboard_id?: string;
-  }) => request<{ user: AccountInfo }>('POST', '/api/users', body),
+    /** What they may do; left out, Adult (or the linked person's own). */
+    profile?: 'adult' | 'kid' | 'guest';
+  }) => request<{ user: AccountInfo; profile?: string }>('POST', '/api/users', body),
   /** `null` clears a link; an omitted field is left alone. */
   updateUser: (
     id: string,

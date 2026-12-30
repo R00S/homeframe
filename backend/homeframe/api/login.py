@@ -27,7 +27,7 @@ from html import escape
 from fastapi import APIRouter, Depends, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 
-from homeframe.api.pages import page_html
+from homeframe.api.pages import page_html, said_for_house
 from homeframe.auth.deps import _client_ip, current_user, get_context
 from homeframe.auth.router import _landing_for
 from homeframe.auth.users import User
@@ -98,6 +98,12 @@ def enroll_page(
     return response
 
 
+def _for_a_screen(next_path: str) -> bool:
+    """Whether the sign-in was asked for by a screen's page: `/panel` or a board."""
+    path = next_path.split("?", 1)[0]
+    return path == "/panel" or path.startswith("/dashboards/")
+
+
 @router.get(
     "/login",
     response_class=HTMLResponse,
@@ -132,7 +138,12 @@ def login_page(
         # Nothing to sign in to yet; the wizard is the way in.
         return RedirectResponse(url="/admin", status_code=307)
 
-    response = HTMLResponse(page_html("login.html"))
+    page = said_for_house("login.html", ctx)
+    if _for_a_screen(request.query_params.get("next") or ""):
+        # A wall or a tablet sent here (its key is gone): it is offered its
+        # code, so nobody signs in as themselves on a shared screen.
+        page = page.replace('id="wall" hidden', 'id="wall"', 1)
+    response = HTMLResponse(page)
     # Never cached: it carries no secret, but a stale copy of a login page is
     # a confusing thing to be handed after signing out.
     response.headers["Cache-Control"] = "no-store"

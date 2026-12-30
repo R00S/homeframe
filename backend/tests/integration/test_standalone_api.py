@@ -395,6 +395,32 @@ def test_the_house_board_without_home_assistant_uses_homeframes_own(
     assert config["weather"] == {"entity": "weather.homeframe"}
     assert "calendar.homeframe_family" in config["calendars"]
     assert config["todo"] == "todo.homeframe_shopping"
+    # Its buttons: the shopping list and the messages; weather and calendars
+    # are set up, so nothing says they are missing.
+    tiles = [(t["kind"], t.get("path") or t.get("what")) for t in config["tiles"]]
+    assert tiles[:2] == [("open", "shopping"), ("messages", None)]
+    assert ("setup", "weather") not in tiles and ("setup", "calendar") not in tiles
+
+
+def test_a_house_that_said_no_to_home_assistant_gets_a_board_it_can_use(
+    admin_client: AdminClient, offline: dict
+) -> None:
+    """After "No, not yet" and nothing else set up, the first board was a clock
+    and a More button. It has the shopping list, the messages, and a button for
+    each thing still missing; and Home says nothing of Home Assistant."""
+    assert admin_client.put("/api/standalone/mode", json={"mode": "standalone"}).status_code == 200
+    status = admin_client.get("/api/status").json()["ha"]
+    assert status == {"configured": False, "connected": False, "standalone": True}
+    made = admin_client.post("/api/starter/house", json={})
+    assert made.status_code == 200, made.text
+    board_id = made.json().get("board_id", "house-window")
+    board = admin_client.get(f"/api/dashboards/{board_id}").json()
+    board = board.get("draft", board) if "pages" not in board else board
+    config = board["pages"][0]["widgets"][0]["config"]
+    tiles = [(t["kind"], t.get("path") or t.get("what")) for t in config["tiles"]]
+    assert tiles[:4] == [("open", "shopping"), ("messages", None),
+                         ("setup", "weather"), ("setup", "calendar")]
+    assert all(t["label"] for t in config["tiles"])
 
 
 def test_a_screen_before_the_question_is_answered_gets_no_board(

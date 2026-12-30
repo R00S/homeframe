@@ -102,6 +102,9 @@ describe('Rooms', () => {
     expect(screen.getByText(/never counts as occupied/i)).toBeTruthy();
     // Jump to finds the row by this (#368).
     expect(document.getElementById('room-row-kitchen')?.tagName).toBe('LI');
+    // The page's heading says "Rooms" and what they are for; the list does not say it again.
+    expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('Your rooms');
+    expect(screen.queryByText('Rooms')).toBeNull();
   });
 
   it('creates a room under a slugged id with no sensors yet', async () => {

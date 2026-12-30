@@ -626,5 +626,12 @@
   "window.climate.nowSmall": "当前 {temp}°",
   "time.justNow": "刚刚",
   "time.soon": "马上",
-  "time.never": "从未"
+  "time.never": "从未",
+  "window.tile.messagesNone": "无",
+  "window.tile.messagesNote": "现在没有消息。从管理页面或手机发送的消息会显示在这里。",
+  "window.tile.notSetUp": "未设置",
+  "window.tile.setupNote.weather": "在管理页面的 Settings → Calendars & weather 中添加天气。",
+  "window.tile.setupNote.calendar": "在管理页面的 Settings → Calendars & weather 中添加日历。",
+  "window.tile.setupNote.photos": "在管理页面的 Design → Pictures 中添加照片。",
+  "window.tile.setupNote.other": "在管理页面中设置。"
 }

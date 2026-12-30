@@ -5,17 +5,30 @@ end of a game). A made-up household; no house is read here."""
 from __future__ import annotations
 
 import random
+import re
 from dataclasses import dataclass
 
 import pytest
 
 from homeframe.games import sessions as sessions_mod
 from homeframe.games import spelling
+from homeframe.games import trivia as trivia_mod
 from homeframe.games.contract import Seat, Table
 from homeframe.games.model import GameSettings
 from homeframe.games.quiz import KidsQuiz, math_question
 from homeframe.games.sessions import GameError, Games, Who, clean_name
-from homeframe.games.trivia import ANSWER_S, BASE, REVEAL_S, TOP, Facts, HouseholdTrivia, questions
+from homeframe.games.trivia import (
+    ANSWER_S,
+    BASE,
+    REVEAL_S,
+    TOP,
+    Facts,
+    HouseholdTrivia,
+    general_questions,
+    general_set,
+    make_questions,
+    questions,
+)
 
 # --- spelling and math ------------------------------------------------------------
 
@@ -206,6 +219,68 @@ def test_the_clock_reveals_then_moves_on_and_ends() -> None:
     assert game.over(state) and game.deadline(state) is None
 
 
+# --- general questions (Open Trivia Database, CC BY-SA 4.0) -----------------------
+
+
+def test_the_bundled_general_set_is_whole_and_family_friendly() -> None:
+    doc = trivia_mod.json.loads(trivia_mod.GENERAL_FILE.read_text(encoding="utf-8"))
+    assert doc["license"] == "CC-BY-SA-4.0" and "opentdb.com" in doc["source"] and doc["changes"]
+    items = general_set()
+    assert len(items) >= 300
+    assert {q["level"] for q in items} == {"kids", "family"}
+    assert sum(q["level"] == "kids" for q in items) >= 150
+    blocked = re.compile(r"\b(kill|murder|war|gun|drugs?|alcohol|beer|sex|nazi)\b", re.I)
+    for q in items:
+        answers = [q["a"], *q["wrong"]]
+        assert len(answers) == 4 and len({a.lower() for a in answers}) == 4, q["q"]
+        assert all(a.strip() for a in answers) and q["q"].strip()
+        assert not re.search(r"&(quot|amp|#0?39);", q["q"])  # entities decoded
+        assert not blocked.search(" ".join([q["q"], *answers])), q["q"]
+
+
+def test_general_questions_are_right_and_kids_get_the_easy_ones() -> None:
+    by_text = {q["q"]: q for q in general_set()}
+    made = general_questions(12, "kids", random.Random(4))
+    assert len(made) == 12 and len({q["text"] for q in made}) == 12
+    for q in made:
+        source = by_text[q["text"]]
+        assert source["level"] == "kids"
+        assert q["kind"] == "general" and q["options"][q["answer"]] == source["a"]
+        assert sorted(q["options"]) == sorted([source["a"], *source["wrong"]])
+    # Topics taken in turn: twelve questions are never all one subject.
+    assert len({by_text[q["text"]]["topic"] for q in made}) >= 4
+    family = general_questions(200, "family", random.Random(4))
+    assert {by_text[q["text"]]["level"] for q in family} == {"kids", "family"}
+
+
+def test_the_host_mixes_house_and_general_questions() -> None:
+    rng = random.Random(3)
+    house = make_questions(FACTS, {"mix": "house", "count": 8}, rng)
+    assert house and all(q["kind"] != "general" for q in house)
+    general = make_questions(FACTS, {"mix": "general", "ages": "family", "count": 8}, rng)
+    assert [q["kind"] for q in general] == ["general"] * 8
+    both = make_questions(FACTS, {"mix": "both", "ages": "kids", "count": 8}, rng)
+    kinds = [q["kind"] == "general" for q in both]
+    assert len(both) == 8 and kinds[:2] == [True, False] and sum(kinds) == 4
+    # A house with little to ask: general questions make up the rest.
+    little = Facts(rooms=["Den", "Hall"])
+    assert len(make_questions(little, {"mix": "both", "count": 8}, rng)) == 8
+
+
+def test_a_general_question_carries_its_text_language_and_credit() -> None:
+    game = HouseholdTrivia()
+    assert list(game.manifest.options) == ["mix", "ages", "count"]
+    table = Table(players=[Seat("a")], facts=Facts(), rng=random.Random(1),
+                  options=game.options({"mix": "general", "ages": "kids", "count": 5}))
+    state = game.start(table, 0.0)
+    shared = game.shared(state, 1.0)["q"]
+    assert shared["kind"] == "general" and shared["text"] and shared["lang"] == "en"
+    assert shared["credit"]["license"] == "CC BY-SA 4.0" and "answer" not in shared
+    assert game.private(state, "a", 1.0)["q"]["credit"]["url"] == "https://opentdb.com"
+    with pytest.raises(ValueError, match="ages"):
+        game.options({"ages": "toddlers"})
+
+
 # --- sessions -------------------------------------------------------------------
 
 
@@ -325,10 +400,20 @@ def test_household_trivia_takes_no_guests_and_no_guest_screen(games) -> None:
 
 def test_trivia_with_nothing_to_ask_does_not_start(games, monkeypatch) -> None:
     monkeypatch.setattr(sessions_mod, "gather", lambda ctx, rooms_allowed: Facts())
-    session = games.open(_screen(games), "trivia", None)
+    session = games.open(_screen(games), "trivia", {"mix": "house"})
     games.join(session, ALEX)
     with pytest.raises(GameError, match="no_questions"):
         games.start(session)
+
+
+def test_a_house_with_nothing_to_ask_still_plays_general_questions(games, monkeypatch) -> None:
+    monkeypatch.setattr(sessions_mod, "gather", lambda ctx, rooms_allowed: Facts())
+    for mix in ("both", "general"):
+        session = games.open(_screen(games), "trivia", {"mix": mix, "ages": "kids", "count": 5})
+        games.join(session, ALEX)
+        games.start(session)
+        assert [q["kind"] for q in session.state["questions"]] == ["general"] * 5
+        games.end(session)
 
 
 def test_trivia_asks_only_about_rooms_every_player_reaches(games, monkeypatch) -> None:

@@ -130,3 +130,32 @@ object PlaybackWhy {
         generateSequence(e) { it.cause.takeIf { c -> c !== it } }.take(4)
             .map { (it::class.java.simpleName.ifEmpty { it::class.java.name }) to it.message }.toList()
 }
+
+/**
+ * How old a Home Assistant camera's still is, said under "Live video isn't available" (#382): the
+ * hub sends when it was taken with each still ([HEADER], seconds since the epoch). An older hub
+ * sends none, and the line says only that it is the last saved picture.
+ */
+object PictureAge {
+    const val HEADER = "X-Picture-Taken"
+
+    /** The header's time, or null when it is missing or not a time. */
+    fun parse(header: String?): Long? = header?.trim()?.toLongOrNull()?.takeIf { it > 0 }
+
+    /** "This is the camera's last saved picture, from 2 hours ago." A time ahead of [nowS] (the
+     *  TV's clock behind the hub's) is "a moment ago". */
+    fun line(w: Say, takenS: Long?, nowS: Long): String {
+        if (takenS == null) return w.s(R.string.cameras_last_picture)
+        return w.s(R.string.cameras_last_picture_from, age(w, takenS, nowS))
+    }
+
+    fun age(w: Say, takenS: Long, nowS: Long): String {
+        val m = ((nowS - takenS).coerceAtLeast(0) / 60).coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
+        return when {
+            m < 1 -> w.s(R.string.cameras_picture_now)
+            m < 60 -> w.n(R.plurals.cameras_picture_minutes, m, m)
+            m < 24 * 60 -> (m / 60).let { w.n(R.plurals.cameras_picture_hours, it, it) }
+            else -> (m / (24 * 60)).let { w.n(R.plurals.cameras_picture_days, it, it) }
+        }
+    }
+}

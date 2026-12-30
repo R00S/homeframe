@@ -75,5 +75,6 @@
   "admin.home.goneDevice.where.todo": "قائمة التسوق",
   "admin.home.goneDevice.where.setting": "إعداد اللوحة «{name}»",
   "admin.home.goneDevice.where.widget": "الأداة «{name}»",
-  "admin.home.goneDevice.where.other": "إعدادات اللوحة"
+  "admin.home.goneDevice.where.other": "إعدادات اللوحة",
+  "admin.home.goneDevice.where.ambient_light": "مستشعر الضوء، في إعدادات اللوحة"
 }

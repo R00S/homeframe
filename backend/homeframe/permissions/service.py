@@ -39,6 +39,7 @@ from homeframe.permissions.model import (
     VOICE_PROFILES,
     Assignment,
     PermissionsConfig,
+    account_key,
 )
 from homeframe.permissions.policy import (
     SENSITIVE_DOMAINS,
@@ -567,6 +568,107 @@ class Permissions:
                                      "via": "kid"})
         return moved
 
+    # --- accounts linked to nobody -----------------------------------------
+
+    @staticmethod
+    def account_person(account: Any) -> str:
+        """The person key an account's profile is under: its person's, or its
+        own (`account_<id>`) when it is linked to nobody."""
+        if account.person_entity_id:
+            return person_id_for(account.person_entity_id)
+        return account_key(account.id)
+
+    @staticmethod
+    def _account_default(account: Any) -> str:
+        """What an account linked to nobody has always been allowed: Admin for
+        an admin account; Kid when the identity provider says it is a kid's
+        (#140); Adult otherwise."""
+        if account.role == "admin":
+            return "admin"
+        return "kid" if account.oidc_profile == "kid" else "adult"
+
+    def set_account_profile(self, account: Any, profile: str | None) -> str:
+        """A new account's profile, said on the record. Linked to nobody: the
+        one chosen (else what it would have had). Linked to a person: the one
+        chosen only if that person has none stored yet, so making a sign-in
+        never changes what somebody already may do. The profile it has after."""
+        config = self.get()
+        if account.person_entity_id:
+            person = person_id_for(account.person_entity_id)
+            if profile is None or person in config.people:
+                return self.person_assignment(person, admin=account.role == "admin").profile
+            key = person
+        else:
+            key = account_key(account.id)
+            profile = profile or self._account_default(account)
+        people = {**config.people, key: Assignment(profile=profile)}
+        self.save(config.model_copy(update={"people": people}), revision=config.revision)
+        return profile
+
+    def relink_account(self, before: Any, after: Any) -> None:
+        """An account linked to a person, or unlinked, keeps what it may do:
+        linked, its own profile goes to the person when the person has none;
+        unlinked, it keeps its person's profile as its own."""
+        if before.person_entity_id == after.person_entity_id:
+            return
+        config = self.get()
+        people = dict(config.people)
+        own = account_key(after.id)
+        if after.person_entity_id:
+            mine = people.pop(own, None)
+            person = person_id_for(after.person_entity_id)
+            if mine is not None and person not in people and not mine.is_default:
+                people[person] = mine
+        else:
+            was = (self.person_assignment(person_id_for(before.person_entity_id),
+                                          admin=after.role == "admin")
+                   if before.person_entity_id
+                   else Assignment(profile=self._account_default(after)))
+            people[own] = was
+        if people != config.people:
+            self.save(config.model_copy(update={"people": people}), revision=config.revision)
+
+    def forget_account(self, user_id: str) -> None:
+        """A deleted account's own profile goes with it."""
+        config = self.get()
+        key = account_key(user_id)
+        if key in config.people or key in config.overrides:
+            people = {k: v for k, v in config.people.items() if k != key}
+            overrides = {k: v for k, v in config.overrides.items() if k != key}
+            self.save(config.model_copy(update={"people": people, "overrides": overrides}),
+                      revision=config.revision)
+
+    def settle_accounts(self) -> list[str]:
+        """Every account linked to nobody gets its profile on the record, run at
+        start. Before 0.4.1 such an account had none: it was Adult (Admin for an
+        admin account, Kid by the identity provider's word), and that is what
+        it is given, so nobody can do less or more than the day before. Now it
+        is listed under Permissions, where it can be changed. The ones written."""
+        users = getattr(self._ctx, "users", None)
+        if users is None:
+            return []
+        config = self.get()
+        people = dict(config.people)
+        written: list[str] = []
+        for user_id in users.list_ids():
+            account = users.get(user_id)
+            if account is None or account.person_entity_id:
+                continue
+            key = account_key(account.id)
+            if key in people:
+                continue
+            people[key] = Assignment(profile=self._account_default(account))
+            written.append(key)
+        if written:
+            self.save(config.model_copy(update={"people": people}), revision=config.revision)
+            audit = getattr(self._ctx, "audit", None)
+            if audit is not None:
+                audit.record(actor="homeframe", action="permissions.update", target="people",
+                             detail={"people": {key: {"profile": people[key].profile}
+                                                for key in written},
+                                     "via": "accounts"})
+        return written
+
     def screen_assignment(self, key: str) -> Assignment:
         return self.get().screens.get(key) or Assignment()
 
@@ -644,7 +746,8 @@ class Permissions:
         account = self._ctx.users.get(user_id)
         if account is None:
             return []
-        person = person_id_for(account.person_entity_id) if account.person_entity_id else None
+        # Linked to nobody: the account's own profile (`account_<id>`).
+        person = self.account_person(account)
         if account.role != "admin" and account.oidc_profile == "kid":
             # The identity provider's groups say this account is a kid's
             # (#140, auth/oidc.py). It is held to the Kid profile unless the

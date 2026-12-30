@@ -45,5 +45,6 @@
   "admin.rooms.new": "غرفة جديدة",
   "admin.rooms.new.placeholder": "المطبخ",
   "admin.rooms.adding": "جارٍ الإضافة…",
-  "admin.rooms.add": "إضافة غرفة"
+  "admin.rooms.add": "إضافة غرفة",
+  "admin.rooms.list.title": "غرفك"
 }

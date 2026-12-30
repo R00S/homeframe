@@ -55,7 +55,8 @@ def test_a_screen_not_opened_yet_is_setting_up_and_in_the_total(
 
 def test_status_says_whether_home_assistant_is_connected(admin_client: AdminClient) -> None:
     body = admin_client.get("/api/status").json()
-    assert set(body["ha"]) == {"configured", "connected"}
+    # `standalone`: the house said No to Home Assistant, so Home asks nothing of it.
+    assert body["ha"] == {"configured": False, "connected": False, "standalone": False}
 
 
 def test_status_is_for_admins_only(admin_client: AdminClient) -> None:

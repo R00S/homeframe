@@ -409,6 +409,13 @@ async def _build(
     if scope == HOUSE and choice == "starter":
         config = {**config, "rest": "photo", "glance": "full"}
     config = _extras(kind if choice == "starter" else None, config)
+    if choice == "starter" and ctx.mode() == "standalone":
+        # No Home Assistant: no devices to press, so the house's own parts.
+        config = {
+            **config,
+            "tiles": standalone_tiles(config, photos=_have_photos()) + list(config["tiles"]),
+            "glance": config.get("glance") or "full",
+        }
     sparse = (
         choice == "starter"
         and scope != HOUSE
@@ -445,6 +452,37 @@ async def _build(
         # this area yet. Say where its buttons come from.
         facts["notes"].insert(0, "room_empty")
     return dashboard, config, facts
+
+
+def _have_photos() -> bool:
+    """Whether the house has pictures of its own (an album with any in it, or
+    one read from elsewhere), not only the built-in samples."""
+    try:
+        from homeframe.tv import pictures
+
+        return any(a.get("kind") != "bundled" and (a.get("count") or a.get("kind") != "upload")
+                   for a in pictures.albums())
+    except Exception:  # noqa: BLE001 - no picture store: say nothing is missing
+        return True
+
+
+def standalone_tiles(config: dict[str, Any], *, photos: bool) -> list[dict[str, Any]]:
+    """The buttons of a first board for a house without Home Assistant: its
+    shopping list, its messages, and one for each thing it has not set up yet
+    (the weather, a calendar, photos), which says where in the admin that is.
+    The board was a clock and a More button (the admin review): a new house
+    saw nothing it could press."""
+    tiles: list[dict[str, Any]] = []
+    if config.get("todo"):
+        tiles.append({"kind": "open", "path": "shopping", "label": "Shopping list"})
+    tiles.append({"kind": "messages", "label": "Messages"})
+    if not (config.get("weather") or {}).get("entity"):
+        tiles.append({"kind": "setup", "what": "weather", "label": "Weather", "icon": "weather"})
+    if not config.get("calendars"):
+        tiles.append({"kind": "setup", "what": "calendar", "label": "Calendar", "icon": "calendar"})
+    if not photos:
+        tiles.append({"kind": "setup", "what": "photos", "label": "Photos", "icon": "image"})
+    return tiles
 
 
 async def _own_weather_place(ctx: AppContext) -> Any:

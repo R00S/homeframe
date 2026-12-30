@@ -9,6 +9,11 @@ Home Assistant's address (the same rule as Frigate's, api/frigate.py):
 - **A still** (`/api/camera_proxy/<entity>`): every camera has one. Kept for
   `STILL_SECONDS`, so a wall of tiles and a doorbell ringing on six screens is
   one fetch, and capped at `MAX_STILL_BYTES`.
+  Each still carries when it was taken (`still_taken`): the time an
+  integration states in the camera's attributes (`PICTURE_TIME_ATTRIBUTES`),
+  else when this server read it from Home Assistant. Not the entity's
+  `last_updated`: Home Assistant rotates a camera's access token every few
+  minutes, which updates it whatever the picture.
 - **Refreshing stills** (`/api/camera_proxy_stream/<entity>?interval=`): Home
   Assistant's MJPEG, which for a camera without video of its own is its still
   again every `interval` seconds. The last rung, as Frigate's MJPEG is.
@@ -41,10 +46,12 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
+import math
 import re
 import time
 from collections.abc import AsyncIterator, Iterable
 from dataclasses import dataclass, field
+from datetime import UTC, datetime
 from typing import Any
 
 import httpx
@@ -92,6 +99,12 @@ MAX_WEBRTC_EVENTS = 256
 #: An SDP or a candidate larger than this is refused (an offer is a few KB).
 MAX_SDP_BYTES = 64 * 1024
 MAX_CANDIDATE_BYTES = 2048
+
+#: Attributes some integrations set to when the camera's picture was taken (a
+#: battery or cloud camera that saves one now and then). Seconds since the
+#: epoch or an ISO 8601 time; the first one present that reads is used.
+PICTURE_TIME_ATTRIBUTES = ("last_capture", "image_last_updated", "snapshot_time",
+                           "last_snapshot")
 
 _CAMERA_ID = re.compile(r"^camera\.[a-z0-9_]+$")
 _CODECS = re.compile(r'CODECS="([^"]+)"')
@@ -225,6 +238,8 @@ class HACamera:
     name: str
     #: Home Assistant says it can stream (`supported_features` has STREAM).
     stream: bool
+    #: When its picture was taken, if its integration says (PICTURE_TIME_ATTRIBUTES).
+    taken: float | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return {"entity_id": self.entity_id, "name": self.name, "stream": self.stream}
@@ -401,6 +416,38 @@ class WebRTCSession:
                 await self._ha.unsubscribe(key)
 
 
+def picture_time(attributes: Any) -> float | None:
+    """When a camera's picture was taken, from its attributes, as seconds since
+    the epoch; None when no PICTURE_TIME_ATTRIBUTES reads. Pure."""
+    if not isinstance(attributes, dict):
+        return None
+    for name in PICTURE_TIME_ATTRIBUTES:
+        value = attributes.get(name)
+        at: float | None = None
+        if isinstance(value, int | float) and not isinstance(value, bool):
+            at = float(value)
+        elif isinstance(value, str) and value.strip():
+            text = value.strip()
+            try:
+                at = float(text)
+            except ValueError:
+                try:
+                    when = datetime.fromisoformat(text.replace("Z", "+00:00"))
+                except ValueError:
+                    continue
+                if when.tzinfo is None:
+                    when = when.replace(tzinfo=UTC)
+                at = when.timestamp()
+        if at is None or not math.isfinite(at):
+            continue
+        # milliseconds, as some integrations write it
+        if at > 1e11:
+            at /= 1000.0
+        if at > 0:
+            return at
+    return None
+
+
 def cameras_from_states(states: Any) -> list[HACamera]:
     """The cameras in a `get_states` answer, by name. Pure."""
     out = []
@@ -417,7 +464,7 @@ def cameras_from_states(states: Any) -> list[HACamera]:
             features = 0
         name = str(attributes.get("friendly_name") or "").strip() or (
             entity_id.split(".", 1)[1].replace("_", " ").capitalize())
-        out.append(HACamera(entity_id, name, bool(features & 2)))
+        out.append(HACamera(entity_id, name, bool(features & 2), picture_time(attributes)))
     return sorted(out, key=lambda c: (c.name.lower(), c.entity_id))
 
 
@@ -431,7 +478,8 @@ class HACameras:
         self._list: list[HACamera] | None = None
         self._listed_at = 0.0
         self._list_lock = asyncio.Lock()
-        self._stills: dict[tuple[str, int | None], tuple[float, bytes, str]] = {}
+        #: (read at, monotonic; bytes; type; read at, epoch seconds), by camera and height.
+        self._stills: dict[tuple[str, int | None], tuple[float, bytes, str, float]] = {}
         #: Each streaming camera's HLS address at Home Assistant, and when it was asked.
         self._hls_roots: dict[str, tuple[float, str]] = {}
         self._still_locks: dict[tuple[str, int | None], asyncio.Lock] = {}
@@ -554,22 +602,30 @@ class HACameras:
 
     async def still(self, entity_id: str, height: int | None = None) -> tuple[bytes, str]:
         """The camera's picture now (at most STILL_SECONDS old): its bytes and type."""
-        await self.camera(entity_id)
+        body, kind, _ = await self.still_taken(entity_id, height)
+        return body, kind
+
+    async def still_taken(self, entity_id: str, height: int | None = None
+                          ) -> tuple[bytes, str, float]:
+        """`still`, with when the picture was taken (seconds since the epoch): what
+        the camera's integration says (HACamera.taken), else when it was read."""
+        camera = await self.camera(entity_id)
         key = (entity_id, height)
         held = self._stills.get(key)
-        if held and time.monotonic() - held[0] < STILL_SECONDS:
-            return held[1], held[2]
-        lock = self._still_locks.setdefault(key, asyncio.Lock())
-        async with lock:
-            held = self._stills.get(key)
-            if held and time.monotonic() - held[0] < STILL_SECONDS:
-                return held[1], held[2]
-            body, kind = await self._fetch_still(entity_id, height)
-            if len(self._stills) >= MAX_STILLS:
-                oldest = min(self._stills, key=lambda k: self._stills[k][0])
-                self._stills.pop(oldest, None)
-            self._stills[key] = (time.monotonic(), body, kind)
-            return body, kind
+        if not (held and time.monotonic() - held[0] < STILL_SECONDS):
+            lock = self._still_locks.setdefault(key, asyncio.Lock())
+            async with lock:
+                held = self._stills.get(key)
+                if not (held and time.monotonic() - held[0] < STILL_SECONDS):
+                    body, kind = await self._fetch_still(entity_id, height)
+                    if len(self._stills) >= MAX_STILLS:
+                        oldest = min(self._stills, key=lambda k: self._stills[k][0])
+                        self._stills.pop(oldest, None)
+                    held = (time.monotonic(), body, kind, time.time())
+                    self._stills[key] = held
+        # an integration's time is never later than the read (a clock ahead)
+        taken = min(camera.taken, held[3]) if camera.taken is not None else held[3]
+        return held[1], held[2], taken
 
     async def _fetch_still(self, entity_id: str, height: int | None) -> tuple[bytes, str]:
         base, token = self._connection()

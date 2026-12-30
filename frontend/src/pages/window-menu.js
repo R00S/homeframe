@@ -183,7 +183,8 @@ export function installMenu(w) {
     stopStills = null;
     // Not now: asked again when it can be (the grid closed, the rest over, the
     // two minutes up), not on the next idle tick.
-    if (isResting() || gridOpen) return armStillsIn(STILLS_RETRY_MS);
+    // Nor while the page is hidden: nobody can open the grid then.
+    if (isResting() || gridOpen || globalThis.document?.hidden) return armStillsIn(STILLS_RETRY_MS);
     const left = STILLS_EVERY_MS - (Date.now() - stillsAt);
     if (left > 0) return armStillsIn(left);
     stillsAt = Date.now();

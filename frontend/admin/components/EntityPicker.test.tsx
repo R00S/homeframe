@@ -247,3 +247,19 @@ describe('a big house’s entities (#383)', () => {
     expect(mocked.listDomains).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('EntityPicker words (the admin review)', () => {
+  it('says each row’s kind in words, never the domain, and no search timing', async () => {
+    mocked.searchEntities?.mockResolvedValue({
+      total: 2,
+      entities: [entity('media_player.kitchen', 'Kitchen speaker'), entity('binary_sensor.door', 'Door')],
+    });
+    mocked.listHaGroups?.mockResolvedValue({ groups: {} });
+    await openPicker();
+    await screen.findByText('Kitchen speaker');
+    const kinds = [...document.querySelectorAll('.hda-picker__domain')].map((chip) => chip.textContent);
+    expect(kinds).toEqual(expect.arrayContaining(['Speakers and TVs', 'Open, closed and motion']));
+    expect(document.body.textContent).not.toMatch(/media_player|binary_sensor/);
+    expect(document.querySelector('.hda-picker__meta')!.textContent).not.toMatch(/\bms\b/);
+  });
+});

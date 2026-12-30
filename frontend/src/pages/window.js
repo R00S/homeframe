@@ -494,12 +494,18 @@ function createWindowFace(ctx) {
       // A face's leave-by badge counts down (window-leave.js); its own guard too.
       if (w.leave?.length) w.paintQuiet(w.live.states);
     }
-    // Camera tiles take a new snapshot each tick while somebody could see them.
-    if (!isResting()) {
-      w.snapTick = Math.floor(Date.now() / 15_000);
-      w.paintTiles(w.live.states);
-    }
+    // Camera tiles take a new snapshot each tick while somebody could see them:
+    // not at rest, and not while the page is hidden (an app in the background,
+    // a phone's locked browser), where it went on fetching every 15 s.
+    if (!isResting() && !document.hidden) freshStills();
   }, 15_000);
+  function freshStills() {
+    w.snapTick = Math.floor(Date.now() / 15_000);
+    w.paintTiles(w.live.states);
+  }
+  // Back on the glass: this tick's stills at once, not at the next tick.
+  const onShown = () => { if (!document.hidden && !isResting()) freshStills(); };
+  document.addEventListener('visibilitychange', onShown);
   // (Superseded: core/glass.js watchGlass, installed at boot, tails every
   // change on every board.) Whatever changes on the board reaching every buffer of a Pi 5's glass
   // (core/settle.js) is OFF: on the kitchen it cost the House open a late
@@ -579,6 +585,7 @@ function createWindowFace(ctx) {
       clearTimeout(w.noteTimer);
       clearInterval(w.tvTimer);
       clearInterval(clock);
+      document.removeEventListener('visibilitychange', onShown);
       stopMinute();
       stopSettle();
       w.releaseStills?.();

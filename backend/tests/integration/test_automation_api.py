@@ -449,3 +449,110 @@ def test_a_signed_webhook_refuses_unsigned_stale_and_replayed_calls(admin_client
     admin_client.delete(f"/api/automation/keys/{key['id']}/webhook")
     with without_session(admin_client) as anon:
         assert anon.post(renewed.json()["webhook_path"], content=body).status_code == 404
+
+
+# --- a board a wall was sent to stays ---------------------------------------------
+
+
+def _wall_with_key(admin: AdminClient, app, panel_id: str = "hall") -> tuple[list[dict], str]:
+    """A wall on its own board (kitchen-window), its key, and what it is sent."""
+    admin.put("/api/dashboards/kitchen-window", json=window_board("kitchen-window"))
+    admin.post("/api/dashboards/kitchen-window/publish", params={"force": True})
+    admin.put("/api/dashboards/party", json=window_board("party"))
+    admin.post("/api/dashboards/party/publish", params={"force": True})
+    created = admin.post("/api/panels", json={
+        "id": panel_id, "name": panel_id.title(), "dashboard_id": "kitchen-window"})
+    assert created.status_code == 201, created.text
+    seen: list[dict] = []
+    app.state.ctx.directives.subscribe(panel_id, seen.append, kind="browser")
+    return seen, created.json()["token"]
+
+
+def _open_board(admin: AdminClient, token: str, board: str) -> None:
+    """The wall's page opening `board`, as it does after a switch: it navigates,
+    and its new socket says hello."""
+    with without_session(admin) as anon, anon.websocket_connect(
+            f"/ws/panel?dashboard_id={board}&token={token}") as ws:
+        assert ws.receive_json()["type"] == "hello"
+
+
+def _sent_back(seen: list[dict]) -> list[dict]:
+    return [d for d in seen if d.get("type") == "reassign"]
+
+
+def test_a_board_shown_by_the_api_stays_when_the_wall_opens_it(admin_client, app) -> None:
+    """show_board moves the wall; its page opens the board and connects. That
+    connect used to send it straight back to its own board (about 2 s later)."""
+    seen, token = _wall_with_key(admin_client, app)
+    # The control: a page that opens a board nobody sent it to is sent home.
+    _open_board(admin_client, token, "party")
+    assert [d["dashboard_id"] for d in _sent_back(seen)] == ["kitchen-window"]
+    seen.clear()
+    key = make_key(admin_client)
+    shown = act(admin_client, key, "show_board", {"board": "party", "screens": ["hall"]})
+    assert shown.status_code == 200, shown.text
+    _open_board(admin_client, token, "party")
+    _open_board(admin_client, token, "party")
+    assert _sent_back(seen) == []
+    # Its own board changed in the admin: that ends the stay.
+    admin_client.put("/api/dashboards/other", json=window_board("other"))
+    admin_client.post("/api/dashboards/other/publish", params={"force": True})
+    assert admin_client.patch("/api/panels/hall", json={"dashboard_id": "other"}).status_code == 200
+    assert [d["dashboard_id"] for d in _sent_back(seen)] == ["other"]
+
+
+def test_a_board_shown_for_a_time_stays_until_its_time_is_up(admin_client, app) -> None:
+    seen, token = _wall_with_key(admin_client, app)
+    key = make_key(admin_client)
+    out = act(admin_client, key, "show_board",
+              {"board": "party", "screens": ["hall"], "seconds": 2})
+    assert out.status_code == 200, out.text
+    _open_board(admin_client, token, "party")
+    assert _sent_back(seen) == []
+    deadline = time.time() + 6
+    while time.time() < deadline and not _sent_back(seen):
+        time.sleep(0.05)
+    assert [d["dashboard_id"] for d in _sent_back(seen)] == ["kitchen-window"]
+    # Back home, the stay is over: a stale page on the party board is sent home.
+    seen.clear()
+    _open_board(admin_client, token, "party")
+    assert [d["dashboard_id"] for d in _sent_back(seen)] == ["kitchen-window"]
+
+
+def _rule(board: str, page: str | None = None):
+    from homeframe.models.rules import ContextRule
+
+    action = {"type": "switch_dashboard", "dashboard_id": board}
+    if page:
+        action["page_id"] = page
+    return ContextRule.model_validate({
+        "id": "party-time", "name": "Party time",
+        "trigger": {"type": "entity_state", "entity_id": "input_boolean.party", "to": "on"},
+        "action": action, "scope": {"kind": "panel", "panel_id": "hall"}, "cooldown": 0,
+    })
+
+
+def test_a_rule_sends_a_wall_to_a_published_board_and_it_stays(admin_client, app) -> None:
+    seen, token = _wall_with_key(admin_client, app)
+    engine = app.state.ctx.engine
+    assert engine.fire(_rule("party")) == 1
+    assert [d["dashboard_id"] for d in seen if d["type"] == "switch_dashboard"] == ["party"]
+    _open_board(admin_client, token, "party")
+    assert _sent_back(seen) == []
+
+
+def test_a_rule_never_sends_a_wall_to_an_unpublished_board_or_a_missing_page(
+    admin_client, app
+) -> None:
+    """show_board refuses these; a rule did not, and left the wall on
+    "This board isn't published"."""
+    seen, _token = _wall_with_key(admin_client, app)
+    admin_client.put("/api/dashboards/draft-only", json=window_board("draft-only"))
+    engine = app.state.ctx.engine
+    assert engine.fire(_rule("draft-only")) == 0
+    assert engine.fire(_rule("no-such-board")) == 0
+    assert engine.fire(_rule("party", page="no-such-page")) == 0
+    assert [d for d in seen if d["type"] == "switch_dashboard"] == []
+    reasons = [entry["reason_id"] for entry in engine.history.recent("party-time")]
+    assert reasons == ["admin.engine.reason.pageMissing", "admin.engine.reason.boardUnpublished",
+                       "admin.engine.reason.boardUnpublished"]

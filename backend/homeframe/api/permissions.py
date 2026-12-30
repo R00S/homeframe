@@ -43,6 +43,7 @@ from homeframe.permissions.grants import Grant, GrantRefused
 from homeframe.permissions.matrix import CAPABILITIES as MATRIX_CAPABILITIES
 from homeframe.permissions.model import (
     PermissionsConfig,
+    account_key,
     kinds_catalog,
     overrides_catalog,
     profiles_catalog,
@@ -110,9 +111,18 @@ def _people(ctx: AppContext) -> list[dict[str, Any]]:
             accounts.setdefault(person, []).append(user.name)
             if user.role == "admin":
                 admins.add(person)
-    return [{"id": p["id"], "name": p.get("name") or p["id"], "kid": bool(p.get("kid")),
+    rows = [{"id": p["id"], "name": p.get("name") or p["id"], "kid": bool(p.get("kid")),
              "accounts": accounts.get(p["id"], []), "admin": p["id"] in admins}
             for p in people]
+    # An account linked to nobody has a profile of its own: it is a row too,
+    # so every account is listed here.
+    for user_id in ctx.users.list_ids():
+        user = ctx.users.get(user_id)
+        if user is not None and not user.person_entity_id:
+            rows.append({"id": account_key(user.id), "name": user.name, "kid": False,
+                         "accounts": [], "admin": user.role == "admin",
+                         "account": user.id})
+    return rows
 
 
 def _door_things(ctx: AppContext) -> list[dict[str, str]]:

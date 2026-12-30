@@ -97,6 +97,10 @@ class RuleEngine:
         # The screen scheduler, when one is attached: a rule's screen action
         # goes *through* it so it owns the face. See `attach_screens`.
         self._screens = None
+        # The boards and the presence resolver, when attached (`attach_boards`):
+        # a switch is checked against the published boards, and held.
+        self._dashboards: Any = None
+        self._presence: Any = None
 
         self._rules: list[ContextRule] = []
         # What the engine has actually acquired. Recomputing "what would be
@@ -134,6 +138,12 @@ class RuleEngine:
     def attach_where(self, where) -> None:
         """Where is everyone (where/service.py), for `person_in_room`."""
         self._where = where
+
+    def attach_boards(self, dashboards: Any, presence: Any) -> None:
+        """The published boards a switch is checked against, and the resolver
+        that keeps a switched wall where the rule sent it."""
+        self._dashboards = dashboards
+        self._presence = presence
 
     def attach_screens(self, screens) -> None:
         """Route screen actions through the scheduler, not around it.
@@ -375,6 +385,15 @@ class RuleEngine:
         if rule.action.type in HOUSE_ACTIONS:
             return self._fire_house(rule, now)
 
+        if rule.action.type == "switch_dashboard":
+            refused = self._board_refused(rule.action)
+            if refused is not None:
+                # Sent there, a wall would sit on "This board isn't published".
+                log.warning("rule_board_refused", rule_id=rule.id,
+                            dashboard=rule.action.dashboard_id, page=rule.action.page_id)
+                self.history.record(rule.id, "skipped", refused)
+                return 0
+
         targets = self._resolve_targets(rule)
         if not targets:
             self.history.record(rule.id, "skipped", Said("no screen to show it on", R + "noScreen"))
@@ -520,11 +539,27 @@ class RuleEngine:
 
     # --- emission ----------------------------------------------------------
 
+    def _board_refused(self, action: Any) -> Said | None:
+        """Why a rule may not send walls to this board now: it is not
+        published, or has no such page (as the automation API's show_board
+        refuses). None when it may, or when no boards are attached."""
+        if self._dashboards is None:
+            return None
+        published = self._dashboards.get_published(action.dashboard_id or "")
+        if published is None:
+            return Said("its board is not published", R + "boardUnpublished")
+        if action.page_id and not any(page.id == action.page_id for page in published.pages):
+            return Said("its board has no such page", R + "pageMissing")
+        return None
+
     def _emit(self, panel: Panel, rule: ContextRule) -> int:
         action = rule.action
         bus = self._directives
 
         if action.type == "switch_dashboard":
+            if self._presence is not None:
+                # It stays there: the page reconnecting onto it is not sent back.
+                self._presence.hold(panel.id, action.dashboard_id or "")
             return bus.switch_dashboard(panel.id, action.dashboard_id or "", action.page_id)
 
         if action.type == "switch_page":

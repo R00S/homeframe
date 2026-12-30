@@ -75,5 +75,6 @@
   "admin.home.goneDevice.where.todo": "Shopping list",
   "admin.home.goneDevice.where.setting": "The board’s “{name}” setting",
   "admin.home.goneDevice.where.widget": "The “{name}” widget",
-  "admin.home.goneDevice.where.other": "Board settings"
+  "admin.home.goneDevice.where.other": "Board settings",
+  "admin.home.goneDevice.where.ambient_light": "Light sensor, in the board’s settings"
 }
