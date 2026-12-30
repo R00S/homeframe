@@ -33,7 +33,8 @@
  */
 
 import { createHash } from 'node:crypto';
-import { sep } from 'node:path';
+import { dirname, resolve, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 /** Group name -> the part modules in it (paths under frontend/src/). */
 export const GROUPS = {
@@ -66,8 +67,11 @@ export const GROUPS = {
   pages: ['pages/kitchen-pages.js', 'pages/window-phone.js', 'pages/window-extras.js'],
 };
 
-const SRC = `${sep}frontend${sep}src${sep}`;
-const WORDS = /[\\/]frontend[\\/]src[\\/]i18n[\\/]([A-Za-z-]+)[\\/]([\w-]+)\.json$/;
+// The source folder, wherever the tree sits: the image build copies frontend/ to
+// /build, so a path need not contain "frontend" at all.
+const SRC = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'src') + sep;
+const escaped = SRC.split(/[\\/]/).map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('[\\\\/]');
+const WORDS = new RegExp(`${escaped}i18n[\\\\/]([A-Za-z-]+)[\\\\/]([\\w-]+)\\.json$`);
 
 /** `manualChunks` for the runtime build: the groups above, and each language's part words. */
 export function runtimeChunks() {
