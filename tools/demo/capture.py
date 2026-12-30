@@ -244,6 +244,9 @@ class Recorder:
         kind = response.headers.get("content-type", "")
         if request.method != "GET":
             return
+        if path == "/api/batch":
+            self._batch(response)
+            return
         if not kind.startswith("application/json"):
             self.images.add(request_key(response.url))
             return
@@ -252,6 +255,26 @@ class Recorder:
         except Exception:  # noqa: BLE001 - a body the page itself dropped
             return
         self.store(response.url, response.status, body)
+
+    def _batch(self, response) -> None:
+        """Reads the page made together (frontend runtime/api.js, backend
+        core/batch.py): each kept as the read it stands for, as the shim is asked
+        it (the demo answers a batch item by item). A line marked `x` the page
+        fetched on its own, and that answer is kept as any other."""
+        items = [v for k, v in parse_qsl(urlsplit(response.url).query, keep_blank_values=True)
+                 if k == "p"]
+        try:
+            text = response.text()
+        except Exception:  # noqa: BLE001 - a body the page itself dropped
+            return
+        for line in text.splitlines():
+            try:
+                answer = json.loads(line)
+                item = items[answer["i"]]
+            except (ValueError, KeyError, IndexError, TypeError):
+                continue
+            if "x" not in answer:
+                self.store(f"{BASE}{item}", answer.get("s", 200), answer.get("b"))
 
     def store(self, url: str, status: int, body) -> None:
         key = request_key(url)
