@@ -84,11 +84,12 @@ class PrecompressedFiles(StaticFiles):
                 if response.status_code == 200:
                     response.headers["content-type"] = media_type
                 response.headers["content-encoding"] = encoding
+                # The middleware adds its own Vary to what it compresses; this one it leaves.
+                response.headers["vary"] = "Accept-Encoding"
                 break
         if response is None:
             response = await super().get_response(path, scope)
         if response.status_code in (200, 304):
-            response.headers["vary"] = "Accept-Encoding"
             rule = self.cache_control(path) if self.cache_control else None
             if rule:
                 response.headers["cache-control"] = rule

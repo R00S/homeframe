@@ -90,6 +90,7 @@ def test_the_builds_own_compressed_files_go_to_a_browser_that_takes_them(tmp_pat
             fake_br = b"not really brotli, but only this file says br"
             assert int(br.headers["content-length"]) == len(fake_br)
             assert br.headers["cache-control"] == "public, max-age=31536000, immutable"
+            assert br.headers["vary"] == "Accept-Encoding"
             gz = client.get(path, headers={"Accept-Encoding": "gzip, br;q=0"})
             assert gz.headers["content-encoding"] == "gzip"
             assert gz.text == body  # once: the middleware leaves an encoded answer alone
