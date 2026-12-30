@@ -22,9 +22,6 @@ def ctx(admin_client: AdminClient):
 def saver(admin_client: AdminClient, ctx, monkeypatch) -> str:
     """Robin, a kid profile with a wallet saving $20 for a bike, and dishes
     that pay 75 cents; the admin has a PIN; Allowance money is on."""
-    from homeframe.api import chores as chores_api
-
-    monkeypatch.setattr(chores_api, "PIN_LIMITER", chores_api.RateLimiter(5, 300))
     ctx.users.set_pin(ctx.users.get("admin"), PIN)
     kid = admin_client.post("/api/chores/profiles", json={"name": "Robin"}).json()["id"]
     assert admin_client.put("/api/chores/setup/chores/dishes", json={

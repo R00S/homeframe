@@ -30,7 +30,8 @@ Everything is read from where the full screen reads it, and nothing more:
   PIN       a tile or a scene the board guards asks for the house's PIN on
             the page's own pad; it is checked here, against the stored hash,
             by the service funnel (ha/service.py), as the socket has it
-            checked. Wrong PINs are counted for each screen (`PIN_TRIES`)
+            checked. Wrong PINs are counted for each screen and the house, with
+            the wall's own count (auth/pin_guard.py)
 
 The words are said here (eink/words.py), in the screen's language, so the page
 carries no catalog. A tile with no plain representation (a camera, a speaker,
@@ -48,13 +49,13 @@ from functools import lru_cache
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
+from homeframe.auth.pin_guard import SCREEN_TRIES, guard_of, screen_key
 from homeframe.core import arrange
 from homeframe.core.calendar_filter import shown
 from homeframe.core.languages import direction
 from homeframe.core.locale import hour12 as clock_hour12
 from homeframe.core.locale import house_locale
 from homeframe.core.logging import get_logger
-from homeframe.core.ratelimit import RateLimiter
 from homeframe.eink.data import (
     UNAVAILABLE,
     _degrees,
@@ -98,7 +99,7 @@ MAX_SCENES = 6
 #: PIN is not guessed from a paired iPad in any time that matters. A right PIN
 #: clears both. Each try is also one of the screen's service calls (the
 #: funnel's own limit).
-PIN_TRIES = ((5, 600.0), (20, 86400.0))
+PIN_TRIES = SCREEN_TRIES
 #: What names a scene to the page: the prefix, then the scene's entity id. What
 #: it reaches is still decided here, from the board (`scenes_of`).
 SCENE_KEY = "scene:"
@@ -406,6 +407,14 @@ def colors_for(ctx: AppContext, panel: Panel, stage: str, today: date) -> dict[s
 # --- the service ----------------------------------------------------------------
 
 
+def _locked(locale: str, seconds: int) -> dict[str, Any]:
+    """Too many wrong PINs, and how long to wait: minutes, then hours."""
+    minutes = max(1, -(-(int(seconds) - 1) // 60))
+    words = (word(locale, "basic_pin_locked_minutes", n=minutes) if minutes < 120
+             else word(locale, "basic_pin_locked_hours", n=-(-minutes // 60)))
+    return {"ok": False, "error": words, "code": "pin_locked", "retry_after": int(seconds)}
+
+
 class BasicFaces:
     """Holds what the pages need between two polls: the entities subscribed
     for each, the forecast and the calendar read a little while ago, and what
@@ -418,7 +427,6 @@ class BasicFaces:
         self._reports: dict[str, dict[str, Any]] = {}
         self._cache: dict[tuple[str, str], tuple[float, Any]] = {}
         self._heartbeat: dict[str, float] = {}
-        self._pin_tries = [RateLimiter(count, seconds) for count, seconds in PIN_TRIES]
 
     # --- the PIN (FR-SEC-5) -------------------------------------------------------
 
@@ -446,22 +454,22 @@ class BasicFaces:
             # the screen says where to set one.
             return {"ok": False, "error": word(locale, "basic_pin_not_set"),
                     "code": "pin_not_configured"}
-        if not all(tries.allows(panel.id) for tries in self._pin_tries):
-            return {"ok": False, "error": word(locale, "basic_pin_locked"), "code": "pin_locked"}
+        # The wall's own count (auth/pin_guard.py): one screen, one count,
+        # whichever page it shows, and the house's over every screen.
+        tries = guard_of(self._ctx)
+        key = screen_key(panel.id)
+        if wait := tries.locked_for(key):
+            return _locked(locale, wait)
         if not pin:
             return {"ok": False, "error": word(locale, "basic_pin_title"), "code": "pin_required"}
         try:
             result = await call(pin, pin_owner(self._ctx))
         except PinRequired:
-            for tries in self._pin_tries:
-                tries.check(panel.id)
-            if not all(tries.allows(panel.id) for tries in self._pin_tries):
+            if wait := tries.failed(key):
                 log.warning("basic_face_pin_locked", panel_id=panel.id)
-                return {"ok": False, "error": word(locale, "basic_pin_locked"),
-                        "code": "pin_locked"}
+                return _locked(locale, wait)
             return {"ok": False, "error": word(locale, "basic_pin_wrong"), "code": "pin_required"}
-        for tries in self._pin_tries:
-            tries.reset(panel.id)
+        tries.reset(key)
         return result
 
     # --- what the admin reads -------------------------------------------------

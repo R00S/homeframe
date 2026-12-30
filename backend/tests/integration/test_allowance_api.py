@@ -7,17 +7,11 @@ from __future__ import annotations
 
 import pytest
 
-from homeframe.api import chores as chores_api
 from homeframe.auth.csrf import CSRF_COOKIE_NAME, CSRF_HEADER_NAME
 from tests.conftest import AdminClient, without_session
 
 PIN = "4826"
 CSRF = "test-csrf-value"
-
-
-@pytest.fixture(autouse=True)
-def fresh_pin_limiter(monkeypatch):
-    monkeypatch.setattr(chores_api, "PIN_LIMITER", chores_api.RateLimiter(5, 300))
 
 
 @pytest.fixture

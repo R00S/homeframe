@@ -416,10 +416,14 @@ Precisely:
   PIN, an account gets five of them a day, then setting a PIN waits until
   tomorrow: a child's phone cannot walk the four-digit PINs to find a
   grown-up's.
-- **The same limits as before.** Wrong PINs at a wall count as they did: the
-  per-screen ceiling on calls for the board, and on the basic page five wrong
-  PINs in ten minutes (or twenty in a day) lock that screen's pad for every
-  adult's PIN at once.
+- **One count per screen, one per house.** Every PIN pad a screen has (its
+  controls, the basic page, chores and rewards, the inbox, a TV's kid time)
+  shares one count. Five wrong PINs in ten minutes (or twenty in a day) make
+  that screen wait; ten across the house in ten minutes (or forty in a day)
+  make every screen wait, so screens used in turn are no way round it. A
+  waiting screen's PIN is not checked, the screen says how long, and Activity
+  says "The screen “Kitchen” stopped taking PINs for 10 minutes". The right PIN
+  works again once the wait is over.
 - **The PIN is never written:** not in the audit trail, not in the logs.
 - **No check changed.** The PIN is asked for and verified exactly as before,
   the profile is still asked first, and a refused tap is a refusal

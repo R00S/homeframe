@@ -89,6 +89,7 @@ import words from '../i18n/en/chores.json';
 import { petMeal } from '../core/pets.js';
 import sheetUrl from './window-chores.css?url';
 import { lazySheet } from '../core/lazy.js';
+import { pinRefusalWords } from '../core/pin-words.js';
 import { SCREEN_KINDS, choreLine, choresIo, clock, countingLines, earnedWords, savingWords, screenWords, windowWords } from './window-chores-io.js';
 
 // screenWords and countingLines live in the start-up module: a phone face shows them too.
@@ -867,7 +868,7 @@ export function choresSheet(io = choresIo, { say = () => {} } = {}) {
         if (gone) return;
         // A wrong PIN keeps the pad, emptied; anything else closes it.
         asking = error?.code === 'pin_wrong' ? { reward, trade, swap, check, player, more, pay, net, person, digits: '' } : null;
-        say(error?.message && error.status < 500 ? error.message : t('chores.failed'));
+        say(pinRefusalWords(error, error?.message && error.status < 500 ? error.message : t('chores.failed')));
         draw();
       });
     };

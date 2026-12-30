@@ -283,6 +283,36 @@ def _automation_sentence(ctx: AppContext, entry: dict[str, Any]) -> str | None:
     return f"{' '.join(who.split())} {act.said}."
 
 
+def _wait_words(seconds: int) -> str:
+    minutes = max(1, -(-(int(seconds) - 1) // 60))
+    if minutes < 120:
+        return "1 minute" if minutes == 1 else f"{minutes} minutes"
+    hours = -(-minutes // 60)
+    return f"{hours} hours"
+
+
+def _pin_locked_sentence(ctx: AppContext, entry: dict[str, Any]) -> str:
+    """Too many wrong PINs (auth/pin_guard.py): which screen, or every screen,
+    and for how long. Never the PINs."""
+    detail = entry.get("detail") or {}
+    wait = _wait_words(int(detail.get("seconds") or 0))
+    target = entry.get("target") or ""
+    kind = detail.get("kind")
+    if kind == "panel":
+        panel = ctx.panels.get(target) if target else None
+        where = f"the screen “{panel.name}”" if panel else "a screen"
+    elif kind == "tv":
+        where = "a TV"
+    elif kind == "user":
+        where = f"{_actor(ctx, target)}’s phone"
+    else:
+        where = "a screen"
+    if detail.get("scope") == "house":
+        return (f"Every screen stopped taking PINs for {wait}: too many wrong PINs "
+                f"across the house, the last from {where}.")
+    return f"{where[0].upper()}{where[1:]} stopped taking PINs for {wait} after too many wrong ones."
+
+
 def _sentence(ctx: AppContext, entry: dict[str, Any]) -> str | None:
     action = str(entry.get("action") or "")
     if action.startswith("automation."):
@@ -315,6 +345,8 @@ def _sentence(ctx: AppContext, entry: dict[str, Any]) -> str | None:
         except Exception:  # noqa: BLE001 - a sentence is never worth a failed page
             text = None
         return f"{_actor(ctx, entry.get('actor'))} {text}." if text else None
+    if action == "pin.locked_out":
+        return _pin_locked_sentence(ctx, entry)
     happened = _HAPPENED.get(action)
     if happened is not None:
         detail = entry.get("detail") or {}

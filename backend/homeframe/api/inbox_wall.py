@@ -33,7 +33,8 @@ from typing import Any, Literal
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from pydantic import BaseModel, Field
 
-from homeframe.auth.deps import get_context, require_viewer
+from homeframe.auth.deps import caller_of, get_context, require_viewer
+from homeframe.auth.pin_guard import guard_of, locked_detail
 from homeframe.auth.users import User
 from homeframe.core.context import AppContext
 from homeframe.core.errors import ServiceError
@@ -126,7 +127,6 @@ async def wall_decide(
     """Decide the chosen proposals as the adult whose PIN this is. The answer is
     the list as it stands now, `by` (who decided) and `failed`: what could not
     be added, each with why; those stay waiting."""
-    from homeframe.api import chores as chores_api
     from homeframe.chores.household import adult_by_pin
 
     if not enabled(ctx, who):
@@ -139,20 +139,23 @@ async def wall_decide(
         if set(body.edits) - set(EDITABLE_KEYS):
             raise _refuse(status.HTTP_422_UNPROCESSABLE_CONTENT,
                           "That cannot be changed here.", "edit_field")
-    key = f"chores-pin:{getattr(who, 'id', 'unknown')}"
+    # The wall's own count, and the house's (auth/pin_guard.py).
+    key = caller_of(who)
     if not body.pin:
         raise _refuse(status.HTTP_403_FORBIDDEN, "A grown-up's PIN is needed for this",
                       "pin_required")
-    limiter = chores_api.PIN_LIMITER
-    if not limiter.allows(key):
-        raise _refuse(status.HTTP_429_TOO_MANY_REQUESTS,
-                      "Too many wrong PINs. Try again in a few minutes", "rate_limited")
+    tries = guard_of(ctx)
+    if wait := tries.locked_for(key):
+        raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, detail=locked_detail(wait))
     # Argon2 per candidate: off the event loop.
     adult = await asyncio.to_thread(adult_by_pin, ctx, body.pin)
     if adult is None:
-        limiter.check(key)
+        wait = tries.failed(key)
         log.warning("inbox_wall_pin_rejected", by=key)
+        if wait:
+            raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, detail=locked_detail(wait))
         raise _refuse(status.HTTP_403_FORBIDDEN, "That PIN is not a grown-up's", "pin_wrong")
+    tries.reset(key)
     decider = decide.wall_decider(ctx, adult)
     failed: list[dict[str, str]] = []
     done = 0

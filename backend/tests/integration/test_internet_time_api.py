@@ -11,7 +11,6 @@ from types import SimpleNamespace
 
 import pytest
 
-from homeframe.api import chores as chores_api
 from tests.conftest import AdminClient, without_session
 from tests.integration.test_chores_rewards_api import as_panel, sign_in
 
@@ -33,7 +32,6 @@ class Calls:
 def ctx(admin_client: AdminClient, monkeypatch):
     found = admin_client.raw.app.state.ctx
     monkeypatch.setattr(found, "services", Calls())
-    monkeypatch.setattr(chores_api, "PIN_LIMITER", chores_api.RateLimiter(5, 300))
     return found
 
 

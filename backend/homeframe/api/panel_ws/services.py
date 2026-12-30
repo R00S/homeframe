@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from homeframe.api.panel_ws._package import package
+from homeframe.auth.pin_guard import guard_of
 from homeframe.api.panel_ws.scope import (
     HOMEASSISTANT_VERBS,
     MEDIA_VERBS,
@@ -210,7 +211,7 @@ class ServiceCallMixin:
 
         # Too many wrong PINs from this screen: say so, and for how long,
         # before any PIN is asked for or checked (`PIN_TRIES`).
-        tries = getattr(self._ctx.services, "pin_tries", None) if guard is not None else None
+        tries = guard_of(self._ctx) if guard is not None else None
         wait = tries.locked_for(self._caller) if tries is not None else 0
         if wait:
             package().log.warning("service_call_pin_locked", caller=self._caller,

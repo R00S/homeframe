@@ -35,7 +35,9 @@ it leaves out; the iPad never shows a gap.
 
 A tile or a scene the board guards with a PIN asks for a PIN on a pad of digits
 first: any adult's own PIN, and the one typed is written down as theirs. The server checks it; the iPad never keeps it. Five wrong PINs in ten
-minutes (or twenty in a day) lock that screen's pad until they age out. A PIN with
+minutes (or twenty in a day) lock that screen's pad until they age out, counted
+with the screen's other PIN pads and the house's (docs/PERMISSIONS.md); the pad
+says how long to wait. A PIN with
 letters in it cannot be typed there, and with no adult's PIN set in the house a
 guarded tile is shown and cannot be switched.
 

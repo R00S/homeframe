@@ -31,7 +31,8 @@ from typing import Literal
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from pydantic import BaseModel, Field
 
-from homeframe.auth.deps import get_context, require_admin, require_viewer
+from homeframe.auth.deps import caller_of, get_context, require_admin, require_viewer
+from homeframe.auth.pin_guard import guard_of, locked_detail
 from homeframe.auth.users import User
 from homeframe.chores import house, sensed
 from homeframe.chores.household import LOCAL_PREFIX, adult_by_pin, household, is_adult
@@ -51,7 +52,6 @@ from homeframe.chores.publish import PersonChoreTopics
 from homeframe.chores.service import Actor, ChoreError, chores_of
 from homeframe.core.context import AppContext
 from homeframe.core.logging import get_logger
-from homeframe.core.ratelimit import RateLimiter
 from homeframe.models.person import Person
 
 log = get_logger(__name__)
@@ -61,9 +61,6 @@ router = APIRouter(prefix="/api/chores", tags=["chores"])
 #: The feature a pet belongs to (features/registry.yaml): adding one switches it on.
 PETS_FEATURE = "pets_fed"
 
-# Five wrong PINs per wall in five minutes, then a pause. A right PIN does not
-# count, so an adult who fat-fingers it once is not locked out by it.
-PIN_LIMITER = RateLimiter(max_events=5, window_seconds=300)
 
 
 def _refuse(error: ChoreError) -> HTTPException:
@@ -173,19 +170,24 @@ def _approver(ctx: AppContext, who, pin: str | None) -> User:
     mine = owner(ctx, who) or who
     if isinstance(mine, User) and is_adult(ctx, mine):
         return mine
-    key = f"chores-pin:{getattr(who, 'id', 'unknown')}"
+    # The wall's own count, and the house's (auth/pin_guard.py): one screen,
+    # one count, whatever it asks a PIN for.
+    key = caller_of(who)
     if not pin:
         raise HTTPException(status.HTTP_403_FORBIDDEN, detail={
             "error": "A grown-up's PIN is needed for this", "code": "pin_required"})
-    if not PIN_LIMITER.allows(key):
-        raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, detail={
-            "error": "Too many wrong PINs. Try again in a few minutes", "code": "rate_limited"})
+    tries = guard_of(ctx)
+    if wait := tries.locked_for(key):
+        raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, detail=locked_detail(wait))
     approver = adult_by_pin(ctx, pin)
     if approver is None:
-        PIN_LIMITER.check(key)
+        wait = tries.failed(key)
         log.warning("chores_pin_rejected", by=key)
+        if wait:
+            raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, detail=locked_detail(wait))
         raise HTTPException(status.HTTP_403_FORBIDDEN, detail={
             "error": "That PIN is not a grown-up's", "code": "pin_wrong"})
+    tries.reset(key)
     return approver
 
 

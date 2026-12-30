@@ -5,19 +5,15 @@ on their own phone, or by their PIN on a wall. A made-up family throughout.
 
 from __future__ import annotations
 
+import re
+
 import pytest
 
-from homeframe.api import chores as chores_api
 from homeframe.auth.csrf import CSRF_COOKIE_NAME, CSRF_HEADER_NAME
 from tests.conftest import AdminClient, without_session
 
 PIN = "4826"
 CSRF = "test-csrf-value"
-
-
-@pytest.fixture(autouse=True)
-def fresh_pin_limiter(monkeypatch):
-    monkeypatch.setattr(chores_api, "PIN_LIMITER", chores_api.RateLimiter(5, 300))
 
 
 @pytest.fixture
@@ -115,11 +111,16 @@ def test_guessing_a_pin_at_a_wall_is_cut_off(admin_client, ctx, family, panel_to
     with without_session(admin_client) as raw:
         headers = as_panel(raw, panel_token)
         url = "/api/chores/rewards/film/redeem"
-        for guess in ("1111", "2222", "3333", "4444", "5555"):
+        for guess in ("1111", "2222", "3333", "4444"):
             assert (
                 raw.post(url, json={"person": family, "pin": guess}, headers=headers).status_code
                 == 403
             )
+        # The fifth wrong one locks the wall, and says for how long.
+        fifth = raw.post(url, json={"person": family, "pin": "5555"}, headers=headers)
+        assert fifth.status_code == 429
+        assert 0 < fifth.json()["detail"]["retry_after"] <= 601
+        assert re.search(r"Try again in 10 minutes", fifth.json()["detail"]["error"])
         # Even the right PIN waits now: the limit is on the wall, not on the guess.
         cut = raw.post(url, json={"person": family, "pin": PIN}, headers=headers)
         assert cut.status_code == 429 and cut.json()["detail"]["code"] == "rate_limited"
