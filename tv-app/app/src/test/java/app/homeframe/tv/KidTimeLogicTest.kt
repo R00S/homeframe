@@ -201,4 +201,63 @@ class KidTimeLogicTest {
         val saved = json.decodeFromString(KidTimeSaved.serializer(), json.encodeToString(KidTimeSaved.serializer(), KidTimeSaved(skew_ms = skew)))
         assertEquals(skew, saved.skew_ms)
     }
+
+    // --- Games and TV time (#355): the house picks whether the Games screen counts ---
+
+    @Test fun theConfigSaysWhetherGamesCountAndAnOlderServerThatTheyDont() {
+        assertTrue(json.decodeFromString<Bundle>("""{"games": true, "games_tv_time": true}""").games_tv_time)
+        assertFalse(json.decodeFromString<Bundle>("""{"games": true}""").games_tv_time)
+        assertFalse(json.decodeFromString<Bundle>("{}").games_tv_time)
+    }
+
+    @Test fun gamesNotCountedAreHomeframesOwnScreenNeverGatedOrCounted() {
+        val app = KidTimeLogic.inFront(liveTv = false, games = true, gamesCount = false, foreground = own, ownPkg = own)
+        assertEquals(own, app)
+        assertEquals(own, KidTimeLogic.gamesApp(false, own))
+        // Time up, chores first, bedtime, nobody picked: Games still opens and nothing counts.
+        for (i in listOf(info(), info(kid = robin.copy(gate_open = false)), info(""),
+            info(kid = robin.copy(bedtime_up = true, left_s = 0)))) {
+            assertEquals(KidVerdict.FREE, KidTimeLogic.verdict(i, app, own, 0))
+            assertTrue(KidTimeLogic.mayOpen(KidTimeLogic.verdict(i, KidTimeLogic.gamesApp(false, own), own, 0)))
+        }
+    }
+
+    @Test fun gamesCountedTakeTheSameGateAsAnApp() {
+        val games = KidTimeLogic.gamesApp(true, own)
+        assertEquals(KidTimeLogic.GAMES, games)
+        assertEquals(KidVerdict.COUNTS, KidTimeLogic.verdict(info(), games, own, 600))
+        assertEquals(KidVerdict.TIME_UP, KidTimeLogic.verdict(info(), games, own, 0))
+        assertEquals(KidVerdict.CHORES_FIRST, KidTimeLogic.verdict(info(kid = robin.copy(gate_open = false)), games, own, 600))
+        assertEquals(KidVerdict.WHO, KidTimeLogic.verdict(info(""), games, own, 600))
+        // Bedtime: its seconds left are none, whatever the day had.
+        val bed = robin.copy(ends_ms = 1_000_000)
+        assertEquals(KidVerdict.TIME_UP, KidTimeLogic.verdict(info(kid = bed), games, own,
+            KidTimeLogic.leftSeconds(bed, 0, 0, nowMs = 1_000_000)))
+        // A grown-up watching, or a kid with no daily limit: free.
+        assertEquals(KidVerdict.FREE, KidTimeLogic.verdict(info(KidTimeLogic.ADULT), games, own, 0))
+        assertEquals(KidVerdict.FREE, KidTimeLogic.verdict(info(kid = robin.copy(limited = false)), games, own, 0))
+        assertFalse(KidTimeLogic.mayOpen(KidTimeLogic.verdict(info(), games, own, 0)))
+    }
+
+    @Test fun minutesOnTheGamesScreenCountIntoTheKidsDayLikeAnApp() {
+        // The loop's step, as KidTime.onForeground takes it: the app in front, its verdict, the tick counted.
+        var unreported = emptyMap<String, Long>()
+        val app = KidTimeLogic.inFront(liveTv = false, games = true, gamesCount = true, foreground = own, ownPkg = own)
+        assertEquals(KidTimeLogic.GAMES, app)
+        repeat(40) {   // a minute of 1.5 s looks
+            val left = KidTimeLogic.leftSeconds(robin, 0, KidTimeLogic.unreportedSince(unreported, "2026-12-29"))
+            if (KidTimeLogic.verdict(info(), app, own, left) == KidVerdict.COUNTS)
+                unreported = KidTimeLogic.counted(unreported, "2026-12-29", KidTimeLogic.tick(1_500, awake = true))
+        }
+        assertEquals(60_000L, unreported["2026-12-29"])
+        assertEquals(listOf("2026-12-29" to 60L), KidTimeLogic.reports(unreported))
+        assertEquals(540L, KidTimeLogic.leftSeconds(robin, 0, unreported.values.sum()))
+        // The heads-up comes for Games as for any app.
+        assertTrue(KidTimeLogic.shouldWarn(240, 5, "", "local_robin:2026-12-29"))
+    }
+
+    @Test fun liveTvInFrontIsLiveTvAndOtherwiseAndroidsApp() {
+        assertEquals(KidTimeLogic.LIVE_TV, KidTimeLogic.inFront(true, false, true, own, own))
+        assertEquals("com.example.video", KidTimeLogic.inFront(false, false, true, "com.example.video", own))
+    }
 }

@@ -672,24 +672,32 @@ async def bundle_for(tv: dict[str, Any]) -> dict[str, Any]:
         **({"kid_time": kids} if (kids := _kid_time(tv)) else {}),
         # The guests' Wi-Fi screen (#370): only on a TV that shows it.
         **({"wifi": True} if _wifi_here(tv) else {}),
-        # Games with phones as controllers (#355): a Games button on Home.
-        **({"games": True} if _games_here() else {}),
+        # Games with phones as controllers (#355): a Games button on Home, and
+        # whether the house counts games as a kid's TV time (games_tv_time).
+        **_games_here(),
     }
 
 
-def _games_here() -> bool:
-    """Whether the house turned Games on (games/, #355): the TV's game page
-    is asked for when it opens (`tv_game`), with a one-use ticket."""
+def _games_here() -> dict[str, bool]:
+    """The TV's Games keys (games/, #355): `games` when the house turned Games
+    on (the game page is asked for when it opens, `tv_game`, with a one-use
+    ticket), and `games_tv_time` when the house counts the Games screen as a
+    kid's TV time (the TV gates and counts it as an app: KidTime.kt). Neither
+    when Games is off."""
     ctx = getattr(permissions, "ctx", None)
     if ctx is None:
-        return False
+        return {}
     try:
         from homeframe.api.games import _on
+        from homeframe.games import store as games_store
 
-        return _on(ctx)
+        if not _on(ctx):
+            return {}
+        return {"games": True,
+                **({"games_tv_time": True} if games_store.settings(ctx).counts_as_tv_time else {})}
     except Exception:  # noqa: BLE001 - a TV still gets its config
         log.exception("tv_games_unread")
-        return False
+        return {}
 
 
 def game_answer(ctx: Any, tv_id: str, host: str | None) -> dict[str, Any]:

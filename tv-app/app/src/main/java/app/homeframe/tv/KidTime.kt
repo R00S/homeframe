@@ -47,7 +47,8 @@ object KidTime {
     private var wasAwake = true
     private var day = ""
     private val main = Handler(Looper.getMainLooper())
-    /** Live TV (#310) plays inside this app: told to close when its time is up (LiveTvActivity). */
+    /** Live TV (#310) and Games (#355) play inside this app: told to close when time is up
+     *  (LiveTvActivity, GamesActivity). */
     val stopLive = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
 
     /** At start, before anything plays (Repo.init): what this TV kept, so a restart offline goes on
@@ -118,6 +119,11 @@ object KidTime {
         return false
     }
 
+    /** The launch gate for Homeframe's own Games screen (#355): an app like the others only where
+     *  the house counts games as TV time; otherwise it always opens. */
+    fun mayOpenGames(ctx: Context): Boolean =
+        mayLaunch(ctx, KidTimeLogic.gamesApp(Repo.bundle.value.games_tv_time, ctx.packageName))
+
     /** From TvActivity's loop: the app in front now ("" unknown), and whether the TV is awake. */
     @Synchronized fun onForeground(ctx: Context, foreground: String, awake: Boolean) {
         val now = System.currentTimeMillis()
@@ -128,7 +134,8 @@ object KidTime {
         if (i != null && KidTimeLogic.askAgain(wasAwake, awake, day, today)) ask()
         wasAwake = awake; day = today
         if (i == null) { unreported = emptyMap(); return }
-        val app = if (LiveTv.watching.value != null) KidTimeLogic.LIVE_TV else foreground
+        val app = KidTimeLogic.inFront(LiveTv.watching.value != null, Games.playing.value,
+            Repo.bundle.value.games_tv_time, foreground, ctx.packageName)
         when (val v = verdict(ctx, app)) {
             KidVerdict.FREE -> Unit
             KidVerdict.COUNTS -> {
@@ -173,7 +180,7 @@ object KidTime {
     fun show(ctx: Context, why: KidVerdict?) {
         val now = System.currentTimeMillis()
         reason.value = why
-        // Live TV plays inside this app: going Home over it is not enough to be sure it stops
+        // Live TV and Games play inside this app: going Home over them is not enough to be sure they stop
         stopLive.tryEmit(Unit)
         if (now - lastHome < 3_000) return
         lastHome = now
