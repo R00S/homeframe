@@ -39,7 +39,7 @@ function worker({ build = 'b1', key = '1.5.0-aaa', stores = new Map(), assets = 
   };
   const fetchImpl = async (req) => { fetched.push({ url: req.url, cache: req.cache }); return new Response('bytes'); };
   const source = SOURCE.replace("'__BUILD__'", `'${build}'`).replace("'__MEDIAPIPE__'", `'${key}'`)
-    .replace('__ASSETS__', JSON.stringify(assets));
+    .replace("'__ASSETS__'", JSON.stringify(assets));
   // eslint-disable-next-line no-new-func
   new Function('self', 'caches', 'fetch', source)(self, caches, fetchImpl);
   const get = async (path) => {

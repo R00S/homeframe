@@ -15,7 +15,7 @@ const NETWORK_WAIT_MS = 6000;
 // up for a month held each release's whole bundle. On activation the files
 // of neither this build nor the one before it go (the one before: a page still
 // on it may yet load one of its parts before it reloads onto this one).
-const BUILD_ASSETS = __ASSETS__;
+const BUILD_ASSETS = '__ASSETS__';
 const META = 'hd-meta';
 const META_ASSETS = '/__hd/assets.json';
 
@@ -37,7 +37,7 @@ self.addEventListener('activate', (event) => {
 });
 
 async function pruneAssets() {
-  // A server that could not list its build says nothing; nothing goes.
+  // A server that could not list its build (or a worker never filled in) says nothing; nothing goes.
   if (!Array.isArray(BUILD_ASSETS) || !BUILD_ASSETS.length) return;
   const meta = await caches.open(META);
   const before = await meta.match(META_ASSETS);

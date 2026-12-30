@@ -140,8 +140,13 @@ def test_a_screen_asks_for_the_photo_at_the_size_it_draws(admin_client: AdminCli
     assert [p.name for p in sized.iterdir()] == ["person_alex-1-96.jpg"]
     # The same width again comes from the kept copy.
     assert admin_client.get(f"{url}&w=96").content == small.content
-    # Wider than the upload: the upload, as it went in.
-    assert admin_client.get(f"{url}&w=2000").content == data
+    # Past the widest kept width: the widest, never a new size per ask.
+    with Image.open(io.BytesIO(admin_client.get(f"{url}&w=2000").content)) as image:
+        assert image.size == (512, 683)
+    # Asked wider than the upload: the upload, as it went in.
+    small_url = upload(admin_client, "person_alex", _jpeg(90, 120), filename="f.jpg",
+                       content_type="image/jpeg").json()["photo_url"]
+    assert admin_client.get(f"{small_url}&w=384").content == admin_client.get(small_url).content
     assert admin_client.get(f"{url}&w=0").status_code == 422
 
 

@@ -55,7 +55,7 @@ def service_worker_source(build: str, mediapipe: str = "", assets: tuple[str, ..
                    if HASHED_NAME.search(name) and _safe(name, "") == name)
     return (page_html("sw.js").replace("__BUILD__", _safe(build, "dev"))
             .replace("__MEDIAPIPE__", _safe(mediapipe, "none"))
-            .replace("__ASSETS__", json.dumps(names)))
+            .replace("'__ASSETS__'", json.dumps(names)))
 
 
 #: The files a build's page may load (its own, not the .br/.gz copies beside them).
