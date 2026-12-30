@@ -27,7 +27,8 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { api, ApiError, peekRead, type PersonInfo } from '../api';
+import { api, ApiError, type PersonInfo } from '../api';
+import { peekRead } from '../api/http';
 import { confirmDialog } from './ui/confirm';
 import { Advanced, Button, Chip, Field, FileButton, Input, SavedTick, Select, Status, useSavedTick } from './ui/ad';
 import { showUndo } from './ui/UndoToast';

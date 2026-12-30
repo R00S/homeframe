@@ -604,6 +604,9 @@ export function _resetEntityCache(): void {
   areaCache = null;
   groupCache = {};
   inflight = null;
+  named.clear();
+  answered.clear();
+  asking = null;
 }
 
 /**

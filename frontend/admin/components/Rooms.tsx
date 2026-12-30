@@ -23,7 +23,8 @@ import { goTo } from '../lib/utils';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { confirmDialog } from './ui/confirm';
-import { api, ApiError, peekRead, type DashboardSummary, type RoomInfo } from '../api';
+import { api, ApiError, type DashboardSummary, type RoomInfo } from '../api';
+import { peekRead } from '../api/http';
 import { boardModeHash, isWindowBoard } from '../lib/boards';
 import { slugify } from '../lib/ids';
 import { rowId } from '../lib/spotlight';

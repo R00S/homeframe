@@ -21,7 +21,8 @@
 import { goTo } from '../lib/utils';
 import { useCallback, useEffect, useState } from 'react';
 
-import { api, ApiError, peekRead, type GroupInfo } from '../api';
+import { api, ApiError, type GroupInfo } from '../api';
+import { peekRead } from '../api/http';
 import { slugify } from '../lib/ids';
 import { Button, Chip, Empty, EmptyState, Field, Input, Select, Status, Table } from './ui/ad';
 import { AddRow, NamedList, NamedRow, RowDrawer } from './NamedRow';
