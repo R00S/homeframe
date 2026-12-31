@@ -1,7 +1,7 @@
 {
   "admin.synology.title": "Synology Photos",
   "admin.synology.hint": "Optional. Lets Pictures show a Synology Photos album, or a whole space, on the screens. Use a DSM account without 2-step verification that can see those photos.",
-  "admin.synology.placeholder": "https://nas.local:5001",
+  "admin.synology.addressHint": "The NAS's address with its port, such as http://nas.local:5000 on your home network.",
   "admin.synology.account": "DSM account",
   "admin.synology.passwordHint": "The account's DSM password. Homeframe keeps it encrypted and sends it only to this NAS.",
   "admin.synology.passwordStored": "A password is stored. Type a new one to replace it.",

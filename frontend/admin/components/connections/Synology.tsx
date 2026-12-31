@@ -59,8 +59,8 @@ export function Synology() {
   return (
     <Section id="connection-synology" title={title} hint={t('admin.synology.hint')} actions={<StateChip state={state} detail={null} />}>
       <div className="hda-fields hda-fields--pair">
-        <Field label={t('admin.connections.form.address')}>
-          <Input mono value={baseUrl} placeholder={t('admin.synology.placeholder')} autoComplete="off" onChange={(event) => setBaseUrl(event.target.value)} />
+        <Field label={t('admin.connections.form.address')} hint={t('admin.synology.addressHint')}>
+          <Input mono value={baseUrl} autoComplete="off" onChange={(event) => setBaseUrl(event.target.value)} />
         </Field>
         <Field label={t('admin.synology.account')}>
           <Input value={account} autoComplete="off" spellCheck={false} onChange={(event) => setAccount(event.target.value)} />
