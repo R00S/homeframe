@@ -260,10 +260,16 @@ WORDS: dict[str, dict[str, str]] = {
     },
     "sv": {
         "outdoor_title": "Luften utomhus är ohälsosam",
-        "outdoor_message": "Luftkvalitetsindex {aqi}. Stäng fönstren och håll dem stängda tills vidare.",
+        "outdoor_message": (
+            "Luftkvalitetsindex {aqi}. Stäng fönstren "
+            "och håll dem stängda tills vidare."
+        ),
         "indoor_title": "{room}: luften är dålig",
         "indoor_title_house": "Luften inomhus är dålig",
-        "indoor_open": "Luftkvalitetsindex {aqi}. Öppna ett fönster eller sätt på en fläkt för att vädra.",
+        "indoor_open": (
+            "Luftkvalitetsindex {aqi}. Öppna ett fönster "
+            "eller sätt på en fläkt för att vädra."
+        ),
         "indoor_shut": (
             "Luftkvalitetsindex {aqi}. Luften ute är också dålig: håll fönstren stängda och "
             "sätt på en luftrenare om du har en."
