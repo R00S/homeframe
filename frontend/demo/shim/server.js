@@ -276,6 +276,13 @@ export function createServer({ capture, base = '', device = 'wall', clock = () =
   for (const [key, entry] of Object.entries(capture.http)) http[key] = { status: entry.status, body: shift(entry.body) };
   const sockets = {};
   for (const [key, frames] of Object.entries(capture.sockets)) sockets[key] = shift(frames);
+  // The house keeps the visitor's clock: its calendar is made on the visitor's
+  // day (time.js), so its events are said in the visitor's zone too. The captured
+  // house's zone (America/New_York) put a 7 PM dinner at 2 PM for a visitor on
+  // UTC, beside a clock saying 8 PM (#396).
+  for (const frames of Object.values(sockets)) {
+    for (const frame of frames) if (typeof frame?.appearance === 'object' && frame.appearance && 'zone' in frame.appearance) frame.appearance.zone = null;
+  }
   // The alarms, from the capture's rules rather than its times (`alarmsAt`).
   const rules = capture.http['/api/alarms']?.body;
   http['/api/alarms'] = { status: 200, body: alarmsAt(rules, clock()) };

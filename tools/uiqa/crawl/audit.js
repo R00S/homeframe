@@ -140,6 +140,12 @@
     const who = cls(e) || `${e.tagName.toLowerCase()}<${cls(e.parentElement) || e.parentElement?.tagName.toLowerCase()}`;
     if (ratio < (large ? 3 : 4.5)) ((byDesign && !(nightSheet && ratio < 3)) ? out.dimByDesign : out.lowContrast).push([who, label(e), Math.round(ratio * 10) / 10, fs]);
   }
+  // A line of the day the face gave up for room (window-glance.js fitLines,
+  // #388): hidden, so the walk above never meets it; still a line the house
+  // does not see, listed with the rest (`dropped`, a warning in gate.py).
+  for (const row of root.querySelectorAll('.hd-win__lines > .hd-win__line.is-given-up')) {
+    out.dropped.push([cls(row), (row.textContent || '').trim().slice(0, 40), 0, 0]);
+  }
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   const bad = /\b(unavailable|unknown|undefined|null|None|NaN|\[object|Invalid Date|Error:|Traceback|HTTP \d{3})\b|\b\d{4}-\d{2}-\d{2}T\d{2}:\d{2}|\uFFFD|[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?:^|[^\uD800-\uDBFF])[\uDC00-\uDFFF]|\b(light|switch|cover|lock|fan|climate|media_player|sensor|binary_sensor|scene|script|person|calendar|weather|todo|timer|camera|input_[a-z]+)\.[a-z0-9_]+\b|\b[a-z]{3,}_[a-z]{3,}\b/;
   for (let n; (n = walker.nextNode());) {
