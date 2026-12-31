@@ -1,6 +1,7 @@
 /**
  * Household trivia's two views (backend games/trivia.py): the question, the
- * four answers and the clock on the shared screen; four buttons on each phone.
+ * four answers and the clock on the shared screen; four buttons and the same
+ * clock on each phone. The clock is the seconds left and a bar that empties.
  * A household question is said here from its kind (`games.trivia.q.<kind>`);
  * its answers are the house's own names, or month numbers said as months. A
  * general question (`kind` "general") comes with its own text, in its own
@@ -13,7 +14,8 @@ import { formatDate, formatNumber, t } from '../../core/i18n.js';
 import { MARKS, face } from './parts.js';
 import * as hg from './parts.js';
 
-const KINDS = new Set(['mostLights', 'lightsIn', 'mostChores', 'mostPoints', 'birthdayMonth', 'roomCount']);
+const KINDS = new Set(['mostLights', 'lightsIn', 'mostChores', 'choresBy', 'mostPoints', 'birthdayMonth',
+  'nextBirthday', 'roomCount']);
 
 /** The question in the screen's words; '' for a kind this screen does not know. */
 export function questionText(q) {
@@ -63,15 +65,25 @@ export function answers(q, { mine = null, onPick = null, text = answerText } = {
   });
 }
 
+/** The time to answer: the seconds left, and a bar that empties over the
+ *  question's `total` (photos.js uses it too). Low in its last five seconds. */
+export function timer(q) {
+  const total = Number(q.total) > 0 ? Number(q.total) : 20;
+  const left = Math.max(0, Math.min(total, Number(q.left) || 0));
+  return hg.clock('div', { class: left <= 5 ? 'is-low' : null, attrs: { role: 'timer' }, children: [
+    el('span', { class: 'hd-games__seconds', text: t('games.trivia.left', { seconds: left }) }),
+    el('span', { class: 'hd-games__bar', attrs: { 'aria-hidden': 'true' }, children: [
+      el('span', { class: 'hd-games__fill', style: { width: `${Math.round((100 * left) / total)}%` } }),
+    ] }),
+  ] });
+}
+
 export function shared(view, ctx) {
   const q = view?.q;
   if (!q) return hg.trivia('div');
   const total = (ctx.session.players ?? []).length;
   const head = hg.head('div', { children: [
     hg.sub('span', { text: t('games.trivia.question', { n: q.n, of: q.of }) }),
-    view.phase === 'question'
-      ? hg.clock('span', { attrs: { role: 'timer' }, text: t('games.trivia.left', { seconds: q.left }) })
-      : null,
   ] });
   const who = view.phase === 'reveal'
     ? hg.chips('ul', { children: (ctx.session.players ?? []).map((p) => hg.chip('li', {
@@ -82,6 +94,7 @@ export function shared(view, ctx) {
     : hg.sub('p', { text: t('games.trivia.answered', { count: view.answered?.length ?? 0, total }) });
   return hg.trivia('div', { children: [
     head,
+    view.phase === 'question' ? timer(q) : null,
     hg.ask('h3', { attrs: { dir: 'auto', lang: langOf(q) }, text: questionText(q) }),
     answers(q),
     who,
@@ -94,6 +107,7 @@ export function phone(view, ctx) {
   if (!q) return hg.mine('div');
   const parts = [
     hg.sub('p', { text: t('games.trivia.question', { n: q.n, of: q.of }) }),
+    view.phase === 'question' ? timer(q) : null,
     hg.ask('p', { attrs: { dir: 'auto', lang: langOf(q) }, text: questionText(q) }),
     answers(q, { mine: view.mine ?? null, onPick: (i) => ctx.send({ choice: i, n: q.n }) }),
   ];

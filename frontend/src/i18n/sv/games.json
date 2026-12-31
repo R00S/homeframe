@@ -60,6 +60,8 @@
   "games.trivia.q.mostPoints": "Vem har flest sysslorpoäng just nu?",
   "games.trivia.q.birthdayMonth": "Vilken månad är {title}?",
   "games.trivia.q.roomCount": "Hur många rum känner Homeframe till i det här huset?",
+  "games.trivia.q.choresBy": "Hur många sysslor gjorde {name} i veckan?",
+  "games.trivia.q.nextBirthday": "Vem fyller år härnäst?",
   "games.trivia.waiting": "Svaret är låst. Väntar på de andra…",
   "games.trivia.right": "Rätt! +{gained}",
   "games.trivia.wrong": "Inte den här gången.",

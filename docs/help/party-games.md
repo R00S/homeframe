@@ -42,7 +42,9 @@ Pick how many questions and what to practice when you open it. Each child plays 
 
 ### Household trivia
 
-Quick questions about your own house, such as "Which room has the most lights?", "Who did the most chores this week?" or "Which month is Robin's birthday?", general-knowledge questions, or both mixed. Everyone answers on their phone at the same time, and faster right answers score more.
+Quick questions about your own house, such as "Which room has the most lights?", "Who did the most chores this week?", "How many chores did Sam do this week?", "Which month is Robin's birthday?" or "Whose birthday comes next?", general-knowledge questions, or both mixed. Everyone answers on their phone at the same time, and faster right answers score more. One player can play alone, or up to 8 together.
+
+The shared screen and every phone show the clock: the seconds left and a bar that empties, which turns red for the last five seconds. Players get 20 seconds a question, or 30 when the general questions are for **Kids**. The answer shows as soon as everyone has answered.
 
 When you open it, pick:
 
@@ -54,7 +56,13 @@ The general questions come with Homeframe, so nothing is downloaded during a gam
 
 Household trivia is for the family only. Guests can't join it, and a screen set up for guests doesn't offer it. The questions only use what everyone playing is allowed to see. A room that one player's profile doesn't reach is never asked about.
 
-If the house doesn't know enough yet (rooms and lights from Home Assistant, chores, points or birthdays), the screen says so instead of starting.
+The house questions only use what Homeframe already has, and a kind of question is left out when its data is missing:
+
+- **Rooms and lights:** the areas and lights in Home Assistant.
+- **Chores and points:** the chores done in the last seven days and each person's points, from [Chores](chores.md). A tie for "the most" is never asked.
+- **Birthdays:** your yearly countdowns that belong to someone. Under Household → **Countdowns**, tick **Every year** and pick the person under **Whose birthday**. A countdown you added before can get its person from the list on its row. "Whose birthday comes next?" needs at least two people's birthdays.
+
+If the house doesn't know enough yet, the screen says so instead of starting.
 
 ### Draw it, guess it
 

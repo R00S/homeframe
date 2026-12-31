@@ -2,8 +2,10 @@
 questions, or both mixed (the host's `mix`).
 
 Household questions: which room has the most lights, how many lights the
-kitchen has, who did the most chores this week, who has the most points,
-which month a birthday is in, how many rooms the house has. They come from
+kitchen has, who did the most chores this week, how many chores one person
+did, who has the most points, which month a birthday is in, whose birthday
+comes next, how many rooms the house has. Birthdays are the yearly
+countdowns tied to a person (Household → Countdowns, "Whose birthday"). They come from
 `Facts`, gathered here from what the players may all see (`gather`), and a
 question that the data cannot answer fairly (a tie for "the most", too few
 rooms) is never asked.
@@ -16,7 +18,8 @@ it came from. `ages` "kids" keeps to the set's easy questions; "family" takes
 easy and medium.
 
 Everybody gets the same question at once: the shared screen shows it with
-four answers, each phone the four buttons. Faster right answers score more.
+four answers, each phone the four buttons, both with the clock (`left` of
+`total` seconds; a game for kids gives longer). Faster right answers score more.
 The game takes household members only (its manifest's `household_data`):
 a guest's phone could otherwise read the family's birthdays.
 """
@@ -39,6 +42,8 @@ log = get_logger(__name__)
 
 #: Seconds to answer, then seconds the answer stays up.
 ANSWER_S = 20.0
+#: Seconds to answer when the host picked the kids' questions: time to read.
+ANSWER_KIDS_S = 30.0
 REVEAL_S = 6.0
 #: The most a right answer is worth (the fastest), and the least.
 TOP, BASE = 1000, 500
@@ -56,6 +61,8 @@ class Facts:
     points: dict[str, int] = field(default_factory=dict)
     #: (title, month 1-12) of yearly countdowns tied to a person: birthdays.
     birthdays: list[tuple[str, int]] = field(default_factory=list)
+    #: Person name -> days until their next birthday (0: today).
+    next_birthdays: dict[str, int] = field(default_factory=dict)
     #: Every room's name.
     rooms: list[str] = field(default_factory=list)
 
@@ -109,6 +116,17 @@ def most_chores(facts: Facts, rng: random.Random) -> dict[str, Any] | None:
     return _most(facts.chores_week, "mostChores", rng)
 
 
+def chores_by(facts: Facts, rng: random.Random) -> dict[str, Any] | None:
+    # Only once somebody did a chore this week: a house without chores is all zeros.
+    if not any(n > 0 for n in facts.chores_week.values()):
+        return None
+    name = rng.choice(sorted(facts.chores_week))
+    right = facts.chores_week[name]
+    options = _numbers(right, rng)
+    return {"kind": "choresBy", "params": {"name": name}, "options": options,
+            "answer": options.index(right)}
+
+
 def most_points(facts: Facts, rng: random.Random) -> dict[str, Any] | None:
     return _most(facts.points, "mostPoints", rng)
 
@@ -125,6 +143,21 @@ def birthday_month(facts: Facts, rng: random.Random) -> dict[str, Any] | None:
             "answer": options.index(month), "months": True}
 
 
+def next_birthday(facts: Facts, rng: random.Random) -> dict[str, Any] | None:
+    # Two people at least whose birthday the house knows, and one of them soonest.
+    if len(facts.next_birthdays) < 2:
+        return None
+    ranked = sorted(facts.next_birthdays.items(), key=lambda kv: kv[1])
+    if ranked[0][1] == ranked[1][1]:
+        return None
+    soonest = ranked[0][0]
+    others = [name for name in facts.next_birthdays if name != soonest]
+    rng.shuffle(others)
+    options = choices(rng, soonest, others)
+    return {"kind": "nextBirthday", "params": {}, "options": options,
+            "answer": options.index(soonest)}
+
+
 def room_count(facts: Facts, rng: random.Random) -> dict[str, Any] | None:
     if len(facts.rooms) < 2:
         return None
@@ -136,7 +169,8 @@ def room_count(facts: Facts, rng: random.Random) -> dict[str, Any] | None:
 
 MAKERS = {
     "mostLights": most_lights, "lightsIn": lights_in, "mostChores": most_chores,
-    "mostPoints": most_points, "birthdayMonth": birthday_month, "roomCount": room_count,
+    "choresBy": chores_by, "mostPoints": most_points, "birthdayMonth": birthday_month,
+    "nextBirthday": next_birthday, "roomCount": room_count,
 }
 
 
@@ -265,12 +299,48 @@ def gather(ctx: Any, *, rooms_allowed: set[str] | None) -> Facts:
     except Exception as exc:  # noqa: BLE001 - no chores: no chore questions
         log.debug("trivia_chores_unread", error=str(exc))
     try:
-        for countdown in ctx.local.config().countdowns:
-            if countdown.yearly and countdown.person:
-                facts.birthdays.append((countdown.title, date.fromisoformat(countdown.date).month))
+        facts.birthdays, facts.next_birthdays = birthdays_of(
+            ctx.local.config().countdowns, _member_names(ctx), date.today())
     except Exception as exc:  # noqa: BLE001 - no countdowns: no birthday questions
         log.debug("trivia_countdowns_unread", error=str(exc))
     return facts
+
+
+def _member_names(ctx: Any) -> dict[str, str]:
+    """Person id (and Home Assistant entity) -> name, for whose birthday a countdown is."""
+    try:
+        from homeframe.chores.household import household
+
+        names: dict[str, str] = {}
+        for m in household(ctx):
+            names[m.id] = m.name
+            if m.entity_id:
+                names[m.entity_id] = m.name
+        return names
+    except Exception as exc:  # noqa: BLE001 - nobody known: birthdays by their titles only
+        log.debug("trivia_people_unread", error=str(exc))
+        return {}
+
+
+def birthdays_of(countdowns: list[Any], names: dict[str, str],
+                 today: date) -> tuple[list[tuple[str, int]], dict[str, int]]:
+    """The yearly countdowns tied to a person: (title, month) of each, and the
+    days until each known person's next one. A countdown for somebody no
+    longer in the household still has its month asked, by its title."""
+    from homeframe.standalone.countdowns import next_day
+
+    months: list[tuple[str, int]] = []
+    soon: dict[str, int] = {}
+    for countdown in countdowns:
+        if not (countdown.yearly and countdown.person):
+            continue
+        months.append((countdown.title, date.fromisoformat(countdown.date).month))
+        name = names.get(countdown.person)
+        day = next_day(countdown, today)
+        if name and day is not None:
+            days = (day - today).days
+            soon[name] = min(days, soon.get(name, days))
+    return months, soon
 
 
 class HouseholdTrivia(Game):
@@ -284,6 +354,7 @@ class HouseholdTrivia(Game):
         facts = table.facts if isinstance(table.facts, Facts) else Facts()
         made = make_questions(facts, table.options, table.rng)
         state = {"questions": made, "i": -1, "phase": "question", "until": now,
+                 "answer_s": ANSWER_KIDS_S if table.options.get("ages") == "kids" else ANSWER_S,
                  "answers": {}, "scores": {s.id: 0 for s in table.players},
                  "right": {s.id: 0 for s in table.players}, "gained": {}}
         self._ask(state, 0, now)
@@ -302,13 +373,13 @@ class HouseholdTrivia(Game):
             return
         state["phase"] = "question"
         state["asked_at"] = now
-        state["until"] = now + ANSWER_S
+        state["until"] = now + state.get("answer_s", ANSWER_S)
 
     def _reveal(self, state: dict[str, Any], now: float) -> None:
         q = state["questions"][state["i"]]
         for player, (choice, at) in state["answers"].items():
             if choice == q["answer"]:
-                left = max(0.0, state["until"] - at) / ANSWER_S
+                left = max(0.0, state["until"] - at) / state.get("answer_s", ANSWER_S)
                 gained = BASE + int((TOP - BASE) * left)
                 state["gained"][player] = gained
                 state["scores"][player] = state["scores"].get(player, 0) + gained
@@ -368,7 +439,8 @@ class HouseholdTrivia(Game):
         q = state["questions"][state["i"]]
         out = {"n": state["i"] + 1, "of": len(state["questions"]), "kind": q["kind"],
                "params": q["params"], "options": q["options"], "months": bool(q.get("months")),
-               "left": max(0, round(state["until"] - now))}
+               "left": max(0, round(state["until"] - now)),
+               "total": round(state.get("answer_s", ANSWER_S))}
         if q["kind"] == "general":
             out.update(text=q["text"], lang="en", credit=CREDIT)
         if state["phase"] == "reveal":

@@ -278,6 +278,30 @@ describe('the games\' own views', () => {
     expect(trivia.questionText({ kind: 'unknown' })).toBe('');
   });
 
+  it('trivia asks about one person\'s chores and whose birthday is next', () => {
+    expect(trivia.questionText({ kind: 'choresBy', params: { name: 'Ann' } })).toBe('How many chores did Ann do this week?');
+    expect(trivia.questionText({ kind: 'nextBirthday', params: {} })).toBe('Whose birthday comes next?');
+  });
+
+  it('the trivia clock says the seconds and empties a bar, on the screen and the phone, low at the end', () => {
+    const q = { n: 1, of: 5, kind: 'roomCount', params: {}, options: [3, 4, 5, 6], left: 15, total: 30 };
+    const shared = trivia.shared({ phase: 'question', q, answered: [], gained: {} }, ctx());
+    const clock = shared.querySelector('[role="timer"]');
+    expect(clock.textContent).toBe('15 seconds');
+    expect(clock.querySelector('.hd-games__fill').style.width).toBe('50%');
+    expect(clock.classList.contains('is-low')).toBe(false);
+    const phone = trivia.phone({ phase: 'question', q: { ...q, left: 4 }, mine: null }, ctx());
+    const low = phone.querySelector('[role="timer"]');
+    expect(low.classList.contains('is-low')).toBe(true);
+    expect(low.querySelector('.hd-games__fill').style.width).toBe('13%');
+    // The answer is out: no clock.
+    const out = trivia.shared({ phase: 'reveal', q: { ...q, answer: 0 }, answered: [], gained: {} }, ctx());
+    expect(out.querySelector('[role="timer"]')).toBeNull();
+    // A server without `total` (an older one): out of 20.
+    const old = trivia.shared({ phase: 'question', q: { ...q, total: undefined, left: 10 }, answered: [], gained: {} }, ctx());
+    expect(old.querySelector('.hd-games__fill').style.width).toBe('50%');
+  });
+
   it('a general trivia question shows its own text, in its language, credited under it', () => {
     const q = {
       n: 2, of: 8, kind: 'general', params: {}, text: 'How many legs do butterflies have?', lang: 'en',

@@ -115,6 +115,11 @@ li.hd-games__chip { padding: 4px 12px 4px 4px; }
 
 .hd-games__head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
 .hd-games__clock { font-weight: 600; font-variant-numeric: tabular-nums; }
+/* Trivia's clock (./trivia.js `timer`): the seconds, big enough to read across a room, over a bar that empties. */
+div.hd-games__clock { display: flex; flex-direction: column; gap: 6px; }
+.hd-games__seconds { font-size: 1.35rem; }
+.hd-games__clock .hd-games__bar { height: 10px; border-radius: 5px; }
+.hd-games__clock.is-low .hd-games__fill { background: var(--hd-alert); }
 .hd-games__ask { margin: 0; font-size: 1.5rem; font-weight: 600; line-height: 1.3; }
 .hd-games__options {
   display: grid;
