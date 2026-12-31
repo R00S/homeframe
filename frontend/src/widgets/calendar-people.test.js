@@ -304,7 +304,7 @@ describe('four weeks (#398)', () => {
 
   it('a color by word takes the bar over its lane\'s color', () => {
     const tinted = EVENTS.map((event) => (event.summary === 'Dinner' ? { ...event, hfTint: '#2f9e6a' } : event));
-    const grid = monthGrid(laneEvents(tinted, lanes), lanes, new Set(), { month: new Date(2026, 6, 1), now: NOW, firstDay: 0 });
+    const grid = monthGrid(laneEvents(tinted, lanes), lanes, new Set(), { month: new Date(2026, 6, 1), now: NOW, firstDay: 0, rows: 5 });
     const dinner = [...grid.querySelectorAll('.hd-calmonth__bar')].find((bar) => bar.textContent.includes('Dinner'));
     expect(dinner.style.getPropertyValue('--lane-colour')).toBe('#2f9e6a');
     expect(dinner.classList.contains('is-shared')).toBe(false);
