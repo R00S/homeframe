@@ -186,7 +186,11 @@ def _answer(response: httpx.Response) -> dict[str, Any]:
     if not isinstance(body, dict):
         raise SynologyError("Synology's answer was not one Homeframe understands")
     if not body.get("success"):
-        code = int((body.get("error") or {}).get("code") or 0)
+        error = body.get("error")
+        try:
+            code = int(error.get("code") or 0) if isinstance(error, dict) else 0
+        except (TypeError, ValueError):
+            code = 0
         raise SynologyError(f"Synology said no (code {code})", code)
     data = body.get("data")
     return data if isinstance(data, dict) else {}
