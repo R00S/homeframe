@@ -90,6 +90,8 @@ what it would add.
   stopped working. Only albums anyone with the link can open can be read; Homeframe
   never signs in to Apple.
 - **Picture links**: any pictures already on the web, one link per line.
+- **A Synology Photos album** on your NAS, once Synology Photos is connected
+  ([Photos from Synology Photos](help/synology-photos.md)).
 - **Immich** ([Immich](help/immich.md)) works as it does with Home Assistant.
 
 Each picture is downloaded once, kept at screen size, and cropped to each

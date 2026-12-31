@@ -15,6 +15,7 @@ what works, then what is not set up yet.
 | --- | --- |
 | Home Assistant | Settings → Connections → Home Assistant |
 | Immich | Settings → Connections → Immich |
+| Synology Photos | Settings → Connections → Synology Photos |
 | Music Assistant | Settings → Connections → Music Assistant |
 | Plex | Settings → Connections → Plex |
 | Jellyfin | Settings → Connections → Jellyfin |
@@ -78,6 +79,9 @@ Homeframe already keeps:
   **Test**.
 - HDHomeRun: how the last reading of its channels went (Homeframe reads the
   tuner about every 15 minutes). **Test** asks the tuner for its discover.json.
+- Synology Photos: how the last reading of its albums went (each is read
+  every half hour while a screen shows it). **Test** signs in again and reads
+  them now.
 - Homedocs: how the last reading of the house guide went (it is read when a TV
   opens it). **Test** reads what the share link shares.
 - Tunarr: how the last reading of its channels and guide went (Homeframe
