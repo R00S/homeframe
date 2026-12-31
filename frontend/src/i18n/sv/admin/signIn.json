@@ -1,0 +1,5 @@
+{
+  "admin.signIn.ingress.title": "Ladda om den här sidan",
+  "admin.signIn.ingress.line": "Home Assistant loggar in dig här. Ladda om den här sidan för att fortsätta.",
+  "admin.signIn.ingress.reload": "Ladda om den här sidan"
+}

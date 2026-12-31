@@ -1,0 +1,16 @@
+{
+  "admin.photoRules.which.label": "Vilka foton",
+  "admin.photoRules.which.hint": "Dessa bedömer Immichs foton och klipp efter dess favoriter, stjärnor och arkiv. Uppladdningar och de inbyggda scenerna visas alltid.",
+  "admin.photoRules.favorites": "Bara favoriter",
+  "admin.photoRules.archived": "Utelämna arkiverade foton",
+  "admin.photoRules.rating.label": "Betyg",
+  "admin.photoRules.rating.any": "Vilket betyg som helst",
+  "admin.photoRules.rating.atLeast": "{count, plural, one {# stjärna eller fler} other {# stjärnor eller fler}}",
+  "admin.photoRules.first.label": "Vad som kommer först",
+  "admin.photoRules.first.hint": "Inga upprepningar kommer ihåg vad den här skärmen visade, så ett foto kommer inte tillbaka förrän alla har fått sin tur. Minnen är foton från den här samlingen tagna den här dagen tidigare år.",
+  "admin.photoRules.first.hintTvs": "Inga upprepningar kommer ihåg vad den här skärmen visade, så ett foto kommer inte tillbaka förrän alla har fått sin tur. Minnen är foton från den här samlingen tagna den här dagen tidigare år. TV-apparater följer dessa också; på en TV kräver Inga upprepningar TV-appen 0.16.5 eller senare.",
+  "admin.photoRules.noRepeats": "Inga upprepningar",
+  "admin.photoRules.recent": "Föredra nya foton",
+  "admin.photoRules.memories": "Den här dagen",
+  "admin.photoRules.birthdays": "Födelsedagar"
+}

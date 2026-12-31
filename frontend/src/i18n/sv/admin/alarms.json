@@ -1,0 +1,6 @@
+{
+  "admin.alarms.snoozedUntil": "uppskjuten till {time}",
+  "admin.alarms.wake.screen.label": "Skärm",
+  "admin.alarms.wake.screen.check": "Gör alarmets skärmar ljusare också",
+  "admin.alarms.wake.screen.hint": "Varje skärm som alarmet ringer på tänds och blir ljusare under minuterna före alarmet, med ett varmt sken. Ställ in minuterna på över 0."
+}

@@ -1206,6 +1206,25 @@ WORDS: dict[str, dict[str, str]] = {
         "console_chores_say": "Gör klart dagens sysslor först. Sedan är {console} din.",
         "console_bedtime": "{person}: läggdags, speltiden är slut",
         "console_bedtime_say": "Det är läggdags. Dags att spara och sluta spela på {console}.",
+        # Internet time (#345, internet/service.py): the heads-up on the kid's phone.
+        "internet_warn": "{person}: {minutes} min internettid kvar",
+        "internet_warn_say": "Runda av snart. Din internettid tar slut om {minutes} min.",
+        "internet_up": "{person}: internettiden är slut",
+        "internet_up_say": "Dags att sluta med internet för i dag.",
+        "internet_up_off": "Runda av nu. Internet stängs av om en minut.",
+        "internet_chores": "{person}: sysslor först, sedan internet",
+        "internet_chores_say": "Gör klart dagens sysslor först. Sedan är internet ditt.",
+        "internet_chores_off": (
+            "Gör klart dagens sysslor först. Internet stängs av om en minut "
+            "tills de är klara."
+        ),
+        "internet_bedtime": "{person}: läggdags, internet är avstängt",
+        "internet_bedtime_say": "Det är läggdags. Dags att sluta med internet.",
+        "internet_bedtime_off": "Det är läggdags. Internet stängs av om en minut.",
+        "internet_paused": "{person}: internet är pausat",
+        "internet_paused_say": "En vuxen har pausat ditt internet.",
+        "internet_back": "{person}: internet är tillbaka",
+        "internet_back_say": "En vuxen har satt på ditt internet igen.",
     },
 }
 

@@ -1,0 +1,11 @@
+{
+  "admin.help.noMatch": "Inget matchar ”{query}”. Prova ett annat ord.",
+  "admin.help.title": "Hjälp",
+  "admin.help.open": "Hjälp",
+  "admin.help.close": "Stäng hjälpen",
+  "admin.help.search": "Sök i hjälpen",
+  "admin.help.all": "Alla hjälpartiklar",
+  "admin.help.results": "Sökresultat",
+  "admin.help.missing": "Den hjälpartikeln finns inte. Sök efter det du behöver.",
+  "admin.help.group.more": "Mer"
+}

@@ -1,13 +1,14 @@
 """The TV chip's words for a leave-by, in the TV's language.
 
-The TV app speaks English, German and Arabic (its own string resources); its
+The TV app speaks English, German, Arabic and Swedish (its own string resources); its
 alert chips are worded by the server, so these are said here, the way the
 e-ink faces' are (eink/words.py), with that language's clock and digits. Any
 other language gets English. The walls word their own lines from the
 frontend's catalogs (`leave.*` in frontend/src/i18n/<lang>/screens.json).
 
 German is informal ("du") and machine-drafted, waiting for a native
-speaker's review (docs/TRANSLATING.md), as the rest of the German is.
+speaker's review (docs/TRANSLATING.md), as the rest of the German is. The
+Swedish is native Swedish, informal "du".
 """
 
 from __future__ import annotations
@@ -31,6 +32,11 @@ WORDS: dict[str, dict[str, str]] = {
         "soon": "{name}: المغادرة قبل {time}",
         "now": "{name}: حان وقت المغادرة",
         "drive": "{event} الساعة {start} · {minutes} دقيقة بالسيارة",
+    },
+    "sv": {
+        "soon": "{name}: gå senast {time}",
+        "now": "{name}: dags att gå",
+        "drive": "{event} kl. {start} · {minutes} min med bil",
     },
 }
 

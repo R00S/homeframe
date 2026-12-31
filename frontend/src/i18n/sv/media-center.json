@@ -46,5 +46,9 @@
   "mediaCenter.loading": "Laddar…",
   "mediaCenter.browseFailed": "Kunde inte bläddra i biblioteket.",
   "mediaCenter.empty": "Inget här.",
-  "mediaCenter.noTargets": "Inga ”spela på”-mål inställda för det här kortet"
+  "mediaCenter.noTargets": "Inga ”spela på”-mål inställda för det här kortet",
+  "mediaCenter.status.availableOn": "På {server}",
+  "mediaCenter.chain.findIn": "Letar i {server}",
+  "mediaCenter.newOn": "Nytt på {server}",
+  "mediaCenter.on": "På {server}"
 }

@@ -1,0 +1,18 @@
+{
+  "admin.haHooks.hint": "Valfritt. Homeframe gör allt det här själv; ange ett av dina skript här bara om du vill ha ett eget beteende i stället – vad God natt gör, hur en TV stängs av, vilken röstassistent som lyssnar efter en TV-sökning.",
+  "admin.haHooks.couldNotRead": "Kunde inte läsa dem: {error}",
+  "admin.haHooks.saved": "Sparat. Ändringen har skickats till TV-apparna.",
+  "admin.haHooks.note": "Varje skript anropas med samma fält som Homeframes tidigare skript tog emot (docs/HOME-ASSISTANT.md, ”Dina egna skript”). Utan ett Plex-sökskript eller Plex-åtgärdsskript svarar Homeframe själv utifrån Plex.",
+  "admin.haHooks.hook.tv_action": "TV: knappar med ett tryck och stänga av en TV",
+  "admin.haHooks.hook.tv_music_group": "TV: musikkortet – lägg till eller ta bort en högtalare",
+  "admin.haHooks.hook.tv_music_here": "TV: musikkortet – flytta musiken till det här rummet",
+  "admin.haHooks.hook.tv_sleep": "TV: insomningstimer",
+  "admin.haHooks.hook.tv_listen": "TV-sökning: fråga rummets röstassistent",
+  "admin.haHooks.hook.tv_plex_search": "TV-sökning: Plex-resultat",
+  "admin.haHooks.hook.tv_plex_action": "TV: Plex-affischer – sedd, osedd, dölj",
+  "admin.haHooks.hook.alert_dismissed": "En avisering som stängts av på en skärm",
+  "admin.haHooks.hook.cook_timer_done": "En recepts koktimer har ringt (för att meddela det)",
+  "admin.haHooks.hook.alarm_ringing": "Ett alarm började ringa (eller ringde igen efter slumring)",
+  "admin.haHooks.hook.alarm_dismissed": "Ett ringande alarm stängdes av",
+  "admin.haHooks.hook.wake_routine_started": "En alarms väckrutin började (lampor dimras upp, persienner öppnas)"
+}

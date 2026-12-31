@@ -72,6 +72,33 @@ def test_summary_reports_consumption_cost_and_solar(
     assert all("start" in row for row in body["today_hours"])
 
 
+def test_the_flat_grid_source_home_assistant_2026_12_sends_is_read(
+    connected: AdminClient, ha: MockHA
+) -> None:
+    # 2026.12 puts the flow's keys on the grid source itself, no flow_from.
+    ha.energy_prefs = {
+        "energy_sources": [
+            {
+                "type": "grid",
+                "stat_energy_from": "sensor.grid_energy",
+                "stat_cost": None,
+                "entity_energy_price": None,
+                "number_energy_price": 0.5,
+                "stat_energy_to": None,
+            },
+        ],
+        "device_consumption": [],
+    }
+    ha.statistics |= {"sensor.grid_energy"}
+
+    body = connected.get("/api/ha/energy/summary").json()
+
+    assert body["configured"] is True
+    assert body["consumption"]["today"] == MOCK_TOTAL
+    assert body["cost"]["today"] == round(MOCK_TOTAL * 0.5, 2)
+    assert body["cost"]["source"] == "static_price"
+
+
 def test_a_house_without_an_energy_dashboard_is_a_named_state(
     connected: AdminClient,
 ) -> None:

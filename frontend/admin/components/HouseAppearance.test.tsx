@@ -93,7 +93,7 @@ describe('HouseAppearance', () => {
     // One percentage per surface (screens, admin, TV, tablet, e-ink); the numbers
     // move as English gains words, so only their shape is pinned here.
     expect([...swedishRow.querySelectorAll('td')].map((cell) => cell.textContent)).toEqual(
-      [expect.stringMatching(/^\d+%$/), '0%', expect.stringMatching(/^\d+%$/), expect.stringMatching(/^\d+%$/), expect.stringMatching(/^\d+%$/)]);
+      [expect.stringMatching(/^\d+%$/), expect.stringMatching(/^\d+%$/), expect.stringMatching(/^\d+%$/), expect.stringMatching(/^\d+%$/), expect.stringMatching(/^\d+%$/)]);
     const arabic = [...select.options].find((option) => option.value === 'ar')!;
     expect(arabic.textContent).toMatch(/العربية/);
     // The option carries a percentage only while the screens' words (the

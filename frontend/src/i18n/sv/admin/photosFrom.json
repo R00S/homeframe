@@ -1,0 +1,10 @@
+{
+  "admin.photosFrom.label": "Foton",
+  "admin.photosFrom.hint": "En skärm visar sina egna Frame-album, annars rummets foton (Rum), annars sin skärmsläckares. ”Samma som” följer ett annat rum eller en annan skärm, regler och allt.",
+  "admin.photosFrom.auto": "Sina egna, sedan rummets",
+  "admin.photosFrom.own": "Bara sina egna, aldrig rummets",
+  "admin.photosFrom.sameAs": "Samma som {name}",
+  "admin.photosFrom.rooms": "Ett rum",
+  "admin.photosFrom.screens": "En annan skärm",
+  "admin.photosFrom.saved": "{name} visar nu: {what}."
+}

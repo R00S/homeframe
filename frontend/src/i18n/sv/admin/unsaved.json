@@ -1,0 +1,6 @@
+{
+  "admin.unsaved.title": "Lämna utan att spara?",
+  "admin.unsaved.body": "Dina ändringar i {what} är inte sparade än. Om du lämnar sidan försvinner de.",
+  "admin.unsaved.action": "Lämna utan att spara",
+  "admin.unsaved.these": "de här ändringarna"
+}

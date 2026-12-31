@@ -1,0 +1,20 @@
+{
+  "admin.bulk.region": "Ändra flera skärmar",
+  "admin.bulk.hint": "Kryssa för skärmar för att ändra dem alla på en gång.",
+  "admin.bulk.ticked": "{count, plural, one {# skärm vald} other {# skärmar valda}}",
+  "admin.bulk.tickAll": "{count, plural, one {Välj den enda} other {Välj alla #}}",
+  "admin.bulk.clear": "Avmarkera alla",
+  "admin.bulk.tick": "Välj {name}",
+  "admin.bulk.title": "{count, plural, one {Ändra # skärm} other {Ändra # skärmar}}",
+  "admin.bulk.what": "Vad ska ändras",
+  "admin.bulk.kind.night": "Natttimmar",
+  "admin.bulk.kind.theme": "Tema",
+  "admin.bulk.kind.text": "Textstorlek",
+  "admin.bulk.kind.profile": "Vem som använder den",
+  "admin.bulk.theme.follow": "Följ rummet och huset",
+  "admin.bulk.profile.hint": "Vad en person på de här skärmarna får göra. En gästs tidsgräns behålls.",
+  "admin.bulk.apply": "{count, plural, one {Ändra # skärm} other {Ändra # skärmar}}",
+  "admin.bulk.applying": "{count, plural, one {Ändrar # skärm…} other {Ändrar # skärmar…}}",
+  "admin.bulk.applied": "{count, plural, one {Ändrade # skärm.} other {Ändrade # skärmar.}}",
+  "admin.bulk.someFailed": "{count, plural, one {Ändrade # skärm.} other {Ändrade # skärmar.}} Inte ändrade: {names}"
+}

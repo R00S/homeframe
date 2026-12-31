@@ -194,6 +194,14 @@ def parse_prefs(prefs: Mapping[str, Any] | None) -> Prefs:
             for flow in source.get("flow_to") or []:
                 if isinstance(flow, Mapping) and _stat(flow.get("stat_energy_to")):
                     exports.append(flow["stat_energy_to"])
+            # Home Assistant 2026.12 sends a grid source flat instead of nested
+            # in flow_from and flow_to. Read both shapes.
+            if _stat(source.get("stat_energy_from")):
+                imports.append(source["stat_energy_from"])
+            if _entity(source.get("entity_energy_price")):
+                prices.append(source["entity_energy_price"])
+            if _stat(source.get("stat_energy_to")):
+                exports.append(source["stat_energy_to"])
             for entry in source.get("power") or []:
                 rate = _rate_of(entry) if isinstance(entry, Mapping) else None
                 if rate is not None:
