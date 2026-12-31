@@ -124,11 +124,13 @@ class SynologyConfigStore:
     def save(self, base_url: str, account: str, *, password: str | None = None,
              verified: bool = False) -> None:
         """`password=None` keeps the stored one (the form shows "password stored")."""
+        before = (self.url(), self.account(), self.password())
         if password:
             self._secrets.set(PASSWORD, password)
         self._col.put(RECORD_ID, {"id": RECORD_ID, "base_url": base_address(base_url),
                                   "account": account.strip(), "verified": verified})
-        _sessions.clear()
+        if (self.url(), self.account(), self.password()) != before:
+            _sessions.clear()  # another NAS, account or password: sign in again
 
     def clear(self) -> None:
         if self._secrets.has(PASSWORD):

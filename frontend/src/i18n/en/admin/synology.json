@@ -1,4 +1,5 @@
 {
+  "admin.synology.title": "Synology Photos",
   "admin.synology.hint": "Optional. Lets Pictures show a Synology Photos album, or a whole space, on the screens. Use a DSM account without 2-step verification that can see those photos.",
   "admin.synology.placeholder": "https://nas.local:5001",
   "admin.synology.account": "DSM account",

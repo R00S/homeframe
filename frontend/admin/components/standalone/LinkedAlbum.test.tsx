@@ -12,10 +12,15 @@ import adminWords from '../../../src/i18n/en/admin';
 
 registerCatalog('en', adminWords);
 
-const mocks = vi.hoisted(() => ({ standalone: vi.fn(), createAlbum: vi.fn() }));
+const mocks = vi.hoisted(() => ({
+  standalone: vi.fn(), createAlbum: vi.fn(), getSynology: vi.fn(), synologyAlbums: vi.fn(),
+}));
 vi.mock('../../api', async (importOriginal) => {
   const real = await importOriginal<typeof import('../../api')>();
-  return { ...real, api: { ...real.api, standalone: mocks.standalone } };
+  return {
+    ...real,
+    api: { ...real.api, standalone: mocks.standalone, getSynology: mocks.getSynology, synologyAlbums: mocks.synologyAlbums },
+  };
 });
 vi.mock('../../tvhub', async (importOriginal) => {
   const real = await importOriginal<typeof import('../../tvhub')>();
@@ -33,6 +38,8 @@ describe('LinkedAlbum', () => {
   beforeEach(() => {
     mocks.standalone.mockReset();
     mocks.createAlbum.mockReset().mockResolvedValue({ id: 'a1' });
+    mocks.getSynology.mockReset().mockResolvedValue({ configured: false, base_url: '', account: '', verified: false, has_password: false });
+    mocks.synologyAlbums.mockReset().mockResolvedValue({ albums: [], error: '' });
   });
 
   it('offers no Nextcloud folder without a Nextcloud account', async () => {
@@ -55,5 +62,31 @@ describe('LinkedAlbum', () => {
       name: 'Frame', kind: 'nextcloud', source: 'nextcloud_sam:Photos/Frame',
     }));
     await waitFor(() => expect(done).toHaveBeenCalled());
+  });
+
+  it('offers Synology Photos only once a NAS is connected, and asks for its albums only when picked', async () => {
+    mocks.standalone.mockResolvedValue({ dav_accounts: [] });
+    render(<LinkedAlbum onDone={() => undefined} />);
+    await waitFor(() => expect(mocks.getSynology).toHaveBeenCalled());
+    expect(screen.queryByText('Synology Photos')).toBeNull();
+    expect(mocks.synologyAlbums).not.toHaveBeenCalled();
+  });
+
+  it('makes an album of a Synology Photos album, named as it is there', async () => {
+    mocks.standalone.mockResolvedValue({ dav_accounts: [] });
+    mocks.getSynology.mockResolvedValue({ configured: true, base_url: 'http://nas.test:5000', account: 'frame', verified: true, has_password: true });
+    mocks.synologyAlbums.mockResolvedValue({ albums: [{ id: '7', name: 'Family frame', count: 3 }], error: '' });
+    render(<LinkedAlbum onDone={() => undefined} />);
+    fireEvent.click(await screen.findByText('Synology Photos'));
+    const pick = await screen.findByLabelText(/Album or space/) as HTMLSelectElement;
+    await waitFor(() => expect(pick.disabled).toBe(false));
+    expect(screen.getByRole('option', { name: 'Family frame (3)' })).toBeTruthy();
+    expect(screen.getByRole('option', { name: 'Every photo in the Shared Space' })).toBeTruthy();
+    fireEvent.change(pick, { target: { value: 'album:7' } });
+    expect((screen.getByLabelText('Album name') as HTMLInputElement).value).toBe('Family frame');
+    fireEvent.click(screen.getByRole('button', { name: 'Add album' }));
+    await waitFor(() => expect(mocks.createAlbum).toHaveBeenCalledWith({
+      name: 'Family frame', kind: 'synology', source: 'album:7',
+    }));
   });
 });

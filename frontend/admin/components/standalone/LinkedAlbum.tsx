@@ -42,14 +42,17 @@ export function LinkedAlbum({ onDone }: { onDone: () => void }) {
       setClouds(found);
       setAccount((current) => current || found[0]?.id || '');
     }).catch(() => undefined);
-    api.getSynology().then((state) => { if (live) setSynology(state.configured); }).catch(() => undefined);
+    // Offered only once a NAS is connected (Settings → Connections → Synology Photos).
+    Promise.resolve().then(() => api.getSynology())
+      .then((state) => { if (live) setSynology(state.configured); })
+      .catch(() => undefined);
     return () => { live = false; };
   }, []);
   // The NAS's albums are asked for only once someone picks Synology Photos.
   useEffect(() => {
     if (kind !== 'synology' || synologyAlbums !== null) return;
     let live = true;
-    api.synologyAlbums().then((found) => {
+    Promise.resolve().then(() => api.synologyAlbums()).then((found) => {
       if (!live) return;
       setSynologyAlbums(found.albums);
       setSynologyError(found.error);

@@ -14,9 +14,8 @@ import { Section } from '../Shell';
 import { Button, Field, Input } from '../ui/ad';
 import { ActionRow, forget, StateChip, usePending, type ConnectionState } from './shared';
 
-const TITLE = 'Synology Photos';
-
 export function Synology() {
+  const title = t('admin.synology.title');
   const [baseUrl, setBaseUrl] = useState('');
   const [account, setAccount] = useState('');
   const [password, setPassword] = useState('');
@@ -26,7 +25,7 @@ export function Synology() {
   const { pending, track } = usePending<'save' | 'forget'>();
 
   useEffect(() => {
-    api.getSynology().then((current) => {
+    Promise.resolve().then(() => api.getSynology()).then((current) => {
       setConfigured(current.configured);
       setVerified(current.verified);
       if (current.base_url) setBaseUrl(current.base_url);
@@ -40,7 +39,7 @@ export function Synology() {
         const result = await api.saveSynology({ base_url: baseUrl, account, password: password || undefined });
         setConfigured(result.connection.configured);
         setVerified(result.ok);
-        if (!result.ok) throw new Error(result.error ?? t('admin.connections.form.couldNotReach', { service: TITLE }));
+        if (!result.ok) throw new Error(result.error ?? t('admin.connections.form.couldNotReach', { service: title }));
         setPassword('');
         return t('admin.synology.connected', { count: Number(result.albums ?? 0) });
       }));
@@ -48,17 +47,17 @@ export function Synology() {
   const onForget = () =>
     track('forget', () =>
       run(t('admin.connections.form.forgetting'), async () => {
-        const done = await forget(TITLE, t('admin.synology.consequence'), api.forgetSynology);
+        const done = await forget(title, t('admin.synology.consequence'), api.forgetSynology);
         if (!done) return t('admin.connections.form.nothingChanged');
         setConfigured(false);
         setVerified(false);
         setPassword('');
-        return t('admin.connections.form.forgotten', { service: TITLE });
+        return t('admin.connections.form.forgotten', { service: title });
       }));
 
   const state: ConnectionState = configured ? (verified ? 'connected' : 'configured') : 'unconfigured';
   return (
-    <Section id="connection-synology" title={TITLE} hint={t('admin.synology.hint')} actions={<StateChip state={state} detail={null} />}>
+    <Section id="connection-synology" title={title} hint={t('admin.synology.hint')} actions={<StateChip state={state} detail={null} />}>
       <div className="hda-fields hda-fields--pair">
         <Field label={t('admin.connections.form.address')}>
           <Input mono value={baseUrl} placeholder={t('admin.synology.placeholder')} autoComplete="off" onChange={(event) => setBaseUrl(event.target.value)} />
