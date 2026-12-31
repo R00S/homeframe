@@ -524,21 +524,6 @@ export function createApi() {
       }
     },
 
-    /** A starting layout as a preview draws it (`?app=1&layout=kid`); null when unknown. */
-    async appTemplate(id) {
-      try {
-        return await getJson(`/api/app/templates/${encodeURIComponent(id)}`);
-      } catch {
-        return null;
-      }
-    },
-
-    /** Keep the person's edit; the server answers with the layout as kept. */
-    saveAppLayout: (layout) => sendJson('PUT', '/api/app/layout', { layout }),
-
-    /** Start their app again from a starting layout. */
-    resetAppLayout: (template) => postJson('/api/app/layout/reset', { template }),
-
     /**
      * Leave-by for calendar events (backend leave/, #349): the leave-bys of the
      * people this screen may show (the server decides whose), soonest first:

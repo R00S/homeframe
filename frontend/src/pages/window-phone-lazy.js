@@ -53,7 +53,7 @@ export function appLayoutFor(w, search = globalThis.location?.search ?? '') {
   const api = w.live?.api;
   let asked;
   if (pin === '0') asked = Promise.resolve(null);
-  else if (pin === '1' && params.get('layout')) asked = Promise.resolve(api?.appTemplate?.(params.get('layout'))).then((got) => (got ? { ...got, preview: params.has('preview') } : null));
+  else if (pin === '1' && params.get('layout')) asked = appPart.load().then((m) => m.templateLayout(params.get('layout'))).then((got) => (got ? { ...got, preview: params.has('preview') } : null));
   else asked = Promise.resolve(api?.appLayout?.()).then((got) => got ?? null);
   return asked.catch(() => null).then((got) => {
     appAnswer = got?.layout ? got : null;

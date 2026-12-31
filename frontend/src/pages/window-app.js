@@ -24,7 +24,17 @@
  */
 
 import { el, icon as iconEl, NAME, setText } from '../core/dom.js';
-import { ICONS } from '../core/icons.js';
+import { ICONS as SHARED } from '../core/icons.js';
+import { getJson, postJson, sendJson } from '../runtime/api.js';
+
+/* The app's own three glyphs, in the shared set's stroke language (core/icons.js):
+ * here, not there, so a screen that is not an app never carries them. */
+const ICONS = {
+  ...SHARED,
+  star: { d: 'M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z', stroke: true },
+  inbox: { d: 'M4 13.5 6.5 5h11l2.5 8.5V19H4zM4 13.5h4.5a3.5 3.5 0 0 0 7 0H20', stroke: true },
+  minus: { d: 'M5 12h7M12 12h7', stroke: true },
+};
 import { friendlyName, isolate } from '../core/format.js';
 import { t } from '../core/i18n.js';
 import { lockPageScroll, trackPageScroll } from '../core/scroll-lock.js';
@@ -106,6 +116,13 @@ export function pinnable(config = {}, rooms = [], states = {}, kid = false) {
   return [...ids].filter((id) => allowed.test(id) && (!states || !Object.keys(states).length || states[id]));
 }
 
+/** Keep the person's edit (backend api/app_layout.py); the answer is the layout as kept. */
+const saveLayout = (layout) => sendJson('PUT', '/api/app/layout', { layout });
+/** Start their app again from a starting layout. */
+const resetLayout = (template) => postJson('/api/app/layout/reset', { template });
+/** A starting layout as a preview draws it (`?app=1&layout=kid`); null when unknown. */
+export const templateLayout = (id) => getJson(`/api/app/templates/${encodeURIComponent(id)}`).catch(() => null);
+
 /** The app part of a window face: `w` is the face's shared state (pages/window.js), `given` the layout's answer. */
 export function installApp(w, doc = globalThis.document, given = {}) {
   const { config, root } = w;
@@ -158,8 +175,19 @@ export function installApp(w, doc = globalThis.document, given = {}) {
   const scrollY = () => views.scrollTop ?? 0;
   // A sheet of the window's own (a light, the doors, the house menu) is over the
   // whole app: what is under it is out of reach until it closes.
+  // One on its way out (`is-closing`) covers nothing: the app is in reach as it goes.
+  const COVERS = ':scope > .hd-win__overlay:not(.is-closing), :scope > .hd-app-sheet:not(.is-closing)';
   const coverWatch = typeof MutationObserver === 'function'
-    ? new MutationObserver(() => { shell.inert = Boolean(root.querySelector(':scope > .hd-win__overlay, :scope > .hd-app-sheet')); })
+    ? new MutationObserver((changes) => {
+      for (const change of changes) {
+        for (const node of change.addedNodes ?? []) {
+          if (node.nodeType === 1 && node.matches?.('.hd-win__overlay, .hd-app-sheet')) {
+            coverWatch.observe(node, { attributes: true, attributeFilter: ['class'] });
+          }
+        }
+      }
+      shell.inert = Boolean(root.querySelector(COVERS));
+    })
     : null;
   coverWatch?.observe(root, { childList: true });
   cleanups.push(() => coverWatch?.disconnect());
@@ -1021,7 +1049,7 @@ export function installApp(w, doc = globalThis.document, given = {}) {
     layout = next;
     clearTimeout(saveTimer);
     saveTimer = setTimeout(() => {
-      saving = saving.then(() => w.live.api?.saveAppLayout?.(layout)).then((answer) => {
+      saving = saving.then(() => (w.live.api?.saveAppLayout ?? saveLayout)(layout)).then((answer) => {
         if (answer?.layout) layout = answer.layout;
       }, () => w.showNote?.(t('app.notSaved'), 'warning'));
     }, SAVE_MS);
@@ -1235,7 +1263,7 @@ export function installApp(w, doc = globalThis.document, given = {}) {
 
   async function startOver(template) {
     try {
-      const answer = await w.live.api?.resetAppLayout?.(template);
+      const answer = await (w.live.api?.resetAppLayout ?? resetLayout)(template);
       if (answer?.layout) relayout(answer.layout);
       haptic('success', win);
     } catch {
