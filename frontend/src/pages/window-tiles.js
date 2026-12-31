@@ -323,12 +323,10 @@ export function tileValue(tile, states, ctx = {}) {
       if (tile.status_entity) return statusValue(tile, states?.[tile.status_entity], tile.status_entity);
       return { value: tile.value ?? tr('window.tile.set') };
     case 'list': {
-      // What is still to do on it: the list's state, as Home Assistant counts it.
-      const s = list[0];
-      if (!s || s.state === 'unavailable' || s.state === 'unknown') return { value: '—' };
-      const open = Number(s.state);
-      if (!Number.isFinite(open)) return { value: '—' };
-      return { value: open > 0 ? tr('window.tile.listOpen', { count: open }) : tr('window.tile.listEmpty') };
+      // What is still to do on it: the list's state, as Home Assistant counts it
+      // ("unavailable" is no number). Start-up's own words, not new ones (NFR-2).
+      const open = Number(list[0]?.state ?? NaN);
+      return { value: Number.isFinite(open) ? (open ? tr('window.tile.open', { count: open }) : tr('tiles.appliance.done')) : '—' };
     }
     case 'page':
     case 'open':

@@ -28,7 +28,7 @@ Any list can be a tile on any board, with or without Home Assistant: Home Assist
 2. Press **+** and the list's name. Each list is offered by its name, as a **List** tile.
 3. Publish the board.
 
-The tile says how many items are still to do ("3 items", or "All done" when there are none). Tap it to open the list, check things off and add to it. A Homeframe list keeps working while Home Assistant is away; a Home Assistant list grays its tile until Home Assistant is back.
+The tile says how many items are still to do ("3 open", or "Done" when there are none). Tap it to open the list, check things off and add to it. A Homeframe list keeps working while Home Assistant is away; a Home Assistant list grays its tile until Home Assistant is back.
 
 A first board made for a house without Home Assistant already has the shopping list on it.
 

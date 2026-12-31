@@ -546,8 +546,6 @@
   "window.tile.live": "Live",
   "window.tile.set": "Set",
   "window.tile.openPage": "Open",
-  "window.tile.listOpen": "{count, plural, one {# item} other {# items}}",
-  "window.tile.listEmpty": "All done",
   "window.tileName.lights": "Lights",
   "window.tileName.blinds": "Blinds",
   "window.tileName.heat": "Heat",

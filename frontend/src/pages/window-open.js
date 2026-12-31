@@ -149,7 +149,7 @@ export function installOpen(w) {
     }
     if (tile.kind === 'list' && tile.entity) {
       // A shopping or to-do list (#398): the list itself, as the menu's Shopping list opens it.
-      w.openList?.(tile.entity, tile.label);
+      w.openPath?.(`list:${encodeURIComponent(tile.entity)}`);
       return;
     }
     if (tile.kind === 'open') {
