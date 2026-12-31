@@ -3,7 +3,9 @@
  * outcomes instead of a list of 95 features. Each says what it needs before
  * anybody says yes, turns on the features behind it, walks through only what
  * is still missing (features/TurnOn.tsx, the same forms as Settings →
- * Connections) and ends with something to try. "See everything" is the whole
+ * Connections) and ends with a try that puts something real on the open
+ * screens now (the doorbell rings; the others: api/admin_test.py `test_goal`).
+ * "See everything" is the whole
  * list (Features).
  *
  * Nothing here holds a list of its own beyond which features an outcome is
@@ -28,7 +30,7 @@ export interface Goal {
   id: GoalId;
   /** The features it turns on, those it builds on first; the last is the one walked through. */
   features: string[];
-  /** Where its try goes; the door's try rings the screens instead. */
+  /** Where it is set up, beside its try (the try itself puts something on the screens: api/admin_test.py `test_goal`). */
   tryHref?: string;
   /** Needs Home Assistant: left out of a house without it. */
   needsHa?: boolean;
@@ -114,6 +116,22 @@ export function GoalCard({ goal, moments, onMoments }: {
     }
   }
 
+  /** The goal's own try: its sheet, camera, photo or chip on the open screens, now. */
+  async function tryOnScreens() {
+    if (goal.id === 'door') return;
+    setBusy(true);
+    setStatus({ tone: 'busy', message: t('admin.goals.trying') });
+    try {
+      const result = await api.tryGoal(goal.id);
+      const reached = result.screens.length + result.tvs.length;
+      setStatus({ tone: 'ok', message: reached ? t('admin.goals.tried', { count: reached }) : t('admin.goals.triedNobody') });
+    } catch (error) {
+      setStatus({ tone: 'error', message: (error as ApiError).message });
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function ring() {
     setBusy(true);
     setStatus({ tone: 'busy', message: t('admin.goals.door.ringing') });
@@ -138,7 +156,13 @@ export function GoalCard({ goal, moments, onMoments }: {
             {t('admin.goals.door.tryAction')}
           </Button>
         ) : (
-          <a className="hda-btn hda-btn--sm hda-btn--primary" href={goal.tryHref}>{t(`admin.goals.${goal.id}.tryAction`)}</a>
+          <>
+            <Button size="sm" variant="primary" state={busy ? 'loading' : 'idle'} disabled={busy} onClick={() => void tryOnScreens()}
+              data-goal-try-now="">
+              {t(`admin.goals.${goal.id}.tryAction`)}
+            </Button>
+            {goal.tryHref ? <a className="hda-btn hda-btn--sm hda-btn--quiet" href={goal.tryHref}>{t('admin.goals.tryPage')}</a> : null}
+          </>
         )}
       </div>
     </div>

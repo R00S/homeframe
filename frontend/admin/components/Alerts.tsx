@@ -260,7 +260,7 @@ function Editor({
     <div ref={box} className="hda-surface hda-surface--inset hda-surface--reveal grid gap-lg" data-alert-editor="">
       <div className="hda-fields">
         <div className="hda-fields hda-fields--pair">
-          <Field label={t('admin.automation.alerts.name')}>
+          <Field label={t('admin.automation.alerts.name')} hint={t('admin.automation.alerts.nameHint')}>
             <Input
               type="text"
               value={draft.name}
@@ -326,7 +326,7 @@ function Editor({
             nobody acting on it. The same rule — same delay, same enable —
             can also reach a phone. */}
         <div className="hda-fields hda-fields--pair">
-          <Field label={t('admin.automation.alerts.beyond')} as="div">
+          <Field label={t('admin.automation.alerts.beyond')} as="div" hint={t('admin.automation.alerts.beyondHint')}>
             <Check
               label={t('admin.automation.alerts.notify')}
               checked={draft.notify ?? false}

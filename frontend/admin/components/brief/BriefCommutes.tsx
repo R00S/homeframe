@@ -61,13 +61,13 @@ function PersonCommutes({ person, onSaved }: { person: PersonInfo; onSaved: (per
       {rows.length === 0 ? <p className="hda-dim hda-small">{t('admin.brief.commutes.none')}</p> : null}
       {rows.map((row, index) => (
         <div key={index} className="flex flex-wrap items-end gap-sm">
-          <Field label={t('admin.brief.commutes.place')} className="max-w-48">
+          <Field label={t('admin.brief.commutes.place')} className="max-w-48" hint={t('admin.brief.commutes.placeHint')}>
             <Input size="sm" value={row.name} maxLength={40} placeholder={t('admin.brief.commutes.placeExample')} onChange={(event) => set(index, { name: event.target.value })} />
           </Field>
-          <Field label={t('admin.brief.commutes.sensor')} className="max-w-64">
+          <Field label={t('admin.brief.commutes.sensor')} className="max-w-64" hint={t('admin.brief.commutes.sensorHint')}>
             <Input mono size="sm" value={row.sensor} placeholder="sensor.office_travel_time" onChange={(event) => set(index, { sensor: event.target.value.trim() })} />
           </Field>
-          <Field label={t('admin.brief.commutes.words')} className="max-w-64">
+          <Field label={t('admin.brief.commutes.words')} className="max-w-64" hint={t('admin.brief.commutes.wordsHint')}>
             <Input size="sm" value={row.keywords} placeholder={t('admin.brief.commutes.wordsExample')} onChange={(event) => set(index, { keywords: event.target.value })} />
           </Field>
           <Button

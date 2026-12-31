@@ -115,6 +115,23 @@ describe('a tile’s icon', () => {
     await vi.waitFor(() => expect(top(root)?.querySelector('[aria-label="Cold"]')).not.toBeNull());
   });
 
+  it('says once, at the first tap on a light tile, that a press and hold sets the brightness (#391)', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    localStorage.removeItem('hf-light-hold-said');
+    const { default: widget } = await import('./window.js');
+    const root = widget.render({ states: STATES, config: { tiles: TILES }, dashboard: { id: 'kitchen' }, panelId: 'kitchen', mayChange: () => true, api: {},
+      callService: () => undefined });
+    document.body.append(root);
+    mounted.push(root);
+    const said = () => [...root.querySelectorAll('.hd-win__note')].map((n) => n.textContent);
+    tile(root, 0).click();
+    expect(said().some((text) => /press and hold/i.test(text))).toBe(true);
+    root.querySelectorAll('.hd-win__note').forEach((n) => n.remove());
+    tile(root, 0).click();
+    expect(said().some((text) => /press and hold/i.test(text))).toBe(false);
+    expect(localStorage.getItem('hf-light-hold-said')).toBe('1');
+  });
+
   it('is not offered where the screen may not change its settings, or on no screen of its own', async () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     for (const opts of [{ mayChange: false }, { panelId: null }]) {

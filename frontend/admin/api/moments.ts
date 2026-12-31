@@ -129,6 +129,9 @@ export const momentsApi = {
    * "Try the speaker": one short line at a door's speaker, as a quick reply is said.
    * `code` when it was not: `no_tts` (a media player, and no text-to-speech) or `failed`.
    */
+  /** A goal's try on Home (api/admin_test.py `test_goal`): something real on the open screens now. */
+  tryGoal: (goal: 'kids' | 'calendar' | 'music' | 'cameras' | 'photos' | 'tv') =>
+    request<{ goal: string; screens: string[]; tvs: string[] }>('POST', `/api/admin/test/goal/${goal}`),
   testDoorbellSpeaker: (body: { speaker: string; tts?: string; words?: string }) =>
     request<{ ok: boolean; code: 'no_tts' | 'failed' | null; said: string }>(
       'POST', '/api/moments/doorbell/speaker-test', body,

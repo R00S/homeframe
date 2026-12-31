@@ -2,5 +2,12 @@
   "admin.alarms.wake.screen.label": "الشاشة",
   "admin.alarms.wake.screen.check": "زِد سطوع شاشات المنبه أيضًا",
   "admin.alarms.wake.screen.hint": "كل شاشة يرنّ عليها المنبه تضيء ويزداد سطوعها خلال الدقائق التي تسبق المنبه، مع وهج دافئ. اجعل الدقائق أكثر من 0.",
-  "admin.alarms.snoozedUntil": "مؤجَّل حتى {time}"
+  "admin.alarms.snoozedUntil": "مؤجَّل حتى {time}",
+  "admin.alarms.snoozeHint": "المدة التي ينتظرها الغفو قبل أن يرنّ مجددًا.",
+  "admin.alarms.speakersHint": "السماعات التي ترنّ مع الشاشة.",
+  "admin.alarms.bedtimeSoundHint": "ما يُشغَّل أثناء النوم.",
+  "admin.alarms.bedtimeVolumeHint": "اجعله منخفضًا: يُشغَّل في غرفة هادئة.",
+  "admin.alarms.forHint": "صاحب المنبّه. يمكن أن يتوقف أثناء غيابه.",
+  "admin.alarms.ringsOnHint": "الشاشات التي ترنّ.",
+  "admin.alarms.brightnessHint": "مدى سطوع الأضواء عند موعد المنبّه."
 }

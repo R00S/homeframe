@@ -137,6 +137,14 @@ class PanelConnection(HelloMixin, TemplateMixin, ServiceCallMixin):
             self._allowed, self._pin_entities = control_scope(dashboard)
             self._tile_only = custom_tile_only(dashboard)
             self._entity_ids = collect_entity_ids(dashboard, page_id) | self._chrome
+        # A Guest is never sent a lock's, the alarm's, a garage door's, a gate's
+        # or a door's state (permissions/boards.py). What it may command is
+        # left as it was: the profile's own refusal answers a call to one.
+        from homeframe.permissions.boards import hidden_from
+
+        hidden = hidden_from(ctx, caller)
+        if hidden is not None:
+            self._entity_ids = {e for e in self._entity_ids if not hidden(e)}
         # Device tokens and the anonymous guest board are scoped to the board
         # they were handed; a signed-in session keeps the wide path (an admin
         # checking a board must be able to drive the house from it).

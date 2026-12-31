@@ -22,5 +22,6 @@
   "admin.pets.cancel": "إلغاء",
   "admin.pets.saving": "جارٍ الحفظ…",
   "admin.pets.saved": "تم حفظ {name}.",
-  "admin.pets.removed": "تمت إزالة {name}."
+  "admin.pets.removed": "تمت إزالة {name}.",
+  "admin.pets.speciesHint": "يحدد صورة الحيوان على البلاطة."
 }

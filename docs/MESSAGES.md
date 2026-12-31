@@ -25,7 +25,7 @@ are, the default, is, in this order:
 2. **Their phone**, when no screen in that room can show it (they are out,
    their room has no screen, or Homeframe does not know their room) and they
    have a phone: the Homeframe app paired as theirs, Homeframe signed in on a
-   phone (an account linked to them under **Rooms & people → Accounts**), or
+   phone (an account linked to them under **People → Accounts**), or
    notifications to their phone (below).
 3. **Every screen in the house, privately**, when they are home but Homeframe
    does not know their room and they have no phone signed in. Those screens
@@ -73,7 +73,7 @@ rule instead, so a message never waits for a phone that does not exist.
 
 ### Choosing the screens
 
-A message can name the exact screens it appears on (**Screens → Choose the
+A message can name the exact screens it appears on (**Household → Messages → Choose the
 screens it appears on** in the admin, **Screens** on the phone, `screens` in
 `POST /api/messages` and in Home Assistant's `homeframe.notify_person`
 (below): panel ids and TV ids, at most 12). They take the place of
@@ -278,7 +278,7 @@ above. The voice answers in a few words ("Okay, I'll tell Sam.").
   name nobody has gets "I don't know anyone called Bob."; nothing is sent.
 - **Who it is from** shows on the message ("For Sam, from Alex"): the speaker
   when Home Assistant knows them (a signed-in Assist, or the house's voice ID
-  under **Permissions → Scoped voice**), else the room the satellite is in.
+  under **People → Permissions → Scoped voice**), else the room the satellite is in.
 - **Not a message** ("tell me a joke", "let the dog out") is left alone.
 
 **Kid and Guest tablets.** A Kid or Guest tablet, or any satellite in a room

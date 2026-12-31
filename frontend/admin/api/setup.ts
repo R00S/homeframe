@@ -77,6 +77,8 @@ export interface SetupProgress {
   /** Open the guide on arrival, once: the first account made through Home Assistant (#296). */
   open_on_arrival?: boolean;
   step_ids?: SetupStepId[];
+  /** The names this server answers to (core/hosts.py); empty: any, and Home says it is still to finish. */
+  hosts?: string[];
 }
 
 /** An HA area, as the guide's Rooms step offers it. */
@@ -100,6 +102,8 @@ export interface NetworkSettings {
   scan_cidrs: string;
   /** Saved but fixed when the server started: in force after a restart. */
   needs_restart: string[];
+  /** The names an admin or a paired screen has used so far, and the server's own addresses. */
+  suggested_hosts?: string[];
   /** Moved on by each save; sent back so a save from an older copy is refused (api/http.ts `ifRevision`). */
   revision?: number;
 }

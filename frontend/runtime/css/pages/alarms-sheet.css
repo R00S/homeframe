@@ -111,4 +111,5 @@
 }
 .hd-win.is-night .hd-alarm-form__step { background: var(--hd-win-glow-a8); border-color: var(--hd-win-glow-a16); }
 .hd-win.is-night .hd-alarms__details, .hd-win.is-night .hd-alarm-form__note { color: var(--hd-win-night-ink-a70); }
-.hd-win.is-night .hd-alarms__hint { color: var(--hd-win-night-ink-a50); }
+/* 3:1 on the night sheet at the least (the Dec 28 review: the bedside alarm words were faint, #388). */
+.hd-win.is-night .hd-alarms__hint { color: var(--hd-win-night-ink-a70); }

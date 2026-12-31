@@ -27,7 +27,7 @@
   "admin.status.sensor.unavailable": "is unavailable",
   "admin.status.speakers.ok": "Speakers can reach Homeframe.",
   "admin.status.speakers.needs": "Speakers can't reach Homeframe: alarms on speakers, intercom messages and the voice chime need a plain local address of this server in Allowed hosts.",
-  "admin.status.speakers.fix": "Add {example} (this server's local IP address and port) to Allowed hosts under Settings → Network.",
+  "admin.status.speakers.fix": "Add {example} (this server's local IP address and port) to Allowed hosts under Settings → Network & sign-in.",
   "admin.status.mealPlan.listGone": "The meal plan's shopping list {entity} is not in Home Assistant any more.",
   "admin.status.mealPlan.listGoneFix": "Choose another list in the admin, under Meal plan.",
   "admin.status.battery.unsupported": "Not supported: {names} {count, plural, one {has} other {have}} no charge limit Homeframe can switch on, so the battery charges to full.",

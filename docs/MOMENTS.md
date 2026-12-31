@@ -144,12 +144,12 @@ The screen says who heard ("Told Sam and Jamie.").
 ## A guest arrives
 
 A guest's stay is a **Guest** profile on the guest room's screen or TV
-(**Rooms & people → Permissions**), with its last day: when the day is over,
+(**People → Permissions**), with its last day: when the day is over,
 the profile ends on its own and the screen can do nothing until you change it
 ([PERMISSIONS.md](PERMISSIONS.md)). Around it:
 
-- **The Wi-Fi card.** Set the guests' Wi-Fi once under **Settings → On its
-  own → The guests' Wi-Fi** (its name, its security and its password, or the
+- **The Wi-Fi card.** Set the guests' Wi-Fi once under **Automations → Ready-made → The
+  guests' Wi-Fi** (its name, its security and its password, or the
   Home Assistant entity that holds a password the router changes). A Guest
   screen's menu then starts with **Guest Wi-Fi**: the network's name and a
   code a phone's camera joins with, and on the other screens you tick, the
@@ -174,7 +174,7 @@ the profile ends on its own and the screen can do nothing until you change it
   the room is still asleep. First motion is motion that starts: a presence
   sensor that has seen the sleeper all night is nobody getting up. A room's
   sensors are the motion, occupancy and presence sensors in its Home
-  Assistant area, and the ones you gave the room under **Rooms & people → Rooms**. A bedroom
+  Assistant area, and the ones you gave the room under **Rooms**. A bedroom
   with no screen counts too: its time is learned, and the day wakes on the
   next screen (below). The usual time is learned: the middle of the last
   two weeks' getting-up times there, once there are three.
@@ -301,7 +301,7 @@ Settings elsewhere that shape them too:
   rooms quiet.
 - **Where is everyone** decides which room a person is in.
 - **People → the person**: their phone and phone notifications.
-- **Rooms & people → Permissions**: a Guest screen sees no camera; who may
+- **People → Permissions**: a Guest screen sees no camera; who may
   send **Dinner's ready**.
 - A board's `menu_hide: ["dinner"]` leaves **Dinner's ready** out of that
   board's menu; a TV's **Camera alerts** (picture-in-picture or pause) decides

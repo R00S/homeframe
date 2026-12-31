@@ -676,5 +676,6 @@
   "window.note.pinWrong": "Fel PIN-kod: inget ändrades",
   "window.note.pinLockedMinutes": "För många fel PIN-koder: försök igen om {n} min",
   "window.note.pinLockedHours": "För många fel PIN-koder: försök igen om {n} tim",
-  "window.note.pinLocked": "För många fel PIN-koder: försök igen senare"
+  "window.note.pinLocked": "För många fel PIN-koder: försök igen senare",
+  "window.note.lightHold": "Håll in en lampa för att ställa in ljusstyrkan"
 }

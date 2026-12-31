@@ -104,127 +104,51 @@ markdown_extensions:
 
 nav:
   - Home: index.md
-  - Getting started:
+  # Three parts (outside review, Dec 29): Start (from nothing to a first screen),
+  # Do (one task at a time) and Look up (what you come back to check). Files
+  # stay where they are, so every address keeps working.
+  - Start:
       - Getting started: help/getting-started.md
       - Try the demo: DEMO.md
       - How Homeframe is different: COMPARE.md
       - Install the server: INSTALL.md
-      - Choosing your features: help/choosing-your-features.md
-      - Without Home Assistant: STANDALONE.md
-      - Connecting Home Assistant: help/home-assistant.md
-      - Rooms and areas: help/rooms-and-areas.md
-      - Arranging a board: help/arranging-boards.md
-      - A house with many screens: help/many-screens.md
-      - Custom tiles: help/custom-tiles.md
-      - Custom links: help/custom-links.md
-      - People: help/people.md
-      - Chores the house knows about: help/chores.md
-      - Allowance money: help/allowance-money.md
-      - Chores made by sensors: help/sensor-chores.md
-      - Internet time: help/internet-time.md
-      - Game mode and playing now: help/game-mode.md
-      - Games with phones as controllers: help/party-games.md
-      - Trash day: help/trash-day.md
-      - Pets: help/pets.md
-      - Sports scores: help/sports.md
-      - Guest Wi-Fi: help/guest-wifi.md
-      - Packages: help/packages.md
-      - Household records: help/household-records.md
-      - All help articles: help/index.md
-  - Guides:
-      - Guides: guides/index.md
-      - A self-hosted alternative to Skylight or Hearth: guides/skylight-hearth-alternative.md
-      - Manage several Home Assistant wall panels: guides/manage-wall-panels.md
-      - Turn old tablets and TVs into smart displays: guides/old-tablets-and-tvs.md
-      - Get your family to use Home Assistant: guides/family-uses-home-assistant.md
-      - The best self-hosted family hub: guides/best-family-hub.md
-  - Install paths:
       - Install paths: INSTALL-PATHS.md
       - Which install is for me: help/install-paths.md
-      - Home Assistant add-on and integration: HOME-ASSISTANT.md
-      - The Homeframe integration: help/homeframe-integration.md
-      - Your own scripts: help/your-own-scripts.md
-      - Automation API and webhooks: AUTOMATION-API.md
-      - AI assistants: help/ai-assistants.md
-      - Timers and helpers: help/home-assistant-helpers.md
-      - Upgrade: UPGRADE.md
-      - Updating Homeframe: help/server-updates.md
-      - Integrations and their health: INTEGRATIONS.md
-      - Monitoring: MONITORING.md
-      - Tested versions: TESTED-VERSIONS.md
-      - Reporting a problem: help/report-a-problem.md
-      - Household report: help/household-report.md
-      - Back up and restore: BACKUP-AND-RESTORE.md
-      - Network:
-          - Your home network: help/home-network.md
-          - Found on the network: help/network-discovery.md
-          - Remote access: help/remote-access.md
-          - HTTPS and a domain: help/https-and-domain.md
-          - Single sign-on: help/single-sign-on.md
-          - Sign in with your own provider: help/sign-in-with-your-provider.md
-          - Sign-in through your proxy: PROXY-SIGN-IN.md
-          - Sign in with your own provider: OIDC-SIGN-IN.md
-          - Sign-in providers compared: OIDC-PROVIDERS.md
-          - An address speakers can reach: help/speaker-address.md
-  - Devices:
-      - Tested hardware: HARDWARE.md
+      - Choosing your features: help/choosing-your-features.md
       - Hardware guide: help/hardware-guide.md
+      - Without Home Assistant: STANDALONE.md
+      - Connecting Home Assistant: help/home-assistant.md
+      - Home Assistant add-on and integration: HOME-ASSISTANT.md
+      - Rooms and areas: help/rooms-and-areas.md
       - Add a screen: ADD-A-SCREEN.md
-      - Device health: help/device-health.md
-      - Turning a screen: help/screen-rotation.md
-      - Clock faces: help/clock-faces.md
-      - Microphone, speaker and camera on a wall screen: help/wall-screen-sound.md
-      - "Look inside a screen: device report and remote access": help/look-inside-a-screen.md
-      - Raspberry Pi:
-          - Raspberry Pi wall screens: help/raspberry-pi.md
-          - Setting up a Pi: PI-SETUP.md
-          - Raspberry Pi Imager: help/raspberry-pi-imager.md
-          - TouchKio: help/touchkio.md
-          - SSH and the Pi's address: help/raspberry-pi-ssh.md
-          - Screen updates: help/screen-updates.md
-      - Mini PCs:
-          - Use a mini PC as a screen: help/mini-pc.md
-      - The Homeframe images: help/images.md
-      - Tablets:
-          - Android tablets: help/android-tablet.md
-          - A tablet as a speaker: help/tablet-speaker.md
-          - Hand gestures: help/hand-gestures.md
-          - The app on your phone: help/phone-app.md
-          - The tablet app: TABLET-APP.md
-          - The iPhone and iPad app (in development): IPAD-APP.md
-          - Your phone as an app: APP-MODE.md
-          - Fully Kiosk: help/fully-kiosk.md
-          - FreeKiosk: help/freekiosk.md
-          - Kiosk Satellite: help/kiosk-satellite.md
-          - Panel Assistant: help/panel-assistant.md
-          - WallPanel: help/wallpanel.md
-          - Screens that already run a kiosk app: ADOPT-KIOSKS.md
-          - Devices people already own: ADOPT-DEVICES.md
-          - Smart plug: help/smart-plug.md
-          - Old iPads, the basic view: BASIC-FACE.md
-      - What keeps working offline: OFFLINE.md
-      - TVs:
-          - Add a TV: ADD-A-TV.md
-          - The Apple TV app (in development): APPLE-TV.md
-          - Live TV for TV apps: LIVE-TV-API.md
-          - Android TV: help/android-tv.md
-          - Developer mode: help/android-debugging.md
-          - HDMI-CEC: help/hdmi-cec.md
-          - Universal remotes: help/universal-remotes.md
-      - E-ink:
-          - E-ink displays: E-INK.md
-          - E-ink help: help/eink-displays.md
-          - Small ESP32 touchscreens: ESP32-SCREENS.md
-          - Small touchscreens help: help/esp32-touchscreens.md
-          - Frames: help/frames.md
-          - Kids' drawings: help/kids-drawings.md
-          - ESPHome: help/esphome.md
-  - Features:
-      - What Homeframe does on its own: MOMENTS.md
-      - Features and what they need: FEATURES.md
-      - Use cases: USE-CASES.md
-      - Boards: BOARDS.md
-      - Custom tiles: CUSTOM-TILES.md
+      - Add a TV: ADD-A-TV.md
+      - Arranging a board: help/arranging-boards.md
+      - People: help/people.md
+      - Guides:
+          - Guides: guides/index.md
+          - A self-hosted alternative to Skylight or Hearth: guides/skylight-hearth-alternative.md
+          - Manage several Home Assistant wall panels: guides/manage-wall-panels.md
+          - Turn old tablets and TVs into smart displays: guides/old-tablets-and-tvs.md
+          - Get your family to use Home Assistant: guides/family-uses-home-assistant.md
+          - The best self-hosted family hub: guides/best-family-hub.md
+  - Do:
+      - The household:
+          - A house with many screens: help/many-screens.md
+          - Chores the house knows about: help/chores.md
+          - Allowance money: help/allowance-money.md
+          - Chores made by sensors: help/sensor-chores.md
+          - Internet time: help/internet-time.md
+          - Game mode and playing now: help/game-mode.md
+          - Games with phones as controllers: help/party-games.md
+          - Trash day: help/trash-day.md
+          - Pets: help/pets.md
+          - Sports scores: help/sports.md
+          - Guest Wi-Fi: help/guest-wifi.md
+          - Packages: help/packages.md
+          - Household records: help/household-records.md
+          - Messages for people: MESSAGES.md
+          - Kid, guest and simple screens: PERMISSIONS.md
+          - Who can do what, one person at a time: help/who-can-do-what.md
       - The day:
           - Weather: help/weather.md
           - Air quality, pollen and UV: help/air-quality.md
@@ -254,11 +178,10 @@ nav:
           - Energy: help/energy.md
           - Energy on the screens: help/energy-on-screens.md
           - Tiles for any device: help/tiles-for-any-device.md
+          - Devices missing from the picker: help/missing-devices.md
           - MQTT broker: help/mqtt.md
       - People and presence:
           - Where is everyone: WHERE-IS-EVERYONE.md
-          - Messages for people: MESSAGES.md
-          - Kid, guest and simple screens: PERMISSIONS.md
           - Room presence: help/room-presence.md
           - Bermuda: help/bermuda.md
           - Bluetooth proxies: help/bluetooth-proxies.md
@@ -303,26 +226,111 @@ nav:
           - Speech recognition and voice: help/voice-pipeline.md
           - Voice on Kid and Guest tablets: help/scoped-voice.md
           - Realtime voice and fast conversation: help/realtime-voice.md
-          - Who can do what, one person at a time: help/who-can-do-what.md
-  - Gallery:
-      - Gallery: gallery/index.md
-      - Installing from the gallery: help/community-gallery.md
-  - Troubleshooting: troubleshooting.md
-  - Security: security.md
-  - Privacy: PRIVACY.md
-  - Contributing:
-      - Contributing: contributing.md
-      - Roadmap: ROADMAP.md
-      - What the top tier enables next: WALL-TOP-TIER.md
-      - Parity checklist: ROADMAP-PARITY.md
-      - Competitors: COMPETITORS.md
-      - Versioning: VERSIONING.md
-      - Releasing: RELEASING.md
-      - Licensing: LICENSING.md
-      - Translating: TRANSLATING.md
-      - Submit to the gallery: SUBMIT-TO-GALLERY.md
-      - Source code for our images: SOURCE-OFFER.md
-  - Architecture: ARCHITECTURE.md
+      - Screens:
+          - Device health: help/device-health.md
+          - Turning a screen: help/screen-rotation.md
+          - Clock faces: help/clock-faces.md
+          - Microphone, speaker and camera on a wall screen: help/wall-screen-sound.md
+          - "Look inside a screen: device report and remote access": help/look-inside-a-screen.md
+          - Raspberry Pi:
+              - Raspberry Pi wall screens: help/raspberry-pi.md
+              - Setting up a Pi: PI-SETUP.md
+              - Raspberry Pi Imager: help/raspberry-pi-imager.md
+              - TouchKio: help/touchkio.md
+              - SSH and the Pi's address: help/raspberry-pi-ssh.md
+              - Screen updates: help/screen-updates.md
+          - Mini PCs:
+              - Use a mini PC as a screen: help/mini-pc.md
+          - The Homeframe images: help/images.md
+          - Tablets:
+              - Android tablets: help/android-tablet.md
+              - A tablet as a speaker: help/tablet-speaker.md
+              - Hand gestures: help/hand-gestures.md
+              - The app on your phone: help/phone-app.md
+              - The tablet app: TABLET-APP.md
+              - The iPhone and iPad app (in development): IPAD-APP.md
+              - Your phone as an app: APP-MODE.md
+              - Fully Kiosk: help/fully-kiosk.md
+              - FreeKiosk: help/freekiosk.md
+              - Kiosk Satellite: help/kiosk-satellite.md
+              - Panel Assistant: help/panel-assistant.md
+              - WallPanel: help/wallpanel.md
+              - Screens that already run a kiosk app: ADOPT-KIOSKS.md
+              - Devices people already own: ADOPT-DEVICES.md
+              - Smart plug: help/smart-plug.md
+              - Old iPads, the basic view: BASIC-FACE.md
+          - TVs:
+              - The Apple TV app (in development): APPLE-TV.md
+              - Android TV: help/android-tv.md
+              - Developer mode: help/android-debugging.md
+              - HDMI-CEC: help/hdmi-cec.md
+              - Universal remotes: help/universal-remotes.md
+          - E-ink:
+              - E-ink displays: E-INK.md
+              - E-ink help: help/eink-displays.md
+              - Small ESP32 touchscreens: ESP32-SCREENS.md
+              - Small touchscreens help: help/esp32-touchscreens.md
+              - Frames: help/frames.md
+              - Kids' drawings: help/kids-drawings.md
+              - ESPHome: help/esphome.md
+      - Boards and tiles:
+          - Custom tiles: help/custom-tiles.md
+          - Custom links: help/custom-links.md
+          - Gallery: gallery/index.md
+          - Installing from the gallery: help/community-gallery.md
+      - Network and sign-in:
+          - Your home network: help/home-network.md
+          - Found on the network: help/network-discovery.md
+          - Remote access: help/remote-access.md
+          - HTTPS and a domain: help/https-and-domain.md
+          - Single sign-on: help/single-sign-on.md
+          - Sign in with your own provider: help/sign-in-with-your-provider.md
+          - Sign-in through your proxy: PROXY-SIGN-IN.md
+          - Sign in with your own provider: OIDC-SIGN-IN.md
+          - Sign-in providers compared: OIDC-PROVIDERS.md
+          - An address speakers can reach: help/speaker-address.md
+      - Go further:
+          - For power users: POWER-USERS.md
+          - The Homeframe integration: help/homeframe-integration.md
+          - Your own scripts: help/your-own-scripts.md
+          - Automation API and webhooks: AUTOMATION-API.md
+          - AI assistants: help/ai-assistants.md
+          - Timers and helpers: help/home-assistant-helpers.md
+      - Keep it running:
+          - Upgrade: UPGRADE.md
+          - Updating Homeframe: help/server-updates.md
+          - Back up and restore: BACKUP-AND-RESTORE.md
+          - Reporting a problem: help/report-a-problem.md
+          - Household report: help/household-report.md
+  - Look up:
+      - All help articles: help/index.md
+      - Troubleshooting: troubleshooting.md
+      - What Homeframe does on its own: MOMENTS.md
+      - Features and what they need: FEATURES.md
+      - Use cases: USE-CASES.md
+      - Boards: BOARDS.md
+      - Custom tiles: CUSTOM-TILES.md
+      - Live TV for TV apps: LIVE-TV-API.md
+      - Tested hardware: HARDWARE.md
+      - What keeps working offline: OFFLINE.md
+      - Integrations and their health: INTEGRATIONS.md
+      - Monitoring: MONITORING.md
+      - Tested versions: TESTED-VERSIONS.md
+      - Security: security.md
+      - Privacy: PRIVACY.md
+      - Architecture: ARCHITECTURE.md
+      - Contributing:
+          - Contributing: contributing.md
+          - Roadmap: ROADMAP.md
+          - What the top tier enables next: WALL-TOP-TIER.md
+          - Parity checklist: ROADMAP-PARITY.md
+          - Competitors: COMPETITORS.md
+          - Versioning: VERSIONING.md
+          - Releasing: RELEASING.md
+          - Licensing: LICENSING.md
+          - Translating: TRANSLATING.md
+          - Submit to the gallery: SUBMIT-TO-GALLERY.md
+          - Source code for our images: SOURCE-OFFER.md
 
 extra_css:
   - stylesheets/demo.css

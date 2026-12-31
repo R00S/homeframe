@@ -1,6 +1,6 @@
 /** Signed out: one sentence and the way in — or, on a fresh install, the first account. */
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { api, ApiError } from '../api';
 import { MIN_LENGTH } from './ChangePassword';
@@ -48,22 +48,36 @@ export function FirstRun() {
   const [confirm, setConfirm] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // From outside the home network the server asks for the one-time code it
+  // printed in its log (auth/setup_code.py).
+  const [codeNeeded, setCodeNeeded] = useState(false);
+  const [code, setCode] = useState('');
+
+  useEffect(() => {
+    let live = true;
+    Promise.resolve()
+      .then(() => api.setupStatus())
+      .then((found) => { if (live) setCodeNeeded(Boolean(found?.code_needed)); }, () => {});
+    return () => { live = false; };
+  }, []);
 
   const badName = username.length > 0 && !USERNAME.test(username);
   const tooShort = password.length > 0 && password.length < MIN_LENGTH;
   const mismatch = confirm.length > 0 && confirm !== password;
-  const ready = USERNAME.test(username) && password.length >= MIN_LENGTH && confirm === password;
+  const ready = USERNAME.test(username) && password.length >= MIN_LENGTH && confirm === password
+    && (!codeNeeded || code.trim().length > 0);
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
     setError(null);
     setBusy(true);
     try {
-      await api.createAdmin({ username, display_name: name.trim(), password });
+      await api.createAdmin({ username, display_name: name.trim(), password, ...(codeNeeded ? { setup_code: code.trim() } : {}) });
       // Straight into the guided setup (components/SetupGuide.tsx).
       window.location.hash = '#/settings/guide';
       window.location.reload();
     } catch (cause) {
+      if (cause instanceof ApiError && cause.status === 403) setCodeNeeded(true);
       setError(cause instanceof ApiError ? cause.message : 'Could not create it');
       setBusy(false);
     }
@@ -78,6 +92,21 @@ export function FirstRun() {
           password you keep somewhere safe. Home Assistant comes next.
         </p>
         <form className="hda-stack" onSubmit={submit}>
+          {codeNeeded && (
+            <Field label={t('admin.signIn.code.label')} hint={t('admin.signIn.code.hint')}>
+              <Input
+                mono
+                autoComplete="one-time-code"
+                autoCapitalize="characters"
+                spellCheck={false}
+                value={code}
+                onChange={(event) => setCode(event.target.value)}
+                maxLength={64}
+                required
+                autoFocus
+              />
+            </Field>
+          )}
           <div className="hda-fields hda-fields--pair">
             <Field
               label="Username"
@@ -92,7 +121,7 @@ export function FirstRun() {
                 aria-invalid={badName || undefined}
                 maxLength={64}
                 required
-                autoFocus
+                autoFocus={!codeNeeded}
               />
             </Field>
             <Field label="Your name" hint="How the admin greets you. Optional.">

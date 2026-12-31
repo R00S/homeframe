@@ -1,0 +1,1 @@
+- **Help in three parts.** The help index, the help sheet in the admin and the docs site's menu are now sorted into **Start**, **Do** and **Look up**, instead of one long list. Every page keeps its address.

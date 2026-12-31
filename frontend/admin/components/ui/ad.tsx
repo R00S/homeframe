@@ -9,7 +9,7 @@
  * them own behavior — the screens keep their own state and API calls — and
  * none of them use a class the runtime styles.
  */
-import { forwardRef, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { cloneElement, forwardRef, isValidElement, useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { t } from '../../../src/core/i18n.js';
 import { scrollBehavior } from '../../../src/core/motion.js';
 import { writes } from '../../api/http';
@@ -146,17 +146,37 @@ export interface FieldProps {
   as?: 'label' | 'div';
 }
 
-/** Label above, control, then hint and error in that order. */
+/** Label above, control, then hint and error (a label field: error, then hint). */
 export function Field({ label, hint, error, inline = false, className, children, htmlFor, as }: FieldProps) {
   const classes = ['hda-field', inline ? 'hda-field--inline' : '', error ? 'is-error' : '', className ?? ''].filter(Boolean).join(' ');
   const Tag: 'label' | 'div' = as ?? (htmlFor || !inline ? 'label' : 'div');
+  const hintId = useId();
+  if (Tag === 'label') {
+    // The hint sits beside the label, not in it, so the control's name stays its
+    // label ("Name", not "NameShown on…"); it is the control's description
+    // instead. The label is `display: contents`, so the layout is unchanged. The
+    // same tree with or without a hint: a hint that comes and goes as you type
+    // must not remount the control under your fingers.
+    const control = hint && isValidElement<{ 'aria-describedby'?: string }>(children) && !children.props['aria-describedby']
+      ? cloneElement(children, { 'aria-describedby': hintId }) : children;
+    return (
+      <div className={classes}>
+        <label className="hda-field__wrap" htmlFor={htmlFor}>
+          <span className="hda-field__label">{label}</span>
+          {control}
+          {error ? <span className="hda-field__error" role="alert">{error}</span> : null}
+        </label>
+        {hint ? <span className="hda-field__hint" id={hintId}>{hint}</span> : null}
+      </div>
+    );
+  }
   return (
-    <Tag className={classes} htmlFor={Tag === 'label' ? htmlFor : undefined}>
+    <div className={classes}>
       <span className="hda-field__label">{label}</span>
       {children}
       {hint ? <span className="hda-field__hint">{hint}</span> : null}
       {error ? <span className="hda-field__error" role="alert">{error}</span> : null}
-    </Tag>
+    </div>
   );
 }
 

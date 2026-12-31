@@ -16,6 +16,7 @@
 import { el, replaceChildren, safeUrl } from './dom.js';
 import { DRAG_THRESHOLD_PX } from './dragcontrol.js';
 import { t } from './i18n.js';
+import { pinRefusalWords } from './pin-words.js';
 
 /* 450, the artifact's hold_duration_ms (interactions.tap_hold_semantics). */
 const HOLD_MS = 450;
@@ -292,7 +293,8 @@ export async function runAction(action, ctx, entityId) {
       // A wrong PIN and too many of them are told the same way (`pin_wrong`,
       // `pin_locked`): the server's words say which.
       if (!PIN_REFUSALS.has(error?.code)) throw error;
-      ctx.notify?.(error.message || t('confirm.pinNeeded'), 'error');
+      // Too many: how long to wait, in the screen's language.
+      ctx.notify?.(pinRefusalWords(error, error.message || t('confirm.pinNeeded')), 'error');
     }
   };
 

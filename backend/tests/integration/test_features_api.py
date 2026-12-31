@@ -79,6 +79,8 @@ def test_help_articles_are_listed_read_and_searched(admin_client: AdminClient) -
     article = admin_client.get("/api/help/music-assistant").json()
     assert article["title"].startswith("What Music Assistant adds")
     assert article["markdown"].startswith("# ")
+    # The in-browser demo searches by them too (frontend/demo/shim/help.js, #396).
+    assert isinstance(article["keywords"], list)
     results = admin_client.get("/api/help/search", params={"q": "music assistant token"}).json()[
         "results"
     ]
@@ -94,6 +96,13 @@ def test_help_articles_are_grouped_by_the_index_headings(admin_client: AdminClie
     assert len(by_name) == len(listed) == len(help_articles.articles()) - 1
     assert by_name["getting-started"]["group"] == "Start here"
     assert by_name["raspberry-pi"]["group"] == "Set up a screen"
+    # In three parts: Start, Do and Look up, in that order.
+    assert by_name["getting-started"]["part"] == "Start"
+    assert by_name["raspberry-pi"]["part"] == "Do"
+    assert by_name["server-updates"]["part"] == "Look up"
+    seen = [a["part"] for a in listed if a["part"]]
+    runs_of_parts = [p for i, p in enumerate(seen) if i == 0 or seen[i - 1] != p]
+    assert runs_of_parts == ["Start", "Do", "Look up"]
     # In the index's order: a group's articles sit together, Start here first.
     order = [a["group"] for a in listed]
     assert order[0] == "Start here"

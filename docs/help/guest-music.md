@@ -44,7 +44,7 @@ screen. This is set per screen and is off by default.
 So one guest can't fill the night, each room's queue holds at most **3** songs
 from guests at once. When the limit is reached, guests see a friendly message
 asking them to add another once one has played. A song stops counting once it
-plays, or when you remove it. Change the number under **Permissions → Guest
+plays, or when you remove it. Change the number under **People → Permissions → Guest
 music**.
 
 ## See who added what

@@ -15,6 +15,7 @@ from fastapi.testclient import TestClient
 from homeframe.app import create_app
 from homeframe.auth.csrf import CSRF_HEADER_NAME
 from homeframe.core.settings import Settings
+from tests.conftest import setup_code_of
 from tests.doubles.mock_ha import (
     DEFAULT_ENTITY_COUNT,
     VALID_TOKEN,
@@ -49,7 +50,9 @@ def client(data_dir: Path) -> TestClient:
 def complete_admin_setup(client: TestClient) -> str:
     response = client.post(
         "/api/setup/admin",
-        json={"username": USERNAME, "display_name": "Alex", "password": PASSWORD},
+        json={
+            "setup_code": setup_code_of(client),
+            "username": USERNAME, "display_name": "Alex", "password": PASSWORD},
     )
     assert response.status_code == 201, response.text
     return response.json()["csrf_token"]
@@ -60,7 +63,7 @@ def complete_admin_setup(client: TestClient) -> str:
 
 def test_status_reports_first_run(client: TestClient) -> None:
     body = client.get("/api/setup/status").json()
-    assert body == {"setup_complete": False, "ha_configured": False}
+    assert body == {"setup_complete": False, "ha_configured": False, "code_needed": True}
 
 
 def test_create_admin_completes_first_phase(client: TestClient) -> None:
@@ -360,7 +363,9 @@ def test_admin_creation_closes_permanently(client: TestClient) -> None:
     complete_admin_setup(client)
     second = client.post(
         "/api/setup/admin",
-        json={"username": "attacker", "display_name": "x", "password": PASSWORD},
+        json={
+            "setup_code": setup_code_of(client),
+            "username": "attacker", "display_name": "x", "password": PASSWORD},
     )
     assert second.status_code == 409
 
@@ -368,7 +373,9 @@ def test_admin_creation_closes_permanently(client: TestClient) -> None:
     client.cookies.clear()
     third = client.post(
         "/api/setup/admin",
-        json={"username": "attacker", "display_name": "x", "password": PASSWORD},
+        json={
+            "setup_code": setup_code_of(client),
+            "username": "attacker", "display_name": "x", "password": PASSWORD},
     )
     assert third.status_code == 409
 
@@ -408,7 +415,9 @@ def test_ha_mutations_require_csrf(client: TestClient, ha: MockHA) -> None:
 def test_weak_password_rejected(client: TestClient) -> None:
     response = client.post(
         "/api/setup/admin",
-        json={"username": USERNAME, "display_name": "G", "password": "short"},
+        json={
+            "setup_code": setup_code_of(client),
+            "username": USERNAME, "display_name": "G", "password": "short"},
     )
     assert response.status_code == 422
     assert client.get("/api/setup/status").json()["setup_complete"] is False
@@ -421,7 +430,9 @@ def test_weak_password_rejected(client: TestClient) -> None:
 def test_invalid_usernames_rejected(client: TestClient, bad_username: str) -> None:
     response = client.post(
         "/api/setup/admin",
-        json={"username": bad_username, "display_name": "x", "password": PASSWORD},
+        json={
+            "setup_code": setup_code_of(client),
+            "username": bad_username, "display_name": "x", "password": PASSWORD},
     )
     assert response.status_code == 422
 

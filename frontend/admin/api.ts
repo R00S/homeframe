@@ -278,6 +278,7 @@ export type {
   ScreenTransform,
   StayOpen,
   ScreenNow,
+  PinLockout,
   BacklightControl,
   OkToWake,
 } from './api/panels';

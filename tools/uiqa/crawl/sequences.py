@@ -419,6 +419,35 @@ SMALL_SEQUENCES = {"tiles-reach": ([], [js("0", 200)], {"where": "board", "probe
 CAMERA_SEQUENCES = {"camera-fit": ([(".hd-win > .hd-win__tiles > .hd-win__tile--camera", 2.5)], [js("0", 200)], {"where": "Front door", "probe": CAMERA_FIT})}
 SEQUENCES.update(CAMERA_SEQUENCES)
 SEQUENCES.update(SMALL_SEQUENCES)
+# Pause on the board's Now Playing card leaves every button where it was (the
+# Dec 27 review: "Paused ·" widened the card's words and slid the buttons 65 px
+# under the finger). Their places before, then the speaker paused as Home
+# Assistant says it after the press (crawl-harness.js `__hf.setStates`: a tap
+# here would be a service call, which the crawl may not make), compared.
+NOW_BUTTONS = "[...document.querySelectorAll('.hd-win__now-bar button, .hd-win__now-bar [role=slider]')]"
+NOW_RECORD = ("window.__nowAt = " + NOW_BUTTONS +
+              ".filter((b) => b.getClientRects().length).map((b) => [b.className.split(' ').pop(), Math.round(b.getBoundingClientRect().left), Math.round(b.getBoundingClientRect().top)])")
+NOW_STILL = """(() => {
+  const was = window.__nowAt || [];
+  if (!was.length) return ['no Now Playing card'];
+  const now = %s.filter((b) => b.getClientRects().length).map((b) => [b.className.split(' ').pop(), Math.round(b.getBoundingClientRect().left), Math.round(b.getBoundingClientRect().top)]);
+  const out = [];
+  for (const [what, x, y] of was) {
+    const at = now.find((n) => n[0] === what);
+    if (at && (Math.abs(at[1] - x) > 1 || Math.abs(at[2] - y) > 1)) out.push(`${what} moved from ${x},${y} to ${at[1]},${at[2]} on Pause`);
+  }
+  return out;
+})()""" % NOW_BUTTONS
+NOW_PAUSED = ("window.__hf.setStates({ 'media_player.kitchen': { entity_id: 'media_player.kitchen', state: 'paused', "
+              "attributes: { friendly_name: 'Kitchen', volume_level: 0.2, media_title: 'A long song title for the fit check', "
+              "media_artist: 'An artist', media_duration: 240, media_position: 30 } } })")
+MUSIC_SEQUENCES = {"pause-still": ([js(NOW_RECORD, 0.1), js(NOW_PAUSED, 1.2)], [js("0", 200)],
+                                   {"where": None, "probe": NOW_STILL})}
+SEQUENCES.update(MUSIC_SEQUENCES)
+# The board as it settles, recorded as a surface (gate.py judges it: fit, cut,
+# text, contrast) with no walk: a look's fit on one glass (gate.py LARGE_STRIP).
+BOARD_SEQUENCES = {"board-fit": ([], [js("0", 200)], {"where": None, "record": True})}
+SEQUENCES.update(BOARD_SEQUENCES)
 
 
 def run_one(crawl, name: str) -> dict:

@@ -371,11 +371,12 @@ def test_the_app_is_told_the_houses_public_address(
     headers = {"X-Panel-Token": token}
     with without_session(admin_client) as raw:
         assert raw.get("/api/agent/personal", headers=headers).json()["public_url"] is None
-        # Read per request; the Host middleware keeps what it started with.
+        # Read per request, as the Host check is (core/hosts.py): the name
+        # this test client uses is on it.
         monkeypatch.setattr(
             app.state.ctx.settings,
             "allowed_hosts",
-            "10.0.0.5:8080,homeframe.lan,home.example.com",
+            "testserver,10.0.0.5:8080,homeframe.lan,home.example.com",
         )
         assert (
             raw.get("/api/agent/personal", headers=headers).json()["public_url"]

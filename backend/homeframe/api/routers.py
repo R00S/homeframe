@@ -96,6 +96,7 @@ NAMES: tuple[str, ...] = (
     "permissions",
     "photos",
     "pictures",
+    "pin_lockout",
     "playing",
     "problem_report",
     "provision",

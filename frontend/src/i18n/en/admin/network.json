@@ -1,4 +1,15 @@
 {
   "admin.network.haAddress": "Home Assistant: {url}.",
-  "admin.network.haNotConnected": "not connected yet (Connections)"
+  "admin.network.haNotConnected": "not connected yet (Connections)",
+  "admin.network.hosts.used": "Used so far: {names}",
+  "admin.network.hosts.use": "Use these",
+  "admin.network.pinTries.title": "Wrong PINs on screens",
+  "admin.network.pinTries.hint": "After too many wrong PINs, a screen's door, garage and alarm controls wait a while before taking a PIN again.",
+  "admin.network.pinTries.on": "Make a screen wait after too many wrong PINs",
+  "admin.network.pinTries.tries": "Wrong PINs in a row",
+  "admin.network.pinTries.triesRange": "A number from 3 to 50.",
+  "admin.network.pinTries.minutes": "Then it waits",
+  "admin.network.pinTries.save": "Save",
+  "admin.network.pinTries.saving": "Saving…",
+  "admin.network.pinTries.saved": "Saved. It counts from the next wrong PIN."
 }

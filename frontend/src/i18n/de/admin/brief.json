@@ -143,5 +143,18 @@
   "admin.brief.log.title": "Was es gesagt hätte",
   "admin.brief.log.matched": "{count, plural, one {Mit Home Assistant an {matched} von # Morgen übereingestimmt.} other {Mit Home Assistant an {matched} von # Morgen übereingestimmt.}}",
   "admin.brief.log.none": "Noch keine Briefings von beiden Seiten.",
-  "admin.brief.log.empty": "Noch nichts. Eine Zeile erscheint, sobald einer seiner Morgen startet."
+  "admin.brief.log.empty": "Noch nichts. Eine Zeile erscheint, sobald einer seiner Morgen startet.",
+  "admin.brief.edit.hint": "Ein kurzer Überblick über den Tag, gezeigt und gesprochen für die, für die es ist.",
+  "admin.brief.edit.onHint": "Aus behält das Briefing, aber es startet nie von selbst.",
+  "admin.brief.when.daysHint": "Die Tage, an denen es von selbst startet.",
+  "admin.brief.when.atHint": "Die Uhrzeit, zu der es startet.",
+  "admin.brief.when.addStartHint": "Eine weitere Art, es zu starten, etwa eine Uhrzeit.",
+  "admin.brief.where.hint": "Wo das Briefing erscheint und gesprochen wird.",
+  "admin.brief.where.tvMinutesHint": "Wie lange es auf dem Fernseher bleibt, bevor er zurückschaltet.",
+  "admin.brief.where.otherwiseHint": "Wo es läuft, wenn niemandes Raum bekannt ist.",
+  "admin.brief.preview.showOnHint": "Der Bildschirm, für den diese Vorschau gezeichnet wird.",
+  "admin.brief.preview.whoseHint": "Wessen Tag die Vorschau zeigt.",
+  "admin.brief.commutes.placeHint": "Der Ort, wie man ihn nennt.",
+  "admin.brief.commutes.sensorHint": "Ein Fahrzeit-Sensor aus Home Assistant für die Fahrt dorthin.",
+  "admin.brief.commutes.wordsHint": "Ein Termin mit einem dieser Wörter stellt diesen Ort nach vorn."
 }

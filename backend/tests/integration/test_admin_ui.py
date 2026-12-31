@@ -25,13 +25,16 @@ def test_the_door_closes_the_moment_an_account_exists(tmp_path) -> None:
 
     from homeframe.app import create_app
     from homeframe.core.settings import Settings
+    from tests.conftest import setup_code_of
 
     app = create_app(Settings(data_dir=tmp_path / "fresh2"))
     with TestClient(app) as client:
         client.post(
             "/api/setup/admin",
-            json={"username": "admin", "display_name": "A",
-                  "password": "a-sufficiently-long-password"},
+            json={
+                "setup_code": setup_code_of(client),
+                "username": "admin", "display_name": "A",
+                "password": "a-sufficiently-long-password"},
         )
         client.cookies.clear()
         assert client.get("/admin").status_code == 401

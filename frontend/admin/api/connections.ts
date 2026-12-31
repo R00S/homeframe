@@ -16,7 +16,7 @@ export const haApi = {
     offset?: number;
     /** Only these entities (a closed picker naming its choice); a server before it ignores it. */
     ids?: string[];
-  }) => request<{ total: number; offset?: number; entities: EntityInfo[] }>('GET', '/api/ha/entities', undefined, query),
+  }) => request<{ total: number; offset?: number; entities: EntityInfo[]; unlisted?: string[] }>('GET', '/api/ha/entities', undefined, query),
   listAreas: () => request<{ areas: AreaInfo[] }>('GET', '/api/ha/areas'),
   listDomains: () => request<{ domains: string[] }>('GET', '/api/ha/domains'),
   /** Each group's direct members (a member may be a group with its own entry). */
