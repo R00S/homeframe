@@ -99,7 +99,7 @@ sentence in Settings → Activity.
   or a camera rule. An admin's approval saves it (checked again then) and
   the engine runs it at once; it is then an ordinary rule under Rules.
 - **A copy of a board** (`propose_board_copy`, the `boards` scope): an
-  approval makes the copy, unpublished, as Boards → Duplicate does. The
+  approval makes the copy, unpublished, as Design → Boards → Duplicate does. The
   assistant can then propose changes to the copy's tiles like any board's.
 
 The Home Assistant integration's token is the same kind of record with a fixed
@@ -190,7 +190,7 @@ authorization server. The code is `backend/homeframe/automation/oauth.py`
   the same limits, and the audit trail under its name. It never holds the
   approving admin's rights. It is ended, for good, when that account is
   deleted or stops being an admin (making the person an admin again brings
-  nothing back) and when it is disconnected under Settings → API and
+  nothing back) and when it is disconnected under Settings → Advanced → API and
   assistants; it does not work while AI assistants are switched off. It is
   also ended when the approver signs out everywhere, and when the sign-in
   provider ends the session it was approved in, or signs the approver out
@@ -431,7 +431,7 @@ Assistant's integration only; an API key that sends them is refused.
 
 ### Webhooks
 
-A key's webhook URL is shown once, when it is made (Settings → API and
+A key's webhook URL is shown once, when it is made (Settings → Advanced → API and
 assistants). Either name the action in the URL and send its input, or send
 both in the body:
 

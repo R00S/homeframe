@@ -210,7 +210,7 @@ ways through:
 
    Trade-off: those two paths are reachable from the internet without the
    proxy's second factor, so a stolen phone's device token works there
-   until it is revoked (Rooms & people → Accounts, or the screen's
+   until it is revoked (People → Accounts, or the screen's
    *Forget*). The same token already opens the board from the home network.
 
 Keep the `X-Forwarded-For $remote_addr` line described above in place, so a

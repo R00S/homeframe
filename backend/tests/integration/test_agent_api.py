@@ -1117,11 +1117,12 @@ def test_an_admin_turns_a_screen_on_at_night_and_ends_the_hold(provisioned, app)
 
     body = client.post("/api/panels/kitchen/screen", json={"on": True}).json()
     assert body == {"target": "awake", "night": True, "held_until": "2026-07-27T00:30:00",
-                    "night_wake": None}
+                    "night_wake": None, "pin_locked_for": 0}
     assert client.get("/api/panels/kitchen/screen").json()["held_until"] == "2026-07-27T00:30:00"
 
     ended = client.delete("/api/panels/kitchen/screen/hold").json()
-    assert ended == {"target": "off", "night": True, "held_until": None, "night_wake": None}
+    assert ended == {"target": "off", "night": True, "held_until": None, "night_wake": None,
+                     "pin_locked_for": 0}
     savers = [d for d in sent if d["type"] == "screensaver"]
     assert savers[-1]["state"] in ("on", True) and savers[-1].get("mode") == "black"
 

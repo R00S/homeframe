@@ -1,0 +1,13 @@
+{
+  "admin.boards.published": "Publicerad",
+  "admin.boards.publishedVersion": "Publicerad v{version}",
+  "admin.boards.phoneOf": "{name}s telefon",
+  "admin.boards.showingNow": "Visar {name} just nu",
+  "admin.boards.proposal": "Assistentens ändringar att granska",
+  "admin.boards.delete": "Ta bort tavla",
+  "admin.boards.share": "Dela…",
+  "admin.boards.duplicate": "Duplicera",
+  "admin.boards.copying": "Kopierar {name}…",
+  "admin.boards.copied": "Skapade {name}. Den är ett utkast tills du publicerar den.",
+  "admin.boards.copyFailed": "Kunde inte kopiera tavlan: {error}"
+}

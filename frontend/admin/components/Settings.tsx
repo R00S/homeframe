@@ -37,7 +37,7 @@ import { UnlockCard } from './standalone/UnlockCard';
 import type { ComponentProps } from 'react';
 
 import { lazyPage } from '../lib/lazyPage';
-import { CHORES_READS, ReadTogether, SETTINGS_READS, SYSTEM_READS } from '../api/bundles';
+import { CHORES_READS, NETWORK_READS, ReadTogether, SETTINGS_READS, SYSTEM_READS } from '../api/bundles';
 
 // The pages a person goes to for one errand, each loaded on demand
 // (lib/lazyPage.tsx): the first load carries the sections' everyday pages only.
@@ -73,6 +73,7 @@ const NetworkAndSignIn = lazyPage(() => import('./Network').then((m) => m.Networ
 const TvLink = lazyPage(() => import('./Network').then((m) => m.TvLink), NETWORK);
 const OidcSignInSection = lazyPage(() => import('./OidcSignIn').then((m) => m.OidcSignInSection), NETWORK);
 const ProxySignInSection = lazyPage(() => import('./ProxySignIn').then((m) => m.ProxySignInSection), NETWORK);
+const PinLockoutSection = lazyPage(() => import('./PinLockout').then((m) => m.PinLockoutSection), NETWORK);
 const BACKUP = /^\/settings\/backup(\/|$)/;
 const Backup = lazyPage(() => import('./Backup').then((m) => m.Backup), BACKUP);
 const DashboardTransfer = lazyPage(() => import('./Backup').then((m) => m.DashboardTransfer), BACKUP);
@@ -180,7 +181,7 @@ export function SettingsSection({
         : <Alerts />;
     case 'settings':
       if (tab === 'sources') return <><StandaloneSources /><AirQuality /><FocusSection id={route[1]} /></>;
-      if (tab === 'network') return <><NetworkAndSignIn /><OidcSignInSection /><ProxySignInSection /><TvLink /></>;
+      if (tab === 'network') return <><ReadTogether key="network" paths={NETWORK_READS} /><NetworkAndSignIn /><OidcSignInSection /><ProxySignInSection /><PinLockoutSection /><TvLink /></>;
       if (tab === 'backup') {
         return (
           <>

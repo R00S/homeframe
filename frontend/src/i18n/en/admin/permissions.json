@@ -286,5 +286,10 @@
   "admin.permissions.grants.endedExpired": "{name}: {what}, ran out {time}",
   "admin.permissions.unsavedWhat": "who can do what",
   "admin.permissions.grants.unsavedWhat": "the access you were giving",
-  "admin.permissions.accountOnly": "Signs in as {id}, linked to nobody in Home Assistant"
+  "admin.permissions.accountOnly": "Signs in as {id}, linked to nobody in Home Assistant",
+  "admin.permissions.musicHint": "What music this person may play on the screens.",
+  "admin.permissions.endsHint": "The guest's last day. After it, the screen goes back to its usual profile.",
+  "admin.permissions.screenMusicHint": "What music may be played on this screen.",
+  "admin.permissions.unknownVoice.hint": "What a voice this screen doesn't recognize may do here.",
+  "admin.permissions.kinds.hint": "Only the checked kinds of device can be switched from this profile's screens."
 }

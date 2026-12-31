@@ -349,7 +349,7 @@ export function Chores() {
             <Field label={t('admin.chores.adjust.points', { name: isolate(nameOf(adjusting.person)) })} hint={t('admin.chores.adjust.points.hint')}>
               <Input type="number" inputMode="numeric" value={adjusting.points} onChange={(e) => setAdjusting({ ...adjusting, points: e.target.value })} />
             </Field>
-            <Field label={t('admin.chores.adjust.why')}><Input value={adjusting.note} maxLength={80} placeholder={t('admin.chores.adjust.why.placeholder')} onChange={(e) => setAdjusting({ ...adjusting, note: e.target.value })} /></Field>
+            <Field label={t('admin.chores.adjust.why')} hint={t('admin.chores.adjust.whyHint')}><Input value={adjusting.note} maxLength={80} placeholder={t('admin.chores.adjust.why.placeholder')} onChange={(e) => setAdjusting({ ...adjusting, note: e.target.value })} /></Field>
             <Button variant="primary" disabled={!Math.round(Number(adjusting.points))} onClick={() => void adjust()}>{t('admin.chores.wallet.adjust')}</Button>
             <Button variant="quiet" onClick={() => setAdjusting(null)}>{t('admin.chores.house.action.cancel')}</Button>
           </div>
@@ -382,14 +382,14 @@ export function Chores() {
       </Section>
 
       <Section id="chores-streaks" title={t('admin.chores.streak.title')} hint={t('admin.chores.streak.hint')}>
-        <Field label={t('admin.chores.streak.show.title')} as="div">
+        <Field label={t('admin.chores.streak.show.title')} as="div" hint={t('admin.chores.streak.show.hint')}>
           <Check label={t('admin.chores.streak.show.label')} checked={showStreaks} onChange={(event) => void setOption({ streaks: event.target.checked })} />
         </Field>
         <StreakBonuses key={JSON.stringify(setup.streak_bonuses ?? [])} initial={setup.streak_bonuses ?? []}
           onSave={(bonuses) => void setOption({ streak_bonuses: bonuses }).then((ok) => { if (ok) setStatus({ tone: 'ok', message: t('admin.chores.streak.bonus.saved') }); })} />
       </Section>
 
-      <Section id="chores-list" title={t('admin.chores.house.pets.col.chores')} actions={<Button onClick={() => open('chores', null)}>{t('admin.chores.chore.add')}</Button>}>
+      <Section id="chores-list" title={t('admin.chores.house.pets.col.chores')} actions={<Button onClick={() => open('chores', null)}>{t('admin.chores.chore.add')}</Button>} hint={t('admin.chores.chore.hint')}>
         {calendarChores.length === 0 ? <EmptyState title={t('admin.chores.chore.empty.title')} action={<Button variant="primary" onClick={() => open('chores', null)}>{t('admin.chores.chore.add')}</Button>}>
             {t('admin.chores.chore.empty')}
           </EmptyState> : (
@@ -431,7 +431,7 @@ export function Chores() {
       <Section id="chores-routines" title={t('admin.chores.routine.title')} actions={<>
         <Button onClick={() => open('routines', null)}>{t('admin.chores.routine.add')}</Button>
         <Button onClick={() => setEditing({ kind: 'routines', id: null, homework: true })}>{t('admin.chores.homework.add')}</Button>
-      </>}>
+      </>} hint={t('admin.chores.routine.hint')}>
         {setup.routines.length === 0 ? <EmptyState title={t('admin.chores.routine.empty.title')} action={<Button variant="primary" onClick={() => open('routines', null)}>{t('admin.chores.routine.add')}</Button>}>
             {t('admin.chores.routine.empty')}
           </EmptyState> : (
@@ -453,7 +453,7 @@ export function Chores() {
         {editingRoutine && <RoutineForm key={editing?.id ?? (editing?.homework ? 'new-homework' : 'new')} initial={editingRoutine} isNew={!editing?.id} {...formProps} onSave={(item) => void save('routines', item, !editing?.id)} />}
       </Section>
 
-      <Section id="chores-rewards" title={t('admin.chores.reward.title')} actions={<Button onClick={() => open('rewards', null)}>{t('admin.chores.reward.add')}</Button>}>
+      <Section id="chores-rewards" title={t('admin.chores.reward.title')} actions={<Button onClick={() => open('rewards', null)}>{t('admin.chores.reward.add')}</Button>} hint={t('admin.chores.reward.hint')}>
         {setup.rewards.length === 0 ? <EmptyState title={t('admin.chores.reward.empty.title')} action={<Button variant="primary" onClick={() => open('rewards', null)}>{t('admin.chores.reward.add')}</Button>}>
             {t('admin.chores.reward.empty')}
           </EmptyState> : (

@@ -5,7 +5,7 @@ Show your guest network on a screen as a code. A guest points their phone's came
 ## Set it up
 
 1. Make sure your router has a **guest network**, separate from the one your own devices use. Homeframe never shows your main network: anyone who can read the screen could join it.
-2. In the admin, open **Settings → On its own** and find **The guests' Wi-Fi**.
+2. In the admin, open **Automations → Ready-made** and find **The guests' Wi-Fi**.
 3. Type the **Network name** exactly as your phone shows it, upper and lower case included.
 4. Pick the **Security**. Most networks are **WPA or WPA2**.
 5. Type the **Password**.

@@ -704,5 +704,6 @@
   "window.note.pinWrong": "رمز PIN خاطئ: لم يتغيّر شيء",
   "window.note.pinLockedMinutes": "محاولات خاطئة كثيرة: حاول مرة أخرى بعد {n} دقيقة",
   "window.note.pinLockedHours": "محاولات خاطئة كثيرة: حاول مرة أخرى بعد {n} ساعة",
-  "window.note.pinLocked": "محاولات خاطئة كثيرة: حاول لاحقًا"
+  "window.note.pinLocked": "محاولات خاطئة كثيرة: حاول لاحقًا",
+  "window.note.lightHold": "اضغط مطولاً على الضوء لضبط سطوعه"
 }

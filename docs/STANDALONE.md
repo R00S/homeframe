@@ -79,7 +79,7 @@ what it would add.
   folder (`/data/tv/bundled`, or `HOMEFRAME_TV_BUNDLED`): the built-in album shows
   that folder instead of the samples.
 - **An iCloud shared album**: in Photos, let anyone with the link open the
-  shared album, choose **Copy Album Link** and paste it (Pictures → An album
+  shared album, choose **Copy Album Link** and paste it (Design → Pictures → An album
   from a link). An album made in iOS 26 or earlier has **Public Website**
   instead: turn it on and paste that link. Homeframe reads the album
   the way the album's public web page does. Apple does not document that way in,

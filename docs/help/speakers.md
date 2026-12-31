@@ -10,7 +10,7 @@ Optional. Alarms ring on screens without one.
 
 Add your speakers to Home Assistant: [Sonos](sonos.md), [Google Cast](https://www.home-assistant.io/integrations/cast/), AirPlay devices, or [Music Assistant](music-assistant.md) players. Put each in its room's area.
 
-For alarms on speakers, also add the server's local IP address under Settings → Network: see [An address speakers can reach](speaker-address.md).
+For alarms on speakers, also add the server's local IP address under Settings → Network & sign-in: see [An address speakers can reach](speaker-address.md).
 
 ## Push to talk
 

@@ -1,0 +1,5 @@
+{
+  "admin.mealie.hint": "Valfritt – för Recept och Måltider: sök i biblioteket, läs ett recept på en vägg, planera veckan och skicka ingredienserna till inköpslistan. När du sparar frågar Homeframe Mealie efter dess version.",
+  "admin.mealie.tokenHint": "Mealie → Profil → API-token.",
+  "admin.mealie.notAnswering": "Sparat, men Mealie svarade inte. Kontrollera adressen och token."
+}

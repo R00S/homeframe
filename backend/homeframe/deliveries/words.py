@@ -4,9 +4,10 @@ The walls and phones say their lines from the frontend's catalogs
 (frontend/src/i18n/*/screens.json, `packages.*`); a TV and an alert get
 their words from here, already said in the house's (or the TV's) language.
 English, German (informal "du", machine-drafted, waiting for a native
-speaker as the rest of the German is), Arabic, and the lines a screen says in
-Japanese and Chinese (the rest of those stay English); any other language gets
-English, as eink/words.py does for a word it lacks.
+speaker as the rest of the German is), Arabic, Swedish (native, informal "du"),
+and the lines a screen says in Japanese and Chinese (the rest of those stay
+English); any other language gets English, as eink/words.py does for a word it
+lacks.
 """
 
 from __future__ import annotations
@@ -88,6 +89,28 @@ WORDS: dict[str, dict[str, str]] = {
         "brief_delivered": "سُلِّم: {names}.",
         "brief_porch": "طرد عند الباب.",
         "sender": "الطرود",
+    },
+    "sv": {
+        "today_one": "1 paket i dag",
+        "today_other": "{count} paket i dag",
+        "delivered": "Levererat: {names}",
+        "delivered_some_one": "1 levererat",
+        "delivered_some_other": "{count} levererade",
+        "joined": "{first} · {second}",
+        "list": "{rest} och {last}",
+        "porch": "Ett paket står vid dörren",
+        "alert_delivered_one": "Paket levererat",
+        "alert_delivered_other": "{count} paket levererade",
+        "alert_still": "Ett paket står fortfarande vid dörren",
+        "reason_dusk": "Det börjar bli mörkt. Dags att ta in det.",
+        "reason_rain": "Det regnar. Dags att ta in det.",
+        "reason_while_one": "Det har stått där i en timme.",
+        "reason_while_other": "Det har stått där i {hours} timmar.",
+        "brief_today_one": "Ett paket kommer i dag.",
+        "brief_today_other": "{count} paket kommer i dag.",
+        "brief_delivered": "Levererat: {names}.",
+        "brief_porch": "Ett paket står vid dörren.",
+        "sender": "Paket",
     },
     "ja": {
         "today_one": "今日の荷物：1個",

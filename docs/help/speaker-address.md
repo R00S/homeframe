@@ -9,7 +9,7 @@ For alarms that ring on speakers, intercom messages on voice speakers, and Homef
 ## What to set up, and where
 
 1. Give the server a fixed IP address on your router (a DHCP reservation).
-2. In Homeframe: Settings → Network → **Names this server answers to**, and add that IP address.
+2. In Homeframe: Settings → Network & sign-in → **Names this server answers to**, and add that IP address.
 
 ## How Homeframe finds it
 

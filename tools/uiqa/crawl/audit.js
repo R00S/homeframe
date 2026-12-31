@@ -37,6 +37,24 @@
     const r = row.getBoundingClientRect(), b = box.getBoundingClientRect();
     return r.right <= b.left + 1 || r.left >= b.right - 1;
   };
+  // Words (not a drawing: Instrument's gauge runs past its tile by design)
+  // that reach past the foot of a box that clips them.
+  const wordsBelow = (e, by) => {
+    const foot = e.getBoundingClientRect().bottom + by;
+    const walk = document.createTreeWalker(e, NodeFilter.SHOW_TEXT);
+    for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+      if (!n.textContent.trim()) continue;
+      const range = document.createRange();
+      range.selectNodeContents(n);
+      if ([...range.getClientRects()].some((r) => r.height && r.bottom > foot)) return true;
+    }
+    return false;
+  };
+  const droppedBelow = (e) => {
+    const row = e.closest('.hd-win__line'), box = row?.parentElement;
+    if (!box || !box.classList.contains('hd-win__lines') || !/(hidden|clip)/.test(getComputedStyle(box).overflowY)) return false;
+    return row.getBoundingClientRect().top >= box.getBoundingClientRect().bottom - 1;
+  };
   // Only the top layer: the open detail screen, else the top sheet, else the board.
   const hu = (e) => e.closest('[hidden], [inert], .is-parked, .is-covered, .is-closing');
   const det = [...document.querySelectorAll('.hd-detail')].filter((d) => d.getBoundingClientRect().width && !hu(d)).pop();
@@ -58,11 +76,21 @@
       }
       out.scrolls.push(['X ' + cls(e), e.clientWidth, e.scrollWidth, ...(far ? [far] : [])]);
     }
+    // A tile's words cut at their foot by the box that holds them: Clear in
+    // larger text showed every value's top half (#388). A line clamp ends in
+    // an ellipsis; the words' own box may hold them in spans of their own.
+    if (e.closest('.hd-win__tile') && /(hidden|clip)/.test(cs.overflowY) && (cs.webkitLineClamp || 'none') === 'none'
+      && e.textContent.trim() && e.scrollHeight - e.clientHeight > Math.max(4, parseFloat(cs.fontSize) * 0.25)
+      && wordsBelow(e, Math.max(4, parseFloat(cs.fontSize) * 0.25))) out.hardCut.push([cls(e), label(e), 'foot']);
     const own = [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
     if (!own) continue;
     if (e.scrollWidth > e.clientWidth + 1 && cs.overflowX !== 'visible') (cs.textOverflow === 'ellipsis' ? out.ellipsis : out.hardCut).push([cls(e), label(e)]);
     // Text cut by the box it sits in rather than by its own ellipsis: a tile's
     // name wider than the tile, its edge cutting it mid-word ("Bedroom Spea", #89).
+    // A theme's strip (themes/window.css `.hd-win__lines`): the day's lines
+    // wrap and only the first row shows, the box clipping the rest whole below
+    // it. A line on a later row is given up by design, like the column's.
+    if (droppedBelow(e)) { out.dropped.push([cls(e), label(e), Math.round(r.left), Math.round(r.right)]); continue; }
     const box = clipBox(e);
     if (box && (r.right > box.right + 1 || r.left < box.left - 1)) out.cut.push([cls(e), label(e), Math.round(Math.max(r.right - box.right, box.left - r.left))]);
     // A line of the day the glance had no room for (#206, pages/window.css
@@ -103,9 +131,20 @@
     // 2 am is the point) and the faces of whoever is away (on the board, and
     // their initial in the People sheet, beside the name that says it).
     const byDesign = e.closest('.hd-win.is-night, .hd-win__face.is-away, .hd-win__row--person:not(.is-home) .hd-win__facecircle, [disabled], .is-disabled');
+    // A sheet opened on the night face is read and pressed, not glanced at:
+    // dim, but never under 3:1 (the bedside's alarm form had Save, the days
+    // picked and AM at 1.9:1, all excused as the night's).
+    // Only where the night is the reason (the nearest excuse is the night face).
+    const nightSheet = byDesign?.matches('.hd-win.is-night') && e.closest('.hd-win__sheet, .hd-detail');
     // An element with no class of its own is named by its tag and its parent's.
     const who = cls(e) || `${e.tagName.toLowerCase()}<${cls(e.parentElement) || e.parentElement?.tagName.toLowerCase()}`;
-    if (ratio < (large ? 3 : 4.5)) (byDesign ? out.dimByDesign : out.lowContrast).push([who, label(e), Math.round(ratio * 10) / 10, fs]);
+    if (ratio < (large ? 3 : 4.5)) ((byDesign && !(nightSheet && ratio < 3)) ? out.dimByDesign : out.lowContrast).push([who, label(e), Math.round(ratio * 10) / 10, fs]);
+  }
+  // A line of the day the face gave up for room (window-glance.js fitLines,
+  // #388): hidden, so the walk above never meets it; still a line the house
+  // does not see, listed with the rest (`dropped`, a warning in gate.py).
+  for (const row of root.querySelectorAll('.hd-win__lines > .hd-win__line.is-given-up')) {
+    out.dropped.push([cls(row), (row.textContent || '').trim().slice(0, 40), 0, 0]);
   }
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   const bad = /\b(unavailable|unknown|undefined|null|None|NaN|\[object|Invalid Date|Error:|Traceback|HTTP \d{3})\b|\b\d{4}-\d{2}-\d{2}T\d{2}:\d{2}|\uFFFD|[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?:^|[^\uD800-\uDBFF])[\uDC00-\uDFFF]|\b(light|switch|cover|lock|fan|climate|media_player|sensor|binary_sensor|scene|script|person|calendar|weather|todo|timer|camera|input_[a-z]+)\.[a-z0-9_]+\b|\b[a-z]{3,}_[a-z]{3,}\b/;

@@ -286,5 +286,10 @@
   "admin.permissions.voice.minScoreHint": "لمعرّف صوتي يكتب مدى ثقته. الصوت المطابق بأقل من هذا يُحتسب كأنه لا أحد. استخدم مقياس معرّفك الصوتي نفسه (مثلًا 0.75 من 1). القيمة 0 تحتسب كل تطابق.",
   "admin.permissions.unsavedWhat": "من يمكنه فعل ماذا",
   "admin.permissions.grants.unsavedWhat": "الوصول الذي كنت تمنحه",
-  "admin.permissions.accountOnly": "يسجّل الدخول باسم {id}، وغير مرتبط بأي شخص في Home Assistant"
+  "admin.permissions.accountOnly": "يسجّل الدخول باسم {id}، وغير مرتبط بأي شخص في Home Assistant",
+  "admin.permissions.musicHint": "الموسيقى التي يمكن لهذا الشخص تشغيلها على الشاشات.",
+  "admin.permissions.endsHint": "آخر يوم للضيف. بعده تعود الشاشة إلى ملفها المعتاد.",
+  "admin.permissions.screenMusicHint": "الموسيقى المسموح بتشغيلها على هذه الشاشة.",
+  "admin.permissions.unknownVoice.hint": "ما يُسمح لصوت لا تتعرّف عليه هذه الشاشة أن يفعله هنا.",
+  "admin.permissions.kinds.hint": "لا يمكن تشغيل سوى أنواع الأجهزة المحددة من شاشات هذا الملف."
 }

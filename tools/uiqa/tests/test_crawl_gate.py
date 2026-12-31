@@ -1,5 +1,6 @@
 """The crawl gate's verdicts (tools/uiqa/crawl): what the crawl may press, and
 what fails a board. `python3 -m unittest tools.uiqa.tests.test_crawl_gate`."""
+import json
 import unittest
 from unittest import mock
 
@@ -391,6 +392,34 @@ class Invariants(unittest.TestCase):
         self.assertEqual(gate.judge("pocket-land", result),
                          ['FIT board: below the glass, out of reach [["hd-win__tile-label", "Fan", 30, 120, 470]]'])
         self.assertEqual(gate.judge("kitchen", result), [])
+
+    def test_a_strip_theme_in_larger_text_fails_on_cut_words(self):
+        # The Dec 27 review: Clear in larger text cut the weather to "54°, p".
+        # Clear and Mono in larger text, on the kitchen and the tablet in every
+        # set, their board judged with `cut` red, as the phones are.
+        names = {v["name"] for v in gate.LARGE_STRIP}
+        self.assertEqual(names, {"larger-clear", "larger-mono"})
+        for set_name in ("fast", "full"):
+            for board in ("kitchen", "livingtab"):
+                got = {v["name"] for v in gate.SETS[set_name]["variants"][board]}
+                self.assertLessEqual(names, got, (set_name, board))
+        for v in gate.LARGE_STRIP:
+            self.assertTrue(v["cut"])
+            self.assertIn("text=larger", v["query"])
+            self.assertEqual(gate.variant_sequences("kitchen", gate.SETS["fast"], v), ["board-fit"])
+        audit = {"vw": 1920, "cut": [["", "54°, partly cloudy", 137]]}
+        result = {"surfaces": {"board": {"audit": audit}}, "edges": [], "cut": True}
+        self.assertEqual(gate.judge("kitchen", result), [f"FIT board: cut by its box {json.dumps(audit['cut'])}"])
+
+    def test_pause_on_the_now_playing_card_moving_a_button_is_red(self):
+        # The Dec 27 review: "Paused ·" widened the card's words and slid its
+        # buttons 65 px. The kitchen (its speaker plays, `music=1`), in every set.
+        for set_name in ("fast", "full"):
+            got = {v["name"] for v in gate.SETS[set_name]["variants"]["kitchen"]}
+            self.assertIn("music-pause", got, set_name)
+        self.assertEqual(gate.variant_sequences("kitchen", gate.SETS["fast"], gate.MUSIC_PAUSE), ["pause-still"])
+        moved = {"name": "pause-still", "expect": None, "where": "board", "probe": ["hd-win__now-btn--next moved from 600,500 to 665,500 on Pause"]}
+        self.assertEqual(sequences.judge([moved]), ["SEQ pause-still: hd-win__now-btn--next moved from 600,500 to 665,500 on Pause"])
 
     def test_larger_text_is_crawled_in_the_morning_and_a_line_given_up_is_said(self):
         # 2026-12-09, 05:13 UTC: the fixture's events follow the real clock, and

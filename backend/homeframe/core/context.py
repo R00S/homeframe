@@ -23,6 +23,7 @@ from homeframe.alerts.watcher import AlertWatcher
 from homeframe.auth.oidc import FlowSigner, OidcClient, OidcStore
 from homeframe.auth.oidc_logout import COLLECTION as OIDC_LOGOUT_COLLECTION
 from homeframe.auth.oidc_logout import OidcLogoutStore
+from homeframe.auth.pin_lockout import PinLockoutStore
 from homeframe.auth.proxy_signin import ProxySignInStore
 from homeframe.auth.sessions import SessionManager
 from homeframe.auth.users import USERS_COLLECTION, USERS_SCHEMA_VERSION, UserStore
@@ -422,6 +423,9 @@ class AppContext:
             max_calls=settings.service_call_max_per_minute,
             window_seconds=60.0,
         )
+        # How long a screen waits after too many wrong PINs: the admin's
+        # setting, read at each wrong PIN (auth/pin_lockout.py).
+        services.pin_tries.settings = PinLockoutStore(store).get
         # Resync the registry after every (re)connect, so an HA restart or a
         # rename never leaves the entity picker holding a stale snapshot, and
         # re-establish the scoped entity subscription so panels keep updating
@@ -570,6 +574,13 @@ class AppContext:
             log.exception("permissions_settle_accounts_failed")
         # Who used a guarded control from a shared screen (#150).
         services.witness = context.permissions.note_guarded
+        # A screen or the house locked out after too many wrong PINs: Activity.
+        services.pin_tries.audit = context.pin_locked_out
+        # The names an admin or a paired screen reached this server by (core/hosts.py).
+        from homeframe.core.hosts import HostsSeen
+
+        context.hosts_seen = HostsSeen(
+            store.collection(CONFIG_COLLECTION, current_version=HA_SCHEMA_VERSION))
         # Each approved scene and script is checked as Home Assistant connects
         # and whenever its registries change (#65, permissions/scenes.py).
         ha.on_connect(context.permissions.scenes.schedule)
@@ -864,6 +875,17 @@ class AppContext:
             for user_id in self.store.collection(USERS_COLLECTION).list_ids()
             if (user := self.users.get(user_id)) and user.pin_hash
         ]
+
+    def pin_locked_out(self, key: str, seconds: int, scope: str) -> None:
+        """A screen (`scope="screen"`) or every screen (`"house"`) stopped
+        taking PINs for `seconds` after too many wrong ones: written down for
+        Activity (auth/pin_guard.py). Never the PIN."""
+        kind, _, thing = key.partition(":")
+        self.audit.record(
+            actor=key, action="pin.locked_out", target=thing or key,
+            detail={"scope": scope, "seconds": int(seconds), "kind": kind},
+            outcome="refused",
+        )
 
     @property
     def is_first_run(self) -> bool:

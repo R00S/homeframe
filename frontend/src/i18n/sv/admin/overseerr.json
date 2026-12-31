@@ -1,0 +1,5 @@
+{
+  "admin.overseerr.hint": "Valfritt – Seerr, Overseerr eller Jellyseerr. För mediecentralens widget (sökning, förfrågningar, raden nyligen tillagt) och TV-apparnas förfrågningsrutor i säsongsraderna och Kommer snart.",
+  "admin.overseerr.keyHint": "Overseerr → Inställningar → Allmänt → API-nyckel.",
+  "admin.overseerr.consequence": "Mediecentralens widget förlorar sökning, förfrågningar och raden nyligen tillagt, och TV-apparna sina förfrågningsrutor och Kommer snart, tills Overseerr är anslutet igen."
+}

@@ -22,5 +22,6 @@
   "admin.pets.cancel": "Cancel",
   "admin.pets.saving": "Saving…",
   "admin.pets.saved": "{name} saved.",
-  "admin.pets.removed": "{name} removed."
+  "admin.pets.removed": "{name} removed.",
+  "admin.pets.speciesHint": "Picks the pet's picture on the tile."
 }

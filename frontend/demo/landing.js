@@ -13,7 +13,7 @@
  *   has drawn, so the glass never goes blank.
  * - Themes and the time of day reach a screen the way the admin's theme
  *   gallery reaches a preview (runtime/preview-theme.js).
- * - The living house (shim/events.js): the doorbell, a timer, music, the night,
+ * - The living house (shim/events.js): the doorbell, the lights, a timer, music, the night,
  *   a reminder, a note, sent to the screen's own socket.
  * - The time of day is Day unless the link or the visitor says otherwise (a demo
  *   opened at midnight used to greet with a dark screen); a line under the
@@ -25,7 +25,9 @@
  *   shown as the demo house's own board in the closest room and on the closest
  *   screen; a theme is worn itself (its compiled ../gallery/<id>/theme.json).
  *   What the link names itself (device=, room=, time=) wins.
- * - The guided tour (landing/tour.js) on a first visit.
+ * - Three big buttons over the screen (paintFirst): a first visit's first tap
+ *   rings the doorbell, switches the kitchen lights or sends the kitchen a note.
+ *   The guided tour (landing/tour.js) is one press away (Take the tour).
  * - Setup, simulated: add a screen by its code, "Do you use Home Assistant?",
  *   "What do you have?", a starter board. Build your board: the room editor
  *   beside the room's board on a wall, a tablet and a phone, live.
@@ -36,9 +38,9 @@
 
 import { t } from './words.js';
 import { DEVICES, DEVICE_ORDER, buildScene, fitScene } from './landing/scenes.js';
-import { createTour, tourSeen } from './landing/tour.js';
+import { createTour } from './landing/tour.js';
 import { hear, read, write, forgetAll } from './shim/shared.js';
-import { EVENTS, ON_SCREEN } from './shim/events.js';
+import { EVENTS, FIRST, ON_SCREEN } from './shim/events.js';
 import { imperial } from './shim/units.js';
 
 /* --- what the page can show ------------------------------------------------ */
@@ -913,9 +915,12 @@ hear((message) => {
 /** Which screen an event is best seen on, when the stage shows none. */
 const EVENT_SCREEN = { note: 'tablet', night: 'bedside', okwake: 'bedside' };
 
-/** A wall-sized board in the kitchen, by day, loaded fresh (nothing open on it). */
-async function kitchenByDay(extra = null) {
+/** A wall-sized board in the kitchen, by day, loaded fresh (nothing open on it) unless `fresh` is false. */
+async function kitchenByDay(extra = null, { fresh = true } = {}) {
   const device = isBoard(state.device) && state.device !== 'bedside' ? state.device : narrow ? 'phone' : 'wall';
+  // Not fresh, and on it already: no reload, so a tap shows at once.
+  if (!fresh && !extra && primary?.url && state.device === device && roomOf(device) === 'kitchen' && state.ha
+    && state.time === 'day' && primary.url === boardUrl(device, 'kitchen')) return primary;
   state.device = device;
   state.room = 'kitchen';
   state.ha = true;
@@ -978,7 +983,12 @@ function waitReady(pane) {
   return pane?.ready ? Promise.resolve(pane) : new Promise((resolve) => pane.waiters.push(resolve));
 }
 
-async function happen(name, { text = '' } = {}) {
+/**
+ * Something happens in the house. `kitchen`: on the kitchen's wall, whatever
+ * the stage shows (the three first buttons, `paintFirst`); the lights are the
+ * kitchen's own, so they always are.
+ */
+async function happen(name, { text = '', kitchen = false } = {}) {
   if (name === 'night') {
     await screenFor('night');
     if (state.time !== 'night') setTime('night');
@@ -990,13 +1000,13 @@ async function happen(name, { text = '' } = {}) {
     toast(t(`demo.event.${name}.toast`));
     return;
   }
-  const pane = await screenFor(name);
+  const pane = kitchen || name === 'lights' ? await waitReady(await kitchenByDay(null, { fresh: false })) : await screenFor(name);
   const server = pane?.frame?.contentWindow?.__demo;
   if (!server) return;
   // The board's socket open, so the event reaches it (a fresh screen opens it as it boots).
   for (let i = 0; i < 40 && !server.panelOpen(); i += 1) await pause(100);
-  await server.fire(name, { text });
-  toast(t(`demo.event.${name}.toast`));
+  const done = await server.fire(name, { text });
+  toast(t(name === 'lights' ? `demo.event.lights.${done === 'off' ? 'off' : 'on'}` : `demo.event.${name}.toast`));
   if (name === 'reminder') {
     // A house alert that is not urgent waits on the status pill; open it as a
     // person would, so the visitor sees the card. (The doorbell is a call: its
@@ -1011,6 +1021,30 @@ async function happen(name, { text = '' } = {}) {
     if (doc && !doc.querySelector('.hd-detail')) {
       if (await clickInFrame('.hd-win__more', pane)) await clickInFrame('[data-entry="music-mode"]', pane);
     }
+  }
+}
+
+/**
+ * Three big buttons over the screen for a first visit: the doorbell, the
+ * kitchen lights and a note to the kitchen. Each is one tap, and each shows
+ * on the kitchen's wall at once (no form, no tour first).
+ */
+function paintFirst() {
+  const host = $('first-row');
+  if (host.childElementCount) return;
+  for (const name of FIRST) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'first-button';
+    button.dataset.first = name;
+    const icon = document.createElement('span');
+    icon.className = `happen-icon happen-icon--${name}`;
+    icon.setAttribute('aria-hidden', 'true');
+    const label = document.createElement('span');
+    label.textContent = t(`demo.first.${name}`);
+    button.append(icon, label);
+    button.addEventListener('click', () => happen(name, { kitchen: true, text: t('demo.event.note.default') }));
+    host.append(button);
   }
 }
 
@@ -1108,7 +1142,7 @@ function glyph(id) {
  */
 function focusKey() {
   const node = document.activeElement;
-  if (!node || node === document.body || !node.closest?.('.rail, .stage-tools, .happen')) return null;
+  if (!node || node === document.body || !node.closest?.('.rail, .stage-tools, .happen, .first')) return null;
   const attr = [...node.attributes].find((a) => a.name.startsWith('data-') && a.name !== 'data-t' && a.name !== 'data-t-label');
   return attr ? `${node.tagName.toLowerCase()}[${attr.name}="${CSS.escape(attr.value)}"]` : null;
 }
@@ -1179,7 +1213,9 @@ function paintSwitches() {
   if (!themes.querySelector('[tabindex="0"]')) themes.querySelector('[role=radio]')?.setAttribute('tabindex', '0');
   $('theme-about').textContent = catalog.themes.find((th) => th.id === state.theme)?.description ?? '';
   $('happen-group').hidden = ['setup', 'build'].includes(state.device);
+  $('first').hidden = ['setup', 'build'].includes(state.device);
   paintEvents();
+  paintFirst();
 }
 
 /** One line under the time of day: where Night is (said as "it's night where you are" when it is). */
@@ -1578,7 +1614,6 @@ async function start() {
   const event = params.get('event');
   const tourAt = Number(params.get('tour'));
   if (!stageOnly && Number.isInteger(tourAt) && tourAt >= 1) tour.start(tourAt - 1);
-  else if (!stageOnly && !tourSeen() && !event && !params.has('device') && !gallery) loaded.then(() => tour.start(0));
   // What is shown, said once (a theme that could not be read is the one it starts from: no word).
   const said = gallery?.theme ? 'demo.gallery.theme' : gallery?.entry.kind === 'board' ? 'demo.gallery.board' : null;
   if (said && !stageOnly) loaded.then(() => toast(t(said, { title: gallery.entry.title || gallery.entry.id })));

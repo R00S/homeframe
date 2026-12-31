@@ -28,5 +28,5 @@
   "admin.pair.awake.ipadLock": "Settings → Display & Brightness → Auto-Lock: Never. Keep it plugged in.",
   "admin.pair.awake.ipadGuided": "Settings → Accessibility → Guided Access: on. Open the board, triple-click the top (or Home) button and tap Start. It stays on the board, and nobody can leave it without the Guided Access passcode.",
   "admin.pair.awake.ipadHome": "To fill the display, use Safari’s Share → Add to Home Screen once the board shows, and open it from the new icon.",
-  "admin.pair.awake.android": "Android: Settings → Display → Screen timeout: the longest there is, or turn on Stay awake under Developer options while it charges."
+  "admin.pair.awake.android": "Android: in the device’s own Display settings, set Screen timeout to the longest there is, or turn on Stay awake under Developer options while it charges."
 }

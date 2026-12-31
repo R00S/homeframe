@@ -9,6 +9,8 @@ declare module 'virtual:homeframe/languages' {
     admin: number;
     derived?: boolean;
     digits?: string;
+    machine?: boolean;
+    machineAdmin?: boolean;
   }
   const manifest: {
     source: string;

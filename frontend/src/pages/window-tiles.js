@@ -414,6 +414,22 @@ export function tileButton(tile, onClick, extraClass = null, say = null, onHold 
   return { tile, node, value, bar, label, name, gate };
 }
 
+/** Said once on a screen, at its first tap on a light tile: the tap switches
+ *  the lights, and their brightness is a press and hold away (#391: people
+ *  never found it). Kept in the browser, so each screen says it once. */
+const LIGHT_HOLD_SAID = 'hf-light-hold-said';
+export function sayLightHoldOnce(w) {
+  try {
+    const store = globalThis.localStorage;
+    if (!store || store.getItem(LIGHT_HOLD_SAID)) return false;
+    store.setItem(LIGHT_HOLD_SAID, '1');
+  } catch {
+    return false;
+  }
+  w.showNote?.(tr('window.note.lightHold'), 'info');
+  return true;
+}
+
 /** The tiles part of a window face: `w` is the face's shared state (pages/window.js). */
 export function installTiles(w) {
   const { config, root, tilesNode } = w;
@@ -440,7 +456,11 @@ export function installTiles(w) {
     const hold = tile.kind === 'light'
       ? () => w.openSheet({ tile, changeIcon: icons && w.live?.panelId && w.live.mayChange?.() !== false ? icons : null })
       : key && (() => extras.load().then((m) => m.openTileMenu(w, built, key, tile), console.error));
-    const built = tileButton(shown, () => { if (!w.justSwiped?.()) w.activate(tile); }, SIZED.has(tile.size) ? `hd-win__tile--size-${tile.size}` : null,
+    const built = tileButton(shown, () => {
+      if (w.justSwiped?.()) return;
+      w.activate(tile);
+      if (tile.kind === 'light') sayLightHoldOnce(w);
+    }, SIZED.has(tile.size) ? `hd-win__tile--size-${tile.size}` : null,
       (text) => w.showNote?.(text, 'info'), hold);
     if (tile.when) Object.assign(built, { rule: tile.when, shown: null, noSince: null });
     return built;

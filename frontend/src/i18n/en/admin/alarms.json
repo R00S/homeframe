@@ -2,5 +2,12 @@
   "admin.alarms.snoozedUntil": "snoozed until {time}",
   "admin.alarms.wake.screen.label": "Screen",
   "admin.alarms.wake.screen.check": "Brighten the alarm’s screens too",
-  "admin.alarms.wake.screen.hint": "Each screen the alarm rings on lights up and gets brighter over the minutes before the alarm, with a warm glow. Set the minutes above 0."
+  "admin.alarms.wake.screen.hint": "Each screen the alarm rings on lights up and gets brighter over the minutes before the alarm, with a warm glow. Set the minutes above 0.",
+  "admin.alarms.snoozeHint": "How long Snooze waits before it rings again.",
+  "admin.alarms.speakersHint": "Speakers that ring along with the screen.",
+  "admin.alarms.bedtimeSoundHint": "What plays while they fall asleep.",
+  "admin.alarms.bedtimeVolumeHint": "Keep it low: it plays in a quiet room.",
+  "admin.alarms.forHint": "Whose alarm it is. It can skip while they're away.",
+  "admin.alarms.ringsOnHint": "The screens that ring.",
+  "admin.alarms.brightnessHint": "How bright the lights get by the alarm time."
 }

@@ -83,7 +83,7 @@ The realtime assistant acts only through Homeframe, and every action is checked 
 - **Kid and Guest screens** keep their rules exactly ([Voice on Kid and Guest tablets](scoped-voice.md)): their own room, their categories, never a lock, the alarm, the garage or a door.
 - **Locks, garage doors, gates and the alarm are out of reach** on every screen, unless an adult ticks **Let a recognized grown-up's voice work the locks, the garage door and the alarm**. Even then, it happens only when the house's voice ID recognizes a grown-up speaking right then. What the AI thinks about who is speaking counts for nothing.
 - **No scenes or scripts** by realtime voice yet: one could reach anything.
-- Every refusal is listed under **Permissions → Recently not allowed**, and everything switched is in Settings → Activity.
+- Every refusal is listed under **People → Permissions → Recently not allowed**, and everything switched is in Settings → Activity.
 
 ## Common problems
 

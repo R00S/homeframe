@@ -1,0 +1,23 @@
+{
+  "admin.showNow.title": "Visa ett foto nu",
+  "admin.showNow.what": "Välj ett foto från husets album så visas det på den här skärmen om en stund, sedan går skärmen tillbaka till det den visade. Inget kopieras eller ändras.",
+  "admin.showNow.open": "Välj ett foto",
+  "admin.showNow.album": "Album",
+  "admin.showNow.allOfImmich": "Hela Immich, nyast först",
+  "admin.showNow.for": "Visa det i",
+  "admin.showNow.minutes": "{count, plural, one {# minut} other {# minuter}}",
+  "admin.showNow.caption": "Bildtext (valfritt)",
+  "admin.showNow.loading": "Hittar fotona…",
+  "admin.showNow.empty": "Inga foton i det här albumet.",
+  "admin.showNow.noAlbums": "Det finns inga album än. Lägg till ett under Foton.",
+  "admin.showNow.photos": "Foton att välja bland",
+  "admin.showNow.photo": "Foto {n}",
+  "admin.showNow.photoTaken": "Foto {n}, taget {date}",
+  "admin.showNow.show": "Visa",
+  "admin.showNow.more": "{left, plural, one {# fler} other {# fler}}",
+  "admin.showNow.busy": "Sätter upp det på skärmen…",
+  "admin.showNow.done": "Det visas på {name} nu.",
+  "admin.showNow.held": "Det är natt på {name}, så den förblev mörk.",
+  "admin.showNow.notConnected": "{name} är inte ansluten just nu, så inget visades.",
+  "admin.showNow.failed": "Kunde inte lista fotona: {error}"
+}

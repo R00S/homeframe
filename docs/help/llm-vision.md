@@ -10,7 +10,7 @@ Optional. Without it, a camera rule can use Frigate's stricter score instead.
 
 1. Install LLM Vision from HACS and add a provider: a local model (Ollama, LocalAI) or a cloud one (OpenAI, Anthropic, Google). Cloud providers send the picture to that company.
 2. Have Frigate's Home Assistant integration installed, so each camera is a `camera.<name>` entity.
-3. In Homeframe: Rules → the camera rule → Check → AI, and pick the provider.
+3. In Homeframe: Automations → Rules → the camera rule → Check → AI, and pick the provider.
 
 ## How Homeframe finds it
 

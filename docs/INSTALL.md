@@ -70,12 +70,20 @@ Assistant and the screens are working too, see [Monitoring](MONITORING.md).
 
 ## 3. Open the admin
 
+Do this right after starting it. Until the first account exists, whoever
+reaches the port first can make it, so don't open the port to the internet or
+a reverse proxy before then.
+
 Go to **http://&lt;server&gt;:8080/admin**, where `<server>` is the machine's
 name or IP address.
 
 1. **Welcome** asks for the first account: a username, your name, and a
    password of at least 12 characters. This account is the admin. Nobody else
-   can create one — the page closes for good once it exists.
+   can create one — the page closes for good once it exists. Opened from
+   outside your home network, the form also asks for a **setup code**: the
+   server prints it in its log when it starts with no account
+   (`docker logs homeframe`, or `docker compose logs homeframe`), and a restart
+   prints a new one.
 2. **Guided setup** opens next (it lives under **Settings → System → Run setup again** if you
    ever want it again). It gets one screen working first:
    - **Home Assistant** — type its address and press **Sign in with Home Assistant**.
@@ -168,7 +176,11 @@ Then, in the admin, open **Settings → Network & sign-in** and set:
 - **Secure cookies** — tick it once the admin is reached over https.
 - **Names this server answers to** — every name and address the screens and
   the proxy use, including the one you are on now (the page refuses a list that
-  would lock you out). Empty accepts any name.
+  would lock you out). Finishing the guided setup fills it with the names
+  you and your paired screens have used so far, and shows them; add the proxy's
+  name here. Empty accepts any name, and Home lists it as still to finish.
+  Loopback (`127.0.0.1`, `localhost`) and the Home Assistant add-on's own page
+  always work, so the container's health check is never refused.
 - **Home networks** — your home's address ranges, for example
   `192.168.1.0/24`. Phones on these see the guest board, and "at home" presence
   rules work.
@@ -204,7 +216,7 @@ the server is run; none of these needs changing on a normal install. A
 | `HOMEFRAME_TRUSTED_LOCAL_CIDRS`, `HOMEFRAME_ALLOWED_HOSTS`, `HOMEFRAME_TRUSTED_PROXY_IPS`, `HOMEFRAME_ALLOWED_EMBED_HOSTS`, `HOMEFRAME_COOKIE_SECURE`, `HOMEFRAME_SESSION_MAX_AGE_SECONDS`, `HOMEFRAME_SCAN_CIDRS` | Starting values only: **Settings → Network & sign-in** replaces them |
 | `HOMEFRAME_IMAGE`, `HOMEFRAME_REPOSITORY`, `HOMEFRAME_INSTALL`, `HOMEFRAME_UPDATES_DIR` | What the image is and where its releases are, for **Settings → System → Updates**; set by the release image ([Updating Homeframe](help/server-updates.md)) |
 | `HOMEFRAME_CRASH_REPORT_DSN` | Optional, for self-hosters: a Sentry DSN that **Send anonymous crash summaries** may send to. Unset, nothing is sent ([Reporting a problem](help/report-a-problem.md)) |
-| `IMMICH_URL`, `IMMICH_KEY_FILE`, `HUB_LAN_URL`, `HA_TV_TOKEN_FILE` | From the old TV hub, copied in once (Connections → Immich, Settings → Network & sign-in → TVs) and then unused |
+| `IMMICH_URL`, `IMMICH_KEY_FILE`, `HUB_LAN_URL`, `HA_TV_TOKEN_FILE` | From the old TV hub, copied in once (Settings → Connections → Immich, Settings → Network & sign-in → TVs) and then unused |
 
 The TV hub's hand-made `bridge-token` and `activity-webhook` files are copied
 into **Settings → Network & sign-in → TVs** the same way, once.

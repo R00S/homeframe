@@ -109,5 +109,15 @@
   "admin.moments.wifi.guestNetwork": "Das ist mein Gästenetz, nicht das meiner eigenen Geräte",
   "admin.moments.wifi.hidden": "Das ist ein verstecktes Netz (es zeigt seinen Namen nicht)",
   "admin.moments.wifi.tvs": "Fernseher, die es zeigen",
-  "admin.moments.wifi.tvsHint": "Ein angehakter Fernseher hat auf seinem Startbildschirm eine WLAN-Taste, die den Code öffnet. Ein Gast-Fernseher hat sie auch."
+  "admin.moments.wifi.tvsHint": "Ein angehakter Fernseher hat auf seinem Startbildschirm eine WLAN-Taste, die den Code öffnet. Ein Gast-Fernseher hat sie auch.",
+  "admin.moments.doorbell.hint": "Was die Bildschirme tun, wenn jemand an der Tür klingelt.",
+  "admin.moments.doorbell.cameraHint": "Die Kamera auf der Klingelkarte. Wähle eine andere, wenn die gefundene nicht stimmt.",
+  "admin.moments.dinner.hint": "Ein Druck im Menü eines Bildschirms sagt allen zu Hause Bescheid.",
+  "admin.moments.dinner.textHint": "Was die Bildschirme zeigen und die Lautsprecher sagen.",
+  "admin.moments.guest.hint": "Was das Haus tut, wenn der Besuch eines Gastes beginnt.",
+  "admin.moments.morning.hint": "Was das Haus tut, wenn die erste Person aufsteht.",
+  "admin.moments.morning.kitchenRoomHint": "Der Raum, dessen Bildschirm das Morgen-Briefing zeigt.",
+  "admin.moments.morning.lightsOffMinutesHint": "Wie lange der Raum leer sein muss, bevor das Licht ausgeht.",
+  "admin.moments.wifi.ssidHint": "Der Name des Gastnetzes, wie Handys ihn anzeigen.",
+  "admin.moments.wifi.securityHint": "Wie das Netz gesichert ist. Die meisten Heimnetze nutzen WPA."
 }

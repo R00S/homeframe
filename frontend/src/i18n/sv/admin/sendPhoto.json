@@ -1,0 +1,20 @@
+{
+  "admin.sendPhoto.title": "Skicka ett foto",
+  "admin.sendPhoto.hint": "Ett foto på alla skärmar, i ett rums skärmar eller på en skärm, i en minut. En skärm i nattläge förblir släckt om du inte väljer den.",
+  "admin.sendPhoto.photo": "Foto",
+  "admin.sendPhoto.to": "Skicka till",
+  "admin.sendPhoto.everywhere": "Överallt",
+  "admin.sendPhoto.rooms": "Rum",
+  "admin.sendPhoto.screens": "Skärmar",
+  "admin.sendPhoto.caption": "Bildtext (valfritt)",
+  "admin.sendPhoto.keep": "Spara även i albumet {album}",
+  "admin.sendPhoto.send": "Skicka",
+  "admin.sendPhoto.sending": "Skickar…",
+  "admin.sendPhoto.on": "På {count, plural, one {# skärm} other {# skärmar}}.",
+  "admin.sendPhoto.none": "Ingen skärm visar det just nu.",
+  "admin.sendPhoto.held": "{head} Inte på {names}: det är natt där.",
+  "admin.sendPhoto.kept": "{line} Sparat i albumet också.",
+  "admin.sendPhoto.tooLarge": "Fotot är större än {mb} MB. Välj ett mindre.",
+  "admin.sendPhoto.noScreens": "Det finns inga skärmar att skicka till än. Lägg till en under Skärmar.",
+  "admin.sendPhoto.unreachable": "Kunde inte läsa skärmarna. Försök igen om en stund."
+}

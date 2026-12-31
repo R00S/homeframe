@@ -49,6 +49,6 @@
   "admin.gallery.source": "The list comes from {source}; nothing about this house is sent.",
   "admin.gallery.back": "Back to the gallery",
   "admin.gallery.fetching": "Downloading it and checking it…",
-  "admin.gallery.tile.added": "Added “{name}”. Put it on a board under Boards → a board → Arrange tiles.",
+  "admin.gallery.tile.added": "Added “{name}”. Put it on a board under Design → Boards → a board → Arrange tiles.",
   "admin.gallery.from": "From the community gallery · by {author} · {license}"
 }

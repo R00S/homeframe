@@ -72,7 +72,7 @@ Seven of these are asked in the admin itself, once your first screen works: **Wh
 3. [go2rtc](help/go2rtc.md) streams in Frigate, for live video.
 4. An [MQTT broker](help/mqtt.md), with **Frigate's MQTT pointed at the same broker** Homeframe uses. Without this the popup rule never fires.
 5. Settings → Connections → Frigate and → MQTT broker in Homeframe.
-6. Rules → "Person at a camera", choosing the cameras and rooms.
+6. Automations → Rules → "Person at a camera", choosing the cameras and rooms.
 7. Optional: [presence sensors](help/occupancy-sensors.md) so it pops up only where someone is; [face recognition](help/face-recognition.md) to skip the household; [LLM Vision](help/llm-vision.md) for an AI check; the [Home Assistant app](help/phone-notifications.md) for a phone notification with the picture.
 
 TVs reach Frigate and go2rtc directly. Keep go2rtc's RTSP server without a password for now.
@@ -120,7 +120,7 @@ TVs reach Frigate and go2rtc directly. Keep go2rtc's RTSP server without a passw
 `photos`
 
 1. [Immich](help/immich.md), with an album.
-2. An Immich API key; Settings → Connections → Immich; Pictures → Link an Immich album.
+2. An Immich API key; Settings → Connections → Immich; Design → Pictures → Link an Immich album.
 
 ### "I want films on the TV"
 
@@ -130,7 +130,7 @@ TVs reach Frigate and go2rtc directly. Keep go2rtc's RTSP server without a passw
 2. [Plex](help/plex.md): address and token under Settings → Connections → Plex. This gives seasonal rows and Watch on TV.
 3. Optional: [Overseerr](help/overseerr.md) to request missing titles and show Coming soon.
 4. Optional: the Plex integration in Home Assistant for the media center tile.
-5. Plex (Connections → Plex) for the TVs' New, Continue and Watchlist rows; a [Plex rows publisher](help/plex-rows-publisher.md) of your own is optional.
+5. Plex (Settings → Connections → Plex) for the TVs' New, Continue and Watchlist rows; a [Plex rows publisher](help/plex-rows-publisher.md) of your own is optional.
 
 ### "I want recipes and a meal plan in the kitchen"
 
@@ -168,7 +168,7 @@ Nothing extra. Household → Chores; add children there. Optional: [MQTT](help/m
 
 1. One of: Tailscale (simplest), a tunnel, or a reverse proxy with a domain ([Remote access](help/remote-access.md)).
 2. [HTTPS](help/https-and-domain.md).
-3. Settings → Network: the outside name, the proxy's address, and [your home network](help/home-network.md).
+3. Settings → Network & sign-in: the outside name, the proxy's address, and [your home network](help/home-network.md).
 4. Optional: [single sign-on](help/single-sign-on.md) with Authelia or Authentik.
 
 ### "I want my automations to use the screens"

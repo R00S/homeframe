@@ -6,7 +6,7 @@ playroom tablet the **Kid** profile, the guest room's tablet **Guest** until
 Sunday, and Grandma's phone **Simple**, and each of them gets the board it
 always had, with only what that profile allows.
 
-Set it up under **Rooms & people → Permissions**. Until you change something,
+Set it up under **People → Permissions**. Until you change something,
 every screen and every person is **Adult**, which is exactly how Homeframe
 behaved before profiles existed.
 
@@ -71,7 +71,7 @@ through the same service-call funnel as a tap, as the server's own action
 ## Approved scenes and scripts
 
 A Kid or Guest profile can be given particular scenes and scripts, under
-**Rooms & people → Permissions → Profile options → Approved scenes and
+**People → Permissions → Profile options → Approved scenes and
 scripts** (entity ids, `scene.movie_night, script.bedtime_story`). It is one
 list per profile: the profile's screens may tap them, and its scoped voice may
 run them ([Voice](#voice)). No other scene or script runs for that profile.
@@ -136,7 +136,7 @@ Today the one place a shared screen knows who it is, is their voice
 | Home Assistant, rules, the automation API | none: they are the house's own configuration and keep their own scopes ([AUTOMATION-API.md](AUTOMATION-API.md)) |
 
 **An account linked to nobody** (a sign-in that is no `person.*` in Home
-Assistant) has its own profile. **Rooms & people → Add a person** asks Adult,
+Assistant) has its own profile. **People → Add a person** asks Adult,
 Kid or Guest, with Adult already chosen. It is listed under **Permissions**
 like anybody, and changed there. Linking the account to a person later hands
 its profile to that person when the person has none yet; unlinking keeps the
@@ -250,7 +250,7 @@ and every **Always allowed** is dropped.
 An admin can give a **person or a screen** one more thing **until a time**:
 "the sitter can use the front door until 9:00 PM", "the guest room can change
 the heating in the hallway this weekend". Under **Rooms & people →
-Permissions → Temporary access** (or **Give for a while** on a row of
+People → Permissions → Temporary access** (or **Give for a while** on a row of
 [Who can do what](#who-can-do-what)) choose who, what and until when.
 
 What can be given:
@@ -416,10 +416,19 @@ Precisely:
   PIN, an account gets five of them a day, then setting a PIN waits until
   tomorrow: a child's phone cannot walk the four-digit PINs to find a
   grown-up's.
-- **The same limits as before.** Wrong PINs at a wall count as they did: the
-  per-screen ceiling on calls for the board, and on the basic page five wrong
-  PINs in ten minutes (or twenty in a day) lock that screen's pad for every
-  adult's PIN at once.
+- **Wrong PINs make a screen wait.** Every PIN pad a screen has (its
+  controls, the basic page, chores and rewards, the inbox, a TV's kid time)
+  shares one count. Five wrong PINs in a row make that screen's pad wait
+  fifteen minutes, for every adult's PIN at once. **Settings → Network &
+  sign-in → Wrong PINs on screens** changes the count and the wait (a day at
+  most), or turns it off. A screen's page says when its pad is waiting, with
+  **Unlock**.
+- **One count per house, too.** Twice that many wrong PINs across the house
+  (ten, by default, within an hour) make every screen wait as long, so screens
+  used in turn are no way round it. A waiting screen's PIN is not checked, the
+  screen says how long, and Activity says "The screen “Kitchen” stopped taking
+  PINs for 15 minutes". The right PIN works again once the wait is over, and
+  Unlock on a screen's page ends the house's wait too.
 - **The PIN is never written:** not in the audit trail, not in the logs.
 - **No check changed.** The PIN is asked for and verified exactly as before,
   the profile is still asked first, and a refused tap is a refusal
@@ -504,8 +513,17 @@ A custom tile ([CUSTOM-TILES.md](CUSTOM-TILES.md), off until switched on) is cod
 The screen hides what is not allowed where it can and explains when asked:
 
 - **Doors and locks** are shown as status only ("Locked", "Closed"), with no
-  buttons, on a Kid or Guest screen, and a tile for a single thing the profile
-  cannot switch is left off the board.
+  buttons, on a Kid screen, and a tile for a single thing the profile cannot
+  switch is left off the board.
+- **A Guest is not shown the doors at all.** On a Guest screen, a Guest's
+  phone or the visitors' Wi-Fi board, a lock, the alarm, a garage door, a gate
+  or a door is left out of the board and its state is never sent, on any
+  board. The read routes behind more-info refuse them too.
+- **A Guest's or a Kid's account opens its own boards.** Signed in, they open
+  the guest board, the board you gave them under People (their home and away
+  boards) and the boards those boards' rules lead to. Any other board's
+  address shows "This board isn't yours to open", with nothing of the board on
+  it. An admin's or an adult's session opens any board, as before.
 - Anything else the profile does not allow answers a tap with a calm line rather
   than an error: **Ask an adult** on a Kid screen, **Not available on this
   screen** elsewhere, **Not TV time right now** outside the hours you set, and
@@ -689,7 +707,7 @@ copy the integration's `homeframe_actions.yaml`
 
 ### Setting it
 
-Under **Rooms & people → Permissions → Profile options**, Kid and Guest each
+Under **People → Permissions → Profile options**, Kid and Guest each
 have a **Voice** section:
 
 - **Voice assistant on**: off, that profile's tablets have no voice assistant
@@ -700,7 +718,7 @@ have a **Voice** section:
 - **A grown-up's voice gets full access** (Kid only, off unless you turn it
   on; see below).
 
-**Permissions → Scoped voice** lists each Kid and Guest tablet and whether its
+**People → Permissions → Scoped voice** lists each Kid and Guest tablet and whether its
 voice is on, and why not when it isn't.
 
 ### How it works, and why this way
@@ -760,7 +778,7 @@ What it costs:
   "Sentence" trigger) before any agent, on every pipeline. One that unlocks a
   door would also work from a Kid tablet. Homeframe cannot stop that, so it
   looks for them (permissions/sentences.py): while a tablet's voice is scoped,
-  **Permissions → Scoped voice** lists every automation with a sentence trigger
+  **People → Permissions → Scoped voice** lists every automation with a sentence trigger
   whose actions reach a lock, the alarm, a garage door, a gate or a door (by
   the walk the approved scenes get), or cannot be read, unless one of its
   conditions asks which device heard it (`trigger.device_id`). The fix is that
@@ -773,7 +791,7 @@ What it costs:
 If the house has voice ID, a known adult speaking on a Kid tablet can get the
 house's full assistant for that request. Off by default; to use it:
 
-1. Under **Permissions → Scoped voice**, set **The house's voice ID** to the
+1. Under **People → Permissions → Scoped voice**, set **The house's voice ID** to the
    entity whose state names who spoke last: a `person.*`, a person's name, or
    `name@<unix time>` (the form some voice-ID speech-to-text add-ons write to an
    `input_text`). The word counts for 45 seconds. A helper may add the match

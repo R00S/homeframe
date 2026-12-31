@@ -393,13 +393,15 @@ def list_help(_user: User = Depends(require_viewer)) -> dict[str, Any]:
     every = help_articles.articles()
     rows: list[dict[str, Any]] = []
     placed: set[str] = {"index"}
+    parts = help_articles.parts()
     for title, names in help_articles.groups():
         for name in names:
             a = every[name]
-            rows.append({"name": a.name, "title": a.title, "summary": a.summary(), "group": title})
+            rows.append({"name": a.name, "title": a.title, "summary": a.summary(), "group": title,
+                         "part": parts.get(title, "")})
             placed.add(name)
     rows.extend(
-        {"name": a.name, "title": a.title, "summary": a.summary(), "group": ""}
+        {"name": a.name, "title": a.title, "summary": a.summary(), "group": "", "part": ""}
         for a in sorted(every.values(), key=lambda a: a.title)
         if a.name not in placed
     )
@@ -421,4 +423,11 @@ def read_help(name: str, _user: User = Depends(require_viewer)) -> dict[str, Any
     article = help_articles.get(name)
     if article is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "There is no help article by that name.")
-    return {"name": article.name, "title": article.title, "markdown": article.body}
+    # Its keywords too (its front matter): the in-browser demo searches the
+    # articles itself from what this answered (frontend/demo/shim/help.js, #396).
+    return {
+        "name": article.name,
+        "title": article.title,
+        "markdown": article.body,
+        "keywords": list(article.keywords),
+    }

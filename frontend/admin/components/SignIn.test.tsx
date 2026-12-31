@@ -86,6 +86,27 @@ describe('FirstRun', () => {
   });
 });
 
+describe('FirstRun from outside the home network', () => {
+  it('asks for the setup code, says where it is, and sends it', async () => {
+    mocked.setupStatus.mockResolvedValue({ setup_complete: false, ha_configured: false, code_needed: true });
+    mocked.createAdmin.mockResolvedValue({ user: { id: 'alex', name: 'Alex' }, csrf_token: 'x' });
+    render(<FirstRun />);
+    expect(await screen.findByText(/in the server's log/)).toBeTruthy();
+    fill('Username', 'alex');
+    fill('Password', 'a long enough one');
+    fill('Password again', 'a long enough one');
+    const create = screen.getByRole('button', { name: 'Create account' }) as HTMLButtonElement;
+    expect(create.disabled).toBe(true);
+    fill('Setup code', ' K7QM-2XRT-9WPF ');
+    expect(create.disabled).toBe(false);
+    fireEvent.click(create);
+    await waitFor(() => expect(reload).toHaveBeenCalled());
+    expect(mocked.createAdmin).toHaveBeenCalledWith({
+      username: 'alex', display_name: '', password: 'a long enough one', setup_code: 'K7QM-2XRT-9WPF',
+    });
+  });
+});
+
 describe('App before sign-in', () => {
   it('shows the first-run screen on a fresh install', async () => {
     mocked.me.mockRejectedValue(new ApiError('Not signed in', 401));

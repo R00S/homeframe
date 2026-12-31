@@ -19,7 +19,7 @@
   "admin.customTiles.review.install": "إضافة هذا المربع",
   "admin.customTiles.review.cancel": "إلغاء",
   "admin.customTiles.review.note": "إضافته لا تمنحه شيئًا بعد. أنت تختار أشياءه، وما يُسمح له بفعله، عندما تضعه على لوحة.",
-  "admin.customTiles.added": "أُضيف «{name}». ضعه على لوحة من اللوحات ← لوحة ← ترتيب المربعات.",
+  "admin.customTiles.added": "أُضيف «{name}». ضعه على لوحة من التصميم ← اللوحات ← لوحة ← ترتيب المربعات.",
   "admin.customTiles.slot.reads": "يقرأ {label}: واحدًا من {kinds} لديك",
   "admin.customTiles.slot.attributes": "يقرأ أيضًا: {list}",
   "admin.customTiles.slot.actions": "يريد أن: {list}",

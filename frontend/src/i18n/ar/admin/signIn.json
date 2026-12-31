@@ -1,5 +1,7 @@
 {
   "admin.signIn.ingress.title": "أعد تحميل هذه الصفحة",
   "admin.signIn.ingress.line": "يسجّل Home Assistant دخولك هنا. أعد تحميل هذه الصفحة للمتابعة.",
-  "admin.signIn.ingress.reload": "أعد تحميل هذه الصفحة"
+  "admin.signIn.ingress.reload": "أعد تحميل هذه الصفحة",
+  "admin.signIn.code.label": "رمز الإعداد",
+  "admin.signIn.code.hint": "تجده في سجل الخادم. شغّل docker logs homeframe على الجهاز الذي يعمل عليه Homeframe."
 }

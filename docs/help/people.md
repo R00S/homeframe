@@ -24,7 +24,7 @@ Every `person` in Home Assistant appears under People. Homeframe reads each one'
 
 The house has one **Text size** (Design → Look → **Text size on every screen**): Standard, Large or Larger. Every screen draws at it unless the screen has its own (Screens → the screen → **Text size**): **The house's** follows the house, and Standard, Large or Larger is that screen's own, smaller than the house's or larger. So with the house on Large, the small bedside screen can still be set to Standard. The words get bigger, and on the window board the spacing around them grows with them. A card that runs out of room leaves out its extras and never cuts a word off. Clocks and big readings keep their size.
 
-A person can have their own text size for their phone (People → **Text on their phone**). It wins over the screen's own on a phone they are signed in to. A phone also follows its browser's text size (on an iPhone, Settings → Display & Brightness → Text Size), so someone who already made their phone's text bigger does not have to ask twice.
+A person can have their own text size for their phone (People → a person → **Text on their phone**). It wins over the screen's own on a phone they are signed in to. A phone also follows its browser's text size (on an iPhone, Settings → Display & Brightness → Text Size), so someone who already made their phone's text bigger does not have to ask twice.
 
 Names in right-to-left scripts (Arabic, Hebrew) keep their own direction wherever a screen shows them, so "שירה (אורחת)" or "غرفة المعيشة 2" never reorders the words around it.
 

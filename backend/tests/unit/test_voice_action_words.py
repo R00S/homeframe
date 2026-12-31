@@ -122,6 +122,11 @@ def test_german_has_every_sentence() -> None:
     assert set(WORDS["de"]) == set(WORDS["en"])
 
 
+def test_swedish_has_every_sentence() -> None:
+    assert "sv" in LANGUAGES
+    assert set(WORDS["sv"]) == set(WORDS["en"])
+
+
 def test_a_capital_letter_is_asked_for_only_by_name() -> None:
     """`!c` (capital) and `!l` (lower case) are the only conversions."""
     for language, table in WORDS.items():

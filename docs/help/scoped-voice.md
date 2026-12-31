@@ -8,7 +8,7 @@ Kid tablet may also send the household a message ("tell Sam dinner's ready",
 never touches the locks, the alarm, the garage or the doors. Ask for something
 else and it answers calmly, "That needs a grown-up" on a Kid tablet, "That's not
 available on this screen" on a Guest one, and the refusal is listed under
-**Permissions → Recently not allowed**.
+**People → Permissions → Recently not allowed**.
 
 ## What you need
 
@@ -39,13 +39,13 @@ pipeline called **Homeframe scoped voice** (a copy of your preferred one, with
 the **Homeframe Scoped voice** agent) and sets the tablet's **Assistant** select
 to it. Back to Adult, it sets the select back to what it was. Until the tablet is
 routed, its voice is off, so it is never the house's full assistant on a Kid's
-screen. **Permissions → Scoped voice** shows each tablet's state.
+screen. **People → Permissions → Scoped voice** shows each tablet's state.
 
 ## A grown-up's voice
 
 If your house has voice ID (a speech-to-text add-on that recognizes who is
 speaking and writes it to an entity), set **The house's voice ID** under
-**Permissions → Scoped voice**, and turn on **A grown-up's voice gets full
+**People → Permissions → Scoped voice**, and turn on **A grown-up's voice gets full
 access** for Kid. A known adult speaking on a Kid tablet then gets the house's
 own assistant for that request. Off by default.
 
@@ -60,7 +60,7 @@ own assistant for that request. Off by default.
 - **A sentence automation still works from a Kid tablet**: Home Assistant runs
   automations with a "Sentence" trigger before any assistant, on every pipeline,
   so Homeframe is never asked. While a tablet has the Kid or Guest profile,
-  **Permissions → Scoped voice** lists the ones that reach a lock, the alarm, a
+  **People → Permissions → Scoped voice** lists the ones that reach a lock, the alarm, a
   garage door, a gate or a door (and the ones Homeframe could not read). To fix
   one, add a Template condition to it in Home Assistant so that only the
   grown-ups' voice devices run it, for example

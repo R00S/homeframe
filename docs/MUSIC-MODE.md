@@ -69,7 +69,7 @@ above are placeholders; real ones come from Music Assistant.
 ## Settings (admin)
 
 Everything specific to a house is a setting, edited in the admin under
-**Rooms & people → Music** (no names, ids or addresses in code): the rooms
+**Household → Music** (no names, ids or addresses in code): the rooms
 list (name, Music Assistant player, audio via speaker or TV, the TV, normal
 volume or no cap, start volume, whether adding the room turns its TV on,
 whether it is part of "everywhere"), the leader preference, the idle auto-end
