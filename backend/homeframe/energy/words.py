@@ -3,7 +3,8 @@ in the TV's language. The wall's and the phone's words are the frontend's
 (screens.json `energy.*`).
 
 German is machine-drafted, informal "du", like the rest of the German
-catalogs (docs/TRANSLATING.md). A language without an entry says English.
+catalogs (docs/TRANSLATING.md); the Swedish is native Swedish, informal "du".
+A language without an entry says English.
 """
 
 from __future__ import annotations
@@ -29,6 +30,13 @@ WORDS: dict[str, dict[str, str]] = {
         "solar": "وقت مناسب لتشغيل غسالة الصحون أو الملابس: الشمس تكفي",
         "cheap": "وقت مناسب لتشغيل غسالة الصحون أو الملابس: الكهرباء رخيصة الآن",
         "more": "استهلاك كهرباء أكثر من المعتاد اليوم (+{percent}٪)",
+    },
+    "sv": {
+        "car_done": "{car} har laddat klart",
+        "car_done_plain": "Bilen har laddat klart",
+        "solar": "Bra tid att köra diskmaskinen eller tvättmaskinen: solen står för strömmen",
+        "cheap": "Bra tid att köra diskmaskinen eller tvättmaskinen: strömmen är billig nu",
+        "more": "Använder mer ström än vanligt i dag (+{percent} %)",
     },
 }
 
