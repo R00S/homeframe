@@ -605,7 +605,8 @@ def test_a_second_camera_seeing_the_same_package_is_not_a_second_alert(made, mon
     monkeypatch.setattr(DeliveriesService, "_messages", lambda self: messages)
     monkeypatch.setattr(DeliveriesService, "_phone_people", lambda self: ["person.sam"])
     run(service.save_settings({"alert_porch": True, "phones": True}))
-    door, porch = "binary_sensor.front_door_package_occupancy", "binary_sensor.porch_package_detected"
+    door = "binary_sensor.front_door_package_occupancy"
+    porch = "binary_sensor.porch_package_detected"
     put(ctx, door, "off")
     put(ctx, porch, "off")
     run(service.evaluate())
