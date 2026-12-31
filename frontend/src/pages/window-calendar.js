@@ -21,6 +21,7 @@ import { DAY_MS, eventEditor, midnight } from './window-house.js';
 import { dayName } from './window-house-sheets.js';
 import sheetUrl from './window-calendar.css?url';
 import { lazySheet } from '../core/lazy.js';
+import { weekStartDay } from '../widgets/calendar-week.js';
 
 /** The calendar's stylesheet (window-calendar.css), linked once: the part waits for it (#327). */
 export const styles = () => lazySheet(sheetUrl);
@@ -92,11 +93,16 @@ const lastEvents = new Map();
 // while it runs, so the sheet opens the way it was left.
 let lastMode = 'list';
 /** Show the calendar as a list, side by side or a month from now on (the crawl's family variants). */
-export const setCalendarMode = (mode) => { lastMode = mode; };
+export const setCalendarMode = (mode, count = 1) => { lastMode = mode; hoursCount = count; };
 // The month shown (its 1st): kept across a day opened and Back, this month
 // again once the screen has rested.
 let shownMonth = null;
-onWake(() => { shownMonth = null; });
+// Four weeks and hour by hour (#398): the day each is drawn from, kept the
+// same way, and whether the hours are a day (1) or a week (7).
+let shownWeeks = null;
+let shownHours = null;
+let hoursCount = 1;
+onWake(() => { shownMonth = null; shownWeeks = null; shownHours = null; });
 const thisMonth = (now = new Date()) => new Date(now.getFullYear(), now.getMonth(), 1);
 
 /** What a month view reads: a week either side of the month, so its first and
@@ -105,6 +111,32 @@ export function monthSpan(month) {
   const start = new Date(month.getFullYear(), month.getMonth(), 1 - 7);
   const end = new Date(month.getFullYear(), month.getMonth() + 1, 1 + 7);
   return { start, end };
+}
+
+/** The first day of the week `day` is in, as this screen's language counts weeks. */
+function weekOf(day) {
+  const first = midnight(day);
+  first.setDate(first.getDate() - ((first.getDay() - weekStartDay() + 7) % 7));
+  return first;
+}
+
+/** What four weeks from `day`'s week read, and hour by hour (a day, or its week). */
+export function weeksSpan(day) {
+  const start = weekOf(day);
+  return { start, end: new Date(start.getFullYear(), start.getMonth(), start.getDate() + 28) };
+}
+export function hoursSpan(day, count = 1) {
+  const start = count > 1 ? weekOf(day) : midnight(day);
+  return { start, end: new Date(start.getFullYear(), start.getMonth(), start.getDate() + count) };
+}
+
+/** The views a board offers beyond List, Side by side and Month (#398: This room). */
+export const offeredViews = (board) => [board?.calendar_four_weeks === true ? 'weeks' : null, board?.calendar_hours === true ? 'hours' : null].filter(Boolean);
+
+/** Its events with their colors by word (`hfTint`, the server's `word_colour`) where the board draws them (#398). */
+export function tinted(events, board) {
+  if (board?.calendar_word_colours !== true) return events;
+  return events.map((event) => (typeof event?.word_colour === 'string' ? { ...event, hfTint: event.word_colour } : event));
 }
 
 /* "Repeats", in the calendar's words when they are here (they come with the
@@ -117,7 +149,8 @@ const repeatsWord = () => (familyView() ? t('calendar.repeat.icon') : 'Repeats')
 function eventRow(item, fam, editable, edit, { band = false } = {}) {
   const lanes = item.event?.hfLanes ?? [fam?.laneOf.get(item.entityId)].filter(Boolean);
   const who = fam?.many && lanes.length ? lanes.map((lane) => isolate(lane.name)).join(', ') : null;
-  const dots = lanes.length ? lanes.map((lane) => lane.colour) : [colourFor(item.entityId, item.colour)];
+  const tint = familyView()?.tintOf(item.event);
+  const dots = tint ? [tint] : lanes.length ? lanes.map((lane) => lane.colour) : [colourFor(item.entityId, item.colour)];
   const repeats = Boolean(item.repeats ?? (item.event?.rrule || item.event?.recurrence_id));
   // Made here, not yet taken by Google or Microsoft (#239): said as a task's is.
   const waiting = item.event?.waiting === true;
@@ -276,7 +309,11 @@ export function calendarSheet(api, calendars, nameOf = (id) => id, {
   let familyFailed = false;
   let stopView = null;
   // How it is shown here: a phone has the list only.
-  const current = () => (sideBySide ? lastMode : 'list');
+  const offered = offeredViews(board);
+  const current = () => {
+    const mode = sideBySide ? lastMode : 'list';
+    return (mode === 'weeks' || mode === 'hours') && !offered.includes(mode) ? 'list' : mode;
+  };
   // A lane toggled, the people or the family view arriving: drawn again from
   // the events in hand. Hoisted: the first paint (from the last answer) may
   // already need it.
@@ -330,7 +367,8 @@ export function calendarSheet(api, calendars, nameOf = (id) => id, {
   });
   const paintEvents = (read) => {
     shown = read;
-    const { events = [], editable = {} } = read;
+    const { editable = {} } = read;
+    const events = tinted(read.events ?? [], board);
     const family = familyView();
     // Drawn by the family view, whatever the number of calendars: the month,
     // the all-day band's and the repeats' words, the legend's view choice.
@@ -347,7 +385,7 @@ export function calendarSheet(api, calendars, nameOf = (id) => id, {
     const fam = family?.sheetFamily({
       calendars, events, people: people(), nameOf, board, states: states(),
       extras: { dayLine: mealOf },
-      mode: sideBySide ? { current: current(), pick } : null,
+      mode: sideBySide ? { current: current(), pick, offered } : null,
       editable,
       edit: open ? edit : null,
       month: {
@@ -363,6 +401,21 @@ export function calendarSheet(api, calendars, nameOf = (id) => id, {
         rows: (globalThis.innerHeight ?? 0) >= 1000 ? 4 : 3,
         onDay: open ? (day, items) => openDay(fam, editable)(day, items) : null,
       },
+      // Four weeks from this week, a bar or two more a week than the month (#398).
+      weeks: offered.includes('weeks') ? {
+        from: shownWeeks ?? new Date(),
+        go: goTo((day) => { shownWeeks = day; }),
+        rows: (globalThis.innerHeight ?? 0) >= 1000 ? 5 : 4,
+        onDay: open ? (day, items) => openDay(fam, editable)(day, items) : null,
+      } : null,
+      // Hour by hour, a day or a week (#398).
+      hours: offered.includes('hours') ? {
+        from: shownHours ?? new Date(),
+        count: hoursCount,
+        go: goTo((day) => { shownHours = day; }),
+        pick: goTo((count) => { hoursCount = count; }),
+        onDay: open ? (day, items) => openDay(fam, editable)(day, items) : null,
+      } : null,
     });
     legend.hidden = !fam?.legend.length;
     legend.replaceChildren(...(fam?.legend ?? []));
@@ -384,8 +437,20 @@ export function calendarSheet(api, calendars, nameOf = (id) => id, {
     // Its lane's color and name (a person's, when the calendar is theirs).
     body.replaceChildren(...days.map((d) => agendaDay(d, fam, editable, open ? edit : null, mealOf)));
   };
-  // The fortnight from now, or the month shown: what is read, and the last answer's key.
+  // Another span of the same view (four weeks or the hours moved on): at once, then read.
+  function goTo(set) {
+    return (value) => {
+      set(value);
+      if (lastEvents.has(span().key)) shown = lastEvents.get(span().key);
+      repaint();
+      load();
+    };
+  }
+  // The fortnight from now, the month, the four weeks or the hours shown: what is read, and the last answer's key.
   const span = () => {
+    const at = (range) => ({ ...range, key: `${key}|${range.start.getTime()}-${range.end.getTime()}` });
+    if (current() === 'weeks') return at(weeksSpan(shownWeeks ?? new Date()));
+    if (current() === 'hours') return at(hoursSpan(shownHours ?? new Date(), hoursCount));
     if (current() !== 'month') {
       const now = new Date();
       return { start: now, end: new Date(now.getTime() + 14 * DAY_MS), key };
@@ -419,6 +484,8 @@ export function calendarSheet(api, calendars, nameOf = (id) => id, {
   }
   if (lastEvents.has(span().key)) paintEvents(lastEvents.get(span().key));
   let stopPeople = () => {};
+  // The hours' now line, moved each minute while the sheet is open.
+  let minute = 0;
   return {
     title: 'Calendar',
     icon: 'calendar',
@@ -426,6 +493,7 @@ export function calendarSheet(api, calendars, nameOf = (id) => id, {
     sections: [actions, legend, trouble, body],
     start: () => {
       stopPeople = onPeopleLoaded(repaint);
+      minute = setInterval(() => { if (current() === 'hours') familyView()?.moveNow(body); }, 60_000);
       loadPeople().catch(() => {});
       // The family view's code fetched alongside the events.
       const family = loadFamilyView().catch(() => { familyFailed = true; });
@@ -441,6 +509,7 @@ export function calendarSheet(api, calendars, nameOf = (id) => id, {
     paint: () => {},
     destroy: () => {
       gone = true;
+      clearInterval(minute);
       stopView?.();
       stopPeople();
     },

@@ -107,6 +107,33 @@ def test_the_houses_hidden_words_keep_events_off_the_screens(connected: AdminCli
     assert [event["summary"] for event in body["events"]] == ["Bin day", "Dentist"]
 
 
+def test_the_houses_word_colors_are_said_beside_the_events(connected: AdminClient) -> None:
+    """Colors by word (#398): an event whose title holds a word carries its
+    color, the first rule that matches; the others carry none."""
+    appearance = connected.get("/api/appearance").json()
+    rules = [{"word": "DENTIST", "colour": "#3fb950"}, {"word": "dent", "colour": "#e8595c"}]
+    saved = connected.put("/api/appearance", json={**appearance, "calendar_colours": rules})
+    assert saved.status_code == 200, saved.text
+    body = connected.get(
+        "/api/ha/calendar",
+        params={
+            "entity_ids": "calendar.family",
+            "start": "2026-07-27T00:00:00+00:00",
+            "end": "2026-07-28T00:00:00+00:00",
+        },
+    ).json()
+    colours = {event["summary"]: event.get("word_colour") for event in body["events"]}
+    assert colours["Dentist"] == "#3fb950"
+    assert colours["Bin day"] is None
+
+
+def test_a_word_color_must_be_a_color(connected: AdminClient) -> None:
+    appearance = connected.get("/api/appearance").json()
+    rules = [{"word": "soccer", "colour": "green"}]
+    bad = connected.put("/api/appearance", json={**appearance, "calendar_colours": rules})
+    assert bad.status_code == 422
+
+
 def test_events_are_returned_in_time_order(connected: AdminClient) -> None:
     body = connected.get(
         "/api/ha/calendar",

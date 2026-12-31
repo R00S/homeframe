@@ -34,6 +34,16 @@ Give each person their calendars and a color under People. The calendar then:
 - shows a person's **shift rotation** ("4 on, 4 off", "2 days, 2 nights, 4 off") as a light band in their column side by side, and a line under each day of the list. Set it under People → the person → **Shift rotation**: pick a pattern or make your own (up to 8 parts of 1 to 28 days each), and the first day of its first part. Homeframe counts whole days from there, so a clock change never moves a shift.
 - shows a school's or team's calendar in **its own name and color** instead of under Family: add it by its link and choose **Its own (a school or team calendar)** under **Whose calendar** ([Calendar links](calendar-links.md)).
 
+## Four weeks, hour by hour, and colors by word
+
+Three more ways to show a board's calendar. Each is off until you turn it on under Design → Boards → the board → This room → **More calendar views**:
+
+- **4 weeks** adds **4 weeks** to the full calendar: this week and the next three as a grid, each event a bar in its person's color, the way **Month** shows them. Days already past this week are dimmed, and a day's number names its month where a new one starts ("Jan 1"). Tap a day to see all of it; the arrows go four weeks back or on, and **This week** comes back.
+- **Hour by hour** adds **Hours**: a day, or with **Week** the whole week, as a time grid. Each event is a block from its start to its end, events at the same time share the column side by side, all-day events and trips sit in a band on top, and a line shows now. The grid runs from 7 AM to 9 PM and grows to fit an earlier or later event. Tap a day's column to see its events; the arrows go a day (or a week) back or on, and **Today** comes back.
+- **Color events by word** colors events by a word in their title. Add the words under Design → Look → Calendar → **Color events containing**: "soccer" green, "Dad" blue. Capitals don't matter, and when two words match, the first one wins. The color takes the place of the calendar's or person's color on that event; the legend and the names are as before.
+
+These are for wall screens and tablets. A phone keeps the list. On a small screen the grids get narrower: titles end in "…" before anything is cut off.
+
 ## Repeating events
 
 **Add event** has **Repeats**: **Daily**, **Weekly** (pick the days), **Monthly** (on the date, on "the second Tuesday", or on the last one of its weekday) or **Yearly**; **Every** sets every 2 weeks, every 3 months and so on; **Ends** is never, on a date, or after a number of times.

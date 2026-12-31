@@ -390,6 +390,11 @@ export interface Dashboard {
   calendar_edits?: boolean;
   /** Calendars this board's screens hide at first (#57); a tap on the legend shows them again. */
   calendar_hidden?: string[];
+  /** The full calendar's extra views on this board's screens (#398): four weeks, hour by hour. Off by default. */
+  calendar_four_weeks?: boolean;
+  calendar_hours?: boolean;
+  /** Draw the house's colors by word (Look → Calendar `calendar_colours`) on this board's screens (#398). Off by default. */
+  calendar_word_colours?: boolean;
   /** The board's own speakers. The dock's scope and the music face's scope
    *  were never two questions (`boardPlayers`, src/pages/music.js), and the
    *  builder needs it to know whether a preview shows a band at all (D1). */
@@ -584,6 +589,8 @@ export type Appearance = {
   text_size?: 'standard' | 'large' | 'larger';
   /** Words that keep a calendar event off every screen (walls, phones, TVs). Absent on an old server. */
   calendar_hide?: string[];
+  /** Colors by word (#398): an event whose title holds the word, in its color, on the boards that turn it on. Absent on an old server. */
+  calendar_colours?: CalendarColour[];
   /** What stays open through a quiet spell on every screen that has not picked its own (backend models/stay_open.py). Absent on an old server. */
   home_stay_open?: Array<'kitchen' | 'music-mode' | 'music' | 'cameras' | 'calendar' | 'lists' | 'timers'>;
   /** The TV home screen's row order for every TV without its own (#315; set in Settings → System). Absent on an old server. */
@@ -599,6 +606,9 @@ export type Appearance = {
   /** The house's shared calendars and who their events are for, for the leave-by (#365). Absent on an old server. */
   calendar_goers?: Record<string, CalendarGoers>;
 };
+
+/** A color by word (backend models/appearance.py CalendarColour): "soccer", #2f9e6a. */
+export type CalendarColour = { word: string; colour: string };
 
 /** Who a shared calendar's events are for (backend models/appearance.py CalendarGoers). */
 export type CalendarGoers = {

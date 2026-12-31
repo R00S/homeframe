@@ -18,3 +18,18 @@ def shown(event: dict[str, Any], hide: Iterable[str]) -> bool:
     """Whether a calendar event belongs on a screen: its title holds none of `hide`."""
     title = str(event.get("summary") or "").casefold()
     return not any(word.strip().casefold() in title for word in hide if word.strip())
+
+
+def word_colour(event: dict[str, Any], rules: Iterable[Any]) -> str:
+    """The color of the first rule whose word is in the event's title (#398), else ''.
+
+    ``rules`` are ``Appearance.calendar_colours`` (``word``, ``colour``).
+    """
+    title = str(event.get("summary") or "").casefold()
+    if not title:
+        return ""
+    for rule in rules:
+        word = str(getattr(rule, "word", "") or "").strip().casefold()
+        if word and word in title:
+            return str(getattr(rule, "colour", "") or "")
+    return ""

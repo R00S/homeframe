@@ -167,6 +167,8 @@ export const BOARDS = {
     },
     tier: 'standard',
     standalone: true,
+    // Four weeks, hour by hour and colors by word (#398), offered on this board.
+    dashboard: { calendar_four_weeks: true, calendar_hours: true, calendar_word_colours: true },
   },
 };
 
@@ -505,7 +507,9 @@ export function standaloneApi() {
     { summary: 'Cabin weekend', start: day(friday), end: day(friday + 4), entity_id: 'calendar.homeframe_alex', colour: '#4f8ef7' },
     { summary: 'Cabin weekend', start: day(friday), end: day(friday + 4), entity_id: 'calendar.homeframe_sam', colour: '#d9822b' },
     { summary: 'Book fair', start: day(friday + 5), end: day(friday + 8), entity_id: 'calendar.homeframe_school', colour: '#e8796b' },
-    { summary: 'Soccer practice', start: at(24 * (friday + 6) + 4), end: at(24 * (friday + 6) + 5), entity_id: 'calendar.homeframe_school', colour: '#e8796b' },
+    // Colored by word (#398: "soccer" green, as the server says it, `word_colour`).
+    { summary: 'Soccer practice', start: at(24 * (friday + 6) + 4), end: at(24 * (friday + 6) + 5), entity_id: 'calendar.homeframe_school', colour: '#e8796b', word_colour: '#2f9e6a' },
+    { summary: 'Soccer game', start: at(26), end: at(27.5), location: 'Riverside field', entity_id: 'calendar.homeframe_family', colour: '#4f8ef7', word_colour: '#2f9e6a' },
     { summary: 'Piano recital', start: at(-24 * 4 + 6), end: at(-24 * 4 + 7), entity_id: 'calendar.homeframe_family', colour: '#4f8ef7' },
     { summary: 'Recycling day', start: day(-2), end: day(-1), entity_id: 'calendar.homeframe_family', colour: '#4f8ef7' },
   ];

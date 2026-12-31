@@ -78,11 +78,15 @@ class TheGateReadsIt(unittest.TestCase):
     def test_the_variants_audited(self):
         self.assertEqual(set(gate.A11Y_VARIANTS), {gate.BASE["name"], gate.EDGE["name"], gate.STAGE["name"], gate.RTL["name"],
                                                     gate.FAMILY_CALENDAR["name"], gate.FAMILY_MONTH["name"],
+                                                    gate.FAMILY_WEEKS["name"], gate.FAMILY_HOURS["name"],
                                                 gate.ARRANGED["name"]})
         # The family calendar (#57): its legend, toggles and side-by-side view, and its month (#81),
         # audited on the fast set.
         self.assertIn(gate.FAMILY_CALENDAR, gate.SETS["fast"]["variants"]["standalone"])
         self.assertIn(gate.FAMILY_MONTH, gate.SETS["fast"]["variants"]["standalone"])
+        # Four weeks and hour by hour (#398), and each right to left.
+        for variant in gate.FAMILY_VIEWS:
+            self.assertIn(variant, gate.SETS["fast"]["variants"]["standalone"])
         self.assertTrue(gate.REDUCED["reduced"])
         # The fast set audits the kitchen and the phone (their day) and the tablet's stage,
         # and runs the tablet once with reduced motion asked for.

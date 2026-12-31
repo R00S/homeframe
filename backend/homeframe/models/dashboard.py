@@ -893,6 +893,14 @@ class Dashboard(BaseModel):
     # it again on that screen for a while (frontend core/calendar-owners.js);
     # the board is not changed by it. Empty: every calendar is shown.
     calendar_hidden: list[str] = Field(default_factory=list, max_length=32)
+    # The full calendar's views beyond List, Side by side and Month (#398),
+    # each offered on this board's screens only when turned on: four weeks
+    # from this week, and hour by hour (a day or a week as a time grid).
+    calendar_four_weeks: bool = False
+    calendar_hours: bool = False
+    # Colors by word (#398, Setup → Look → Calendar `calendar_colours`): drawn
+    # over the calendars' own colors on this board's screens when on.
+    calendar_word_colours: bool = False
     # Which players this board is about. Its speakers, not the house's.
     #
     # Asked directly: "per dashboard can we pick what media players show up?

@@ -296,6 +296,15 @@ FAMILY_CALENDAR = {"name": "family-calendar", "query": "photo=1&calendar=side"}
 # The same house's calendar as a month (#81, `?calendar=month`): a day a
 # button the height of its week, the bars over them, the months either side.
 FAMILY_MONTH = {"name": "family-month", "query": "photo=1&calendar=month"}
+# The views a board turns on (#398, the standalone board offers them): four
+# weeks, and hour by hour as a week (the all-day band, the blocks side by side
+# where they overlap, the now line), both with colors by word; and each right
+# to left, the hours as a day.
+FAMILY_WEEKS = {"name": "family-weeks", "query": "photo=1&calendar=weeks"}
+FAMILY_HOURS = {"name": "family-hours", "query": "photo=1&calendar=hours-week"}
+FAMILY_WEEKS_RTL = {"name": "family-weeks-rtl", "query": "photo=1&calendar=weeks&locale=ar", "dir": "rtl"}
+FAMILY_HOURS_RTL = {"name": "family-hours-rtl", "query": "photo=1&calendar=hours&locale=ar", "dir": "rtl"}
+FAMILY_VIEWS = [FAMILY_WEEKS, FAMILY_HOURS, FAMILY_WEEKS_RTL, FAMILY_HOURS_RTL]
 # The family calendar side by side in Arabic and in larger text (#129): the
 # all-day band, a school feed's lane, the day's meal, the repeat mark and the
 # event editor's repeat, mirrored and grown.
@@ -359,7 +368,8 @@ GAMES_LARGER = {"name": "games-larger", "query": "photo=1&text=larger", "crawl":
 PANELS = {"panel5": PANEL5, "panel5-crowd": PANEL5_CROWD, "panel5-tall": PANEL5_TALL, "panel5-bedside": PANEL5_BEDSIDE,
           "panel5-cams": PANEL5_CAMS, "panel5-cams-tall": PANEL5_CAMS_TALL,
           "desk-cams": BIG_CAMS, "kitchen-cams": BIG_CAMS, "tablet-cams-tall": PANEL5_CAMS_TALL}
-A11Y_VARIANTS = ("day-photo", "edge-data", "stage", "rtl", "family-calendar", "family-month", "arranged")
+A11Y_VARIANTS = ("day-photo", "edge-data", "stage", "rtl", "family-calendar", "family-month", "family-weeks", "family-hours",
+                 "arranged")
 MATRIX = [
     BASE,
     {"name": "night", "query": "night=1"},
@@ -374,7 +384,7 @@ SETS = {
              "variants": {"*": [BASE], "kitchen": [BASE, COLD, LARGE_TEXT, PSEUDO, RTL, SCREEN_LANGUAGE, KID, GUEST_MUSIC, CHORES_HOUSE, ARRANGED, ARRANGED_RTL,
                                                    GAMES_RTL, GAMES_LARGER, *LARGE_STRIP, MUSIC_PAUSE],
                           "phone": [BASE, LARGE_TEXT, RTL], "app": [BASE, RTL], "app-land": [BASE],
-                          "livingtab": [STAGE, REDUCED, RTL, GAMES, *LARGE_STRIP], "standalone": [BASE, FAMILY_CALENDAR, FAMILY_MONTH, FAMILY_RTL, FAMILY_LARGE],
+                          "livingtab": [STAGE, REDUCED, RTL, GAMES, *LARGE_STRIP], "standalone": [BASE, FAMILY_CALENDAR, FAMILY_MONTH, FAMILY_RTL, FAMILY_LARGE, *FAMILY_VIEWS],
                           "frame": [BASE, ROTATED], "pocket": [BASE, ARRANGED, GAMES], **PANELS},
              "sequences": {"kitchen": [*SEQ.FAST, *SEQ.GAME_SEQUENCES], "phone": SEQ.PHONE_FAST}},
     # Every board in the day with a photo, the kitchen in every state of the matrix.
@@ -394,10 +404,10 @@ SETS = {
                           "pocket": [BASE, EDGE, LARGE_TEXT, LARGE_EDGE, REDUCED, RTL, ARRANGED, GAMES],
                           "pocket-land": [BASE, EDGE, LARGE_TEXT, RTL],
                           "pocket-bedside": [BASE, LARGE_TEXT, RTL],
-                          "pocket-family": [BASE, FAMILY_CALENDAR, FAMILY_MONTH, LARGE_TEXT, RTL],
+                          "pocket-family": [BASE, FAMILY_CALENDAR, FAMILY_MONTH, LARGE_TEXT, RTL, FAMILY_WEEKS, FAMILY_HOURS],
                           **PANELS,
                           "standalone": [BASE, EDGE, STAGE, LARGE_TEXT, LARGE_EDGE, PSEUDO, REDUCED, RTL, FAMILY_CALENDAR, FAMILY_MONTH,
-                                         FAMILY_RTL, FAMILY_LARGE]},
+                                         FAMILY_RTL, FAMILY_LARGE, *FAMILY_VIEWS]},
              "sequences": {"kitchen": [k for k in SEQ.SEQUENCES if k not in SEQ.PHONE_SEQUENCES and k not in SEQ.COLD_SEQUENCES
                                        and k not in SEQ.NATIVE_SEQUENCES],
                            "phone": SEQ.PHONE_FAST}},

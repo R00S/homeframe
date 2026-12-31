@@ -213,6 +213,8 @@ const ctx = {
     arrange: params.get('arrange') === '1' ? arrangedLayer(board.config.tiles ?? []) : null,
     // Its custom links (#339), under its name: the screen asks about a link by board and id.
     ...(board.links ? { id: name, links: board.links } : {}),
+    // What the board says of its calendar (#398: its extra views, colors by word).
+    ...board.dashboard,
   },
   // An activity clock whose idle comes at once: the menu's heavy pages are
   // built ahead and parked as on a wall left alone (window-open.js warmNext),
@@ -241,6 +243,10 @@ const ctx = {
 // `?calendar=month`: as a month (#81).
 if (params.get('calendar') === 'side') setCalendarMode('people');
 if (params.get('calendar') === 'month') setCalendarMode('month');
+// `?calendar=weeks`: four weeks; `hours` and `hours-week`: hour by hour, a day or a week (#398).
+if (params.get('calendar') === 'weeks') setCalendarMode('weeks');
+if (params.get('calendar') === 'hours') setCalendarMode('hours');
+if (params.get('calendar') === 'hours-week') setCalendarMode('hours', 7);
 // The household /api/people would answer (a board's `people`), there before the board is drawn.
 if (board.people) await loadPeople(async () => ({ ok: true, json: async () => ({ people: board.people() }) }));
 // A Frame board draws the frame widget; every other board is a window.

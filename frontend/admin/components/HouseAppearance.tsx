@@ -19,9 +19,10 @@
  */
 
 import { useEffect, useState } from 'react';
+import { X } from 'lucide-react';
 
 import { api } from '../api';
-import type { Appearance as AppearanceSettings } from '../types';
+import type { Appearance as AppearanceSettings, CalendarColour } from '../types';
 import { EntityPicker } from './EntityPicker';
 import { HouseCalendarGoers } from './HouseCalendarGoers';
 import { horizonError, HouseTrips } from './HouseTrips';
@@ -346,6 +347,10 @@ export function HouseAppearance({ part }: { part: AppearancePart }) {
             }}
           />
         </Field>
+        <CalendarColours
+          rules={settings.calendar_colours ?? []}
+          onChange={(calendar_colours) => patch({ calendar_colours })}
+        />
       </Section>
 
       {/* Who a shared calendar's events are for, for the leave-by (#365). */}
@@ -368,5 +373,65 @@ export function HouseAppearance({ part }: { part: AppearancePart }) {
         <Status status={status} />
       </div>
     </>
+  );
+}
+
+/* Spaced around the wheel, so each new word starts a color of its own. */
+const WORD_COLOURS = ['#2f9e6a', '#4b8bf5', '#d9822b', '#a371f7', '#e8595c', '#31c7c7', '#f778ba', '#d29922'];
+
+/**
+ * Colors by word (#398): "soccer" green, "Dad" blue. A row a word, its color
+ * beside it; the boards that turn it on draw them (This room). An empty word
+ * is kept while it is typed and left out of what is saved.
+ */
+function CalendarColours({ rules, onChange }: { rules: CalendarColour[]; onChange: (rules: CalendarColour[]) => void }) {
+  const [rows, setRows] = useState<CalendarColour[]>(rules);
+  // The saved list arriving (the first read) replaces what is shown.
+  const saved = JSON.stringify(rules);
+  useEffect(() => {
+    setRows((current) => (JSON.stringify(current.filter((row) => row.word.trim())) === saved ? current : rules));
+  }, [saved]);
+  const put = (next: CalendarColour[]) => {
+    setRows(next);
+    onChange(next.map((row) => ({ ...row, word: row.word.trim() })).filter((row) => row.word));
+  };
+  return (
+    <Field as="div" label={t('admin.appearance.calendarColours.label')} hint={t('admin.appearance.calendarColours.hint')}>
+      <div className="grid gap-xs">
+        {rows.map((row, index) => (
+          <div key={index} className="hda-row gap-sm">
+            <Input
+              type="color"
+              className="hda-input--color"
+              aria-label={t('admin.appearance.calendarColours.colour', { word: row.word || t('admin.appearance.calendarColours.word') })}
+              value={row.colour}
+              onChange={(event) => put(rows.map((r, i) => (i === index ? { ...r, colour: event.target.value } : r)))}
+            />
+            <Input
+              aria-label={t('admin.appearance.calendarColours.word')}
+              value={row.word}
+              maxLength={80}
+              placeholder={t('admin.appearance.calendarColours.placeholder')}
+              onChange={(event) => put(rows.map((r, i) => (i === index ? { ...r, word: event.target.value } : r)))}
+            />
+            <Button
+              variant="quiet"
+              icon
+              aria-label={t('admin.appearance.calendarColours.remove', { word: row.word || t('admin.appearance.calendarColours.word') })}
+              onClick={() => put(rows.filter((_, i) => i !== index))}
+            >
+              <X size={16} aria-hidden="true" />
+            </Button>
+          </div>
+        ))}
+        {rows.length < 30 ? (
+          <div>
+            <Button onClick={() => put([...rows, { word: '', colour: WORD_COLOURS[rows.length % WORD_COLOURS.length] ?? '#2f9e6a' }])}>
+              {t('admin.appearance.calendarColours.add')}
+            </Button>
+          </div>
+        ) : null}
+      </div>
+    </Field>
   );
 }
