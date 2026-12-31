@@ -10,6 +10,7 @@ import json
 import pytest
 from starlette.websockets import WebSocketDisconnect
 
+from homeframe.auth.csrf import CSRF_HEADER_NAME
 from homeframe.models.access import ViewerAccess
 from tests.conftest import without_session
 from tests.integration import test_permissions_enforcement as enforcement
@@ -124,7 +125,9 @@ def test_their_app_layout_opens_nothing_of_another_board(office, profile) -> Non
     admin = office
     assign(admin, people={"person_sam": {"profile": profile}})
     with without_session(admin) as raw:
-        sign_in(raw)
+        login = raw.post("/api/auth/login", json={"username": "sam", "password": PASSWORD})
+        assert login.status_code == 200
+        csrf = {CSRF_HEADER_NAME: login.json()["csrf_token"]}
         got = raw.get("/api/app/layout").json()
         assert got["person"]["kid"] is True
         assert not {"security", "cameras"} & set(got["sections"])
@@ -132,7 +135,7 @@ def test_their_app_layout_opens_nothing_of_another_board(office, profile) -> Non
         layout = {**got["layout"], "favorites": ["light.nowhere_on_any_board", *DOORS]}
         layout["tabs"] = [*layout["tabs"][:2],
                           {"id": "cams", "kind": "cameras", "sections": ["cameras"]}]
-        kept = raw.put("/api/app/layout", json={"layout": layout})
+        kept = raw.put("/api/app/layout", json={"layout": layout}, headers=csrf)
         assert kept.status_code == 200
         body = kept.json()
         kept_favorites = set(body["layout"]["favorites"])
@@ -145,4 +148,4 @@ def test_their_app_layout_opens_nothing_of_another_board(office, profile) -> Non
         assert "office" not in json.dumps(body).lower()
         # Someone else's app layouts are the admin's to see, never theirs.
         assert raw.get("/api/app/layouts").status_code in (401, 403)
-        assert raw.delete("/api/app/layouts/person_alex").status_code in (401, 403)
+        assert raw.delete("/api/app/layouts/person_alex", headers=csrf).status_code in (401, 403)
