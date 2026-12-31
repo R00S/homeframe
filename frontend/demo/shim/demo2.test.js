@@ -211,6 +211,13 @@ describe('the time of day a visitor asks for (the landing page opens at Day)', (
     return { windows, sun: states['sun.sun']?.state, frames, hello };
   }
 
+  it("says the house's times on the visitor's clock, not the captured house's zone (#396)", async () => {
+    expect(capture.sockets['kitchen-window'].find((f) => f.type === 'hello').appearance.zone).toBeTruthy();
+    const { hello } = await boardAt({});
+    // No zone: the screen says its events in its own zone, where time.js made them.
+    expect(hello.appearance.zone).toBeNull();
+  });
+
   it('Day at half past midnight is a day board: no night of its own, the sun up', async () => {
     const { windows, sun, frames } = await boardAt({ awake: 'day' });
     expect(windows.length).toBeGreaterThan(0);
