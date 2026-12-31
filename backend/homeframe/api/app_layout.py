@@ -161,6 +161,16 @@ def _keep(ctx: AppContext, owner: Owner, layout: dict[str, Any], by: str) -> Non
     _store(ctx).put(owner.key, {"layout": layout, "user_id": owner.user.id, "by": by})
 
 
+def answer_for(ctx: AppContext, user: Any, panel: Any) -> dict[str, Any] | None:
+    """What GET /api/app/layout answers this caller, or None where it refuses (a
+    room's screen, nobody signed in): handed to a phone in its page
+    (api/runtime.py `phone_boot`, #327), so its first boot does not wait for it."""
+    try:
+        return _out(ctx, _owner(ctx, user, panel))
+    except HTTPException:
+        return None
+
+
 @router.get("/api/app/layout")
 def get_layout(
     ctx: AppContext = Depends(get_context),
