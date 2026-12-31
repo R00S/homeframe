@@ -27,5 +27,6 @@
   "admin.screensaver.face.own": "As its screensaver",
   "admin.screensaver.face.ownHint": "Pick a face to rest this screen on a clock, whatever its screensaver shows. The word clock is in English; a screen in another language shows the big time instead.",
   "admin.screensaver.crossLink": "A screensaver shows the photos of the albums you choose for it. The albums, and where their photos come from, have a page of their own.",
-  "admin.screensaver.crossLinkTo": "Pictures"
+  "admin.screensaver.crossLinkTo": "Pictures",
+  "admin.screensaver.builtInWhenNone": "With no album ticked, it shows the built-in pictures."
 }

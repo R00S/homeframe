@@ -4,14 +4,15 @@ The Homeframe tablet app turns an Android tablet into a screen that really turns
 
 ## What you need
 
-- An Android tablet with **Android 9 or later**, kept plugged in. Homeframe installs the app itself on Android 11 or later; on Android 9 or 10, install it by hand and pair it with its code. Larger tablets (10 inches and up) suit walls. Samsung Galaxy Tab A and S series are tested.
-- **Wireless debugging** turned on (Android 11 or later), so Homeframe can install its app. See [Developer mode](android-debugging.md).
+- An Android tablet with **Android 9 or later**, kept plugged in. Larger tablets (10 inches and up) suit walls. Samsung Galaxy Tab A and S series are tested.
+- For the second way below only: **Wireless debugging** turned on (Android 11 or later). See [Developer mode](android-debugging.md).
 
 iPads and older Android tablets can open Homeframe in a browser, without screen-off, wake or the extras.
 
 ## What to install, and where
 
-Screens → Add a screen → **Android tablet**, and follow the steps: turn on Wireless debugging, pair with the code the tablet shows, and Homeframe installs and starts its app. Updates are installed when nobody is using the tablet.
+1. **The app and its code.** Install the Homeframe app on the tablet: from Google Play (see [Join the Google Play test](#join-the-google-play-test)), or from **Download the app** on Screens → Add a screen, a link and QR code to the copy your server holds. Open it: it finds your server and shows a code, and the tablet appears under **Showing a code now** on Add a screen. Press **Set it up**. This works on any Android 9 or later tablet and needs no developer settings.
+2. **Or let your server install it over Wireless debugging.** Screens → Add a screen → **Android tablet**, and follow the steps: turn on Wireless debugging, pair with the code the tablet shows, and Homeframe installs and starts its app. This is the way for a wall tablet that Homeframe looks after: it makes the app the home screen, can lock the tablet down, and installs updates when nobody is using it. It needs Android 11 or later.
 
 ## Google Play or your server?
 

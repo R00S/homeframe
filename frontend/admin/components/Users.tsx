@@ -344,7 +344,7 @@ function CreateViewer({
         {t('admin.accounts.create.hint')}
       </p>
       <div className="hda-fields hda-fields--pair">
-        <Field label={t('admin.accounts.field.id')}>
+        <Field label={t('admin.accounts.field.id')} hint={t('admin.accounts.field.idHint')}>
           <Input
             mono
             value={id}
@@ -678,7 +678,7 @@ export function Users({ dashboards }: { dashboards: DashboardSummary[] }) {
                     )}
                   </td>
                   <td>
-                    <Chip tone={account.role === 'admin' ? 'accent' : 'idle'}>{account.role}</Chip>
+                    <Chip tone={account.role === 'admin' ? 'accent' : 'idle'}>{account.role === 'admin' ? t('admin.accounts.role.admin') : t('admin.accounts.role.viewer')}</Chip>
                   </td>
                   <td>
                     {account.person_entity_id ? <EntityName id={account.person_entity_id} /> : <span className="hda-dim">—</span>}

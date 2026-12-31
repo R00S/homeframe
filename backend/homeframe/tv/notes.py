@@ -101,4 +101,7 @@ async def announce(
     from homeframe.system import household_report
 
     household_report.happened("announcements")
-    return {"sent": tvs, "walls": walls}
+    # The walls it was addressed to that have no screen connected right now:
+    # they missed it, and the admin says so rather than counting them (#393).
+    offline = [wall for wall in walls if not ctx.directives.is_connected(wall)]
+    return {"sent": tvs, "walls": walls, "offline": offline}

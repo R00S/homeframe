@@ -140,6 +140,6 @@
 }
 .hda-savebar > .hda-btn { margin-inline-start: auto; }
 .hda-savebar__mark { font-size: var(--text-sm); color: var(--color-ink-2); white-space: nowrap; }
-@media (max-width: 767px) { .hda-savebar { top: 56px; } }
+@media (max-width: 767px) { .hda-savebar { top: calc(56px + env(safe-area-inset-top)); } }
 /* The preview beside it stays clear of the bar while both stick. */
 .hda-savebar ~ .hda-split > .hda-split__aside { top: calc(var(--control-h) + 2 * var(--space-xs) + var(--space-md)); }

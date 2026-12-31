@@ -104,7 +104,7 @@ describe('the account list', () => {
     // The person link by name; the entity id only in its tooltip.
     expect(screen.getByTitle('person.sam')).toBeTruthy();
     // The flag is a sentence, not a boolean column: it names the cure's target.
-    expect(screen.getByText(/owes a password change/)).toBeTruthy();
+    expect(screen.getByText(/needs a new password/)).toBeTruthy();
   });
 
   it('never offers to remove an admin — the server refuses, so the button lies', async () => {
@@ -184,7 +184,7 @@ describe('inviting a phone', () => {
     const buttons = screen.getAllByRole('button', { name: 'Invite to phone' });
     fireEvent.click(buttons[1] as HTMLElement); // Sam owes a change
     const dialog = await screen.findByRole('dialog');
-    expect(within(dialog).getByText(/re-inviting is how you reset/i)).toBeTruthy();
+    expect(within(dialog).getByText(/inviting again is how you reset/i)).toBeTruthy();
   });
 });
 
@@ -386,9 +386,9 @@ describe('Add and Edit, where you are looking (#356)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Add a person' }));
     const form = document.querySelector<HTMLElement>('[data-account-form="create"]')!;
     expect(into.mock.contexts).toContain(form);
-    expect(document.activeElement).toBe(within(form).getByLabelText('Id'));
+    expect(document.activeElement).toBe(within(form).getByLabelText(/^Sign-in name/));
     expect(unsavedWhat()).toEqual([]);
-    fireEvent.change(within(form).getByLabelText('Id'), { target: { value: 'kim' } });
+    fireEvent.change(within(form).getByLabelText(/^Sign-in name/), { target: { value: 'kim' } });
     expect(unsavedWhat()).toContain('the new account');
     fireEvent.click(within(form).getByRole('button', { name: 'Cancel' }));
     expect(unsavedWhat()).toEqual([]);

@@ -105,6 +105,32 @@ describe('EntityPicker groups', () => {
   });
 });
 
+describe('EntityPicker keys', () => {
+  it('moves through the list with the arrow keys and picks with Enter (#393)', async () => {
+    const onChange = await openPicker();
+    const search = screen.getByRole('searchbox', { name: /search/i });
+    await screen.findByRole('button', { name: /Landing/ });
+    fireEvent.change(search, { target: { value: 'landing' } });
+    fireEvent.keyDown(search, { key: 'Enter' });
+    expect(onChange).toHaveBeenCalledWith('light.landing');
+  });
+
+  it('ArrowDown from the search goes to the first choice, ArrowUp back to the search', async () => {
+    await openPicker();
+    const search = screen.getByRole('searchbox', { name: /search/i });
+    await screen.findByRole('button', { name: /Landing/ });
+    fireEvent.keyDown(search, { key: 'ArrowDown' });
+    const first = document.activeElement as HTMLElement;
+    expect(first.classList.contains('hda-picker__option')).toBe(true);
+    fireEvent.keyDown(first, { key: 'ArrowDown' });
+    expect(document.activeElement).not.toBe(first);
+    fireEvent.keyDown(document.activeElement as HTMLElement, { key: 'ArrowUp' });
+    expect(document.activeElement).toBe(first);
+    fireEvent.keyDown(first, { key: 'ArrowUp' });
+    expect(document.activeElement).toBe(search);
+  });
+});
+
 describe('EntityPicker devices it cannot offer', () => {
   it('says how many of its kinds are left out and why, with the help', async () => {
     mocked.searchEntities?.mockResolvedValue({

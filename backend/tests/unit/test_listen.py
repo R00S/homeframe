@@ -188,6 +188,42 @@ def test_main_stops_with_one_line_on_a_busy_port(tmp_path, monkeypatch, capsys) 
     assert "Traceback" not in out
 
 
+def test_admin_addresses_name_where_to_open_it() -> None:
+    """The first log lines say which address to open (#392)."""
+    on_all = SimpleNamespace(host="0.0.0.0", port=8080)  # noqa: S104 - a fake
+    assert listen.admin_addresses(on_all, lan=lambda: ["192.0.2.20", "192.0.2.30"]) == [
+        "http://192.0.2.20:8080/admin", "http://192.0.2.30:8080/admin"]
+    # No private address found: this machine's name.
+    named = listen.admin_addresses(on_all, lan=lambda: [])
+    assert named == [f"http://{socket.gethostname()}:8080/admin"]
+    # Listening on one address: that one.
+    one = SimpleNamespace(host="192.0.2.7", port=8095)
+    assert listen.admin_addresses(one) == ["http://192.0.2.7:8095/admin"]
+
+
+def test_main_logs_the_admin_address_before_starting(tmp_path, monkeypatch, capsys) -> None:
+    from homeframe import __main__ as entry
+    from homeframe.core.settings import Settings
+
+    class Stop(Exception):
+        pass
+
+    def no_server(*_a, **_k):
+        raise Stop
+
+    monkeypatch.delenv("SUPERVISOR_TOKEN", raising=False)
+    monkeypatch.setattr(entry, "get_settings", lambda: Settings(data_dir=tmp_path))
+    monkeypatch.setattr(entry.listen, "open_listeners",
+                        lambda _s, *, as_addon: {"web": FakeSocket(8080)})
+    monkeypatch.setattr(entry.listen, "admin_addresses",
+                        lambda _s: ["http://192.0.2.20:8080/admin"])
+    monkeypatch.setattr(entry.uvicorn, "Server", no_server)
+    with pytest.raises(Stop):
+        entry.main()
+    lines = [line for line in capsys.readouterr().out.splitlines() if "open_admin" in line]
+    assert len(lines) == 1 and "http://192.0.2.20:8080/admin" in lines[0]
+
+
 def test_no_deprecated_starlette_status_names() -> None:
     """Every HTTP_* status name the server uses exists and is not deprecated."""
     import re

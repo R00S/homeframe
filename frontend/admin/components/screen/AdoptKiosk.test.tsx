@@ -191,11 +191,12 @@ describe('adopting a screen that runs a kiosk app', () => {
     expect((screen.getByRole('button', { name: 'Add screen' }) as HTMLButtonElement).disabled).toBe(true);
   });
 
-  it('keeps Fully Kiosk on its own form', async () => {
+  it('sends Fully Kiosk to its one form, under Tablet (#393)', async () => {
     render(<AdoptKiosk />);
     await waitFor(() => expect(screen.getByRole('option', { name: 'Fully Kiosk Browser' })).toBeTruthy());
     fireEvent.change(screen.getByLabelText('App'), { target: { value: 'fully' } });
-    expect(screen.getByText('the Fully form')).toBeTruthy();
+    expect(screen.queryByText('the Fully form')).toBeNull();
+    expect(screen.getByRole('link', { name: 'Go to Tablet' }).getAttribute('href')).toBe('#/screens/add/tablet');
     expect(screen.queryByRole('button', { name: 'Add screen' })).toBeNull();
   });
 

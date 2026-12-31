@@ -141,6 +141,19 @@ describe('Chores & rewards', () => {
     expect(within(spent).getByText('admin')).toBeTruthy();
   });
 
+  it('shows the chores before the points, and never says "in Home Assistant" without one (#393)', async () => {
+    mocks.choreSetup.mockResolvedValue({ ...setup(), people: [] });
+    _setFeatures({ mode: 'standalone', features: [] } as never);
+    render(<Chores />);
+    expect(await screen.findByText('Nobody to give chores to yet')).toBeTruthy();
+    expect(screen.getByText('Add a kid profile below, or add people under People.')).toBeTruthy();
+    expect(screen.queryByText(/add people in Home Assistant/)).toBeNull();
+    const list = document.getElementById('chores-list')!;
+    const points = document.getElementById('chores-people')!;
+    expect(list.compareDocumentPosition(points) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    _setFeatures(null);
+  });
+
   it('adds a chore only once its schedule can happen, under a fresh id', async () => {
     render(<Chores />);
     await screen.findByText('Dishes');

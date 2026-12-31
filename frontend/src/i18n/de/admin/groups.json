@@ -1,5 +1,6 @@
 {
   "admin.groups.more": "+{count} weitere",
   "admin.groups.automatic": "Automatisch",
-  "admin.groups.automaticAs": "Automatisch ({domain})"
+  "admin.groups.automaticAs": "Automatisch ({domain})",
+  "admin.groups.noTwoOfAKind": "Eine Gruppe ist das, was eine Karte steuert. Home Assistant schlägt eine für einen Bereich mit zwei oder mehr Lichtern, Rollläden, Schaltern oder Ventilatoren vor, und keiner deiner Bereiche hat das bisher. Lege deine eigene an."
 }

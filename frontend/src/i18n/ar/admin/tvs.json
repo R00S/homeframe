@@ -76,5 +76,6 @@
   "admin.tvs.result.movedOldToken": "نُقل إلى تطبيق التلفاز الجديد (لم يعد بمفتاحه الجديد بعد؛ ما زال على القديم)",
   "admin.tvs.result.updatedOldToken": "حُدّث (لم يعد بمفتاحه الجديد بعد؛ ما زال على القديم)",
   "admin.tvs.result.failed": "فشل: {detail}",
-  "admin.tvs.result.line": "{room}: {outcome}"
+  "admin.tvs.result.line": "{room}: {outcome}",
+  "admin.tvs.offlineMissed": "{count, plural, one {شاشة واحدة غير متصلة وفاتها.} other {# شاشات غير متصلة وفاتها.}}"
 }

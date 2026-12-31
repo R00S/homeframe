@@ -90,11 +90,25 @@ def test_an_announcement_is_a_timed_card_on_the_walls_and_the_tvs(
 
     assert out.status_code == 200, out.text
     assert out.json()["walls"] == ["kitchen"]
+    assert out.json()["offline"] == []
     toast = [d for d in kitchen if d.get("type") == "toast"][-1]
     assert (toast["message"], toast["seconds"]) == ("Dinner is ready", 45)
     assert not [d for d in office if d.get("type") == "toast"]
     message, rooms = tv_sent[-1]
     assert message["action"] == "announce" and rooms == ["kitchen"]
+
+
+def test_an_announcement_names_the_walls_that_are_offline(admin_client, app, tv_sent) -> None:
+    """A wall with no screen connected missed it: not counted as shown (#393)."""
+    _wall(admin_client, app, "kitchen", "kitchen")
+    created = admin_client.post("/api/panels", json={
+        "id": "hall", "name": "hall", "room_id": "kitchen", "dashboard_id": "kitchen-window",
+    })
+    assert created.status_code == 201, created.text
+    out = admin_client.post("/api/tv-hub/announce", json={"text": "Hi", "rooms": ["kitchen"]})
+    assert out.status_code == 200, out.text
+    assert sorted(out.json()["walls"]) == ["hall", "kitchen"]
+    assert out.json()["offline"] == ["hall"]
 
 
 def test_rule_alerts_show_on_the_tvs_and_clear(app, tv_sent) -> None:

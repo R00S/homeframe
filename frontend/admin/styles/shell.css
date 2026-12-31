@@ -250,8 +250,9 @@ button.hda-rail__item { width: 100%; background: transparent; font-family: inher
     display: flex;
     align-items: center;
     gap: var(--space-sm);
-    min-height: 56px;
-    padding-block: 0;
+    min-height: calc(56px + env(safe-area-inset-top));
+    /* Clear of the notch and the status bar (viewport-fit=cover, #393). */
+    padding-block: env(safe-area-inset-top) 0;
     padding-inline: var(--space-md) var(--space-xs);
     background: var(--color-rail);
     border-bottom: 1px solid var(--color-rule);
@@ -297,6 +298,8 @@ button.hda-rail__item { width: 100%; background: transparent; font-family: inher
   .hda-count--small { position: absolute; top: 4px; inset-inline-start: calc(50% + 6px); margin: 0; min-width: 18px; height: 18px; padding: 0 5px; background: var(--color-alert); color: var(--color-alert-ink); }
   .hda-main { padding: var(--space-lg) var(--space-md) calc(96px + env(safe-area-inset-bottom)); }
   .hda-pagetabs > a { min-height: 44px; }
+  /* Undo and the other toasts sit above the bottom bar (65 px tall), not behind it (#393). */
+  .hda-toast { bottom: calc(65px + var(--space-sm) + env(safe-area-inset-bottom)); }
 }
 
 /* More: the rest of the areas, as a sheet over the bottom bar. */

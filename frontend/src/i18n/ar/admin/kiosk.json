@@ -108,5 +108,7 @@
   "admin.kiosk.rest.change.noKey": "لم يعد لدى FreeKiosk مفتاح API",
   "admin.kiosk.rest.change.save": "اختبار وحفظ",
   "admin.kiosk.rest.change.saving": "جارٍ سؤال FreeKiosk…",
-  "admin.kiosk.rest.brightness.hint": "يحتاج السطوع إلى تفعيل App Brightness Control في إعدادات FreeKiosk. وما دام متوقفًا، يتجاهل FreeKiosk السطوع الذي يرسله Homeframe ولا يبلّغ عن خطأ، فلا يفعل التعتيم شيئًا. لا يستطيع Homeframe رؤية هذا الإعداد من هنا."
+  "admin.kiosk.rest.brightness.hint": "يحتاج السطوع إلى تفعيل App Brightness Control في إعدادات FreeKiosk. وما دام متوقفًا، يتجاهل FreeKiosk السطوع الذي يرسله Homeframe ولا يبلّغ عن خطأ، فلا يفعل التعتيم شيئًا. لا يستطيع Homeframe رؤية هذا الإعداد من هنا.",
+  "admin.kiosk.fullyUnderTablet": "يُضاف الجهاز اللوحي الذي يشغّل Fully Kiosk من صفحة Tablet.",
+  "admin.kiosk.fullyUnderTabletLink": "اذهب إلى الجهاز اللوحي"
 }
