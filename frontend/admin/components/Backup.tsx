@@ -17,7 +17,7 @@ import { StatusLine, useAction } from './action';
 import { Section } from './Shell';
 import { Button, Empty, Field, FileButton, Id, Note, Segmented, Select, Table } from './ui/ad';
 import { isolate } from '../../src/core/format.js';
-import { formatLocale } from '../../src/core/i18n.js';
+import { formatLocale, t } from '../../src/core/i18n.js';
 
 // --- backup (#116) ----------------------------------------------------------
 
@@ -132,7 +132,7 @@ export function Backup({ onRestored }: { onRestored?: () => void }) {
     <Section
       id="backup-all"
       title="Everything as one file"
-      hint="Every collection that is not a secret — boards and their published copies, device profiles, rules, screens and TVs with their settings, rooms, alerts, groups, people, screensavers, picture albums and the integration settings — plus a list of the picture files beside them. Credentials are deliberately left out, so the file is safe to keep anywhere — after restoring onto a new server, re-enter the Home Assistant token under Connections and set each wall and TV up again under Screens."
+      hint="Every collection that is not a secret — boards and their published copies, device profiles, rules, screens and TVs with their settings, rooms, alerts, groups, people, screensavers, picture albums, installed custom tiles and the integration settings — plus a list of the picture files beside them. Credentials are deliberately left out, so the file is safe to keep anywhere — after restoring onto a new server, re-enter the Home Assistant token under Connections and set each wall and TV up again under Screens."
     >
       <div className="hda-row pt-2xs">
         <Button onClick={exportAll} disabled={pending !== null} state={pending === 'export' ? 'loading' : 'idle'}>
@@ -175,6 +175,17 @@ export function Backup({ onRestored }: { onRestored?: () => void }) {
               {' '}
               Walls this server did not already know came back without tokens — set each one up again under Screens, and re-enter the
               Home Assistant token under Connections.
+            </>
+          ) : null}
+          {result.tiles_missing?.length ? (
+            <>
+              {' '}
+              {t('admin.backup.tilesMissing', {
+                count: result.tiles_missing.length,
+                list: new Intl.ListFormat(formatLocale(), { type: 'conjunction' }).format(
+                  result.tiles_missing.map((gap) => t('admin.backup.tileOnBoard', { tile: gap.tile, board: gap.board })),
+                ),
+              })}
             </>
           ) : null}
         </Note>

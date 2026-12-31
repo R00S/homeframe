@@ -28,5 +28,7 @@
   "admin.backup.schedule.downloadOne": "Backup vom {at} herunterladen",
   "admin.backup.schedule.downloading": "Wird heruntergeladen…",
   "admin.backup.schedule.downloaded": "{name} heruntergeladen.",
-  "admin.backup.schedule.elsewhere": "{count, plural, one {Diese Kopie liegt auf derselben Platte wie alles andere, also bewahre auch woanders eine auf: Lade ab und zu eine herunter oder kopiere den Datenordner von diesem Computer.} other {Diese # Kopien liegen auf derselben Platte wie alles andere, also bewahre auch woanders eine auf: Lade ab und zu eine herunter oder kopiere den Datenordner von diesem Computer.}}"
+  "admin.backup.schedule.elsewhere": "{count, plural, one {Diese Kopie liegt auf derselben Platte wie alles andere, also bewahre auch woanders eine auf: Lade ab und zu eine herunter oder kopiere den Datenordner von diesem Computer.} other {Diese # Kopien liegen auf derselben Platte wie alles andere, also bewahre auch woanders eine auf: Lade ab und zu eine herunter oder kopiere den Datenordner von diesem Computer.}}",
+  "admin.backup.tilesMissing": "{count, plural, one {Eine eigene Kachel ist hier nicht installiert: {list}. Installiere sie unter Design → Eigene Kacheln erneut.} other {# eigene Kacheln sind hier nicht installiert: {list}. Installiere sie unter Design → Eigene Kacheln erneut.}}",
+  "admin.backup.tileOnBoard": "{tile} auf {board}"
 }

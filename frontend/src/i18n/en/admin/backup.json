@@ -28,5 +28,7 @@
   "admin.backup.schedule.downloadOne": "Download the backup from {at}",
   "admin.backup.schedule.downloading": "Downloading…",
   "admin.backup.schedule.downloaded": "Downloaded {name}.",
-  "admin.backup.schedule.elsewhere": "{count, plural, one {These copies sit on the same disk as everything else, so keep one somewhere else too: download one now and then, or copy the data folder off this computer.} other {These # copies sit on the same disk as everything else, so keep one somewhere else too: download one now and then, or copy the data folder off this computer.}}"
+  "admin.backup.schedule.elsewhere": "{count, plural, one {These copies sit on the same disk as everything else, so keep one somewhere else too: download one now and then, or copy the data folder off this computer.} other {These # copies sit on the same disk as everything else, so keep one somewhere else too: download one now and then, or copy the data folder off this computer.}}",
+  "admin.backup.tilesMissing": "{count, plural, one {A custom tile isn't installed here: {list}. Install it again under Design → Custom tiles.} other {# custom tiles aren't installed here: {list}. Install them again under Design → Custom tiles.}}",
+  "admin.backup.tileOnBoard": "{tile} on {board}"
 }

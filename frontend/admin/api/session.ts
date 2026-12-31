@@ -123,6 +123,8 @@ export interface RestoreResult {
   problems: string[];
   /** Restored panels have no tokens — each needs a new one issued. */
   panels_need_reprovisioning: boolean;
+  /** Boards' custom tiles whose approved version is not installed here (#394). */
+  tiles_missing?: { board: string; tile: string }[];
 }
 
 /** One nightly copy Homeframe keeps (backend system/auto_backup.py). */
