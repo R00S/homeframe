@@ -39,7 +39,9 @@ export function LoopbackNote({ origin }: { origin: string }) {
   } catch { /* the origin as it is */ }
   return (
     <Note tone="accent">
-      {sentence('admin.pair.loopback', { host: <b dir="ltr" className="hda-id">{host}</b> })}
+      {/* Bold, not the id face: on the accent note the id face is too faint, and
+          this is the address not to type, said in words. */}
+      {sentence('admin.pair.loopback', { host: <strong dir="ltr">{host}</strong> })}
     </Note>
   );
 }
