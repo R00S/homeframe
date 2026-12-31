@@ -75,10 +75,10 @@ const ADMIN_DIR = resolve(import.meta.dirname, '../../backend/homeframe/web/admi
 // (pages/window-reveal.js), a round trip after the board drew. Fetched beside
 // the bundle, a cold kitchen board showed about 350 ms sooner on the Wi-Fi and
 // CPU of a Pi (December 2026): 278.2 KB to 286.7 KB, 5.3 KB of headroom.
-// App mode (a person's phone as an app) then took start-up to 292.0 KB, on the line. Then
+// App mode (a person's phone as an app) then took start-up to 291.9 KB, on the line. Then
 // (#327) the light, speaker and group screens (detail/screens.js, opened by a
 // tap, fetched ahead in idle time; detail/more-info.js waits for them on a tap
-// that beats the prefetch): 292.0 KB to 285.9 KB, and the budget 292 KB to
+// that beats the prefetch): 291.9 KB to 285.8 KB, and the budget 292 KB to
 // 290 KB. Their styles stay at start, as the keyboard's: a cascade change.
 const BUDGET_BYTES = 290 * 1024;
 
