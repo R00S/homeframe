@@ -1,0 +1,7 @@
+{
+  "admin.leaveOut.add": "Lägg till en person…",
+  "admin.leaveOut.none": "Ingen är utelämnad.",
+  "admin.leaveOut.unknown": "Någon som inte längre finns i Immich",
+  "admin.leaveOut.noPeople": "Immich har inga namngivna personer att välja mellan. Namnge personer i Immich först.",
+  "admin.leaveOut.failed": "Kunde inte lista Immichs personer: {error}"
+}

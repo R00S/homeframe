@@ -1,0 +1,13 @@
+{
+  "admin.mqtt.hint": "Valfritt. Visar varje skärm i Home Assistant som en enhet och förmedlar kamerahändelser.",
+  "admin.mqtt.host": "Värd",
+  "admin.mqtt.port": "Port",
+  "admin.mqtt.passwordStored": "Sparat. Skriv ett nytt för att ersätta det.",
+  "admin.mqtt.prefix": "Ämnesprefix",
+  "admin.mqtt.prefixHint": "Ändra det bara om en annan Homeframe-server använder samma broker.",
+  "admin.mqtt.prefixError": "Inga + eller # – de är MQTT-jokertecken.",
+  "admin.mqtt.tls": "TLS (brokerns krypterade port, oftast 8883)",
+  "admin.mqtt.notAnswering": "Sparat, men brokern svarade inte. Kontrollera värd, port och inloggningsuppgifter.",
+  "admin.mqtt.connected": "Ansluten. Skärmarna visas i Home Assistant som enheter.",
+  "admin.mqtt.consequence": "Skärmarna slutar visas i Home Assistant som enheter. Själva brokern påverkas inte."
+}

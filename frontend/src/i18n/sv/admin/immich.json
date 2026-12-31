@@ -1,0 +1,6 @@
+{
+  "admin.immich.hint": "Valfritt – låter Bilder länka Immich-album och TV-apparaterna visa dess ”den här dagen”-minnen.",
+  "admin.immich.keyHint": "Immich → Kontoinställningar → API-nycklar.",
+  "admin.immich.consequence": "Länkade Immich-album slutar visas på skärmarna tills Immich är anslutet igen.",
+  "admin.immich.connected": "Anslutet. {count, plural, one {# album} other {# album}} i Immich."
+}

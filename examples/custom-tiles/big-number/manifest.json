@@ -26,6 +26,11 @@
       "name": "Große Zahl",
       "description": "Ein Sensorwert, so groß, wie die Kachel ihn fasst.",
       "labels": { "value": "Der angezeigte Wert" }
+    },
+    "sv": {
+      "name": "Stort tal",
+      "description": "Ett sensorvärde, så stort som rutan rymmer.",
+      "labels": { "value": "Värdet som visas" }
     }
   }
 }

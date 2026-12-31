@@ -1,0 +1,12 @@
+{
+  "admin.pairQr.title": "Skanna med Homeframe-appen",
+  "admin.pairQr.hint": "För en telefon eller surfplatta som inte hittar den här servern själv, till exempel i ett annat nätverk eller Wi-Fi.",
+  "admin.pairQr.qrLabel": "QR-kod för Homeframe-appen",
+  "admin.pairQr.none": "Ingen kod",
+  "admin.pairQr.making": "Skapar en kod…",
+  "admin.pairQr.how": "Öppna Homeframe-appen på enheten och tryck på Skanna en kod. Den ansluter till den här servern och dyker upp här med sin kod.",
+  "admin.pairQr.once": "Koden fungerar en gång, i 10 minuter; en ny visas av sig själv. Den innehåller den här serverns adress ({origin}) och inget annat.",
+  "admin.pairQr.error": "Kunde inte fråga servern.",
+  "admin.pairQr.retry": "Försök igen",
+  "admin.pairQr.scannedList": "Skannade den här koden"
+}

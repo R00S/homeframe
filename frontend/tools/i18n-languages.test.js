@@ -109,6 +109,28 @@ describe('the languages manifest generator', () => {
     expect(plugin.load.call({}, 'something-else')).toBeNull();
   });
 
+  it('marks a language machine-translated at the root, or one surface with a marker in its folder', () => {
+    const dir = catalogs({
+      en: { screens: { a: 'A' }, admin: { x: 'X' } },
+      de: { screens: { a: 'A' }, admin: { x: 'X' } },
+      sv: { screens: { a: 'A' }, admin: { x: 'X' } },
+    });
+    writeFileSync(join(dir, 'de', 'MACHINE-TRANSLATED.md'), 'machine\n');
+    mkdirSync(join(dir, 'sv', 'admin'));
+    writeFileSync(join(dir, 'sv', 'admin', 'MACHINE-TRANSLATED.md'), 'machine\n');
+    const languages = build(dir).languages;
+    expect(languages.de).toMatchObject({ machine: true });
+    expect(languages.de.machineAdmin).toBeUndefined();
+    expect(languages.sv).toEqual({ dir: 'ltr', screens: 1, admin: 1, machineAdmin: true });
+    expect(languages.sv.machine).toBeUndefined();
+  });
+
+  it('marks the real catalogs at the root', () => {
+    const languages = build().languages;
+    for (const tag of ['de', 'ja', 'zh', 'zh-Hant']) expect(languages[tag]).toMatchObject({ machine: true });
+    expect(languages.sv.machine).toBeUndefined();
+  });
+
   it('serializes to stable JSON', () => {
     expect(serialize(build())).toBe(`${JSON.stringify(build(), null, 1)}\n`);
   });

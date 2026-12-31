@@ -1,0 +1,23 @@
+{
+  "admin.pair.shows.label": "Vad den visar",
+  "admin.pair.shows.board": "En tavla (pekskärm)",
+  "admin.pair.shows.frame": "En Frame (foton, inget att trycka på)",
+  "admin.pair.shows.frameHint": "Foton i fullskärm, med tiden eller vädret i ett hörn om du vill. Ingen rör den.",
+  "admin.pair.paired.frame": "{name} är parkopplad som en Frame. Välj dess foton på dess sida under Skärmar.",
+  "admin.pair.handedCheck": "Kontrollera att den visar {code}: det är enheten du ställer in.",
+  "admin.pair.isPaired": "{name} är parkopplad.",
+  "admin.pair.name.screen": "Skärmnamn",
+  "admin.pair.name.tv": "TV-namn",
+  "admin.pair.room": "Rum",
+  "admin.pair.board": "Tavla",
+  "admin.pair.byHand.name": "Namn på den nya skärmen",
+  "admin.pair.address.host": "{field}: adress",
+  "admin.pair.address.port": "{field}: port",
+  "admin.pair.nameFor.screen": "{room}-skärm",
+  "admin.pair.nameFor.frame": "{room}-Frame",
+  "admin.pair.roomPick": "Välj ett rum",
+  "admin.pair.noRoom": "Inget rum",
+  "admin.pair.idWillBe": "Dess id blir {id}.",
+  "admin.pair.namePlaceholder.tv": "Vardagsrums-TV",
+  "admin.pair.namePlaceholder.screen": "Hall-skärm"
+}

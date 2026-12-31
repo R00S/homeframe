@@ -1,0 +1,23 @@
+{
+  "admin.speaker.title": "Högtalare",
+  "admin.speaker.about": "Music Assistant kan spela på den här surfplattan i synk med dina andra högtalare: den visas där som ”{player}”. Home Assistant får en mediaspelare för upprop, klockljud och länkar: lägg till surfplattan under ESPHome-integrationen som {device} om den inte finns där än. Musiken blir tystare medan röstassistenten lyssnar eller talar, under ett upprop och när ett meddelande, en kökstimer eller dörrklockan ljuder, och är tyst under ett Intercom-samtal eller ett larm.",
+  "admin.speaker.use": "Använd som högtalare",
+  "admin.speaker.address": "Adress till Music Assistant (valfritt)",
+  "admin.speaker.addressHint": "Lämna adressen tom för att använda Music Assistant som är anslutet under Inställningar, eller låta surfplattan hitta det i nätverket.",
+  "admin.speaker.addressBad": "Adressen börjar med ws:// och har inga blanksteg, till exempel ws://music-assistant.local:8927/sendspin.",
+  "admin.speaker.saving": "Sparar…",
+  "admin.speaker.saved": "Sparat. Surfplattan tar upp det genast.",
+  "admin.speaker.save": "Spara högtalare",
+  "admin.speaker.duck": "Sänk musiken för klockljud och meddelanden",
+  "admin.speaker.duckOn": "Musiken sänks några sekunder under ett klockljud.",
+  "admin.speaker.duckOff": "Musiken fortsätter spela på sin nivå under ett klockljud.",
+  "admin.speaker.status.waiting": "Inget från surfplattan än. Den berättar vad högtalaren gör inom en minut efter att den är på och ansluten.",
+  "admin.speaker.status.connecting": "Letar efter Music Assistant…",
+  "admin.speaker.status.cannotConnect": "Kan inte nå Music Assistant än: {error}",
+  "admin.speaker.status.connected": "Ansluten till {server}. Inget spelas.",
+  "admin.speaker.status.playing": "Spelar musik från {server}.",
+  "admin.speaker.status.server": "Music Assistant",
+  "admin.speaker.ios.about": "Music Assistant kan spela på den här iPhonen eller iPaden i synk med dina andra högtalare: den visas där som ”{player}”. Den spelar medan appen är öppen och fortsätter spela när enheten låses eller appen läggs åt sidan, tills musiken slutar. Musiken blir tystare medan röstassistenten lyssnar eller talar, under ett upprop och när ett meddelande, en kökstimer eller dörrklockan ljuder, och är tyst under ett Intercom-samtal eller ett larm.",
+  "admin.speaker.ios.saved": "Sparat. Appen tar upp det genast.",
+  "admin.speaker.ios.status.waiting": "Inget från enheten än. Den berättar vad högtalaren gör inom en minut efter att den är på och ansluten."
+}

@@ -1,0 +1,19 @@
+{
+  "admin.bluetoothProxy.title": "Bluetooth-proxy",
+  "admin.bluetoothProxy.about": "Home Assistant kan använda den här surfplattan som en Bluetooth-proxy, på samma sätt som det använder ett ESP32-kort: det som Bluetooth-sensorer, taggar och växtmätare i närheten annonserar når Home Assistant, och Bermuda kan avgöra vilket rum de är i. Den lyssnar bara om du inte också låter Home Assistant ansluta genom den. Lägg till surfplattan under ESPHome-integrationen som {device} om den inte finns där än.",
+  "admin.bluetoothProxy.beta": "Ny och ännu inte testad på en riktig surfplatta. Android lyssnar i sitt strömsparläge, så vissa annonseringar missas; de flesta sensorer upprepar sina med några sekunders mellanrum.",
+  "admin.bluetoothProxy.use": "Använd som Bluetooth-proxy",
+  "admin.bluetoothProxy.saving": "Sparar…",
+  "admin.bluetoothProxy.on": "På. Surfplattan tar upp det direkt, och Home Assistant ser det när det återansluter, oftast inom en minut.",
+  "admin.bluetoothProxy.off": "Av. Surfplattan slutar lyssna efter Bluetooth.",
+  "admin.bluetoothProxy.connections": "Låt Home Assistant ansluta till enheter genom den",
+  "admin.bluetoothProxy.connectionsOn": "På. Home Assistant kan ansluta till upp till tre enheter samtidigt genom surfplattan (lås, termometrar och sensorer som behöver en anslutning) när det återansluter, oftast inom en minut. Ännu inte testad på en riktig surfplatta.",
+  "admin.bluetoothProxy.connectionsOff": "Av. Surfplattan lyssnar bara.",
+  "admin.bluetoothProxy.status.none": "Inget från surfplattan än. Den säger vad dess Bluetooth-proxy gör inom en minut efter att den slagits på.",
+  "admin.bluetoothProxy.status.waiting": "Väntar på att Home Assistant ska begära Bluetooth. Lägg till surfplattan under ESPHome-integrationen om den inte finns där än.",
+  "admin.bluetoothProxy.status.scanning": "Lyssnar efter Bluetooth och skickar vidare till Home Assistant.",
+  "admin.bluetoothProxy.status.noPermission": "Surfplattan får inte skanna efter Bluetooth än. Ge behörigheterna igen från installationsstegen, eller tillåt ”Enheter i närheten” (på Android 11 och äldre, ”Plats”) för Homeframe på surfplattan.",
+  "admin.bluetoothProxy.status.bluetoothOff": "Bluetooth är av på surfplattan. Slå på det i surfplattans inställningar.",
+  "admin.bluetoothProxy.status.unsupported": "Den här surfplattan har inget Bluetooth Low Energy, så den kan inte vara en Bluetooth-proxy.",
+  "admin.bluetoothProxy.status.failed": "Android stoppade skanningen. Surfplattan försöker igen om cirka 30 sekunder."
+}

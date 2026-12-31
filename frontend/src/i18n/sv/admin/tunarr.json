@@ -1,0 +1,19 @@
+{
+  "admin.tunarr.title": "Tunarr",
+  "admin.tunarr.hint": "Valfritt. Direktsända TV-kanaler gjorda av ditt Plex-, Jellyfin- eller Emby-bibliotek: en rad för Direktsänd TV på TV-apparaterna och en ruta för På TV nu som sätter på en kanal på en TV. När du sparar frågar Homeframe Tunarr efter dess version.",
+  "admin.tunarr.address": "Adress",
+  "admin.tunarr.addressHint": "Där Tunarrs webbsida öppnas, utan /web. TV-apparaterna spelar också kanalerna från den här adressen, så använd en som de kan nå.",
+  "admin.tunarr.save": "Anslut",
+  "admin.tunarr.saving": "Frågar Tunarr…",
+  "admin.tunarr.saved": "{count, plural, =0 {Ansluten. Tunarr {version} har inga kanaler än.} one {Ansluten. Tunarr {version}, # kanal.} other {Ansluten. Tunarr {version}, # kanaler.}}",
+  "admin.tunarr.version": "Tunarr {version}",
+  "admin.tunarr.forget": "Koppla från",
+  "admin.tunarr.forgetting": "Kopplar från…",
+  "admin.tunarr.forgotten": "Frånkopplad. Raden för Direktsänd TV och rutan På TV nu är borta.",
+  "admin.tunarr.cost": "Kanalerna kostar inget när ingen tittar: Tunarr arbetar bara medan en TV spelar en.",
+  "admin.tunarr.convertSound": "Konvertera kanalernas ljud så att varje TV kan spela det",
+  "admin.tunarr.convertSoundHint": "Många filmer har TrueHD- eller DTS-ljud, som de flesta TV-apparater inte kan spela, så de spelas tysta. Med det här på spelar TV-apparaterna kanalerna via Homeframe, som bara ändrar ljudet till Dolby Digital 5.1 (stereo förblir stereo). Bilden är orörd, så det tar lite av servern. Upp till 4 TV-apparater samtidigt; därefter spelar en TV kanalen direkt från Tunarr.",
+  "admin.tunarr.convertSoundUnavailable": "Den här servern har ingen ffmpeg, så TV-apparaterna spelar kanalerna direkt från Tunarr med ljudet som det är.",
+  "admin.tunarr.savingOptions": "Sparar…",
+  "admin.tunarr.savedOptions": "Sparat. TV-apparaterna använder det inom en minut."
+}

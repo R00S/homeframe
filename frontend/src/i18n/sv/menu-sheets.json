@@ -60,5 +60,6 @@
   "inboxWall.slot.lunch": "Lunch",
   "inboxWall.slot.dinner": "Middag",
   "inboxWall.slot.side": "Tillbehör",
-  "wifi.ask": "Ingen kamera? Fråga efter lösenordet."
+  "wifi.ask": "Ingen kamera? Fråga efter lösenordet.",
+  "wifi.hidden": "Nätverket är dolt: lägg till det med namn på en dator."
 }

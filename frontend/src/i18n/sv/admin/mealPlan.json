@@ -1,0 +1,16 @@
+{
+  "admin.mealPlan.label": "Inköpslista för matsedel",
+  "admin.mealPlan.hint": "Vad ”Lägg till i inköpslistan” på Måltider-skärmen lägger veckans ingredienser i. Varor som redan finns på listan hoppas över.",
+  "admin.mealPlan.kind": "Typ av inköpslista",
+  "admin.mealPlan.kind.ha": "Home Assistant-att göra-lista",
+  "admin.mealPlan.kind.mealie": "Mealies inköpslista",
+  "admin.mealPlan.todo": "Att göra-lista",
+  "admin.mealPlan.todoHint": "Lämna tomt för att använda varje skärms egen Inköpslista (annars todo.shopping_list).",
+  "admin.mealPlan.list": "Mealie-lista",
+  "admin.mealPlan.noLists": "Mealie har inga inköpslistor än.",
+  "admin.mealPlan.firstHint": "Den första listan när ingen är vald.",
+  "admin.mealPlan.first": "Första listan",
+  "admin.mealPlan.fresh": "Lagningsförloppet börjar om efter",
+  "admin.mealPlan.freshHint": "Timmar. Steg som bockats av i ett recept som ingen har rört på så länge rensas, så nästa gång det lagas börjar det på steg 1. Börja om rensar dem genast.",
+  "admin.mealPlan.save": "Spara måltidsinställningar"
+}

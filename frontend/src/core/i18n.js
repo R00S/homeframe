@@ -86,8 +86,9 @@ const RTL_SCRIPTS = new Set(['Arab', 'Hebr', 'Thaa', 'Syrc', 'Nkoo', 'Adlm', 'Ro
  * screens and admin catalogs hold.
  *
  * `machine`: the words are machine translations no native speaker has read yet.
+ * `machineAdmin`: only the admin's words are machine translations.
  *
- * @type {ReadonlyArray<{ tag: string, dir: 'ltr'|'rtl', screens: number, admin: number, digits?: string, machine?: boolean }>}
+ * @type {ReadonlyArray<{ tag: string, dir: 'ltr'|'rtl', screens: number, admin: number, digits?: string, machine?: boolean, machineAdmin?: boolean }>}
  */
 /* The screens' sentences still hard-coded in their code are English in every
  * other language (tools/i18n-languages.js `code`): counted as missing, so a
@@ -100,6 +101,7 @@ export const LANGUAGES = Object.freeze(Object.entries(manifest.languages).map(([
   admin: manifest.messages.admin ? info.admin / manifest.messages.admin : 1,
   ...(info.digits ? { digits: info.digits } : {}),
   ...(info.machine ? { machine: true } : {}),
+  ...(info.machineAdmin ? { machineAdmin: true } : {}),
 })));
 /** Their tags alone. */
 export const LOCALES = LANGUAGES.map((language) => language.tag);

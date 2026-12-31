@@ -198,6 +198,20 @@ describe('PIN', () => {
   });
 });
 
+describe('Language', () => {
+  it('marks machine-translated languages in the person picker, Swedish by its admin marker', async () => {
+    render(<Account />);
+    const select = (await screen.findByRole('combobox', { name: 'Your language' })) as HTMLSelectElement;
+    await waitFor(() => expect(select.disabled).toBe(false));
+    const option = (tag: string) => [...select.options].find((o) => o.value === tag)!;
+    expect(option('de').textContent).toMatch(/machine-translated/);
+    expect(option('sv').textContent).toMatch(/svenska/);
+    // sv/admin/MACHINE-TRANSLATED.md marks only the admin: the screen pickers
+    // keep Swedish native (HouseAppearance.test.tsx).
+    expect(option('sv').textContent).toMatch(/machine-translated/);
+  });
+});
+
 describe('Sessions and sign out', () => {
   it('signs out everywhere only after a confirm, then leaves for the login page', async () => {
     mocked.logoutEverywhere.mockResolvedValue({ ok: true });
