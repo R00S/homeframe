@@ -26,7 +26,7 @@ Every request, before any handler runs:
    before forwarded headers are applied. `X-Forwarded-For` never counts here.
 2. **Is that a trusted proxy?** Only when proxy sign-in is on and the peer is in
    *Proxy addresses* (an IP, a network of /24 or narrower, or a name the server
-   resolves, such as the proxy's container name on a shared Docker network).
+   resolves, such as the proxy machine's name).
 3. **Identity headers are removed** from every request — `Remote-User`,
    `Remote-Groups`, `Remote-Name`, `Remote-Email` and the configured header —
    so no handler can ever read one. From a trusted proxy the configured header
@@ -88,12 +88,22 @@ sign-in lasts*).
 
 ## Setting it up with Nginx Proxy Manager and Authelia
 
-1. **Point the proxy host at Homeframe over the Docker network**, if both run in
-   Docker on one host, rather than at the host's published port. Through the
-   published port every local process arrives from the bridge gateway, which
-   cannot be told apart from the proxy. Put Homeframe on NPM's network, set
-   the proxy host's *Forward Hostname* to the Homeframe container's name, and
-   trust NPM's container name in step 4.
+1. **Give NPM an address that stays put, and point it at Homeframe's port.**
+   Both compose files run Homeframe on the host's own network
+   (`network_mode: host`), so it joins no Docker network and cannot look up
+   another container by its name. Set the proxy host's *Forward Hostname* to
+   the Homeframe machine's LAN address and *Forward Port* to 8080 (8095 for
+   the Home Assistant app).
+   - **NPM on another machine:** Homeframe sees that machine's LAN address.
+     Trust that one address in step 4.
+   - **NPM in Docker on the same machine:** Homeframe sees NPM's address on
+     its Docker network (something like `172.18.0.5`), which can change when
+     the container is recreated. Pin it with a fixed `ipv4_address` for NPM on
+     a network with its own subnet, and trust that one address in step 4.
+     Never trust the whole Docker network: every other container on it could
+     then send a name. (A /16 bridge is refused anyway.)
+   The note at the top of *Sign-in through your proxy* shows the address the
+   request came from, so you can check which one Homeframe sees.
 2. **Require a second factor for the hostname** in Authelia's
    `access_control`. Keep any `bypass` rule for the home network: at home the
    proxy then sends no name, and phones use the sign-in form as before.
@@ -135,10 +145,10 @@ sign-in lasts*).
    a home address and match the bypass rule.
 
 4. **In Homeframe**, Settings → Network & sign-in:
-   - *Reverse proxy address*: add NPM's container address, so the phone's
+   - *Reverse proxy address*: add NPM's address from step 1, so the phone's
      address and `https` are believed from it (restart to apply).
-   - *Sign-in through your proxy*: turn it on, set *Proxy addresses* to NPM's
-     container name (for example `npm`), *Proxy sign-out address* to
+   - *Sign-in through your proxy*: turn it on, set *Proxy addresses* to the
+     same address (for example `172.18.0.5`), *Proxy sign-out address* to
      `https://auth.example.com/logout`, and map each Authelia username to a
      Homeframe account.
    - The note at the top of the section says what the server saw on that very

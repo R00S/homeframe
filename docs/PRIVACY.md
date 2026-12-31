@@ -1,7 +1,7 @@
 # Privacy policy
 
 *Homeframe for TV (`app.homeframe.tv`), Homeframe Wall Panel
-(`app.homeframe.tablet`) and the Homeframe server. Last updated 2026-12-01.*
+(`app.homeframe.tablet`) and the Homeframe server. Last updated 2026-12-31.*
 
 Homeframe is open-source software you run yourself. **The people who make
 Homeframe do not receive, collect, store or sell any data from your apps,
@@ -62,6 +62,21 @@ themes, and their pictures, from the Homeframe website on GitHub Pages; installi
 an entry downloads that one file. The server sends nothing with these requests:
 no account, no name, nothing about your home or your screens, only what any web
 request carries (your internet address). Turn it off and the server never asks.
+
+## Optional services you connect (server)
+
+Each of these is off until a household sets it up with its own account, key
+or server, and each is turned off again where it was set up. Homeframe's
+makers receive nothing from any of them. What each service gets:
+
+| Service | What it is for | What it receives |
+| --- | --- | --- |
+| **Telegram** (Household inbox) | Family members send photos, files and text to the household inbox through a bot the household makes | Your bot token with each request (the server asks Telegram for the bot's messages; nothing of Homeframe is reachable from the internet). Telegram already has what people send the bot; Homeframe's replies only confirm, for example "in the inbox", and never say what was proposed. Your server's internet address. |
+| **Signal** (Household inbox) | The same, over Signal | Nothing from Homeframe directly: the server talks only to your own signal-cli-rest-api on your network, which sends its replies (short confirmations, the same as Telegram's) through Signal as any Signal client does. |
+| **ntfy** (Messages to a phone) | A message to a person, as a notification on their phone | For each message sent this way: the topic, the message's words, who it is from (the title), its priority, and the links behind the notification and its **Got it** button (your house's public address). Your own ntfy server, or ntfy.sh if you choose it; with an access token if you set one. |
+| **Kroger** (Send the shopping list to a Kroger cart) | Putting the shopping list into a Kroger cart | Your app's client id and secret and your Kroger sign-in (OAuth); the ZIP code you search stores near; the words of the list items you match, to find products at your store; and the products you confirm, added to your cart. Homeframe never checks out or pays. |
+| **OpenAI Realtime** or **Gemini Live** (Realtime voice) | Speech-to-speech answers on the screens you pick | Your API key (in a header); the sound of what was said after the wake word, live; the screen's name and room; and, when the model asks, the names and state of the devices that speaker may control. Nothing of the sound or the words is kept by Homeframe. The provider's own terms say what it keeps: Gemini's free tier may be used to improve Google's products. |
+| **Waze**, through Home Assistant (Travel time and leave-by) | How long the drive to an event is, with traffic | The event's place and the house's home location, sent by your own Home Assistant's Waze Travel Time integration, only for events with a place in the next three hours, at most 30 lookups an hour for the whole house. Homeframe does not contact Waze itself. |
 
 ## What the apps send to your server
 

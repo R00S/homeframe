@@ -37,6 +37,7 @@ for, and where Homeframe stands), [Roadmap](ROADMAP.md), [Features](FEATURES.md)
 - [Market A: display infrastructure](#market-a-display-infrastructure)
 - [Market B: family OS](#market-b-family-os)
 - [Also notable (topic scan)](#also-notable-topic-scan)
+- [Newer entries (December 31, 2026)](#newer-entries-december-31-2026)
 - [Feature matrix](#feature-matrix)
 - [Gaps map](#gaps-map)
 - [How to refresh this page](#how-to-refresh-this-page)
@@ -782,6 +783,100 @@ files were opened for these, not the source.
 - Two of the best-known newcomers (Prism and FamilyWell) and two of the
   best-known display projects (Kiosk Satellite and Magic Frame) are not open
   source.
+
+## Newer entries (December 31, 2026)
+
+Projects that grew after the sweep above. Each was read from its own README,
+license file and GitHub figures on December 31, 2026; the source was not
+read and nothing was run, so these entries are shorter than the ones above
+and say only what each project says of itself. They are not in the feature
+matrix yet.
+
+| Project | Market | License | Stars | Latest release |
+|---|---|---|---|---|
+| Glassworks | A | MIT | 126 | v0.4.4 (tags per part) |
+| Dashie | A | AGPL-3.0 (app), MIT (integration) | 188 | v1.1.12, Dec 10 |
+| Tessera | A | AGPL-3.0 | 2,144 | screens-v0.4.138, Dec 30 |
+| Tesserae | A | AGPL-3.0 | 1,459 | v0.586.0, Dec 29 |
+| EspControl | A | PolyForm Noncommercial 1.0.0 | 1,252 | v2.19.3, Dec 21 |
+| QuickBars | A | GPL-3.0 | 480 | v1.3.3, Mar 12 |
+| Kinwall | B | AGPL-3.0-or-later | 28 | v1.5.0, Dec 13 |
+
+### Glassworks
+
+- **What:** turns an Android 6+ tablet or a supported locked wall panel into
+  a local ESPHome device in Home Assistant, showing your Home Assistant
+  dashboard ([GlassworksHQ/glassworks](https://github.com/GlassworksHQ/glassworks)).
+- **Says it has:** a browser installer over USB for locked panels that saves
+  the stock firmware first; *Vitro* (beta), a native renderer for Home
+  Assistant dashboards with a web fallback for custom cards; optional
+  "panes" for Assist voice with an on-device wake word, voice timers, Music
+  Assistant playback (Sendspin) and AirPlay, and video.
+- **Standout ideas:** a per-device definition format ("frames"); updates
+  through Home Assistant's own Updates page.
+
+### Dashie
+
+- **What:** a free Android kiosk app for Home Assistant dashboards, offered
+  as an alternative to Fully Kiosk
+  ([jwlerch78/dashie-android-app](https://github.com/jwlerch78/dashie-android-app),
+  integration [jwlerch78/dashie-ha-integration](https://github.com/jwlerch78/dashie-ha-integration)).
+- **Says it has:** photo screensaver with motion wake, a lock mode with a
+  PIN, a "Hey Dashie" wake word, the tablet camera as an RTSP stream,
+  charging management, Music Assistant playback, and an API compatible with
+  the Fully Kiosk integration. Android 6.0 and later; on Google Play and the
+  Amazon Appstore.
+
+### Tessera
+
+- **What:** Home Assistant touch screens on ESP32 panels from 2.8 to 10.1
+  inches, set up from a Home Assistant add-on with a drag-and-drop editor
+  ([MaxGramser/homeassistant_espscreen](https://github.com/MaxGramser/homeassistant_espscreen)).
+  Not to be confused with Tesserae below.
+- **Says it has:** ready-made firmware for recommended screens, flashed over
+  USB from a wizard, updates over Wi-Fi; more than 30 boards, color and
+  e-paper; cameras, alerts, an alarm keypad, and plugins
+  ([MaxGramser/tessera-plugins](https://github.com/MaxGramser/tessera-plugins)).
+  An Android version exists as a separate project.
+
+### Tesserae
+
+- **What:** self-hosted dashboards for e-ink and LCD screens, composed in a
+  browser and rendered on the server
+  ([dmellok/tesserae](https://github.com/dmellok/tesserae)).
+- **Says it has:** a Home Assistant add-on and a Docker install; photos and
+  art on color e-ink; dashboard and widget galleries; touch controls; an MCP
+  server; Kindle and Kobo through KOReader among many supported displays.
+
+### EspControl
+
+- **What:** ESPHome-based firmware that makes a low-cost ESP32 touchscreen a
+  Home Assistant control panel, configured from the panel's own web page
+  ([jtenniswood/espcontrol](https://github.com/jtenniswood/espcontrol)).
+- **Says it has:** a browser installer; lights, scenes, covers, climate,
+  media and sensors as buttons and pages; backup of the setup and firmware
+  updates. Five supported panels (ESP32-P4 and ESP32-S3), 4 to 10.1 inches.
+- **License note:** PolyForm Noncommercial 1.0.0, so source-available rather
+  than open source.
+
+### QuickBars
+
+- **What:** an Android TV app that puts Home Assistant controls in an
+  overlay over any app ([Trooped/QuickBars](https://github.com/Trooped/QuickBars)).
+- **Says it has:** sidebars of entities, remote keys mapped to Home Assistant
+  actions, a camera picture-in-picture over what is playing, and
+  notifications with images and action buttons. On Google Play, with a HACS
+  integration.
+
+### Kinwall
+
+- **What:** a self-hosted family wall calendar and organizer, on a wall
+  tablet and on phones ([JohnDuprey/kinwall](https://github.com/JohnDuprey/kinwall)).
+- **Says it has:** calendars (Google, Microsoft, iCloud/CalDAV and ICS),
+  chores and rewards, lists, meals and recipes, routines, medications and
+  photos; Docker, Cloudflare Workers or a Home Assistant add-on; iPhone, iPad
+  and Apple Watch apps, Android in a closed test; a REST API, webhooks and an
+  MCP server; a live demo.
 
 ## Feature matrix
 

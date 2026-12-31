@@ -36,6 +36,13 @@ def main() -> None:
         raise SystemExit(1) from None
     if as_addon and listen.moved:
         addon.publish(settings)
+    # The first thing worth reading in the log: where to open the admin.
+    urls = listen.admin_addresses(settings)
+    more = {"also": urls[1:]} if urls[1:] else {}
+    log.info("open_admin", url=urls[0], **more,
+             hint=(f"Open {urls[0]} in a browser on your home network"
+                   + (", or Open Web UI on the app's page in Home Assistant." if as_addon
+                      else ".")))
     # Forwarded headers are applied inside the app (core/forwarded.py), which
     # keeps the socket's own peer for proxy sign-in to check; uvicorn's copy
     # is switched off so they are never applied twice, or from anybody else.
