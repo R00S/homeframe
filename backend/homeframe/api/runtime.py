@@ -226,7 +226,8 @@ def _part_links(ctx: AppContext, parts: list[str]) -> str:
         if name.endswith(".js"):
             links.append(f'<link rel="modulepreload" crossorigin href="./{name}">')
         else:
-            # No `crossorigin`, as the link core/lazy.js `lazySheet` makes: the preload is the one it uses.
+            # No `crossorigin`, as the link core/lazy.js `lazySheet` makes:
+            # the preload is the one it uses.
             links.append(f'<link rel="preload" as="style" href="./{name}">')
     return "".join(f"{link}\n  " for link in links)
 

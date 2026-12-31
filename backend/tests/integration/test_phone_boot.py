@@ -18,7 +18,9 @@ from tests.doubles.boards import window_board
 from tests.integration.test_send_page import SHELL
 
 PARTS = {
-    "phone": ["assets/runtime-Phone001.js", "assets/runtime-Sheets01.js", "assets/runtime-Phone001.css"],
+    "phone": [
+        "assets/runtime-Phone001.js", "assets/runtime-Sheets01.js", "assets/runtime-Phone001.css",
+    ],
     "app": ["assets/runtime-AppFace1.js", "../../etc/passwd"],
 }
 
@@ -38,7 +40,8 @@ def _published(admin: AdminClient, board_id: str, profile_id: str) -> None:
     assert admin.put(
         f"/api/dashboards/{board_id}", json=window_board(board_id, profile_id=profile_id)
     ).status_code in (200, 201)
-    assert admin.post(f"/api/dashboards/{board_id}/publish", params={"force": True}).status_code == 200
+    published = admin.post(f"/api/dashboards/{board_id}/publish", params={"force": True})
+    assert published.status_code == 200
 
 
 def _config(html: str) -> dict:
@@ -49,10 +52,13 @@ def _config(html: str) -> dict:
 
 def _preloads(html: str) -> list[str]:
     head = html[: html.index("</head>")]
-    return re.findall(r'<link rel="(?:modulepreload" crossorigin|preload" as="style") href="/(assets/[^"]+)">', head)
+    link = r'<link rel="(?:modulepreload" crossorigin|preload" as="style") href="/(assets/[^"]+)">'
+    return re.findall(link, head)
 
 
-def test_a_phone_s_page_carries_its_app_layout_and_preloads_its_face(admin_client: AdminClient) -> None:
+def test_a_phone_s_page_carries_its_app_layout_and_preloads_its_face(
+    admin_client: AdminClient,
+) -> None:
     _published(admin_client, "my-phone", "iphone")
     page = admin_client.get("/dashboards/my-phone")
     assert page.status_code == 200, page.text
