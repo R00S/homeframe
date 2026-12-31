@@ -891,7 +891,8 @@ def test_a_ws_heartbeat_is_the_browsers_evidence_not_the_panels(
     assert kiosk.agent_last_seen is None
     assert kiosk.is_online is True
     # Once its agent has spoken, the page no longer counts: silent agent, offline.
-    ctx.panels.update("kiosk", {"agent_last_seen": (datetime.now(UTC) - timedelta(days=1)).isoformat()})
+    day_ago = (datetime.now(UTC) - timedelta(days=1)).isoformat()
+    ctx.panels.update("kiosk", {"agent_last_seen": day_ago})
     assert ctx.panels.get("kiosk").is_online is False
 
 
