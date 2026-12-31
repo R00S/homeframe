@@ -106,8 +106,14 @@ def test_open_tile_status_entity_is_saved_and_subscribed(admin_client: AdminClie
     from homeframe.models.dashboard import collect_entity_ids
 
     tiles = [
-        {"kind": "open", "path": "link:weather", "icon": "weather", "label": "Weather", "status_entity": "weather.example_home"},
-        {"kind": "open", "path": "link:pollen", "icon": "fan", "label": "Pollen", "status_entity": "sensor.example_pollen"},
+        {
+            "kind": "open", "path": "link:weather", "icon": "weather", "label": "Weather",
+            "status_entity": "weather.example_home",
+        },
+        {
+            "kind": "open", "path": "link:pollen", "icon": "fan", "label": "Pollen",
+            "status_entity": "sensor.example_pollen",
+        },
     ]
     links = [
         {"id": "weather", "label": "Weather", "url": "https://weather.example/"},
@@ -117,7 +123,10 @@ def test_open_tile_status_entity_is_saved_and_subscribed(admin_client: AdminClie
     assert admin_client.put("/api/dashboards/home", json=record).status_code == 200
     saved = admin_client.get("/api/dashboards/home").json()
     got = saved["pages"][0]["widgets"][0]["config"]["tiles"]
-    assert [tile["status_entity"] for tile in got] == ["weather.example_home", "sensor.example_pollen"]
+    assert [tile["status_entity"] for tile in got] == [
+        "weather.example_home",
+        "sensor.example_pollen",
+    ]
     assert [tile["path"] for tile in got] == ["link:weather", "link:pollen"]
     draft = app.state.ctx.dashboards.get_draft("home")
     assert {"weather.example_home", "sensor.example_pollen"} <= collect_entity_ids(draft)
