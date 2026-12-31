@@ -161,6 +161,9 @@ nav:
           - Apple iCloud calendars: help/icloud-calendar.md
           - Nextcloud: help/nextcloud.md
           - Photos from Nextcloud: help/nextcloud-photos.md
+          - Photos from Synology Photos: help/synology-photos.md
+          - Photos from Google Photos: help/google-photos.md
+          - iPhone photos (HEIC): help/iphone-photos.md
           - CalDAV accounts: help/caldav.md
           - Weather without Home Assistant: help/weather-open-meteo.md
           - Weather services: help/weather-providers.md

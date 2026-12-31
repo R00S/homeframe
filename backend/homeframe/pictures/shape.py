@@ -12,7 +12,8 @@ own `width`/`height` are the fallback. Recorded as the library reads Immich
 (pictures/library.py), with the megapixels, the favorite mark, how many people
 Immich recognized and when it was taken, all in the same answer, so no extra
 call. An upload's size is in the picture table; a bundled or a downloaded
-picture's is read from its file's header (no decode). Kept in `shapes.json`
+picture's is read from its file's header (no decode), with when it was taken
+when its EXIF says. Kept in `shapes.json`
 in the picture cache, like the crop focus (pictures/focus.py), so the screen
 gets `aspect` in its manifest and never decodes a photo to learn its shape.
 
@@ -243,13 +244,22 @@ def _from_file(path: str | None) -> dict[str, Any] | None:
         return None
     from PIL import Image
 
+    from homeframe.pictures import heif
+
+    if heif.is_heif_name(path):
+        heif.ensure()
     try:
         with Image.open(path) as image:
             orientation = image.getexif().get(0x0112)
             size = upright(image.width, image.height, orientation)
+            when = heif.taken(image)
     except Exception:  # noqa: BLE001 - not a picture PIL reads: no shape
         return None
-    return make(*size) if size else None
+    if not size:
+        return None
+    # EXIF's "2024:03:14 09:26:53" as Immich's dates are kept: 2024-03-14T09:26:53.
+    taken = f"{when[:10].replace(':', '-')}T{when[11:19]}" if when else None
+    return make(*size, taken=taken)
 
 
 def shapes_for(cache: str, refs: list[str]) -> dict[str, dict[str, Any] | None]:

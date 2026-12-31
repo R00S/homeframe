@@ -77,7 +77,9 @@ what it would add.
 
 - **Upload** them under Design → Pictures, or put them in the server's picture
   folder (`/data/tv/bundled`, or `HOMEFRAME_TV_BUNDLED`): the built-in album shows
-  that folder instead of the samples.
+  that folder instead of the samples. iPhone photos (HEIC) are fine
+  ([iPhone photos](help/iphone-photos.md)); for Google Photos, see
+  [Photos from Google Photos](help/google-photos.md).
 - **An iCloud shared album**: in Photos, let anyone with the link open the
   shared album, choose **Copy Album Link** and paste it (Design → Pictures → An album
   from a link). An album made in iOS 26 or earlier has **Public Website**

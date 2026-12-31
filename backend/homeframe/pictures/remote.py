@@ -20,6 +20,12 @@ easiest ways to get its photos onto the screens:
   password is looked up when a picture is fetched, so changing it in
   Connections needs nothing here. A picture that changes in Nextcloud has a new
   ETag, so a new key, and is fetched again.
+- **A Synology Photos album or space** (`kind = "synology"`, `source` =
+  `album:<id>`, `personal` or `shared`): read with the DSM account connected
+  in Connections (pictures/synology.py). The index keeps
+  `synology:<space>:<item>:<cache key>:<type>`; the password stays in the
+  secret store. An edit in Synology Photos changes the cache key, so the key,
+  and the picture is fetched again.
 
 Each picture is downloaded once, checked to be a picture this server can read
 (pictures/library.py `open_picture`), resized to at most `MAX_SIDE` and kept in
@@ -58,8 +64,9 @@ TIMEOUT = 30.0
 RENEW_EVERY = 60.0
 USER_AGENT = "Homeframe photo frame"
 #: The album kinds read from somewhere else, listed and fetched here.
-REMOTE_KINDS = ("icloud", "links", "nextcloud")
+REMOTE_KINDS = ("icloud", "links", "nextcloud", "synology")
 NEXTCLOUD = "nextcloud:"
+SYNOLOGY = "synology:"
 
 #: The standalone hub (standalone/hub.py), bound at startup: a Nextcloud
 #: album's account, app password and transport come from it.
@@ -186,6 +193,10 @@ async def album_keys(album: dict[str, Any], *, reader: Any = None) -> list[str]:
                          for p in read["photos"]]
             elif album.get("kind") == "nextcloud":
                 found = await _nextcloud_found(source)
+            elif album.get("kind") == "synology":
+                from homeframe.pictures import synology
+
+                found = await synology.found(source)
             else:
                 found = [(key_for(link), link) for link in parse_links(source)]
         except Exception as exc:  # noqa: BLE001 - the album keeps what it had
@@ -256,15 +267,17 @@ def _cached_file(key: str) -> str | None:
 
 
 def _shrink(data: bytes, out: str) -> None:
+    """The picture upright (its EXIF turn applied: the WebP has none) and at
+    most MAX_SIDE, with only its date kept (pictures/heif.py). A HEIC is
+    decoded like any other picture."""
+    from homeframe.pictures import heif
     from homeframe.pictures.library import open_picture
 
-    with open_picture(data) as im:
-        im = im.convert("RGB")
-        if max(im.size) > MAX_SIDE:
-            im.thumbnail((MAX_SIDE, MAX_SIDE), Image.LANCZOS)
-        tmp = f"{out}.{uuid.uuid4().hex[:6]}.tmp"
-        im.save(tmp, "WEBP", quality=85, method=4)
-    os.replace(tmp, out)
+    with open_picture(data) as original:
+        im, when = heif.upright(original)
+    if max(im.size) > MAX_SIDE:
+        im.thumbnail((MAX_SIDE, MAX_SIDE), Image.LANCZOS)
+    heif.save_webp(im, out, when=when)
 
 
 async def image_path(key: str, *, transport: httpx.AsyncBaseTransport | None = None) -> str | None:
@@ -283,6 +296,17 @@ async def image_path(key: str, *, transport: httpx.AsyncBaseTransport | None = N
         if data is None:
             return None
         return await _keep(data, out)
+    if url.startswith(SYNOLOGY):
+        from homeframe.pictures import synology
+
+        # The original (an iPhone's HEIC too); Synology's own picture of it
+        # when that will not come or cannot be read (a RAW file, a Live Photo).
+        for original in (True, False):
+            data = await synology.picture(url, original=original)
+            kept = await _keep(data, out) if data else None
+            if kept:
+                return kept
+        return None
     status, data = await _download(url, transport)
     if 400 <= status < 500:  # Apple does not say which of these means expired
         renewed = await _renewed_link(key, url)

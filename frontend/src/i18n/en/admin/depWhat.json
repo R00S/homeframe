@@ -48,6 +48,7 @@
   "admin.depWhat.homedocs": "A Home Assistant app that keeps pages about your home, written in plain Markdown, and can share a folder of them by a link.",
   "admin.depWhat.hdhomerun": "A network TV tuner from SiliconDust that plays free over-the-air channels from an antenna to any device on your home network.",
   "admin.depWhat.immich": "A self-hosted photo library, like Google Photos on your own server.",
+  "admin.depWhat.synology_photos": "The photo app on a Synology NAS, with a Personal Space for each account and a Shared Space for the family.",
   "admin.depWhat.mealie": "A self-hosted recipe manager and meal planner.",
   "admin.depWhat.kroger": "Your own Kroger account (and the stores Kroger runs under other names), reached through a free Kroger developer app of your own.",
   "admin.depWhat.watch_targets": "For a TV that does not run the Homeframe app, the chain that starts a title on it - the remote hub's activity, the app, then the Plex player - written once against your own Home Assistant entities.",

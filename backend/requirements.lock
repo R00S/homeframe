@@ -28,7 +28,8 @@ idna==3.19
 ifaddr==0.2.0
 itsdangerous==2.2.0
 paho-mqtt==2.1.0
-pillow==11.0.0
+pi_heif==1.4.0
+pillow==11.3.0
 pycparser==3.0
 pydantic-settings==2.15.0
 pydantic==2.13.4

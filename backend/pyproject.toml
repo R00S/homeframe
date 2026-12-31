@@ -35,7 +35,13 @@ dependencies = [
     "zeroconf>=0.148",
     # The TVs' wallpapers: uploads resized once to 4k and hd WebP (homeframe/tv),
     # the version the old TV hub ran.
-    "pillow>=11.0",
+    "pillow>=11.1",
+    # iPhone photos (HEIC, HEIF) decoded on the server, since most screens'
+    # browsers cannot draw them (homeframe/pictures/heif.py). Decode-only:
+    # its wheels carry libheif and libde265 (LGPL-3.0, separate shared
+    # libraries a user can replace), no encoder; BSD-3-Clause itself. Loaded
+    # only when a HEIF picture is met. Wheels for amd64 and arm64.
+    "pi-heif>=1.0",
     # The feature registry (homeframe/features/registry.yaml), read once with
     # safe_load. Declared: the image installs the package with --no-deps.
     "PyYAML>=6.0",

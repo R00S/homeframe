@@ -767,6 +767,18 @@ dependencies:
       configured: {method: service_record, record: immich}
       working: {method: server_check, check: immich_albums}
 
+  - id: synology_photos
+    name: Synology Photos
+    kind: service
+    core: false
+    what_it_is: The photo app on a Synology NAS, with a Personal Space for each account and a Shared Space for the family.
+    why_you_might_want_it: An album, or a whole space, of your own photos on resting screens, TV screensavers and photo frames, iPhone photos included.
+    setup_link: https://kb.synology.com/en-global/DSM/help/SynologyPhotos/home?version=7
+    help_article: synology-photos
+    detect:
+      configured: {method: service_record, record: synology_photos}
+      working: {method: server_check, check: synology_albums_read}
+
   - id: mealie
     name: Mealie
     kind: service
@@ -1172,6 +1184,26 @@ features:
         adds: Your own albums and "on this day" memories.
         user_explanation: Connect Immich to show your own photos.
         when_missing: Screens show the bundled sample photos and anything uploaded in Pictures. If Immich is set up but down, TV config and the wall photo list fail today (see gaps).
+
+  - id: synology_albums
+    name: Photos from Synology Photos
+    tier: optional
+    maturity: beta
+    maturity_note: >-
+      Tested against recorded answers built from Synology's API references; it has not yet
+      read a real NAS. Tell us how it went in an issue on GitHub.
+    standalone: full
+    summary: A Synology Photos album, or the whole Personal or Shared Space, on resting screens, TV screensavers and photo frames, iPhone photos included.
+    devices: [wall, tablet, tv]
+    builds_on: [photos]
+    enable:
+      admin: "Settings → Connections → Synology Photos; then Design → Pictures → An album from a link"
+    help_article: synology-photos
+    depends_on:
+      - id: synology_photos
+        required: true
+        user_explanation: Needs a Synology NAS with Synology Photos, and a DSM account that can see the photos.
+        when_missing: Photos kept in Synology Photos do not show.
 
   - id: send_photo
     name: Send a photo to a screen

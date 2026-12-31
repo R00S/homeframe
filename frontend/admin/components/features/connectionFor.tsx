@@ -10,7 +10,7 @@ import type { ComponentType } from 'react';
 
 import {
   Emby, Frigate, HaHooks, Hdhomerun, HomeAssistant, Homedocs, Immich, Jellyfin, Kroger, Mealie, Mqtt, MusicAssistant, Overseerr,
-  Plex, Tunarr, WatchTargets,
+  Plex, Synology, Tunarr, WatchTargets,
 } from '../Connections';
 
 export interface ConnectionForm {
@@ -29,6 +29,7 @@ export const CONNECTION_FOR: Record<string, ConnectionForm> = {
   jellyfin: { section: 'connection-jellyfin', Form: Jellyfin },
   emby: { section: 'connection-emby', Form: Emby },
   immich: { section: 'connection-immich', Form: Immich },
+  synology_photos: { section: 'connection-synology', Form: Synology },
   mealie: { section: 'connection-mealie', Form: Mealie },
   tunarr: { section: 'connection-tunarr', Form: Tunarr },
   homedocs: { section: 'connection-homedocs', Form: Homedocs },

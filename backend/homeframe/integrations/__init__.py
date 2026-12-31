@@ -29,6 +29,7 @@ from homeframe.integrations.services import (
     MusicAssistant,
     Plex,
     Seerr,
+    SynologyPhotos,
     Tunarr,
 )
 from homeframe.integrations.sources import (
@@ -43,6 +44,7 @@ from homeframe.integrations.sources import (
 ALL: tuple[Integration, ...] = (
     HomeAssistant(),
     Immich(),
+    SynologyPhotos(),
     MusicAssistant(),
     Plex(),
     Jellyfin(),

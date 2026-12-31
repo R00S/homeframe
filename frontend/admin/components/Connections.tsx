@@ -36,6 +36,7 @@ export { Mealie } from './connections/Mealie';
 export { Tunarr } from './connections/Tunarr';
 export { Emby, Jellyfin, MediaServers } from './connections/MediaServer';
 export { Homedocs } from './connections/Homedocs';
+export { Synology } from './connections/Synology';
 export { Hdhomerun } from './connections/Hdhomerun';
 export { MusicAssistant } from './connections/MusicAssistant';
 export { WatchTargets } from './connections/WatchTargets';

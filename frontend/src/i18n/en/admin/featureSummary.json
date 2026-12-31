@@ -4,6 +4,7 @@
   "admin.featureSummary.phone_view": "Each person signs in on their phone and gets their own home and away boards.",
   "admin.featureSummary.alerts": "Screens show what needs attention, such as a door left unlocked, the garage open, a leak, smoke or a screen that went offline.",
   "admin.featureSummary.photos": "When nobody is using a screen it shows photos, a clock or a calm picture, and TVs get a photo screensaver.",
+  "admin.featureSummary.synology_albums": "A Synology Photos album, or the whole Personal or Shared Space, on resting screens, TV screensavers and photo frames, iPhone photos included.",
   "admin.featureSummary.send_photo": "Send a photo from your phone to one screen or every screen.",
   "admin.featureSummary.notes": "A short note (\"Pick up milk\") shown quietly on screens and TVs until it expires.",
   "admin.featureSummary.night_mode": "Screens dim at night and bedroom screens go fully dark, waking on a touch.",

@@ -1,0 +1,9 @@
+{
+  "admin.synology.hint": "Optional. Lets Pictures show a Synology Photos album, or a whole space, on the screens. Use a DSM account without 2-step verification that can see those photos.",
+  "admin.synology.placeholder": "https://nas.local:5001",
+  "admin.synology.account": "DSM account",
+  "admin.synology.passwordHint": "The account's DSM password. Homeframe keeps it encrypted and sends it only to this NAS.",
+  "admin.synology.passwordStored": "A password is stored. Type a new one to replace it.",
+  "admin.synology.consequence": "Synology Photos albums stop getting new photos until Synology Photos is connected again. The photos already downloaded keep showing.",
+  "admin.synology.connected": "{count, plural, one {Connected. # album in Synology Photos.} other {Connected. # albums in Synology Photos.}}"
+}

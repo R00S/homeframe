@@ -180,6 +180,10 @@ def _record_configured(ctx: Any, record: str) -> Answer:
         return _flag(ctx.mealie_config.is_configured)
     if record == "immich":
         return bool(ctx.immich_config.url())
+    if record == "synology_photos":
+        from homeframe.pictures import synology
+
+        return synology.is_configured()
     if record == "tunarr":
         from homeframe.tunarr.service import tunarr_of
 
@@ -613,6 +617,7 @@ _SERVER_CHECKS: dict[str, Callable[[Probe], Answer]] = {
     "jellyfin_rows_read": lambda probe: _media_server_read(probe, "jellyfin"),
     "emby_rows_read": lambda probe: _media_server_read(probe, "emby"),
     "hdhomerun_lineup_read": lambda probe: _hdhomerun_lineup_read(probe),
+    "synology_albums_read": lambda probe: _synology_albums_read(probe),
     "kroger_signed_in": lambda probe: _kroger_signed_in(probe),
     "watch_targets_set": lambda probe: bool(probe.ctx.watch_targets.list()),
     "allowed_hosts_has_ipv4": lambda probe: any(
@@ -657,6 +662,14 @@ def _media_server_read(probe: Probe, kind: str) -> Answer:
     if kind in service.errors:
         return False
     return True if service.read_at.get(kind) else None
+
+
+def _synology_albums_read(probe: Probe) -> Answer:
+    """Synology Photos' albums were read, and their last reads did not fail
+    (pictures/remote.py keeps each one's; nothing is asked of the NAS here)."""
+    from homeframe.pictures import synology
+
+    return synology.albums_read()
 
 
 def _hdhomerun_lineup_read(probe: Probe) -> Answer:
