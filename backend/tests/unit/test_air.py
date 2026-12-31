@@ -476,9 +476,11 @@ def test_a_shower_is_not_a_damp_room(monkeypatch: pytest.MonkeyPatch) -> None:
     states["sensor.bath_humidity"] = {"state": "55"}
     assert air.lines_now() == []
     states["sensor.bath_humidity"] = {"state": "70"}
-    clock["now"] = clock["now"].replace(hour=8)
+    clock["now"] = clock["now"].replace(hour=8, minute=0)
     assert air.lines_now() == [], "damp again: counted from now"
-    clock["now"] = clock["now"].replace(minute=50)
+    clock["now"] = clock["now"].replace(minute=44)
+    assert air.lines_now() == []
+    clock["now"] = clock["now"].replace(minute=45)
     assert air.lines_now() == [{"kind": "damp", "humidity": 70, "room": "Bath"}]
 
 
