@@ -72,8 +72,8 @@ export function timer(q) {
   const left = Math.max(0, Math.min(total, Number(q.left) || 0));
   return hg.clock('div', { class: left <= 5 ? 'is-low' : null, attrs: { role: 'timer' }, children: [
     el('span', { class: 'hd-games__seconds', text: t('games.trivia.left', { seconds: left }) }),
-    el('span', { class: 'hd-games__bar', attrs: { 'aria-hidden': 'true' }, children: [
-      el('span', { class: 'hd-games__fill', style: { width: `${Math.round((100 * left) / total)}%` } }),
+    hg.bar('span', { attrs: { 'aria-hidden': 'true' }, children: [
+      hg.fill('span', { style: { width: `${Math.round((100 * left) / total)}%` } }),
     ] }),
   ] });
 }

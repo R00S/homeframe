@@ -180,7 +180,8 @@ def test_questions_come_from_the_house_and_are_right() -> None:
 
 def test_a_tie_or_too_little_data_is_never_asked() -> None:
     tie = Facts(chores_week={"Ann": 2, "Bo": 2}, points={"Ann": 0, "Bo": 0})
-    assert questions(tie, 8, random.Random(1)) == []
+    # Only how many chores one of them did: never "who did the most" or "has the most points".
+    assert {q["kind"] for q in questions(tie, 8, random.Random(1))} == {"choresBy"}
     assert questions(Facts(), 8, random.Random(1)) == []
 
 
