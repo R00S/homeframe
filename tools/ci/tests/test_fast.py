@@ -131,12 +131,13 @@ class FastFrontendTests(unittest.TestCase):
         self.assertLess(len(readers), 120)          # not every test: then nothing is selected
         for rel in readers:
             self.assertRegex(rel, r"\.test\.(m?js|tsx?)$")
-        # One that only imports a helper that reads the disk (tools/runtime-css.mjs).
+        # One that only imports a helper that reads the disk (tools/runtime-css.mjs;
+        # tools/runtime-chunks.js reads the built faces' fonts).
         via_helper = [r for r in readers
                       if not ci_select.DISK_READERS.search((REPO / r).read_text(encoding="utf-8", errors="ignore"))]
         for rel in via_helper:
             self.assertRegex((REPO / rel).read_text(encoding="utf-8", errors="ignore"),
-                             r"i18n-languages|i18n-scan|physical-css|runtime-css")
+                             r"i18n-languages|i18n-scan|physical-css|runtime-css|runtime-chunks")
 
     def test_a_deleted_source_or_a_config_still_runs_the_whole_suite(self) -> None:
         self.assertEqual(plan_for("frontend/src/pages/gone-for-good.js")["fe_mode"], "full")
