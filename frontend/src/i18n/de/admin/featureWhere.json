@@ -76,6 +76,7 @@
   "admin.featureWhere.ok_to_wake": "die Seite eines Bildschirms → Nacht und Ruhe → Wecken-erlaubt-Uhr; oder Personen → ein Kind → Wecken-erlaubt-Uhr",
   "admin.featureWhere.inbox_wall": "Haushalt → Posteingang → Posteingangs-Einstellungen → Auf Wandbildschirmen bestätigen",
   "admin.featureWhere.meal_plan": "Einstellungen → Verbindungen → Mealie",
+  "admin.featureWhere.home_meal_plan": "Haushalt → Mahlzeiten",
   "admin.featureWhere.recipes": "Einstellungen → Verbindungen → Mealie",
   "admin.featureWhere.voice_search": "an, wenn der Raum einen Sprachlautsprecher hat",
   "admin.featureWhere.tablet_voice": "Bildschirme → das Tablet → Gerät → Sprachsatellit",

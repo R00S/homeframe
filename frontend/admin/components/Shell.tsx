@@ -131,6 +131,8 @@ export const SECTIONS: [Section, ...Section[]] = [
       { value: 'trash', get label() { return t('admin.nav.household.tab.trash.label'); } },
       { value: 'records', get label() { return t('admin.nav.household.tab.records.label'); } },
       { value: 'sports', get label() { return t('admin.nav.household.tab.sports.label'); } },
+      // Its own page (#398): planning a dish there turns the built-in meal plan on, so it is never hidden.
+      { value: 'meals', get label() { return t('admin.nav.household.tab.meals.label'); } },
       { value: 'packages', get label() { return t('admin.nav.household.tab.packages.label'); }, feature: 'packages' },
       { value: 'energy', get label() { return t('admin.nav.household.tab.energy.label'); } },
     ] },

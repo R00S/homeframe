@@ -357,7 +357,12 @@ def switch_feature(
 def _switched(ctx: AppContext, feature_id: str) -> None:
     """A switch whose feature holds something running hears of it at once. A
     screen's sound in rooms (music/screen_sound.py): the stream stops and the
-    screens stop offering it now, not at the screen's next report."""
+    screens stop offering it now, not at the screen's next report. The
+    household's own meal plan (#398): the screens' menus offer Meals, or stop."""
+    if feature_id == "home_meal_plan":
+        if not ctx.mealie_config.is_configured:
+            ctx.directives.reload_all()
+        return
     if feature_id != "screen_sound":
         return
 

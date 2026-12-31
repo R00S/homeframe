@@ -77,6 +77,7 @@
   "admin.featureName.ok_to_wake": "OK-to-wake clock",
   "admin.featureName.inbox_wall": "Inbox approvals on wall screens",
   "admin.featureName.meal_plan": "Meal plan",
+  "admin.featureName.home_meal_plan": "Meal plan without Mealie",
   "admin.featureName.recipes": "Recipes and cook mode",
   "admin.featureName.voice_search": "Search by voice",
   "admin.featureName.tablet_voice": "Tablet as a voice assistant",

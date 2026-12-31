@@ -76,6 +76,7 @@
   "admin.featureSummary.ok_to_wake": "A screen in a child's room shows a moon until the wake time, then a sun, so a child who cannot read a clock knows when it is OK to get up.",
   "admin.featureSummary.inbox_wall": "A wall screen's menu lists what the household inbox proposed and nobody has decided yet; an adult taps the ones they mean, edits one first if need be, and approves or declines them with their PIN. Off until you check it under Inbox settings.",
   "admin.featureSummary.meal_plan": "The week's meals on the screens and phones, tonight's dinner on the glance, and the ingredients reviewed and sent to your shopping list by aisle.",
+  "admin.featureSummary.home_meal_plan": "A dish for each day, with a recipe link if you like, set in the admin and kept on your own server. The screens show it in Meals and as tonight's dinner. When Mealie is connected, its plan is used instead. Off until you plan a dish.",
   "admin.featureSummary.recipes": "Look up a recipe on the kitchen screen, cook step by step with timers, and add its ingredients to the shopping list.",
   "admin.featureSummary.voice_search": "Press the microphone on a TV or screen and the room's voice speaker listens for what to search.",
   "admin.featureSummary.tablet_voice": "A Homeframe tablet listens for a wake word and works as a Home Assistant voice speaker in its room.",

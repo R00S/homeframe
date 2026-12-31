@@ -21,9 +21,16 @@
  * to come onto the shopping list — the board's Home Assistant list, or
  * Mealie's own when the house shops from Mealie — skipping what is already
  * on it, so pressing it twice is harmless.
+ *
+ * A house with no Mealie may keep its own plan instead (#398, backend
+ * mealie/home_plan.py; the week answers `source: "home"`): a dish a day, set
+ * in the admin. The page shows it the same way and plans nothing itself:
+ * no planner, recipe book or shopping. A dish with a recipe link opens the
+ * link's code, for a phone to scan, and on a phone or tablet the link itself.
  */
 
 import { createTile } from '../widgets/base.js';
+import { hasNativeKeyboard } from '../core/keyboard.js';
 import { NAME, el, icon as iconEl, setText } from '../core/dom.js';
 import { isolate } from '../core/format.js';
 import { ICONS } from '../core/icons.js';
@@ -97,6 +104,48 @@ export function shoppingSummary(result) {
   return already ? `${head} · ${t('meals.shop.already', { count: already })}` : head;
 }
 
+/** A recipe link's site, as a person reads it ("www.example.com" as "example.com"), or ''. */
+export function linkSite(url) {
+  try {
+    return new URL(String(url)).hostname.replace(/^www\./, '');
+  } catch {
+    return '';
+  }
+}
+
+const SVG = 'http://www.w3.org/2000/svg';
+
+/** The code a phone's camera opens `text` from: an SVG of `qrcode`'s modules,
+ *  the package loaded only when a link is opened (as the Wi-Fi card's). */
+export async function linkCode(text, loadQr = () => import('qrcode')) {
+  const { default: QRCode } = await loadQr();
+  const code = QRCode.create(text, { errorCorrectionLevel: 'M' });
+  const size = code.modules.size;
+  const quiet = 4;
+  let d = '';
+  for (let row = 0; row < size; row += 1) {
+    for (let col = 0; col < size; col += 1) {
+      if (code.modules.get(row, col)) d += `M${col + quiet} ${row + quiet}h1v1h-1z`;
+    }
+  }
+  const box = size + quiet * 2;
+  const svg = document.createElementNS(SVG, 'svg');
+  svg.setAttribute('viewBox', `0 0 ${box} ${box}`);
+  svg.setAttribute('class', 'hd-meals__code');
+  svg.setAttribute('role', 'img');
+  svg.setAttribute('aria-label', t('meals.link.code'));
+  svg.setAttribute('shape-rendering', 'crispEdges');
+  const back = document.createElementNS(SVG, 'rect');
+  back.setAttribute('width', String(box));
+  back.setAttribute('height', String(box));
+  back.setAttribute('fill', '#fff');
+  const dark = document.createElementNS(SVG, 'path');
+  dark.setAttribute('d', d);
+  dark.setAttribute('fill', '#000');
+  svg.append(back, dark);
+  return svg;
+}
+
 /** Every recipe slug planned in a week, for "suggest something else". */
 export function plannedSlugs(week) {
   return (week?.days ?? []).flatMap((d) => d.meals ?? [])
@@ -115,6 +164,8 @@ export function createMealsFace(ctx) {
     // The planner's subject: { date, slot, meal } while it is open.
     planning: null,
     suggestion: null,
+    // The household's own plan (#398): shown, never planned from here.
+    home: false,
   };
 
   const note = el('p', { class: 'hd-meals__note', attrs: { role: 'status' } });
@@ -167,7 +218,12 @@ export function createMealsFace(ctx) {
   book.hidden = true;
   let recipesFace = null;
 
-  const root = el('div', { class: 'hd-meals', children: [weekView, planner, detail, book] });
+  // A dish's recipe link (the household's own plan): its code, and the link
+  // itself where a person holds the screen.
+  const linkView = el('div', { class: 'hd-meals__linkview' });
+  linkView.hidden = true;
+
+  const root = el('div', { class: 'hd-meals', children: [weekView, planner, detail, book, linkView] });
 
   // A recipe on its way in (pages/recipes.js revealWhenReady): the week stays until it is.
   let pendingRecipe = () => {};
@@ -177,7 +233,9 @@ export function createMealsFace(ctx) {
     planner.hidden = which !== 'plan';
     detail.hidden = which !== 'recipe';
     book.hidden = which !== 'book';
+    linkView.hidden = which !== 'link';
     if (which !== 'recipe') detail.replaceChildren();
+    if (which !== 'link') linkView.replaceChildren();
     if (which !== 'plan') state.planning = null;
   };
 
@@ -195,6 +253,39 @@ export function createMealsFace(ctx) {
       opened.cancelled = true;
       cancel();
     };
+  };
+
+  const openLink = (meal) => {
+    if (!meal?.url) return;
+    const site = linkSite(meal.url);
+    const holder = el('div', { class: 'hd-meals__codebox' });
+    linkView.replaceChildren(
+      el('div', {
+        class: 'hd-meals__planhead',
+        children: [
+          el('button', {
+            class: 'hd-meals__back',
+            attrs: { type: 'button', 'aria-label': t('meals.planner.back') },
+            children: [iconEl(ICONS.chevronLeft, { size: 22 }), el('span', { text: t('meals.name') })],
+            on: { click: () => show('week') },
+          }),
+          el('b', { class: 'hd-meals__plantitle', text: meal.title, attrs: { ...NAME } }),
+        ],
+      }),
+      holder,
+      el('p', { class: 'hd-meals__note', text: site ? t('meals.link.scanFrom', { site: isolate(site) }) : t('meals.link.scan') }),
+      hasNativeKeyboard()
+        ? el('a', {
+          class: 'hd-btn hd-btn--primary hd-meals__linkopen',
+          attrs: { href: meal.url, target: '_blank', rel: 'noopener noreferrer' },
+          text: t('meals.link.open'),
+        })
+        : null,
+    );
+    show('link');
+    linkCode(meal.url).then((svg) => {
+      if (!state.destroyed && holder.isConnected) holder.append(svg);
+    }, () => {});
   };
 
   const openBook = () => {
@@ -226,6 +317,18 @@ export function createMealsFace(ctx) {
     tonight.hidden = !inWeek;
     if (!inWeek) return tonight.replaceChildren();
     const dinner = dinnerOn(state.week, today);
+    if (!dinner && state.home) {
+      // Planned in the admin: nothing to decide here.
+      tonight.replaceChildren(el('div', {
+        class: 'hd-meals__hero is-empty',
+        children: [
+          el('span', { class: 'hd-meals__eyebrow', text: 'Tonight' }),
+          el('b', { class: ['hd-meals__heroname', 'hd-figure'], text: t('meals.tonight.empty') }),
+          el('span', { class: 'hd-meals__note', text: t('meals.home.planned') }),
+        ],
+      }));
+      return undefined;
+    }
     if (!dinner) {
       tonight.replaceChildren(el('div', {
         class: 'hd-meals__hero is-empty',
@@ -266,19 +369,48 @@ export function createMealsFace(ctx) {
             el('span', { class: 'hd-meals__eyebrow', text: 'Tonight' }),
             el('b', { class: ['hd-meals__heroname', 'hd-figure'], text: dinner.title, attrs: { ...NAME } }),
             recipeMeta(dinner.recipe) ? el('span', { class: 'hd-meals__herometa', text: recipeMeta(dinner.recipe) }) : null,
+            // The household's own plan: where its recipe is.
+            !dinner.recipe && linkSite(dinner.url) ? el('span', { class: 'hd-meals__herometa', text: t('meals.link.recipeOn', { site: isolate(linkSite(dinner.url)) }) }) : null,
           ].filter(Boolean),
         }),
       ].filter(Boolean),
-      on: { click: () => (dinner.recipe ? openRecipe(dinner) : openPlanner({ date: today, slot: 'dinner', meal: dinner })) },
+      on: { click: () => (state.home ? openLink(dinner) : dinner.recipe ? openRecipe(dinner) : openPlanner({ date: today, slot: 'dinner', meal: dinner })) },
     });
+    if (state.home && !dinner.url) {
+      // Nothing to open: the dish, not a button.
+      tonight.replaceChildren(el('div', { class: [...hero.classList, 'is-static'], children: [...hero.childNodes] }));
+      return undefined;
+    }
     hero.querySelector('img')?.addEventListener('error', () => hero.classList.add('is-blank'));
     revealWhenDecoded(hero.querySelector('img'));
     tonight.replaceChildren(hero);
     return undefined;
   };
 
+  /** A dish of the household's own plan: its link's site under it, and opening
+   *  the link's code when it has one; else the dish alone, nothing to press. */
+  const homeRow = (meal) => {
+    const site = linkSite(meal.url);
+    const children = [
+      el('span', {
+        class: 'hd-meals__mealtext',
+        children: [
+          el('small', { class: 'hd-meals__slot', text: site || slotName(meal.slot) }),
+          el('span', { class: 'hd-meals__mealname', text: meal.title, attrs: { ...NAME } }),
+        ],
+      }),
+    ];
+    return el('div', {
+      class: 'hd-meals__meal',
+      attrs: { 'data-slot': meal.slot, 'data-id': meal.id },
+      children: [meal.url
+        ? el('button', { class: 'hd-meals__mealopen', attrs: { type: 'button' }, children, on: { click: () => openLink(meal) } })
+        : el('div', { class: ['hd-meals__mealopen', 'is-static'], children })],
+    });
+  };
+
   /** One planned meal: the row opens its recipe, the small button changes it. */
-  const mealRow = (meal) => el('div', {
+  const mealRow = (meal) => (state.home ? homeRow(meal) : el('div', {
     class: 'hd-meals__meal',
     attrs: { 'data-slot': meal.slot, 'data-id': meal.id },
     children: [
@@ -305,7 +437,7 @@ export function createMealsFace(ctx) {
         on: { click: () => openPlanner({ date: meal.date, slot: meal.slot, meal }) },
       }),
     ],
-  });
+  }));
 
   /** A day's "Plan dinner" (or "Add"): named by its visible words first, then the day (WCAG 2.5.3, #153). */
   const addButton = (day, today) => {
@@ -336,8 +468,8 @@ export function createMealsFace(ctx) {
           ],
         }),
         ...(day.meals ?? []).map(mealRow),
-        addButton(day, today),
-      ],
+        state.home ? (day.meals?.length ? null : el('span', { class: 'hd-meals__none', text: t('meals.home.none') })) : addButton(day, today),
+      ].filter(Boolean),
     })));
   };
 
@@ -357,6 +489,10 @@ export function createMealsFace(ctx) {
         return;
       }
       say('');
+      state.home = body?.source === 'home';
+      // Mealie's alone: its recipe book and its ingredients.
+      recipesButton.hidden = state.home;
+      shopButton.hidden = state.home;
       // The same week read again (a kept page refreshes on every open) paints
       // nothing: repainting it rebuilt every day and its pictures under the
       // rising sheet (kitchen Pi 5, 2026-11-02).
@@ -565,6 +701,10 @@ export function createMealsFace(ctx) {
    * in the book, the book, a recipe, the planner), one level a press, to the
    * week; only from the week does it leave Meals. True when it stepped. */
   const back = () => {
+    if (!linkView.hidden) {
+      show('week');
+      return true;
+    }
     if (!book.hidden) {
       if (recipesFace?.back?.()) return true;
       show('week');
