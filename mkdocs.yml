@@ -148,6 +148,7 @@ nav:
       - AI assistants: help/ai-assistants.md
       - Timers and helpers: help/home-assistant-helpers.md
       - Upgrade: UPGRADE.md
+      - The screen is blank or black: help/screen-is-blank.md
       - Updating Homeframe: help/server-updates.md
       - Integrations and their health: INTEGRATIONS.md
       - Monitoring: MONITORING.md
@@ -247,6 +248,7 @@ nav:
           - Your car: help/car.md
           - Alerts on phones: help/phone-notifications.md
       - The home:
+          - Lights: help/lights.md
           - Blinds and garage: help/blinds-and-covers.md
           - Heating and cooling: help/thermostat.md
           - Robot vacuum: help/vacuum.md

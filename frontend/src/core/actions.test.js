@@ -249,7 +249,9 @@ describe('withPinRetry', () => {
       expect(prompt).toHaveBeenCalledWith('Dafür braucht es eine PIN', { requirePin: true });
       const asked = confirmDialog('x', { requirePin: true });
       const dialog = document.querySelector('.hd-confirm');
-      expect([...dialog.querySelectorAll('button')].map((b) => b.textContent)).toEqual(['Abbrechen', 'Bestätigen']);
+      expect([...dialog.querySelectorAll('.hd-confirm__buttons button')].map((b) => b.textContent)).toEqual(['Abbrechen', 'Bestätigen']);
+      // The number pad's words in the screen's language too (#389).
+      expect(dialog.querySelector('.hd-confirm__pad').getAttribute('aria-label')).toBe('Ziffernblock für die PIN');
       expect(dialog.querySelector('input').getAttribute('aria-label')).toBe('PIN');
       dialog.querySelector('.hd-btn--ghost').click();
       await expect(asked).resolves.toBe(false);
@@ -511,13 +513,44 @@ describe('confirmDialog', () => {
     const input = dialog().querySelector('.hd-confirm__pin');
     expect(input.type).toBe('password');
     input.value = '1234';
-    dialog().querySelectorAll('button')[1].click();
+    dialog().querySelectorAll('.hd-confirm__buttons button')[1].click();
     await expect(promise).resolves.toBe('1234');
   });
 
   it('cancelling a PIN prompt yields false, not an empty PIN', async () => {
     const promise = confirmDialog('Unlock?', { requirePin: true });
-    dialog().querySelectorAll('button')[0].click();
+    dialog().querySelectorAll('.hd-confirm__buttons button')[0].click();
+    await expect(promise).resolves.toBe(false);
+  });
+
+  it('offers a number pad, digits only, where Homeframe brings its own keyboard (#389)', async () => {
+    const promise = confirmDialog('Unlock?', { requirePin: true, nativeKeys: false });
+    const input = dialog().querySelector('.hd-confirm__pin');
+    // The letter keys never open for it: the pad is its keyboard.
+    expect(input.dataset.noKeyboard).toBe('');
+    expect(input.getAttribute('inputmode')).toBe('numeric');
+    const pad = dialog().querySelector('.hd-confirm__pad');
+    const keys = [...pad.querySelectorAll('button')];
+    expect(keys.map((k) => k.textContent)).toEqual(['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', 'Clear']);
+    expect(keys[9].getAttribute('aria-label')).toBe('Erase');
+    const press = (label) => keys.find((k) => k.getAttribute('aria-label') === label).click();
+    ['2', '4', '6', '9'].forEach(press);
+    press('Erase');
+    press('8');
+    expect(input.value).toBe('2468');
+    // A letter from a plugged-in keyboard does not stay.
+    input.value = '24a68';
+    input.dispatchEvent(new Event('input'));
+    expect(input.value).toBe('2468');
+    dialog().querySelectorAll('.hd-confirm__buttons button')[1].click();
+    await expect(promise).resolves.toBe('2468');
+  });
+
+  it('leaves the number keys to a phone or a tablet, which has its own (#389)', async () => {
+    const promise = confirmDialog('Unlock?', { requirePin: true, nativeKeys: true });
+    expect(dialog().querySelector('.hd-confirm__pad')).toBeNull();
+    expect(dialog().querySelector('.hd-confirm__pin').getAttribute('inputmode')).toBe('numeric');
+    dialog().querySelectorAll('.hd-confirm__buttons button')[0].click();
     await expect(promise).resolves.toBe(false);
   });
 

@@ -69,6 +69,9 @@ class Trigger(BaseModel):
     # Numeric: fires when the value drops below this (a washer's power going
     # idle), instead of landing on `to`. With `for_seconds`, it must stay below.
     below: float | None = None
+    # Numeric, the other way: fires when the value rises above this (a freezer
+    # warming, a bill climbing). One of the two at a time.
+    above: float | None = None
     event_type: str | None = Field(default=None, max_length=128)
     event_data: dict[str, Any] = Field(default_factory=dict)
     at: str | None = Field(default=None, max_length=32)
@@ -88,6 +91,12 @@ class Trigger(BaseModel):
         if entity_id is not None and not valid_entity_id(entity_id):
             raise ValueError(f"{entity_id!r} is not a valid Home Assistant entity id")
         return entity_id
+
+    @model_validator(mode="after")
+    def _one_line_at_a_time(self) -> Trigger:
+        if self.below is not None and self.above is not None:
+            raise ValueError("a trigger is below a value or above one, not both")
+        return self
 
 
 class Condition(BaseModel):
@@ -154,12 +163,31 @@ class RuleAction(BaseModel):
 class Scope(BaseModel):
     kind: ScopeKind = "global"
     panel_id: str | None = Field(default=None, max_length=64)
+    # Several screens ticked (`panel` scope): these as well as `panel_id`.
+    panel_ids: list[str] = Field(default_factory=list, max_length=64)
     room_id: str | None = Field(default=None, max_length=64)
+
+    @field_validator("panel_ids")
+    @classmethod
+    def _panel_ids_are_ids(cls, ids: list[str]) -> list[str]:
+        out: list[str] = []
+        for panel_id in ids:
+            panel_id = panel_id.strip()
+            if not panel_id or len(panel_id) > 64:
+                raise ValueError("panel_ids holds screen ids")
+            if panel_id not in out:
+                out.append(panel_id)
+        return out
+
+    @property
+    def panels(self) -> list[str]:
+        """Every screen a `panel` scope names, `panel_id` first."""
+        return list(dict.fromkeys([*([self.panel_id] if self.panel_id else []), *self.panel_ids]))
 
     @model_validator(mode="after")
     def _scope_has_a_target(self) -> Scope:
-        if self.kind == "panel" and not self.panel_id:
-            raise ValueError("panel scope requires panel_id")
+        if self.kind == "panel" and not self.panels:
+            raise ValueError("panel scope requires panel_id or panel_ids")
         if self.kind == "room" and not self.room_id:
             raise ValueError("room scope requires room_id")
         return self

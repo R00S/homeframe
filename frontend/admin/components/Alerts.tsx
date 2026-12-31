@@ -33,7 +33,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 
 import { confirmDialog } from './ui/confirm';
-import { Button, Check, Chip, Empty, EmptyState, Field, Input, Segmented, Status, Table, type ChipTone, Skeleton, useReveal } from './ui/ad';
+import { Button, Check, Chip, Empty, EmptyState, Field, Input, Segmented, Select, Status, Table, type ChipTone, Skeleton, useReveal } from './ui/ad';
 import { Section } from './Shell';
 import { RowMenu } from './RowMenu';
 import { EntityName, EntityPicker } from './EntityPicker';
@@ -45,6 +45,8 @@ import {
   type LiveAlert,
 } from '../api';
 import { freeId } from '../lib/ids';
+import { sentence } from '../lib/sentence';
+import { clockWords } from './rules/phrases';
 import { t } from '../../src/core/i18n.js';
 
 type ScreenStatus = { tone: 'ok' | 'error' | 'busy'; message: string } | null;
@@ -222,13 +224,76 @@ function EntityList({
   );
 }
 
+/**
+ * What an alert watches, said in words (#390): each a kind of thing with the
+ * states worth saying, so the usual alert is picked, never typed. Anything
+ * else is "Something else", and its code words are under Advanced.
+ */
+type Watch = {
+  key: string;
+  domain: string;
+  classes: string[];
+  states: string[];
+  picked: string[];
+  delay: number;
+  severity: AlertSeverity;
+};
+const WATCH: Watch[] = [
+  { key: 'lock', domain: 'lock', classes: [], states: ['unlocked', 'jammed'], picked: ['unlocked'], delay: 300, severity: 'warning' },
+  { key: 'door', domain: 'binary_sensor', classes: ['door', 'window'], states: ['on'], picked: ['on'], delay: 600, severity: 'warning' },
+  { key: 'garage', domain: 'cover', classes: ['garage'], states: ['open', 'opening', 'closing'], picked: ['open', 'opening'], delay: 600, severity: 'warning' },
+  { key: 'smoke', domain: 'binary_sensor', classes: ['smoke', 'gas', 'moisture', 'carbon_monoxide'], states: ['on'], picked: ['on'], delay: 0, severity: 'critical' },
+  { key: 'battery', domain: 'binary_sensor', classes: ['battery'], states: ['on'], picked: ['on'], delay: 3600, severity: 'info' },
+  { key: 'problem', domain: 'binary_sensor', classes: ['problem', 'tamper'], states: ['on'], picked: ['on'], delay: 60, severity: 'warning' },
+  { key: 'screen', domain: 'panel', classes: [], states: ['offline'], picked: ['offline'], delay: 600, severity: 'warning' },
+  { key: 'tablet', domain: 'panel_battery', classes: [], states: ['hot', 'not_charging', 'poor_health'], picked: ['hot', 'not_charging', 'poor_health'], delay: 0, severity: 'warning' },
+];
+/** Only the devices picked, by name. */
+const EXACTLY = 'exactly';
+/** Not one of the kinds: the code words, under Advanced. */
+const OTHER = 'other';
+
+/** The kind a rule reads as: its domain, and classes within the kind's. */
+export function watchOf(rule: Pick<AlertRule, 'domain' | 'device_classes' | 'entity_ids'>): string {
+  if (!rule.domain) return rule.entity_ids.length ? EXACTLY : OTHER;
+  const found = WATCH.find((w) => w.domain === rule.domain && (w.classes.length
+    ? rule.device_classes.length > 0 && rule.device_classes.every((c) => w.classes.includes(c))
+    : rule.device_classes.length === 0));
+  return found?.key ?? OTHER;
+}
+const watchWord = (key: string) => t(`admin.automation.alerts.watch.${key}`);
+/** A new alert's name and wall sentence for a kind: its example's, where it has one. */
+const alertName = (key: string) => (PRESETS.some((p) => p.key === key) ? presetName(key) : watchWord(key));
+const watchSays = (key: string) => (PRESETS.some((p) => p.key === key && p.says) ? presetSays(key) : '{name}');
+
+/** A new alert: the first kind, named and worded, so the usual one is picked, not typed. */
+function freshAlert(): AlertRule {
+  const first = WATCH[0]!;
+  return {
+    id: '', ...EMPTY, name: alertName(first.key), domain: first.domain, device_classes: first.classes,
+    states: first.picked, delay_seconds: first.delay, severity: first.severity, text: watchSays(first.key),
+  };
+}
+const stateWord = (key: string, state: string) => t(`admin.automation.alerts.watch.${key}.${state}`);
+
+/** The delays offered, in seconds; another is kept as it is, and typed under Advanced. */
+const DELAYS = [0, 60, 300, 600, 900, 1800, 3600, 7200];
+/** Every half hour, for the hours an alert shows. */
+const HALF_HOURS = Array.from({ length: 48 }, (_, i) => `${String(Math.floor(i / 2)).padStart(2, '0')}:${i % 2 ? '30' : '00'}`);
+
+/** A screen an alert can be ticked for: a wall, or an e-ink display. */
+type Screen = { id: string; name: string };
+
 function Editor({
   rule,
+  screens,
   onSave,
   onCancel,
   onDelete,
 }: {
   rule: AlertRule;
+  /** The house's screens, for "only these" (null while they load). */
+  screens: Screen[] | null;
   /** Resolves when the save has settled, either way; the editor stays open on failure. */
   onSave: (rule: AlertRule) => Promise<boolean>;
   onCancel: () => void;
@@ -244,8 +309,41 @@ function Editor({
   const [statesTouched, setStatesTouched] = useState(rule.states.length > 0);
   const patch = (fields: Partial<AlertRule>) => setDraft((current) => ({ ...current, ...fields }));
 
+  const watch = watchOf(draft);
+  const kind = WATCH.find((w) => w.key === watch);
+  // Advanced starts open for a rule the words cannot say.
+  const [advanced, setAdvanced] = useState(watch === OTHER && Boolean(rule.id));
+  const fresh = !rule.id;
+  const pickWatch = (key: string) => {
+    const next = WATCH.find((w) => w.key === key);
+    const before = kind ? alertName(kind.key) : '';
+    const named = !draft.name.trim() || draft.name === before;
+    if (!next) {
+      patch(key === EXACTLY ? { domain: '', device_classes: [] } : {});
+      if (key === OTHER) setAdvanced(true);
+      return;
+    }
+    patch({
+      domain: next.domain,
+      device_classes: next.classes,
+      states: next.picked,
+      ...(named ? { name: alertName(next.key) } : {}),
+      ...(fresh ? { delay_seconds: next.delay, severity: next.severity } : {}),
+      ...(fresh && (draft.text === '{name}' || !draft.text || kind && draft.text === watchSays(kind.key))
+        ? { text: watchSays(next.key) } : {}),
+    });
+    setStatesTouched(true);
+  };
+  const quiet = Boolean(draft.quiet_start && draft.quiet_end);
+  const picked = draft.screens ?? [];
+  const tickScreen = (id: string, on: boolean) =>
+    patch({ screens: on ? [...picked.filter((s) => s !== id), id] : picked.filter((s) => s !== id) });
+  const [showsSome, setShowsSome] = useState(picked.length > 0);
+  const onlySome = showsSome;
+
   const noStates = draft.states.length === 0;
-  const canSave = Boolean(draft.name.trim()) && !noStates && !saving;
+  const noScreens = showsSome && picked.length === 0;
+  const canSave = Boolean(draft.name.trim()) && !noStates && !noScreens && !saving;
 
   const save = async () => {
     setSaving(true);
@@ -260,6 +358,13 @@ function Editor({
     <div ref={box} className="hda-surface hda-surface--inset hda-surface--reveal grid gap-lg" data-alert-editor="">
       <div className="hda-fields">
         <div className="hda-fields hda-fields--pair">
+          <Field label={t('admin.automation.alerts.watch')}>
+            <Select value={watch} onChange={(event) => pickWatch(event.target.value)} data-alert-watch="">
+              {WATCH.map((w) => <option key={w.key} value={w.key}>{watchWord(w.key)}</option>)}
+              <option value={EXACTLY}>{watchWord(EXACTLY)}</option>
+              <option value={OTHER}>{watchWord(OTHER)}</option>
+            </Select>
+          </Field>
           <Field label={t('admin.automation.alerts.name')}>
             <Input
               type="text"
@@ -268,6 +373,47 @@ function Editor({
               placeholder={t('admin.automation.alerts.name.placeholder')}
               onChange={(event) => patch({ name: event.target.value })}
             />
+          </Field>
+        </div>
+
+        {kind ? (
+          <GroupField label={t('admin.automation.alerts.when')}>
+            <div className="hda-row gap-sm" data-alert-states="">
+              {kind.states.map((state) => (
+                <Check
+                  key={state}
+                  label={stateWord(kind.key, state)}
+                  checked={draft.states.includes(state)}
+                  onChange={(event) => {
+                    setStatesTouched(true);
+                    patch({ states: event.target.checked
+                      ? [...draft.states.filter((s) => s !== state), state]
+                      : draft.states.filter((s) => s !== state) });
+                  }}
+                />
+              ))}
+            </div>
+            {noStates && statesTouched ? <span className="hda-field__error">{t('admin.automation.alerts.states.needed')}</span> : null}
+          </GroupField>
+        ) : null}
+
+        {watch === EXACTLY ? (
+          <GroupField label={t('admin.automation.alerts.exactly')} hint={t('admin.automation.alerts.exactly.only')}>
+            <EntityList ids={draft.entity_ids} onChange={(entity_ids) => patch({ entity_ids })} />
+          </GroupField>
+        ) : null}
+
+        <div className="hda-fields hda-fields--pair">
+          <Field label={t('admin.automation.alerts.sayIt')} hint={draft.delay_seconds === 0 ? t('admin.automation.alerts.delay.now') : t('admin.automation.alerts.delay.hint')}>
+            <Select
+              value={String(draft.delay_seconds)}
+              onChange={(event) => patch({ delay_seconds: Number(event.target.value) })}
+              data-alert-delay=""
+            >
+              {[...new Set([...DELAYS, draft.delay_seconds])].sort((x, y) => x - y).map((seconds) => (
+                <option key={seconds} value={seconds}>{afterHowLong(seconds)}</option>
+              ))}
+            </Select>
           </Field>
           <GroupField label={t('admin.automation.alerts.severity')} hint={t('admin.automation.alerts.severity.hint')}>
             <Segmented
@@ -279,48 +425,84 @@ function Editor({
           </GroupField>
         </div>
 
+        {/* When and where it shows (#390): hours, and some screens only. */}
         <div className="hda-fields hda-fields--pair">
-          <Field label={t('admin.automation.alerts.domain')} hint={t('admin.automation.alerts.domain.hint')}>
-            <Input
-              type="text"
-              mono
-              value={draft.domain}
-              placeholder="lock"
-              onChange={(event) => patch({ domain: event.target.value.trim() })}
-            />
-          </Field>
-          <Field label={t('admin.automation.alerts.classes')} hint={t('admin.automation.alerts.classes.hint')}>
-            <Input
-              type="text"
-              mono
-              value={draft.device_classes.join(', ')}
-              placeholder="garage, door, window"
-              onChange={(event) => patch({ device_classes: asList(event.target.value) })}
-            />
-          </Field>
-        </div>
-
-        <div className="hda-fields hda-fields--pair">
-          <Field
-            label={t('admin.automation.alerts.states')}
-            hint={noStates && !statesTouched ? t('admin.automation.alerts.states.hint') : undefined}
-            // The one rule the server refuses. Saying so here beats a 422.
-            error={noStates && statesTouched ? t('admin.automation.alerts.states.needed') : undefined}
+          <GroupField
+            label={t('admin.automation.alerts.hours')}
+            hint={quiet ? t('admin.automation.alerts.hours.hint') : undefined}
           >
-            <Input
-              type="text"
-              mono
-              value={draft.states.join(', ')}
-              placeholder="unlocked, open"
-              aria-invalid={noStates && statesTouched ? true : undefined}
+            <Select
+              aria-label={t('admin.automation.alerts.hours')}
+              value={quiet ? 'some' : 'any'}
+              data-alert-hours=""
+              onChange={(event) => patch(event.target.value === 'some'
+                ? { quiet_start: '06:00', quiet_end: '22:00' }
+                : { quiet_start: '', quiet_end: '' })}
+            >
+              <option value="any">{t('admin.automation.alerts.hours.any')}</option>
+              <option value="some">{t('admin.automation.alerts.hours.some')}</option>
+            </Select>
+            {quiet ? (
+              // Shown from the end of its quiet hours until their start.
+              <span className="flex flex-wrap items-center gap-xs">
+                <Select
+                  aria-label={t('admin.automation.alerts.hours.from')}
+                  value={draft.quiet_end}
+                  data-alert-from=""
+                  onChange={(event) => patch({ quiet_end: event.target.value })}
+                >
+                  {[...new Set([...HALF_HOURS, draft.quiet_end!])].sort().map((at) => <option key={at} value={at}>{clockWords(at)}</option>)}
+                </Select>
+                <span className="text-sm text-ink-2">{t('admin.automation.alerts.hours.until')}</span>
+                <Select
+                  aria-label={t('admin.automation.alerts.hours.untilLabel')}
+                  value={draft.quiet_start}
+                  data-alert-until=""
+                  onChange={(event) => patch({ quiet_start: event.target.value })}
+                >
+                  {[...new Set([...HALF_HOURS, draft.quiet_start!])].sort().map((at) => <option key={at} value={at}>{clockWords(at)}</option>)}
+                </Select>
+              </span>
+            ) : null}
+          </GroupField>
+          <GroupField label={t('admin.automation.alerts.screens')} hint={t('admin.automation.alerts.screens.hint')}>
+            <Select
+              aria-label={t('admin.automation.alerts.screens')}
+              value={onlySome ? 'some' : 'all'}
+              data-alert-where=""
               onChange={(event) => {
-                setStatesTouched(true);
-                patch({ states: asList(event.target.value) });
+                const some = event.target.value === 'some';
+                setShowsSome(some);
+                if (!some) patch({ screens: [] });
               }}
-            />
-          </Field>
-          <DelayField seconds={draft.delay_seconds} onChange={(s) => patch({ delay_seconds: s })} />
+            >
+              <option value="all">{t('admin.automation.alerts.screens.all')}</option>
+              <option value="some">{t('admin.automation.alerts.screens.some')}</option>
+            </Select>
+            {onlySome ? (
+              screens === null ? (
+                <span className="text-sm text-ink-2">{t('admin.automation.alerts.screens.loading')}</span>
+              ) : (
+                <span className="grid gap-3xs" data-alert-screens="">
+                  {[...screens, ...picked.filter((id) => !screens.some((s) => s.id === id)).map((id) => ({ id, name: id }))].map((screen) => (
+                    <Check
+                      key={screen.id}
+                      label={screen.name}
+                      checked={picked.includes(screen.id)}
+                      onChange={(event) => tickScreen(screen.id, event.target.checked)}
+                    />
+                  ))}
+                  {noScreens ? <span className="hda-field__error">{t('admin.automation.alerts.screens.needed')}</span> : null}
+                </span>
+              )
+            ) : null}
+          </GroupField>
         </div>
+        <p className="hda-field__hint m-0">
+          {sentence('admin.automation.alerts.moreInRules', {
+            rules: <a className="hda-link" href="#/automations/rules">{t('admin.automation.alerts.moreInRules.link')}</a>,
+          })}
+        </p>
 
         {/* Two panels sat dark for a week with the chip on every wall and
             nobody acting on it. The same rule — same delay, same enable —
@@ -333,38 +515,7 @@ function Editor({
               onChange={(event) => patch({ notify: event.target.checked })}
             />
           </Field>
-          {draft.notify && (
-            <Field
-              label={t('admin.automation.alerts.notifyThrough')}
-              hint={t('admin.automation.alerts.notifyThrough.hint')}
-            >
-              <Input
-                type="text"
-                mono
-                value={draft.notify_service ?? 'persistent_notification'}
-                placeholder="persistent_notification"
-                onChange={(event) => patch({ notify_service: event.target.value.trim() })}
-              />
-            </Field>
-          )}
         </div>
-
-        <Field
-          label={t('admin.automation.alerts.exclude')}
-          hint={t('admin.automation.alerts.exclude.hint')}
-        >
-          <Input
-            type="text"
-            mono
-            value={draft.exclude.join(', ')}
-            placeholder="car"
-            onChange={(event) => patch({ exclude: asList(event.target.value) })}
-          />
-        </Field>
-
-        <GroupField label={t('admin.automation.alerts.exactly')} hint={t('admin.automation.alerts.exactly.hint')}>
-          <EntityList ids={draft.entity_ids} onChange={(entity_ids) => patch({ entity_ids })} />
-        </GroupField>
 
         <Field label={t('admin.automation.alerts.text')} hint={t('admin.automation.alerts.text.hint')}>
           <Input
@@ -374,6 +525,88 @@ function Editor({
             onChange={(event) => patch({ text: event.target.value })}
           />
         </Field>
+
+        {/* The code words, for a house whose sensors the words above do not cover. */}
+        <details
+          className="grid gap-md"
+          open={advanced}
+          onToggle={(event) => setAdvanced((event.currentTarget as HTMLDetailsElement).open)}
+          data-alert-advanced=""
+        >
+          <summary className="hda-link cursor-pointer">{t('admin.automation.alerts.advanced')}</summary>
+          <div className="hda-fields mt-sm">
+            <div className="hda-fields hda-fields--pair">
+              <Field label={t('admin.automation.alerts.domain')} hint={t('admin.automation.alerts.domain.hint')}>
+                <Input
+                  type="text"
+                  mono
+                  value={draft.domain}
+                  placeholder="lock"
+                  onChange={(event) => patch({ domain: event.target.value.trim() })}
+                />
+              </Field>
+              <Field label={t('admin.automation.alerts.classes')} hint={t('admin.automation.alerts.classes.hint')}>
+                <Input
+                  type="text"
+                  mono
+                  value={draft.device_classes.join(', ')}
+                  placeholder="garage, door, window"
+                  onChange={(event) => patch({ device_classes: asList(event.target.value) })}
+                />
+              </Field>
+            </div>
+            <div className="hda-fields hda-fields--pair">
+              <Field
+                label={t('admin.automation.alerts.states')}
+                hint={noStates && !statesTouched ? t('admin.automation.alerts.states.hint') : undefined}
+                // The one rule the server refuses. Saying so here beats a 422 (said
+                // above instead for a kind with its states in words).
+                error={noStates && statesTouched && !kind ? t('admin.automation.alerts.states.needed') : undefined}
+              >
+                <Input
+                  type="text"
+                  mono
+                  value={draft.states.join(', ')}
+                  placeholder="unlocked, open"
+                  aria-invalid={noStates && statesTouched ? true : undefined}
+                  onChange={(event) => {
+                    setStatesTouched(true);
+                    patch({ states: asList(event.target.value) });
+                  }}
+                />
+              </Field>
+              <DelayField seconds={draft.delay_seconds} onChange={(s) => patch({ delay_seconds: s })} />
+            </div>
+            {draft.notify ? (
+              <Field label={t('admin.automation.alerts.notifyThrough')} hint={t('admin.automation.alerts.notifyThrough.hint')}>
+                <Input
+                  type="text"
+                  mono
+                  value={draft.notify_service ?? 'persistent_notification'}
+                  placeholder="persistent_notification"
+                  onChange={(event) => patch({ notify_service: event.target.value.trim() })}
+                />
+              </Field>
+            ) : null}
+            <Field
+              label={t('admin.automation.alerts.exclude')}
+              hint={t('admin.automation.alerts.exclude.hint')}
+            >
+              <Input
+                type="text"
+                mono
+                value={draft.exclude.join(', ')}
+                placeholder="car"
+                onChange={(event) => patch({ exclude: asList(event.target.value) })}
+              />
+            </Field>
+            {watch === EXACTLY ? null : (
+              <GroupField label={t('admin.automation.alerts.exactly')} hint={t('admin.automation.alerts.exactly.hint')}>
+                <EntityList ids={draft.entity_ids} onChange={(entity_ids) => patch({ entity_ids })} />
+              </GroupField>
+            )}
+          </div>
+        </details>
       </div>
 
       <div className="hda-row gap-xs">
@@ -424,9 +657,14 @@ function says(rule: AlertRule): ReactNode {
 
 function watches(rule: AlertRule) {
   const parts: ReactNode[] = [];
-  if (rule.domain) parts.push(<span key="domain">{domainWords(rule.domain)}</span>);
-  if (rule.device_classes.length) {
-    parts.push(<span key="classes" className="hda-dim">{rule.device_classes.join(', ')}</span>);
+  const kind = watchOf(rule);
+  if (WATCH.some((w) => w.key === kind)) {
+    parts.push(<span key="domain">{watchWord(kind)}</span>);
+  } else {
+    if (rule.domain) parts.push(<span key="domain">{domainWords(rule.domain)}</span>);
+    if (rule.device_classes.length) {
+      parts.push(<span key="classes" className="hda-dim">{rule.device_classes.join(', ')}</span>);
+    }
   }
   if (rule.entity_ids.length) {
     parts.push(
@@ -435,8 +673,20 @@ function watches(rule: AlertRule) {
       </span>,
     );
   }
-  if (!parts.length) return <span className="hda-dim">—</span>;
-  return parts.flatMap((part, index) => (index ? [<span key={`sep${index}`} className="hda-dim"> · </span>, part] : [part]));
+  // When and where (#390), on a line of their own, so a rule's hours and screens read from the list.
+  const where: string[] = [];
+  if (rule.quiet_start && rule.quiet_end) {
+    where.push(t('admin.automation.alerts.hoursShort', { from: clockWords(rule.quiet_end), until: clockWords(rule.quiet_start) }));
+  }
+  if (rule.screens?.length) where.push(t('admin.automation.alerts.onScreens', { count: rule.screens.length }));
+  const line = where.length
+    ? <span key="where" className="block text-sm text-ink-2" data-alert-where-line="">{where.join(' · ')}</span>
+    : null;
+  if (!parts.length) return <>{<span className="hda-dim">—</span>}{line}</>;
+  return [
+    ...parts.flatMap((part, index) => (index ? [<span key={`sep${index}`} className="hda-dim"> · </span>, part] : [part])),
+    line,
+  ];
 }
 
 export function Alerts() {
@@ -448,6 +698,20 @@ export function Alerts() {
   const [editing, setEditing] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
   const [status, setStatus] = useState<ScreenStatus>(null);
+  // The screens an alert can be ticked for: read once, when an editor first opens.
+  const [screens, setScreens] = useState<Screen[] | null>(null);
+  const editorOpen = adding || editing !== null;
+  useEffect(() => {
+    if (!editorOpen || screens !== null) return undefined;
+    let live = true;
+    Promise.all([
+      api.listPanels().then((body) => body.panels).catch(() => []),
+      api.einkDisplays().then((body) => body.displays).catch(() => []),
+    ]).then(([walls, einks]) => {
+      if (live) setScreens([...walls, ...einks].map((s) => ({ id: s.id, name: s.name || s.id })));
+    });
+    return () => { live = false; };
+  }, [editorOpen, screens]);
 
   const load = useCallback(async () => {
     // Fetched independently on purpose. `Promise.all` would take the rules
@@ -639,6 +903,7 @@ export function Alerts() {
                       <td colSpan={7}>
                         <Editor
                           rule={rule}
+                          screens={screens}
                           onSave={save}
                           onCancel={() => setEditing(null)}
                           onDelete={() => remove(rule)}
@@ -654,7 +919,8 @@ export function Alerts() {
 
         {adding ? (
           <Editor
-            rule={{ id: '', ...EMPTY }}
+            rule={freshAlert()}
+            screens={screens}
             onSave={(rule) => save({ ...rule, id: rule.id || freeId(rule.name, (rules ?? []).map((r) => r.id), 'alert') })}
             onCancel={() => setAdding(false)}
           />

@@ -19,8 +19,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { AlertRule, LiveAlert } from '../api';
 
-const { listAlerts, liveAlerts, saveAlert, deleteAlert, searchEntities, listAreas, listDomains } =
+const { listAlerts, liveAlerts, saveAlert, deleteAlert, searchEntities, listAreas, listDomains, listPanels, einkDisplays } =
   vi.hoisted(() => ({
+    listPanels: vi.fn(),
+    einkDisplays: vi.fn(),
     listAlerts: vi.fn(),
     liveAlerts: vi.fn(),
     saveAlert: vi.fn(),
@@ -34,7 +36,7 @@ vi.mock('../api', async (importOriginal) => {
   const real = await importOriginal<typeof import('../api')>();
   return {
     ...real,
-    api: { ...real.api, listAlerts, liveAlerts, saveAlert, deleteAlert, searchEntities, listAreas, listDomains },
+    api: { ...real.api, listAlerts, liveAlerts, saveAlert, deleteAlert, searchEntities, listAreas, listDomains, listPanels, einkDisplays },
   };
 });
 
@@ -91,6 +93,10 @@ beforeEach(() => {
   searchEntities.mockResolvedValue({ total: 0, entities: [] });
   listAreas.mockResolvedValue({ areas: [] });
   listDomains.mockResolvedValue({ domains: [] });
+  listPanels.mockResolvedValue({ panels: [
+    { id: 'kitchen', name: 'Kitchen' }, { id: 'bedroom', name: 'Bedroom' }, { id: 'office', name: 'Office' },
+  ] });
+  einkDisplays.mockResolvedValue({ displays: [{ id: 'hall-eink', name: 'Hall e-ink' }] });
   saveAlert.mockResolvedValue(doorUnlocked);
   deleteAlert.mockResolvedValue({ deleted: 'doors_unlocked' });
 });
@@ -203,7 +209,7 @@ describe('the editor', () => {
     expect(await screen.findByText('Saved')).toBeTruthy();
   });
 
-  it('opens Add where you are looking, with the name focused (#356)', async () => {
+  it('opens Add where you are looking, with its first question focused (#356)', async () => {
     seed([doorUnlocked]);
     const into = vi.spyOn(Element.prototype, 'scrollIntoView');
     render(<Alerts />);
@@ -211,7 +217,63 @@ describe('the editor', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Add an alert' }));
     const form = document.querySelector<HTMLElement>('[data-alert-editor]')!;
     expect(into.mock.contexts).toContain(form);
-    expect(document.activeElement).toBe(within(form).getByLabelText('Name'));
+    expect(document.activeElement).toBe(within(form).getByLabelText('What to watch'));
+  });
+
+  it('makes "garage open after 10 PM, kitchen and bedroom only" with nothing typed (#390)', async () => {
+    seed([doorUnlocked]);
+    render(<Alerts />);
+    await screen.findByText('Door unlocked');
+    fireEvent.click(screen.getByRole('button', { name: 'Add an alert' }));
+    const form = document.querySelector<HTMLElement>('[data-alert-editor]')!;
+    const typed = vi.fn();
+    // Nothing typed: no text field changes, only picks and ticks.
+    form.addEventListener('change', (event) => {
+      if (event.target instanceof HTMLInputElement && event.target.type !== 'checkbox') typed();
+    }, true);
+
+    fireEvent.change(within(form).getByLabelText('What to watch'), { target: { value: 'garage' } });
+    // The kind says its states in words, two of them ticked already.
+    expect((within(form).getByLabelText('Open') as HTMLInputElement).checked).toBe(true);
+    expect((within(form).getByLabelText('Opening') as HTMLInputElement).checked).toBe(true);
+    expect((within(form).getByLabelText('Name') as HTMLInputElement).value).toBe('A garage left open');
+
+    fireEvent.change(within(form).getByLabelText('When it shows'), { target: { value: 'some' } });
+    expect((within(form).getByLabelText('Shows from') as HTMLSelectElement).value).toBe('22:00');
+    fireEvent.change(within(form).getByLabelText('Where it shows'), { target: { value: 'some' } });
+    fireEvent.click(await within(form).findByLabelText('Kitchen'));
+    fireEvent.click(within(form).getByLabelText('Bedroom'));
+    expect(within(form).getByLabelText('Hall e-ink')).toBeTruthy();
+    fireEvent.click(within(form).getByRole('button', { name: 'Save' }));
+
+    await waitFor(() => expect(saveAlert).toHaveBeenCalled());
+    const [id, saved] = saveAlert.mock.calls[0] as [string, AlertRule];
+    expect(id).toBe('a_garage_left_open');
+    expect(saved).toMatchObject({
+      name: 'A garage left open', domain: 'cover', device_classes: ['garage'], states: ['open', 'opening'],
+      delay_seconds: 600, quiet_start: '06:00', quiet_end: '22:00', screens: ['kitchen', 'bedroom'],
+      text: '{name} has been open a while',
+    });
+    expect(typed).not.toHaveBeenCalled();
+  });
+
+  it('keeps the code words under Advanced, open for a rule the words cannot say', async () => {
+    const odd: AlertRule = { ...doorUnlocked, id: 'odd', name: 'Odd', domain: 'climate', states: ['heat'] };
+    seed([odd]);
+    render(<Alerts />);
+    await screen.findByText('Odd');
+    fireEvent.click(screen.getByRole('button', { name: 'Edit' }));
+    expect((screen.getByLabelText('What to watch') as HTMLSelectElement).value).toBe('other');
+    expect((document.querySelector('[data-alert-advanced]') as HTMLDetailsElement).open).toBe(true);
+    expect((screen.getByLabelText(/Watch this kind/) as HTMLInputElement).value).toBe('climate');
+  });
+
+  it('reads its hours and screens from the list', async () => {
+    seed([{ ...doorUnlocked, quiet_start: '06:00', quiet_end: '22:00', screens: ['kitchen', 'bedroom'] }]);
+    render(<Alerts />);
+    const row = (await screen.findByText('Door unlocked')).closest('tr')!;
+    const line = row.querySelector('[data-alert-where-line]')!;
+    expect(line.textContent).toMatch(/^10:00\sPM–6:00\sAM · 2 screens$/);
   });
 
   it('round-trips notify and where it goes', async () => {

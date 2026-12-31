@@ -18,7 +18,7 @@
 - Your own accounts: [Apple iCloud calendars](icloud-calendar.md) · [Nextcloud](nextcloud.md) · [Photos from Nextcloud](nextcloud-photos.md) · [CalDAV accounts](caldav.md) · [Todoist](todoist.md) · [Microsoft To Do](microsoft-to-do.md) · [Paperless-ngx](paperless.md)
 
 ## Control the home
-- [Blinds and garage](blinds-and-covers.md) · [Heating and cooling](thermostat.md) · [Robot vacuum](vacuum.md) · [Energy](energy.md) · [Energy on the screens](energy-on-screens.md) · [Tiles for any device](tiles-for-any-device.md) · [Guest Wi-Fi](guest-wifi.md)
+- [Lights](lights.md) · [Blinds and garage](blinds-and-covers.md) · [Heating and cooling](thermostat.md) · [Robot vacuum](vacuum.md) · [Energy](energy.md) · [Energy on the screens](energy-on-screens.md) · [Tiles for any device](tiles-for-any-device.md) · [Guest Wi-Fi](guest-wifi.md)
 
 ## Know who is in which room
 - [Room presence](room-presence.md) · [Bermuda](bermuda.md) · [Bluetooth proxies](bluetooth-proxies.md) · [Presence sensors](occupancy-sensors.md) · [Bed and sleep sensors](sleep-sensors.md) · [OK-to-wake clock](ok-to-wake.md)
@@ -43,4 +43,4 @@
 - [Community gallery](community-gallery.md) · [Custom tiles](custom-tiles.md) · [Custom links](custom-links.md)
 
 ## Keep it running
-- [Updating Homeframe](server-updates.md) · [Screen updates](screen-updates.md) · [Reporting a problem](report-a-problem.md) · [Household report](household-report.md)
+- [The screen is blank or black](screen-is-blank.md) · [Updating Homeframe](server-updates.md) · [Screen updates](screen-updates.md) · [Reporting a problem](report-a-problem.md) · [Household report](household-report.md)

@@ -647,5 +647,8 @@
   "window.note.pinLockedMinutes": "PINの間違いが多すぎます。{n}分後にお試しください",
   "window.note.pinLockedHours": "PINの間違いが多すぎます。{n}時間後にお試しください",
   "window.note.pinLocked": "PINの間違いが多すぎます。しばらくしてからお試しください",
-  "window.note.lightHold": "ライトを長押しすると明るさを調整できます"
+  "window.note.lightHold": "ライトを長押しすると明るさを調整できます",
+  "confirm.erase": "1文字消す",
+  "confirm.clear": "クリア",
+  "confirm.pinPad": "PIN の数字キー"
 }

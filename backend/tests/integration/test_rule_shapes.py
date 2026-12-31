@@ -145,6 +145,53 @@ async def test_power_dropping_below_the_line_is_one_note(panels) -> None:
     await engine.stop()
 
 
+async def test_a_value_rising_above_the_line_is_one_note(panels) -> None:
+    states = FakeStates({"sensor.freezer_temperature": "-18"})
+    rule = shape(
+        trigger={"type": "entity_state", "entity_id": "sensor.freezer_temperature", "above": -10},
+        action={"type": "note", "message": "The freezer is warming", "hours": 2},
+    )
+    engine, outputs = await engine_for(states, panels, [rule])
+    states.change("sensor.freezer_temperature", "-12")
+    assert outputs.notes == []
+    states.change("sensor.freezer_temperature", "-8")
+    states.change("sensor.freezer_temperature", "-5")  # still over: not a second crossing
+    assert outputs.notes == [("The freezer is warming", ["all"], 2)]
+    states.change("sensor.freezer_temperature", "-15")
+    states.change("sensor.freezer_temperature", "-9")
+    assert len(outputs.notes) == 2
+    await engine.stop()
+
+
+def test_a_trigger_is_below_or_above_never_both() -> None:
+    with pytest.raises(ValueError):
+        shape(trigger={"type": "entity_state", "entity_id": "sensor.x", "below": 1, "above": 5},
+              action={"type": "morning_brief"})
+
+
+async def test_several_ticked_screens_are_each_reached(panels) -> None:
+    panels.save(Panel(id="loft-wall", name="Loft", room_id="loft"))
+    panels.save(Panel(id="den-wall", name="Den", room_id="den"))
+    states = FakeStates({"binary_sensor.door": "off"})
+    rule = shape(
+        trigger={"type": "entity_state", "entity_id": "binary_sensor.door", "to": "on"},
+        action={"type": "note", "message": "Door"},
+        scope={"kind": "panel", "panel_ids": ["hall-wall", "loft-wall", "gone"]},
+    )
+    assert rule.scope.panels == ["hall-wall", "loft-wall", "gone"]
+    engine, outputs = await engine_for(states, panels, [rule])
+    assert [p.id for p in engine._resolve_targets(rule)] == ["hall-wall", "loft-wall"]
+    states.change("binary_sensor.door", "on")
+    assert outputs.notes == [("Door", ["hall", "loft"], 4)]
+    await engine.stop()
+
+
+def test_a_screen_scope_needs_a_screen() -> None:
+    with pytest.raises(ValueError):
+        shape(trigger={"type": "entity_state", "entity_id": "sensor.x", "to": "on"},
+              action={"type": "morning_brief"}, scope={"kind": "panel", "panel_ids": []})
+
+
 async def test_a_state_sensor_going_idle_is_a_note_too(panels) -> None:
     states = FakeStates({"sensor.dryer_state": "running"})
     rule = shape(

@@ -25,6 +25,12 @@ QUESTIONS = {
     # Single words and a short query still find what they did.
     "music assistant token": "music-assistant",
     "Frigate": "frigate",
+    # A screen showing nothing, in the words people use for it (#391).
+    "my tablet is black": "screen-is-blank",
+    "the screen is blank": "screen-is-blank",
+    "dark screen": "screen-is-blank",
+    "won't wake": "screen-is-blank",
+    "dim a light": "lights",
 }
 
 
@@ -64,3 +70,22 @@ def test_plain_takes_the_markdown_out() -> None:
     said = help_articles.plain("- **Bold** and [a link](x.md) and `code`")
     assert said == "Bold and a link and code"
     assert help_articles.plain("1. Open **Screens → Add**") == "Open Screens → Add"
+
+
+def test_a_preview_ends_on_a_whole_word() -> None:
+    # "Music Assis" was a preview cut at its 200th letter (#391).
+    long = "word " * 60
+    clipped = help_articles.clip(long.strip())
+    assert len(clipped) <= 200 and clipped.endswith("word…")
+    assert help_articles.clip("short") == "short"
+    for article in help_articles.articles().values():
+        summary = article.summary()
+        assert len(summary) <= 200
+        if not summary.endswith("…"):
+            continue
+        kept = summary[:-1]
+        line = next(help_articles.plain(ln) for ln in article.body.splitlines()[1:]
+                    if ln.strip() and not ln.startswith("#"))
+        # What is kept is the line's start, and the line goes on after a word's end.
+        assert line.startswith(kept), article.name
+        assert not line[len(kept)].isalnum(), (article.name, summary)

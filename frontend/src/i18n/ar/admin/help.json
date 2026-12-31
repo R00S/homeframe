@@ -7,5 +7,8 @@
   "admin.help.all": "كل مقالات المساعدة",
   "admin.help.results": "نتائج البحث",
   "admin.help.missing": "مقالة المساعدة هذه غير موجودة. ابحث عمّا تحتاجه.",
-  "admin.help.group.more": "المزيد"
+  "admin.help.group.more": "المزيد",
+  "admin.help.copyLink": "نسخ الرابط",
+  "admin.help.copied": "نُسخ الرابط",
+  "admin.help.addressIs": "عنوانه:"
 }

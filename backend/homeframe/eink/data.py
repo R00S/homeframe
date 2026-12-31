@@ -41,6 +41,7 @@ from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
 from typing import Any
 
+from homeframe.alerts.engine import for_screen
 from homeframe.core import arrange
 from homeframe.core.calendar_filter import shown
 from homeframe.core.locale import hour12 as clock_hour12
@@ -473,10 +474,10 @@ def _key(alert: dict) -> str:
     return f"{alert.get('rule_id') or ''}|{alert.get('entity_id') or ''}"
 
 
-def alerts_for(ctx, room_id: str | None) -> list[Watched]:
+def alerts_for(ctx, room_id: str | None, screen_id: str | None = None) -> list[Watched]:
     """This room's alerts, live now (worst first), then the rule alerts due
     soon (soonest first). An alert read that fails is no alerts, not a blank
-    face."""
+    face. One ticked for some screens only (AlertRule.screens) is for those."""
     watcher = getattr(ctx, "alert_watcher", None)
     if watcher is None:
         return []
@@ -486,6 +487,8 @@ def alerts_for(ctx, room_id: str | None) -> list[Watched]:
     except Exception as exc:  # noqa: BLE001 - an alert read is not worth a blank face
         log.info("eink_alerts_unread", error=str(exc))
         return []
+    if screen_id is not None:
+        current, upcoming = for_screen(current, screen_id), for_screen(upcoming, screen_id)
     live = []
     for alert in current:
         if not _for_room(alert, room_id):
@@ -698,7 +701,7 @@ async def gather(ctx, display: EinkDisplay, now: datetime | None = None, *,
     hour12 = clock_hour12(appearance, locale)
     title = room_name(ctx, display.room_id)
     battery = display.battery_percent
-    watched = alerts_for(ctx, display.room_id)
+    watched = alerts_for(ctx, display.room_id, display.id)
     alerts = [a.title for a in watched if a.due_in is None]
     note = note_for(display.room_id)
     daily = note_of_the_day(display.notes, display.note_override, now.date())

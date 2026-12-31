@@ -10,6 +10,7 @@ import { playingApi, type PlayingConsole } from '../../api/playing';
 import { CameraEditor } from './CameraEditor';
 import { ConditionRows } from './ConditionRows';
 import { RuleHistory } from './RuleHistory';
+import { screensOf } from './phrases';
 import {
   FIRES,
   actionChoices,
@@ -81,7 +82,8 @@ export function Editor({
     (kind === 'alert' && !(draft.action.title || draft.action.message)) ||
     (kind === 'note' && !draft.action.message);
   const badNotify = camera && Boolean(watch.notify_service) && !NOTIFY.test(watch.notify_service ?? '');
-  const canSave = Boolean(draft.name.trim()) && !needsBoard && !needsWords && !badNotify && !saving;
+  const needsScreen = !camera && draft.scope.kind === 'panel' && screensOf(draft).length === 0;
+  const canSave = Boolean(draft.name.trim()) && !needsBoard && !needsWords && !badNotify && !needsScreen && !saving;
   const triggerFires = FIRES.has(draft.trigger.type);
   // A console's game (#342): offered while the feature is on.
   const games = isOn(useFeatures(), 'game_mode');
@@ -93,7 +95,14 @@ export function Editor({
     playingApi.consoles().then((got) => live && setConsoles(got.consoles)).catch(() => live && setConsoles([]));
     return () => { live = false; };
   }, [games, game]);
-  const dropsBelow = draft.trigger.below !== undefined && draft.trigger.below !== null;
+  // A number crossing a line, either way, or a value landing (#390: rises above).
+  const edge: 'below' | 'above' | 'becomes' = draft.trigger.below !== undefined && draft.trigger.below !== null
+    ? 'below'
+    : draft.trigger.above !== undefined && draft.trigger.above !== null ? 'above' : 'becomes';
+  // The ticked screens of a `panel` scope (#390: several, not one).
+  const ticked = screensOf(draft);
+  const tick = (id: string, on: boolean) =>
+    patchScope({ panel_id: null, panel_ids: on ? [...ticked.filter((p) => p !== id), id] : ticked.filter((p) => p !== id) });
 
   const save = async () => {
     setSaving(true);
@@ -170,28 +179,34 @@ export function Editor({
         {draft.trigger.type === 'entity_state' ? (
           <Field label={t('admin.ruleEditor.firesWhen')}>
             <Select
-              value={dropsBelow ? 'below' : 'becomes'}
-              onChange={(event) =>
+              value={edge}
+              onChange={(event) => {
+                const next = event.target.value;
                 patchTrigger(
-                  event.target.value === 'below'
-                    ? { below: 5, to: null }
-                    : { below: null },
-                )
-              }
+                  next === 'below' ? { below: draft.trigger.above ?? 5, above: null, to: null }
+                    : next === 'above' ? { above: draft.trigger.below ?? 5, below: null, to: null }
+                      : { below: null, above: null },
+                );
+              }}
             >
               <option value="becomes">{t('admin.ruleEditor.firesWhen.becomes')}</option>
               <option value="below">{t('admin.ruleEditor.firesWhen.below')}</option>
+              <option value="above">{t('admin.ruleEditor.firesWhen.above')}</option>
             </Select>
           </Field>
         ) : null}
-        {dropsBelow ? (
-          <Field label={t('admin.ruleEditor.below')} hint={t('admin.ruleEditor.below.hint')}>
+        {edge !== 'becomes' ? (
+          <Field
+            label={edge === 'below' ? t('admin.ruleEditor.below') : t('admin.ruleEditor.above')}
+            hint={edge === 'below' ? t('admin.ruleEditor.below.hint') : t('admin.ruleEditor.above.hint')}
+          >
             <Input
               type="number"
-              value={draft.trigger.below ?? ''}
-              onChange={(event) =>
-                patchTrigger({ below: event.target.value === '' ? 0 : Number(event.target.value) })
-              }
+              value={(edge === 'below' ? draft.trigger.below : draft.trigger.above) ?? ''}
+              onChange={(event) => {
+                const value = event.target.value === '' ? 0 : Number(event.target.value);
+                patchTrigger(edge === 'below' ? { below: value } : { above: value });
+              }}
             />
           </Field>
         ) : (
@@ -368,7 +383,7 @@ export function Editor({
           <Select
             value={draft.scope.kind}
             onChange={(event) =>
-              patchScope({ kind: event.target.value as RuleScopeKind, room_id: null, panel_id: null })
+              patchScope({ kind: event.target.value as RuleScopeKind, room_id: null, panel_id: null, panel_ids: [] })
             }
           >
             {scopeChoices().map((choice) => (
@@ -400,17 +415,22 @@ export function Editor({
         ) : null}
 
         {draft.scope.kind === 'panel' ? (
-          <Field label={t('admin.ruleEditor.whichScreen')}>
-            <Select
-              value={draft.scope.panel_id ?? ''}
-              onChange={(event) => patchScope({ panel_id: event.target.value || null })}
-            >
-              <option value="">{t('admin.ruleEditor.pickScreen')}</option>
+          panels.length ? (
+            <fieldset className="m-0 grid gap-3xs border-0 p-0" data-rule-screens="">
+              <legend className="hda-field__label">{t('admin.ruleEditor.whichScreens')}</legend>
               {panels.map((panel) => (
-                <option key={panel.id} value={panel.id}>{panel.name}</option>
+                <Check
+                  key={panel.id}
+                  checked={ticked.includes(panel.id)}
+                  label={panel.name}
+                  onChange={(event) => tick(panel.id, event.target.checked)}
+                />
               ))}
-            </Select>
-          </Field>
+              {needsScreen ? <span className="hda-field__error">{t('admin.ruleEditor.needsScreen')}</span> : null}
+            </fieldset>
+          ) : (
+            <Note>{t('admin.ruleEditor.noScreens')}</Note>
+          )
         ) : null}
       </Group>
       </>

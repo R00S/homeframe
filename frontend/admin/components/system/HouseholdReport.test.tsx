@@ -133,7 +133,7 @@ describe('Household report', () => {
     const used = screen.getByTestId('house-report-used');
     expect(within(used).getByRole('link', { name: 'Open Whole-home music' }).getAttribute('href')).toBe('#/features/music_mode');
     expect(used.textContent).toContain('a few times, on 3 days');
-    expect(within(used).getByRole('link', { name: 'Help' }).getAttribute('href')).toBe('#help/music-mode');
+    expect(within(used).getByRole('link', { name: 'Help' }).getAttribute('href')).toBe('?help=music-mode');
     const unused = screen.getByTestId('house-report-unused');
     expect(within(unused).getByRole('link', { name: 'Open Intercom' }).getAttribute('href')).toBe('#/features/intercom');
     // A feature that is off is not "unused", and one that cannot be counted is not either.

@@ -57,8 +57,6 @@
   "admin.ruleEditor.pickRoom": "— اختر غرفة —",
   "admin.ruleEditor.noRooms": "لا غرف بعد — أضف غرفة من صفحة الغرف لتستهدفها.",
   "admin.ruleEditor.roomInUse.none": "«الغرفة المستخدمة» تحتاج إلى غرف فيها مستشعر إشغال — أضفها من صفحة الغرف، وإلا فلن يصل هذا إلى شيء.",
-  "admin.ruleEditor.whichScreen": "أي شاشة",
-  "admin.ruleEditor.pickScreen": "— اختر شاشة —",
   "admin.ruleEditor.schedule": "الجدول",
   "admin.ruleEditor.schedule.hint": "متى يُسمح لها بالانطلاق، وكم مرة.",
   "admin.ruleEditor.cooldown": "الانتظار قبل التكرار",
@@ -93,5 +91,11 @@
   "admin.ruleEditor.game.game": "اللعبة",
   "admin.ruleEditor.game.gameHint": "جزء من اسمها، بأي حالة أحرف. اتركه فارغًا لأي لعبة، أو لجهاز لا يذكر أي لعبة.",
   "admin.ruleEditor.game.gamePlaceholder": "Minecraft",
-  "admin.ruleEditor.game.words": "يمكن للتنبيه أو الملاحظة أو الرسالة أن تقول '{console}' و'{game}' و'{person}'؛ ويُعطى السكربت هذه القيم أيضًا."
+  "admin.ruleEditor.game.words": "يمكن للتنبيه أو الملاحظة أو الرسالة أن تقول '{console}' و'{game}' و'{person}'؛ ويُعطى السكربت هذه القيم أيضًا.",
+  "admin.ruleEditor.firesWhen.above": "يرتفع فوق رقم",
+  "admin.ruleEditor.above": "يرتفع فوق",
+  "admin.ruleEditor.above.hint": "مجمّد ترتفع حرارته مثلًا: بالدرجات.",
+  "admin.ruleEditor.whichScreens": "أي الشاشات",
+  "admin.ruleEditor.needsScreen": "اختر شاشة واحدة على الأقل.",
+  "admin.ruleEditor.noScreens": "لا توجد شاشات بعد. أضف واحدة من الشاشات أولًا."
 }

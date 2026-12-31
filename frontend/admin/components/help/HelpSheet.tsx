@@ -8,6 +8,12 @@
  * "What you need" line opens the same sheet. On a phone it covers the
  * screen; on a desk it is a side sheet over the page's end edge (the left one,
  * right to left).
+ *
+ * Each article has its own address (#391): `?help=<name>` beside the page's
+ * own `#/…`, so a link sent to someone opens the admin with that article, on
+ * any device. Help keeps the address as it goes: opening it adds an entry for
+ * the index and one for the article, so the browser's Back closes the article,
+ * then Help, rather than leaving the page; closing it takes its entries back.
  */
 
 import { useEffect, useRef, useState } from 'react';
@@ -27,12 +33,42 @@ export function openHelp(name: string | null = null): void {
   host?.(name);
 }
 
+/** The query parameter an article's address carries. */
+const PARAM = 'help';
+
+/** What the address says Help shows: null for none, '' for the index, else an article. */
+function helpInAddress(): string | null {
+  return new URLSearchParams(window.location.search).get(PARAM);
+}
+
+/** This page's address with Help showing `name` (null: not showing), the page itself kept. */
+function addressWith(name: string | null): string {
+  const params = new URLSearchParams(window.location.search);
+  if (name === null) params.delete(PARAM);
+  else params.set(PARAM, name);
+  const search = params.toString();
+  return `${window.location.pathname}${search ? `?${search}` : ''}${window.location.hash}`;
+}
+
+/** An article's address to send someone: the admin, opened on that article. */
+export function helpAddress(name: string): string {
+  return `${window.location.origin}${window.location.pathname}?${PARAM}=${encodeURIComponent(name)}`;
+}
+
+/** How many entries Help has added to the history under the one showing. */
+const depth = (): number => {
+  const state = window.history.state as { hdHelp?: number } | null;
+  return typeof state?.hdHelp === 'number' ? state.hdHelp : 0;
+};
+const push = (name: string | null) =>
+  window.history.pushState({ ...(window.history.state ?? {}), hdHelp: depth() + 1 }, '', addressWith(name));
+
 export function HelpLink({ article, children, className }: { article: string; children: React.ReactNode; className?: string }) {
   return (
     <a
-      href={`#help/${article}`}
+      href={`?${PARAM}=${encodeURIComponent(article)}`}
       className={['hda-help-link', className ?? ''].filter(Boolean).join(' ')}
-      onClick={(event) => { event.preventDefault(); openHelp(article); }}
+      onClick={(event) => { if (event.metaKey || event.ctrlKey) return; event.preventDefault(); openHelp(article); }}
     >
       {children}
     </a>
@@ -51,10 +87,57 @@ export function HelpHost() {
   const [error, setError] = useState<string | null>(null);
   const titleRef = useRef<HTMLHeadingElement | null>(null);
 
+  const [copied, setCopied] = useState<'yes' | 'no' | null>(null);
+
+  // The address is what Help shows: read it on Back and Forward, and once at load
+  // for an article's address someone sent.
   useEffect(() => {
-    host = (next) => { setName(next); setQuery(''); setResults(null); setOpen(true); };
-    return () => { host = null; };
+    const follow = () => {
+      const at = helpInAddress();
+      setQuery(''); setResults(null); setCopied(null);
+      if (at === null) { setOpen(false); return; }
+      setName(at || null);
+      setOpen(true);
+    };
+    const sent = helpInAddress();
+    if (sent !== null) {
+      // Opened from a sent address: the page under it, then the index, then the
+      // article, so Back steps out of Help as it does for one opened here.
+      window.history.replaceState({ ...(window.history.state ?? {}), hdHelp: 0 }, '', addressWith(null));
+      push('');
+      if (sent) push(sent);
+      follow();
+    }
+    host = (next) => {
+      if (helpInAddress() === null) push('');
+      if (next !== null && next !== helpInAddress()) push(next);
+      else if (next === null && helpInAddress()) {
+        // All articles: the index in the article's place.
+        window.history.replaceState(window.history.state, '', addressWith(''));
+      }
+      follow();
+    };
+    window.addEventListener('popstate', follow);
+    return () => { host = null; window.removeEventListener('popstate', follow); };
   }, []);
+
+  /** Closed by its ×, Escape or the scrim: Help's entries are taken back. */
+  const close = () => {
+    setOpen(false);
+    const added = depth();
+    if (added > 0) window.history.go(-added);
+    else if (helpInAddress() !== null) window.history.replaceState(window.history.state, '', addressWith(null));
+  };
+
+  const copyLink = async (article: string) => {
+    try {
+      await navigator.clipboard.writeText(helpAddress(article));
+      setCopied('yes');
+    } catch {
+      // No clipboard (a page not served over HTTPS): the address is shown to copy by hand.
+      setCopied('no');
+    }
+  };
 
   useEffect(() => {
     if (!open) return;
@@ -101,7 +184,7 @@ export function HelpHost() {
       ) : null}
       {items.map((row) => (
         <li key={row.name}>
-          <button type="button" onClick={() => { setQuery(''); setName(row.name); }}>
+          <button type="button" onClick={() => openHelp(row.name)}>
             <strong>{row.title}</strong>
             {row.line ? <span>{row.line}</span> : null}
           </button>
@@ -112,7 +195,7 @@ export function HelpHost() {
   const showing = article && !query.trim();
 
   return (
-    <DialogPrimitive.Root open={open} onOpenChange={setOpen}>
+    <DialogPrimitive.Root open={open} onOpenChange={(next) => { if (!next) close(); else setOpen(true); }}>
       <DialogPrimitive.Portal>
         <DialogPrimitive.Overlay className="hda-sheet__scrim" />
         <DialogPrimitive.Content className="hda-sheet" aria-describedby={undefined}>
@@ -134,10 +217,21 @@ export function HelpHost() {
           {error ? <p className="hda-help__error" role="alert">{error}</p> : null}
           {showing ? (
             <>
-              <Markdown markdown={article.markdown} onArticle={(next) => setName(next)} />
-              <button type="button" className="hda-btn hda-btn--quiet hda-btn--sm justify-self-start" onClick={() => setName(null)}>
-                {t('admin.help.all')}
-              </button>
+              <Markdown markdown={article.markdown} onArticle={(next) => openHelp(next)} />
+              <div className="hda-row gap-xs">
+                <button type="button" className="hda-btn hda-btn--quiet hda-btn--sm" onClick={() => openHelp(null)}>
+                  {t('admin.help.all')}
+                </button>
+                {/* Its own address, to send to someone (#391). */}
+                <button type="button" className="hda-btn hda-btn--quiet hda-btn--sm" data-help-copy="" onClick={() => void copyLink(article.name)}>
+                  {copied === 'yes' ? t('admin.help.copied') : t('admin.help.copyLink')}
+                </button>
+              </div>
+              {copied === 'no' ? (
+                <p className="m-0 text-sm" data-help-address="">
+                  {t('admin.help.addressIs')} <a className="hda-link break-all" href={helpAddress(article.name)}>{helpAddress(article.name)}</a>
+                </p>
+              ) : null}
             </>
           ) : (
             results ? list(rows, t('admin.help.results')) : (
