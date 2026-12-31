@@ -707,6 +707,7 @@ export function monthBar(item, rowOffset = 2) {
 export function monthGrid(entries, lanes, hidden, { month = null, weeks: given = null, now = new Date(), rows = 3, firstDay = weekStartDay(), onDay: open = null } = {}) {
   // Four weeks (#398) are given their weeks, and have no month of their own.
   const weeks = given ?? monthWeeks(month, firstDay);
+  const dated = (day) => !month && (day.getDate() === 1 || day === weeks[0][0]);
   const today = midnight(now).getTime();
   const many = lanes.length > 1;
   const head = el('div', {
@@ -734,11 +735,10 @@ export function monthGrid(entries, lanes, hidden, { month = null, weeks: given =
           ? { type: 'button', 'data-control': '', ...(day.getTime() === today ? { 'aria-current': 'date' } : {}) }
           : { role: 'group', 'aria-label': said },
         children: [
-          el('span', {
-            class: ['hd-calmonth__num', !month && (day.getDate() === 1 || day === weeks[0][0]) ? 'is-dated' : null],
-            // Four weeks name the month where one starts, and on their first day: "Jan 1".
-            text: day.toLocaleDateString(formatLocale(), !month && (day.getDate() === 1 || day === weeks[0][0]) ? { month: 'short', day: 'numeric' } : { day: 'numeric' }),
-          }),
+          el('span', { class: ['hd-calmonth__num', dated(day) ? 'is-bare' : null], text: day.toLocaleDateString(formatLocale(), { day: 'numeric' }) }),
+          // Four weeks name the month where one starts, and on their first day:
+          // "Jan 1" where a day has room, its number alone where it has not.
+          dated(day) ? el('span', { class: 'hd-calmonth__num is-dated', text: day.toLocaleDateString(formatLocale(), { month: 'short', day: 'numeric' }) }) : null,
           more ? el('span', { class: 'hd-calmonth__more', text: t('calendar.month.more', { count: more }) }) : null,
           open ? el('span', { class: 'hd-calmonth__said', text: said }) : null,
         ].filter(Boolean),

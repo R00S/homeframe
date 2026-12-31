@@ -296,6 +296,8 @@ describe('four weeks (#398)', () => {
     expect(grid.classList.contains('is-weeks')).toBe(true);
     expect(grid.querySelectorAll('.hd-calmonth__day')).toHaveLength(28);
     expect(grid.querySelector('.is-out')).toBeNull();
+    // Its number alone too, for a day too narrow for the month's name.
+    expect([...grid.querySelectorAll('.hd-calmonth__num.is-bare')].map((n) => n.textContent)).toEqual(['26', '1']);
     expect([...grid.querySelectorAll('.hd-calmonth__num.is-dated')].map((n) => n.textContent)).toEqual(['Jul 26', 'Aug 1']);
     expect(grid.getAttribute('aria-label')).toMatch(/^Jul 26(, 2026)? – Aug 22(, 2026)?$/);
   });

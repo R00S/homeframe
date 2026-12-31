@@ -337,7 +337,12 @@ button.hd-calmonth__day { position: relative; overflow: hidden; }
 /* Four weeks (#398): the month's grid, this week and the three after it. A
  * week has more room than a month's, so a day's number says the month where
  * one starts ("Jan 1"), and it keeps to one line. */
-.hd-calmonth.is-weeks .hd-calmonth__num.is-dated { white-space: nowrap; }
+.hd-calmonth__num.is-dated { white-space: nowrap; }
+.hd-calmonth__num.is-bare { display: none; }
+@container (max-width: 560px) {
+  .hd-calmonth__num.is-dated { display: none; }
+  .hd-calmonth__num.is-bare { display: inline-grid; }
+}
 
 /* --- hour by hour (#398) ------------------------------------------------------ */
 /*
@@ -505,6 +510,8 @@ button.hd-calhours__target:focus-visible { outline: 2px solid currentColor; outl
 @container (max-width: 560px) {
   .hd-calhours, .hd-calhours.is-week { --gutter: 3.6em; }
   .hd-calhours__block { padding-inline: .2em .1em; border-inline-start-width: .2em; }
+  /* A week's column is a finger wide: a block keeps its title (the day's sheet says when). */
+  .hd-calhours.is-week .hd-calhours__time { display: none; }
 }
 
 /* All day, at the top of each day (#129): a band of whole-day events, each in
