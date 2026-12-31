@@ -56,12 +56,40 @@ class Owner:
         entity = getattr(user, "person_entity_id", None)
         self.person = ctx.people.get(person_id_for(entity)) if entity else None
         self.key = self.person.id if self.person else f"account-{user.id}"
-        self.kid = _is_kid(ctx, self.person)
+        # A Guest's or a Kid's account (permissions/boards.py) gets a kid's layout:
+        # no doors, cameras, climate or car, and favorites only from its own boards.
+        self.kid = _held(ctx, user) or _is_kid(ctx, self.person)
+        self.scope = _scope(ctx, user) if self.kid else None
         self.name = (
             (self.person.display_name if self.person else "")
             or getattr(user, "name", "")
             or user.id
         )
+
+
+def _held(ctx: AppContext, user: Any) -> bool:
+    """Whether the account is held to its own boards (a Guest's or a Kid's profile)."""
+    from homeframe.permissions.boards import HELD_TO_OWN, profiles_of
+
+    return bool(HELD_TO_OWN & profiles_of(ctx, f"user:{user.id}"))
+
+
+def _scope(ctx: AppContext, user: Any) -> set[str] | None:
+    """The entities a held account may read about; an empty set when unreadable."""
+    from homeframe.permissions.boards import entity_scope_for_user
+
+    try:
+        return entity_scope_for_user(ctx, user)
+    except Exception:  # noqa: BLE001 - unreadable: held, never widened
+        log.exception("app_layout_scope_unread", user=user.id)
+        return set()
+
+
+def _trim(owner: Owner, layout: dict[str, Any]) -> dict[str, Any]:
+    """Favorites a held account may not read about are dropped, as kept and as sent."""
+    if owner.scope is not None:
+        layout["favorites"] = [f for f in layout.get("favorites", []) if f in owner.scope]
+    return layout
 
 
 def _is_kid(ctx: AppContext, person: Any) -> bool:
@@ -105,7 +133,7 @@ def _layout_of(ctx: AppContext, owner: Owner) -> tuple[dict[str, Any], bool]:
     kept = _kept(ctx, owner.key)
     if kept and isinstance(kept.get("layout"), dict):
         try:
-            return app_layout.validate(kept["layout"], kid=owner.kid), True
+            return _trim(owner, app_layout.validate(kept["layout"], kid=owner.kid)), True
         except app_layout.LayoutError:
             log.warning("app_layout_unreadable", key=owner.key)
     return app_layout.default_layout(kid=owner.kid), False
@@ -183,7 +211,7 @@ def put_layout(
 ) -> dict[str, Any]:
     owner = _owner(ctx, user, panel)
     try:
-        layout = app_layout.validate(body.layout, kid=owner.kid)
+        layout = _trim(owner, app_layout.validate(body.layout, kid=owner.kid))
     except app_layout.LayoutError as error:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, str(error)) from error
     _keep(ctx, owner, layout, owner.user.id)
