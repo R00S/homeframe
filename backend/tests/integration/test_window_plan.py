@@ -367,3 +367,52 @@ def test_a_new_room_board_is_named_for_the_room_and_drawn_for_a_wall(
     connected.put("/api/dashboards/kitchen-window", json={**board, "name": "Kitchen (window)"})
     assert connected.put("/api/window/rooms/kitchen", json=pick).status_code == 200
     assert connected.get("/api/dashboards/kitchen-window").json()["name"] == "Kitchen board"
+
+
+def test_any_list_is_a_tile_any_board_may_have(connected: AdminClient, ha: MockHA) -> None:
+    """#398: Home Assistant's lists and Homeframe's own are offered on every
+    room's board, picked for nobody, and published as a list tile."""
+    ha.state.states["todo.groceries"] = _state("todo.groceries", "3", friendly_name="Groceries")
+    body = connected.get("/api/window/rooms/kitchen").json()
+    by_key = {c["key"]: c for c in body["candidates"]}
+    listed = by_key["list:todo.groceries"]
+    assert (listed["kind"], listed["entity"], listed["label"]) == (
+        "list",
+        "todo.groceries",
+        "Groceries",
+    )
+    assert "list:todo.homeframe_shopping" in by_key, "Homeframe's own lists too"
+    assert not any(p["key"].startswith("list:") for p in body["pick"]["tiles"])
+    pick = {
+        "tiles": [{"key": "lights"}, {"key": "list:todo.groceries"}],
+        "scenes": [],
+        "assign": False,
+    }
+    response = connected.put("/api/window/rooms/kitchen", json=pick)
+    assert response.status_code == 200, response.text
+    tiles = connected.get("/api/dashboards/kitchen-window").json()["pages"][0]["widgets"][0][
+        "config"
+    ]["tiles"]
+    assert tiles[1] == {"kind": "list", "label": "Groceries", "entity": "todo.groceries"}
+    again = connected.get("/api/window/rooms/kitchen").json()
+    assert [p["key"] for p in again["pick"]["tiles"]] == ["lights", "list:todo.groceries"]
+
+
+def test_a_kept_tile_keeps_the_part_of_the_wall_it_opens(connected: AdminClient) -> None:
+    """A first board's `open` tile (core/starter.py, before #398) kept by a
+    republish still opens the shopping list: it lost its path and opened nothing."""
+    first = {"tiles": [{"key": "lights"}], "scenes": [], "assign": False}
+    assert connected.put("/api/window/rooms/kitchen", json=first).status_code == 200
+    board = connected.get("/api/dashboards/kitchen-window").json()
+    board["pages"][0]["widgets"][0]["config"]["tiles"].append(
+        {"kind": "open", "path": "shopping", "label": "Shopping list"}
+    )
+    connected.put("/api/dashboards/kitchen-window", json=board)
+    connected.post("/api/dashboards/kitchen-window/publish?force=true", json={})
+    plan = connected.get("/api/window/rooms/kitchen").json()
+    again = connected.put("/api/window/rooms/kitchen", json={**plan["pick"], "assign": False})
+    assert again.status_code == 200
+    tiles = connected.get("/api/dashboards/kitchen-window").json()["pages"][0]["widgets"][0][
+        "config"
+    ]["tiles"]
+    assert tiles[1] == {"kind": "open", "label": "Shopping list", "path": "shopping"}

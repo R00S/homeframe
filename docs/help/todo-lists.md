@@ -20,6 +20,18 @@ Without Home Assistant, Homeframe keeps the lists itself ([Without Home Assistan
 
 Any `todo` entity in Home Assistant. The house menu uses the list called Shopping list if there is one, otherwise the first list.
 
+## A list as a tile on any board
+
+Any list can be a tile on any board, with or without Home Assistant: Home Assistant's lists and Homeframe's own.
+
+1. In the admin: Rooms → open a room → **Tiles & scenes**.
+2. Press **+** and the list's name. Each list is offered by its name, as a **List** tile.
+3. Publish the board.
+
+The tile says how many items are still to do ("3 items", or "All done" when there are none). Tap it to open the list, check things off and add to it. A Homeframe list keeps working while Home Assistant is away; a Home Assistant list grays its tile until Home Assistant is back.
+
+A first board made for a house without Home Assistant already has the shopping list on it.
+
 ## Aisles
 
 A list that has received a meal's ingredients ([Mealie](mealie.md)) shows aisle headings on Homeframe's screens: produce, bakery, meat & fish, dairy, pantry, frozen, drinks, household, other. Items you add by hand or by voice are placed in an aisle too. Any other list looks as it always did.

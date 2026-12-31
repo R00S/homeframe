@@ -147,6 +147,11 @@ export function installOpen(w) {
       if (tile.page) w.live.navigate?.(tile.page);
       return;
     }
+    if (tile.kind === 'list' && tile.entity) {
+      // A shopping or to-do list (#398): the list itself, as the menu's Shopping list opens it.
+      w.openList?.(tile.entity, tile.label);
+      return;
+    }
     if (tile.kind === 'open') {
       // A part of the wall's own, as the menu opens it ("shopping").
       if (tile.path) w.openPath?.(tile.path);

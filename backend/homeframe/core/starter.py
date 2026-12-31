@@ -44,7 +44,13 @@ from typing import TYPE_CHECKING, Any, Literal
 from homeframe.core import board_templates
 from homeframe.core.errors import Conflict, NotFound
 from homeframe.core.logging import get_logger
-from homeframe.core.window_plan import VEHICLE_PLATFORMS, Candidate, house_context
+from homeframe.core.window_plan import (
+    LIST_KIND,
+    VEHICLE_PLATFORMS,
+    Candidate,
+    house_context,
+    list_candidates,
+)
 from homeframe.models.dashboard import utcnow_iso
 from homeframe.models.panel import Room
 from homeframe.storage.json_store import RecordNotFound, StorageError
@@ -346,6 +352,8 @@ async def _house_inputs(ctx: AppContext) -> dict[str, Any]:
                 f"camera:{cam}", "camera", camera_label(cam, names), camera=cam, default=index == 0
             )
         )
+    # The house's lists (#398), offered as on every room's board.
+    candidates.extend(list_candidates(states))
     look = ctx.appearance.get()
     return {
         "name": "Home",
@@ -474,7 +482,8 @@ def standalone_tiles(config: dict[str, Any], *, photos: bool) -> list[dict[str, 
     saw nothing it could press."""
     tiles: list[dict[str, Any]] = []
     if config.get("todo"):
-        tiles.append({"kind": "open", "path": "shopping", "label": "Shopping list"})
+        # The list itself (#398), the same tile any board can be given.
+        tiles.append({"kind": LIST_KIND, "entity": config["todo"], "label": "Shopping list"})
     tiles.append({"kind": "messages", "label": "Messages"})
     if not (config.get("weather") or {}).get("entity"):
         tiles.append({"kind": "setup", "what": "weather", "label": "Weather", "icon": "weather"})

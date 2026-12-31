@@ -397,8 +397,9 @@ def test_the_house_board_without_home_assistant_uses_homeframes_own(
     assert config["todo"] == "todo.homeframe_shopping"
     # Its buttons: the shopping list and the messages; weather and calendars
     # are set up, so nothing says they are missing.
-    tiles = [(t["kind"], t.get("path") or t.get("what")) for t in config["tiles"]]
-    assert tiles[:2] == [("open", "shopping"), ("messages", None)]
+    tiles = [(t["kind"], t.get("entity") or t.get("what")) for t in config["tiles"]]
+    # The list itself (#398): the tile any board can be given.
+    assert tiles[:2] == [("list", "todo.homeframe_shopping"), ("messages", None)]
     assert ("setup", "weather") not in tiles and ("setup", "calendar") not in tiles
 
 
@@ -417,8 +418,8 @@ def test_a_house_that_said_no_to_home_assistant_gets_a_board_it_can_use(
     board = admin_client.get(f"/api/dashboards/{board_id}").json()
     board = board.get("draft", board) if "pages" not in board else board
     config = board["pages"][0]["widgets"][0]["config"]
-    tiles = [(t["kind"], t.get("path") or t.get("what")) for t in config["tiles"]]
-    assert tiles[:4] == [("open", "shopping"), ("messages", None),
+    tiles = [(t["kind"], t.get("entity") or t.get("what")) for t in config["tiles"]]
+    assert tiles[:4] == [("list", "todo.homeframe_shopping"), ("messages", None),
                          ("setup", "weather"), ("setup", "calendar")]
     assert all(t["label"] for t in config["tiles"])
 
