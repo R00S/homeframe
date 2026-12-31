@@ -31,7 +31,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from homeframe.auth.passwords import verify_password
-from homeframe.auth.pin_lockout import PinLockout
+from homeframe.auth.pin_guard import PinGuard
 from homeframe.core.logging import get_logger
 from homeframe.core.ratelimit import RateLimiter
 from homeframe.ha.client import HAClient
@@ -195,10 +195,11 @@ class ServiceCaller:
     ) -> None:
         self._client = client
         self._limiter = RateLimiter(max_events=max_calls, window_seconds=window_seconds)
-        # Wrong PINs per caller, and the wait after too many (a setting:
-        # auth/pin_lockout.py), held here so a screen that reconnects is not
-        # given a fresh count (api/panel_ws/services.py, panels/basic_face.py).
-        self.pin_tries = PinLockout()
+        # Wrong PINs per caller and per house, and the wait after too many (a
+        # setting: auth/pin_lockout.py, auth/pin_guard.py), held here so a
+        # screen that reconnects is not given a fresh count, and every path
+        # that takes a PIN asks the same one.
+        self.pin_tries = PinGuard()
         # Who may do what (docs/PERMISSIONS.md), set by the context once the
         # permissions exist. Here, at the one funnel every control passes, so a
         # refusal does not depend on which screen, sheet or route asked.

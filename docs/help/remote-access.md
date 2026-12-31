@@ -23,6 +23,6 @@ For one sign-in across your home apps, with two-factor from outside, see [Single
 
 ## Common problems
 
-- **"Invalid host"**: the outside name is not under Names this server answers to. This needs a restart.
+- **"Invalid host"**: the outside name is not under Names this server answers to. Add it there: it applies at once.
 - **Signed out on every visit**: the proxy strips cookies or serves plain http; use HTTPS end to end at the proxy.
 - **Live camera video is slow away from home**: expected; phones use a relayed stream away from home.

@@ -165,5 +165,7 @@
   "admin.guide.more.people": "Who is who, and sign-ins for the family's phones.",
   "admin.guide.more.have": "Cameras, music, photos, recipes: say what you have.",
   "admin.guide.more.sources": "Your calendars and the weather for your town.",
-  "admin.guide.more.pictures": "Your own photos, for when the screens rest."
+  "admin.guide.more.pictures": "Your own photos, for when the screens rest.",
+  "admin.guide.done.hosts": "{count, plural, one {Homeframe now answers only to this name. Your screens use it:} other {Homeframe now answers only to these names. Your screens use them:}}",
+  "admin.guide.done.hostsEdit": "Change the names"
 }

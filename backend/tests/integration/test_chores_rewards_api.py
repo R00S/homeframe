@@ -356,9 +356,6 @@ PIN = "4826"
 @pytest.fixture
 def fresh_pins(monkeypatch, ctx):
     """A wall's PIN budget of its own, and the admin's PIN."""
-    from homeframe.api import chores as chores_api
-
-    monkeypatch.setattr(chores_api, "PIN_LIMITER", chores_api.RateLimiter(5, 300))
     ctx.users.set_pin(ctx.users.get("admin"), PIN)
 
 
@@ -423,9 +420,11 @@ def test_guessing_a_pin_to_trade_is_cut_off(admin_client, saver, panel_token, fr
     url = f"/api/chores/wallets/{saver}/trade"
     with without_session(admin_client) as raw:
         headers = as_panel(raw, panel_token)
-        for guess in ("1111", "2222", "3333", "4444", "5555"):
+        for guess in ("1111", "2222", "3333", "4444"):
             assert raw.post(url, json={"points": 1, "pin": guess},
                             headers=headers).status_code == 403
+        assert raw.post(url, json={"points": 1, "pin": "5555"},
+                        headers=headers).status_code == 429
         cut = raw.post(url, json={"points": 1, "pin": PIN}, headers=headers)
         assert cut.status_code == 429 and cut.json()["detail"]["code"] == "rate_limited"
     assert admin_client.get("/api/chores/wallets/ledger").json()["owed"] == {}

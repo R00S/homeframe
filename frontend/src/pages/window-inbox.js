@@ -25,6 +25,7 @@ import { formatLocale, t } from '../core/i18n.js';
 import './window-menu-sheets-words.js';
 import { closeKeyboard, openKeyboardFor } from '../core/keyboard.js';
 import { getJson, postJson } from '../runtime/api.js';
+import { pinRefusalWords } from '../core/pin-words.js';
 import { chartParts } from './window-chores.js';
 import { draftFor, eventFrame, localDate, localIso, setAllDay, shiftDay, shiftEnd, shiftStart } from './window-event.js';
 import { chip, chips, label, row, rowLevel, rowName, rows, switchButton } from './window-parts.js';
@@ -182,7 +183,7 @@ export function inboxSheet(io = inboxWallIo, { say = () => {}, onCount = () => {
       if (gone) return;
       // A wrong PIN keeps the pad, emptied; anything else closes it.
       asking = error?.code === 'pin_wrong' ? { action, digits: '', edits, only } : null;
-      say(error?.message && error.status < 500 ? error.message : t('inboxWall.failed'));
+      say(pinRefusalWords(error, error?.message && error.status < 500 ? error.message : t('inboxWall.failed')));
       draw();
     });
   }

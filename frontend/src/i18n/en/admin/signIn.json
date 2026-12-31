@@ -1,5 +1,7 @@
 {
   "admin.signIn.ingress.title": "Reload this page",
   "admin.signIn.ingress.line": "Home Assistant signs you in here. Reload this page to carry on.",
-  "admin.signIn.ingress.reload": "Reload this page"
+  "admin.signIn.ingress.reload": "Reload this page",
+  "admin.signIn.code.label": "Setup code",
+  "admin.signIn.code.hint": "It's in the server's log. Run docker logs homeframe on the machine Homeframe runs on."
 }

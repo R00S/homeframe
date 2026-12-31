@@ -455,6 +455,14 @@ describe('Done', () => {
     expect(mocked.saveSetupProgress).toHaveBeenLastCalledWith({ current_step: 'have' });
   });
 
+  it('shows the names this server now answers to, with a way to change them', async () => {
+    mocked.getSetupProgress.mockResolvedValue(progress({ current_step: 'done', finished_at: 'y', hosts: ['screens.lan', '192.0.2.71'] }));
+    render(<SetupGuide />);
+    expect(await screen.findByText('Homeframe now answers only to these names. Your screens use them:')).toBeTruthy();
+    expect(screen.getByText('screens.lan, 192.0.2.71')).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Change the names' }).getAttribute('href')).toBe('#/settings/network');
+  });
+
   it('without Home Assistant, the rest is that house\'s own: calendars and weather, not rooms and people', async () => {
     mocked.standalone.mockResolvedValue(SOLO('standalone'));
     mocked.getSetupProgress.mockResolvedValue(progress({ current_step: 'done', finished_at: 'y' }));

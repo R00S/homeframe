@@ -416,11 +416,19 @@ Precisely:
   PIN, an account gets five of them a day, then setting a PIN waits until
   tomorrow: a child's phone cannot walk the four-digit PINs to find a
   grown-up's.
-- **Wrong PINs make a screen wait.** On the wall and on the basic page alike,
-  five wrong PINs in a row make that screen's pad wait fifteen minutes, for
-  every adult's PIN at once. **Settings → Network & sign-in → Wrong PINs on
-  screens** changes the count and the wait (a day at most), or turns it off.
-  A screen's page says when its pad is waiting, with **Unlock**.
+- **Wrong PINs make a screen wait.** Every PIN pad a screen has (its
+  controls, the basic page, chores and rewards, the inbox, a TV's kid time)
+  shares one count. Five wrong PINs in a row make that screen's pad wait
+  fifteen minutes, for every adult's PIN at once. **Settings → Network &
+  sign-in → Wrong PINs on screens** changes the count and the wait (a day at
+  most), or turns it off. A screen's page says when its pad is waiting, with
+  **Unlock**.
+- **One count per house, too.** Twice that many wrong PINs across the house
+  (ten, by default, within an hour) make every screen wait as long, so screens
+  used in turn are no way round it. A waiting screen's PIN is not checked, the
+  screen says how long, and Activity says "The screen “Kitchen” stopped taking
+  PINs for 15 minutes". The right PIN works again once the wait is over, and
+  Unlock on a screen's page ends the house's wait too.
 - **The PIN is never written:** not in the audit trail, not in the logs.
 - **No check changed.** The PIN is asked for and verified exactly as before,
   the profile is still asked first, and a refused tap is a refusal
@@ -505,8 +513,17 @@ A custom tile ([CUSTOM-TILES.md](CUSTOM-TILES.md), off until switched on) is cod
 The screen hides what is not allowed where it can and explains when asked:
 
 - **Doors and locks** are shown as status only ("Locked", "Closed"), with no
-  buttons, on a Kid or Guest screen, and a tile for a single thing the profile
-  cannot switch is left off the board.
+  buttons, on a Kid screen, and a tile for a single thing the profile cannot
+  switch is left off the board.
+- **A Guest is not shown the doors at all.** On a Guest screen, a Guest's
+  phone or the visitors' Wi-Fi board, a lock, the alarm, a garage door, a gate
+  or a door is left out of the board and its state is never sent, on any
+  board. The read routes behind more-info refuse them too.
+- **A Guest's or a Kid's account opens its own boards.** Signed in, they open
+  the guest board, the board you gave them under People (their home and away
+  boards) and the boards those boards' rules lead to. Any other board's
+  address shows "This board isn't yours to open", with nothing of the board on
+  it. An admin's or an adult's session opens any board, as before.
 - Anything else the profile does not allow answers a tap with a calm line rather
   than an error: **Ask an adult** on a Kid screen, **Not available on this
   screen** elsewhere, **Not TV time right now** outside the hours you set, and

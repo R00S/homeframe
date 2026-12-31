@@ -32,7 +32,7 @@ from fastapi.testclient import TestClient
 
 from homeframe.app import create_app
 from homeframe.core.settings import Settings
-from tests.conftest import ADMIN_PASSWORD, ADMIN_USER, AdminClient, without_session
+from tests.conftest import ADMIN_PASSWORD, ADMIN_USER, AdminClient, setup_code_of, without_session
 from tests.doubles.boards import window_pages
 from tests.doubles.mock_ha import VALID_TOKEN, MockHA, threaded_mock_ha
 from tests.doubles.recording_log import RecordingLog
@@ -429,7 +429,9 @@ def test_the_guest_board_is_scoped_exactly_like_a_panel(tmp_path, ha: MockHA) ->
     with TestClient(app, client=("127.0.0.1", 40000)) as client:
         response = client.post(
             "/api/setup/admin",
-            json={"username": ADMIN_USER, "display_name": "Admin", "password": ADMIN_PASSWORD},
+            json={
+                "setup_code": setup_code_of(client),
+                "username": ADMIN_USER, "display_name": "Admin", "password": ADMIN_PASSWORD},
         )
         admin = AdminClient(client, response.json()["csrf_token"])
         admin.post("/api/setup/ha", json={"base_url": ha.http_url, "token": VALID_TOKEN})

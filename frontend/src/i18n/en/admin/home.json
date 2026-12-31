@@ -76,5 +76,7 @@
   "admin.home.suggestion.notNow": "Not now",
   "admin.home.suggestion.stop": "Stop suggesting",
   "admin.home.suggestion.stopped": "No more suggestions here. Features has everything Homeframe can do.",
-  "admin.home.goneDevice.tileReplace": "The tile “{tile}” uses {device}, which is no longer in Home Assistant. Open it to replace the device."
+  "admin.home.goneDevice.tileReplace": "The tile “{tile}” uses {device}, which is no longer in Home Assistant. Open it to replace the device.",
+  "admin.home.hosts.title": "Finish: names this server answers to",
+  "admin.home.hosts.detail": "Until they're set, a web page you open could reach this server under a name of its own. Check the names your screens use and save them."
 }

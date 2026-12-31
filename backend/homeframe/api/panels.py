@@ -302,7 +302,7 @@ def unlock_pin(
     """Unlock: the screen's wrong-PIN count and its wait end now. The PIN is
     still asked for; only the wait goes."""
     now = remote.screen_now(ctx, panel_id)  # 404 for a screen that is not there
-    ctx.services.pin_tries.reset(panel_key(panel_id))
+    ctx.services.pin_tries.unlock(panel_key(panel_id))
     ctx.audit.record(actor=admin.id, action="panel.pin_unlock", target=panel_id, request=request)
     return _with_pin_wait(ctx, panel_id, now)
 
@@ -581,7 +581,14 @@ def _authenticate_panel(request: Request | WebSocket, ctx: AppContext) -> Panel 
         request.cookies.get(PANEL_TOKEN_COOKIE),
         request.query_params.get("token"),
     )
-    return auth.authenticate(ctx, presented, _client_ip(request))
+    panel = auth.authenticate(ctx, presented, _client_ip(request))
+    if panel is not None:
+        # The name this paired screen reaches the server by (core/hosts.py):
+        # kept, so the list filled at the end of setup includes it.
+        from homeframe.core import hosts
+
+        hosts.note(ctx, request)
+    return panel
 
 
 async def authenticate_panel_async(request: Request | WebSocket, ctx: AppContext) -> Panel | None:

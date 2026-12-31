@@ -1,6 +1,8 @@
 {
   "admin.network.haAddress": "Home Assistant: {url}.",
   "admin.network.haNotConnected": "noch nicht verbunden (Verbindungen)",
+  "admin.network.hosts.used": "Bisher genutzt: {names}",
+  "admin.network.hosts.use": "Diese nutzen",
   "admin.network.pinTries.title": "Falsche PINs an Bildschirmen",
   "admin.network.pinTries.hint": "Nach zu vielen falschen PINs warten Tür, Garage und Alarmanlage eines Bildschirms eine Weile, bevor sie wieder eine PIN annehmen.",
   "admin.network.pinTries.on": "Bildschirm nach zu vielen falschen PINs warten lassen",

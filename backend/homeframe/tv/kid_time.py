@@ -54,9 +54,9 @@ from typing import Any
 from pydantic import BaseModel, Field, field_validator
 
 from homeframe.allowance.service import AllowanceError, allowance_of
+from homeframe.auth.pin_guard import guard_of
 from homeframe.chores.model import PERSON_REF_PATTERN
 from homeframe.core.logging import get_logger
-from homeframe.core.ratelimit import RateLimiter
 from homeframe.ha.config import CONFIG_COLLECTION, HA_SCHEMA_VERSION
 from homeframe.storage.json_store import RecordNotFound, StorageError
 from homeframe.tv import store as db
@@ -82,8 +82,6 @@ COALESCE_SECONDS = 0.2
 MOST_MORE = 180
 PACKAGE_PATTERN = r"^[A-Za-z0-9_.]{1,150}$"
 
-# Five wrong PINs per TV in five minutes, then a pause (as a wall's: api/chores.py).
-PIN_LIMITER = RateLimiter(max_events=5, window_seconds=300)
 
 
 #: A local day as the TV sends it.
@@ -385,14 +383,17 @@ class KidTime:
 
         if not pin:
             raise KidTimeError("pin_required")
-        key = f"tv-time-pin:{tv_id}"
-        if not PIN_LIMITER.allows(key):
+        key = f"tv:{tv_id}"
+        # A wall's own count, and the house's (auth/pin_guard.py).
+        tries = guard_of(self._ctx)
+        if tries.locked_for(key):
             raise KidTimeError("rate_limited")
         adult = await asyncio.to_thread(adult_by_pin, self._ctx, str(pin))
         if adult is None:
-            PIN_LIMITER.check(key)
+            wait = tries.failed(key)
             log.warning("tv_time_pin_rejected", tv=tv_id)
-            raise KidTimeError("pin_wrong")
+            raise KidTimeError("rate_limited" if wait else "pin_wrong")
+        tries.reset(key)
         return adult.id
 
     async def _kid_or_adult(self, tv_id: str, kid: str, pin: Any) -> None:
@@ -402,17 +403,18 @@ class KidTime:
 
         if not pin:
             raise KidTimeError("pin_required")
-        key = f"tv-time-pin:{tv_id}"
-        if not PIN_LIMITER.allows(key):
+        key = f"tv:{tv_id}"
+        tries = guard_of(self._ctx)
+        if tries.locked_for(key):
             raise KidTimeError("rate_limited")
         pin = str(pin)
-        if await asyncio.to_thread(self._kid_pin_ok, kid, pin):
+        if (await asyncio.to_thread(self._kid_pin_ok, kid, pin)
+                or await asyncio.to_thread(adult_by_pin, self._ctx, pin) is not None):
+            tries.reset(key)
             return
-        if await asyncio.to_thread(adult_by_pin, self._ctx, pin) is not None:
-            return
-        PIN_LIMITER.check(key)
+        wait = tries.failed(key)
         log.warning("tv_time_kid_pin_rejected", tv=tv_id)
-        raise KidTimeError("pin_wrong")
+        raise KidTimeError("rate_limited" if wait else "pin_wrong")
 
     async def run(self, tv: dict[str, Any], op: str, msg: dict[str, Any]) -> None:
         tv_id = tv["id"]

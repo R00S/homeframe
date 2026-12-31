@@ -658,17 +658,26 @@ const MORE: SetupStepId[] = ['rooms', 'people', 'have', 'sources', 'pictures'];
  * idea for next (the kids' chores), and the rest of setup, each a step to
  * open when wanted.
  */
-function DoneStep({ roomName, marks, shown, go }: {
+function DoneStep({ roomName, marks, shown, go, hosts }: {
   roomName: string;
   marks: Marks;
   shown: (step: SetupStep) => boolean;
   go: (step: SetupStepId) => void;
+  /** The names this server answers to, filled as setup finished (core/hosts.py). */
+  hosts?: string[];
 }) {
   const [idea, setIdea] = useState(true);
   const extras = MORE.map(setupStep).filter(shown);
   return (
     <div className="grid gap-md">
       <p className="m-0">{roomName ? t('admin.guide.done.set', { room: isolate(roomName) }) : t('admin.guide.done.setNoRoom')}</p>
+      {hosts && hosts.length ? (
+        <div className="grid gap-2xs" data-guide-hosts="">
+          <p className="m-0">{t('admin.guide.done.hosts', { count: hosts.length })}</p>
+          <p className="m-0 font-mono text-sm break-words">{hosts.join(', ')}</p>
+          <a className="hda-btn hda-btn--sm hda-btn--quiet justify-self-start" href="#/settings/network">{t('admin.guide.done.hostsEdit')}</a>
+        </div>
+      ) : null}
       {idea ? (
         <div className="hda-surface grid gap-sm">
           <p className="m-0">{t('admin.guide.done.idea')}</p>
@@ -920,7 +929,7 @@ export function SetupGuide() {
       case 'screen': return <ScreenStep room={room} roomName={roomName} connected={firstScreen} onPaired={screenPaired} />;
       case 'board': return <BoardStep scope={screenRoom ?? 'house'} roomName={roomName} />;
       case 'try': return <TryStep screen={firstScreen} roomName={roomName} standalone={standalone} />;
-      case 'done': return <DoneStep roomName={firstScreen ? roomName : ''} marks={marks} shown={shown} go={(id) => go(id)} />;
+      case 'done': return <DoneStep roomName={firstScreen ? roomName : ''} marks={marks} shown={shown} go={(id) => go(id)} hosts={progress?.hosts} />;
       case 'rooms': return <RoomsStep />;
       case 'people': return <PeopleStep />;
       case 'have': return <WhatYouHave saver={saver} onSaved={() => undefined} standalone={standalone} />;

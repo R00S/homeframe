@@ -507,6 +507,8 @@ def test_wrong_pins_lock_the_screens_pad_and_the_right_one_then_waits_too(
     assert locked.json()["code"] == "pin_locked" and "Too many" in locked.json()["error"]
     assert unasked.json()["code"] == "pin_locked", "the pad does not come up while locked"
     assert switched(ha) == []
+    assert 0 < locked.json()["retry_after"] <= PinLockoutSettings().minutes * 60 + 1
+    assert re.search(r"try again in 15 min", locked.json()["error"])
     # Counted for that screen alone; the admin's Unlock ends the wait, and a
     # right PIN clears the count.
     tries = admin_client.raw.app.state.ctx.services.pin_tries
@@ -517,7 +519,7 @@ def test_wrong_pins_lock_the_screens_pad_and_the_right_one_then_waits_too(
     with without_session(admin_client) as raw:
         assert tap(raw, token, key, False, pin="9999").json()["code"] == "pin_required"
         assert tap(raw, token, key, False, pin=HOUSE_PIN).json() == {"ok": True}
-    assert "panel:kitchen" not in tries._failures
+    assert "panel:kitchen" not in tries.screen._failures
 
 
 @pytest.mark.adversarial

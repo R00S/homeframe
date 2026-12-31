@@ -116,6 +116,7 @@ import { holdUntilLaidOut } from './window-reveal.js';
 import { installRooms } from './window-rooms.js';
 import { installTiles } from './window-tiles.js';
 import { onCloseRequest, onOpenRequest } from '../runtime/open-request.js';
+import { pinLockedWords } from '../core/pin-words.js';
 /** core/settle.js on the window board: off until it costs no frame (see below). */
 const SETTLE_BOARD = false;
 
@@ -123,16 +124,8 @@ const SETTLE_BOARD = false;
 // the window is still imported from here.
 export { dayWeatherLine, hourStrip, isMorningFor, isNightFor, leaveByLine, nextEventLine, nextEventLines, splitClock, todayLines, weatherLine } from './window-day.js';
 export { snapshotFor } from './window-common.js';
+export { pinLockedWords } from '../core/pin-words.js';
 export { tileValue } from './window-tiles.js';
-
-/** Too many wrong PINs, and when to try again: minutes under two hours, then
- * hours, or "later" when the server gave no time. */
-export function pinLockedWords(seconds) {
-  if (!Number.isFinite(seconds) || seconds <= 0) return t('window.note.pinLocked');
-  const minutes = Math.max(1, Math.ceil(seconds / 60));
-  if (minutes < 120) return t('window.note.pinLockedMinutes', { n: minutes });
-  return t('window.note.pinLockedHours', { n: Math.ceil(minutes / 60) });
-}
 
 /** Windows showing night now; the document goes dark while any is. */
 const nightWindows = new Set();

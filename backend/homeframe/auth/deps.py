@@ -161,6 +161,10 @@ def current_user(
         # Revoked: password change or explicit sign-out-everywhere.
         log.info("session_revoked", user_id=user.id)
         return None
+    # The name this signed-in browser reached the server by (core/hosts.py).
+    from homeframe.core import hosts
+
+    hosts.note(ctx, request)
     return user
 
 
@@ -256,7 +260,11 @@ def entity_scope(
     it, so a group reference resolves to the entities the tile actually shows.
     """
     if user is not None:
-        return None
+        # A Guest's or a Kid's account: its own boards' (permissions/boards.py),
+        # a Guest's without the doors. Anyone else's session: anything.
+        from homeframe.permissions.boards import entity_scope_for_user
+
+        return entity_scope_for_user(ctx, user)
     if panel is None:
         return set()
 
@@ -275,6 +283,12 @@ def entity_scope(
         dashboard = ctx.groups.expand_dashboard(ctx.dashboards.get_published(board_id))
         if dashboard is not None:
             scope |= collect_entity_ids(dashboard)
+    # A Guest screen is never told about the doors (permissions/boards.py).
+    from homeframe.permissions.boards import hidden_from
+
+    hidden = hidden_from(ctx, f"panel:{panel.id}")
+    if hidden is not None:
+        scope = {entity_id for entity_id in scope if not hidden(entity_id)}
     return scope
 
 

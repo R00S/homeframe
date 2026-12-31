@@ -165,5 +165,7 @@
   "admin.guide.more.people": "من هو من، وتسجيلات دخول لهواتف العائلة.",
   "admin.guide.more.have": "الكاميرات والموسيقى والصور والوصفات: قل ما لديك.",
   "admin.guide.more.sources": "تقاويمك والطقس في بلدتك.",
-  "admin.guide.more.pictures": "صورك الخاصة، لوقت استراحة الشاشات."
+  "admin.guide.more.pictures": "صورك الخاصة، لوقت استراحة الشاشات.",
+  "admin.guide.done.hosts": "{count, plural, one {أصبح Homeframe يستجيب لهذا الاسم فقط. تستخدمه شاشاتك:} other {أصبح Homeframe يستجيب لهذه الأسماء فقط. تستخدمها شاشاتك:}}",
+  "admin.guide.done.hostsEdit": "غيّر الأسماء"
 }

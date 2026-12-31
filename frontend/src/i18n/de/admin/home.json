@@ -76,5 +76,7 @@
   "admin.home.suggestion.notNow": "Nicht jetzt",
   "admin.home.suggestion.stop": "Keine Vorschläge mehr",
   "admin.home.suggestion.stopped": "Hier kommen keine Vorschläge mehr. Unter Funktionen steht alles, was Homeframe kann.",
-  "admin.home.goneDevice.tileReplace": "Die Kachel „{tile}“ nutzt {device}, das es in Home Assistant nicht mehr gibt. Öffne sie, um das Gerät zu ersetzen."
+  "admin.home.goneDevice.tileReplace": "Die Kachel „{tile}“ nutzt {device}, das es in Home Assistant nicht mehr gibt. Öffne sie, um das Gerät zu ersetzen.",
+  "admin.home.hosts.title": "Abschließen: Namen, auf die dieser Server antwortet",
+  "admin.home.hosts.detail": "Solange sie fehlen, könnte eine Webseite, die du öffnest, diesen Server unter einem eigenen Namen erreichen. Prüfe die Namen, die deine Bildschirme nutzen, und speichere sie."
 }
