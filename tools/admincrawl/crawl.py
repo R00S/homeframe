@@ -393,8 +393,19 @@ def open_route(page: Page, route: str, query: str = "") -> None:
     if step:
         page.request.put(f"{BASE}/api/setup/progress", data={"current_step": step}, headers=CSRF)
     inflight = _requests(page)
-    page.goto(f"{BASE}/admin{query}#{route}")
-    page.wait_for_load_state("networkidle")
+    url = f"{BASE}/admin{query}"
+    same_document = page.url.partition("#")[0] == url
+    page.goto(f"{url}#{route}")
+    # Network idle is a document's: waited for when the address loads a page.
+    # A change of the hash keeps the document, and Playwright's idle for it is
+    # the first load's, or stuck: once the main frame has fetched after its idle
+    # fired, a board preview's iframe coming in takes the idle away and only the
+    # main frame's next request gives it back. Leaving the board editor for
+    # Design waited on that, an unrelated poll 20 s or more away (the
+    # editor-phone walk's 30 s timeout at host load 13 to 17). wait_loaded counts
+    # every request of the page itself, the iframes' too.
+    if not same_document:
+        page.wait_for_load_state("networkidle")
     page.wait_for_timeout(400)
     wait_loaded(page, inflight)
 

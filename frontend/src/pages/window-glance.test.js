@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
 
-import { installGlance } from './window-glance.js';
+import { KEEP, giveUpOrder, installGlance } from './window-glance.js';
 
 // The day's lines on a short glass (#262): an 800 x 480 panel holds one line at
 // rest, so what leads matters. Made-up house throughout.
@@ -48,5 +48,59 @@ describe('the lines on a short glass lead with what matters', () => {
     expect(lines({ height: 800, weather: off, trash })).toContain('Trash day today');
     expect(lines({ height: 800, weather: off, alerts: STORM })[0]).toMatch(/^Winter Storm Warning · Severe/);
     expect(lines({ height: 800, weather: false })[0]).toBeUndefined();
+  });
+});
+
+// When the glance has no room for every line (#388): the song goes first, then
+// the day's extras, and today's reminders stay. Layout is stood in for: each line
+// 40 px tall in a column, the lines' box `room` px tall.
+describe('the lines that go when they do not all fit', () => {
+  it('gives up the song first, then the extras last first, then the reminders, keeping one', () => {
+    const { song, extra, reminder, weather, urgent } = KEEP;
+    expect(giveUpOrder([song, weather, extra, reminder, extra, reminder])).toEqual([0, 4, 2, 5, 3]);
+    expect(giveUpOrder([urgent, weather])).toEqual([1]);
+    expect(giveUpOrder([weather])).toEqual([]);
+  });
+
+  function fitted(room, { playing = true } = {}) {
+    const mk = () => document.createElement('div');
+    const linesNode = mk();
+    const box = (top, height) => ({ left: 0, right: 400, top, bottom: top + height, width: 400, height });
+    linesNode.getBoundingClientRect = () => box(0, room);
+    const states = { 'weather.home': { state: 'cloudy', attributes: { temperature: 12 } } };
+    const w = {
+      config: { morning: false, weather: 'weather.home' },
+      root: { classList: { toggle() {} }, clientHeight: 800 },
+      timeNode: mk(), ampmNode: mk(), dateNode: mk(), linesNode, hoursNode: mk(), quietNode: mk(),
+      live: { states, dashboard: {} }, alerts: [], hourly: [], daily: [], events: [], trash: { when: 'today', recycling: false },
+      countdowns: [{ title: "Mia's birthday", days: 4 }],
+      roomy: () => false, nowPlaying: () => (playing ? { title: 'A song', artist: 'A band' } : null), changed: () => true,
+    };
+    // A line shown is laid out in the column, one under another; a hidden one is not.
+    const realAppend = linesNode.replaceChildren.bind(linesNode);
+    const layout = () => {
+      let top = 0;
+      for (const node of linesNode.children) {
+        const at = top;
+        node.getBoundingClientRect = () => (node.hidden ? box(0, 0) : box(at, 40));
+        if (!node.hidden) top += 40;
+      }
+    };
+    linesNode.replaceChildren = (...nodes) => { realAppend(...nodes); layout(); };
+    const append = linesNode.append.bind(linesNode);
+    linesNode.append = (...nodes) => { append(...nodes); layout(); };
+    installGlance(w);
+    w.paintLines(states);
+    layout();
+    return [...linesNode.children].filter((node) => !node.hidden).map((node) => node.textContent);
+  }
+
+  it('drops the song before trash day, and keeps every line while they fit', () => {
+    const all = fitted(1000);
+    expect(all[0]).toBe('A song · A band');
+    expect(all).toContain('Trash day today');
+    const two = fitted(80);
+    expect(two).toEqual(['12°, cloudy', 'Trash day today']);
+    expect(fitted(80, { playing: false })).toEqual(['12°, cloudy', 'Trash day today']);
   });
 });
