@@ -472,8 +472,8 @@ class Invariants(unittest.TestCase):
         self.assertEqual((gate.PROFILES["panel5-crowd"]["w"], gate.PROFILES["panel5-crowd"]["h"]), (800, 480))
         # #406: a 7-inch 1024 x 600 panel, a theme's strip in larger text, cut text failing.
         self.assertEqual((gate.PROFILES["panel7"]["w"], gate.PROFILES["panel7"]["h"]), (1024, 600))
-        self.assertIs(gate.PANELS["panel7"], gate.LARGE_STRIP)
-        self.assertTrue(all(v.get("cut") for v in gate.LARGE_STRIP))
+        self.assertEqual([v["name"] for v in gate.PANELS["panel7"]], ["larger-clear", "larger-mono"])
+        self.assertTrue(all(v.get("cut") and v["clock"] == "16:00" for v in gate.PANELS["panel7"]))
         _, _, expect = sequences.SEQUENCES["tiles-reach"]
         self.assertEqual(expect["where"], "board")
         for words in ("elementFromPoint", ".hd-win__tiles > .hd-win__tile", ".hd-win__now", "not whole on the glass", "hd-win__tile-value", "is cut off"):

@@ -354,9 +354,15 @@ GAMES_RTL = {"name": "games-rtl", "query": "photo=1&locale=ar", "dir": "rtl", "c
              "sequences": SEQ.GAMES_NEW}
 GAMES_LARGER = {"name": "games-larger", "query": "photo=1&text=larger", "crawl": False,
                 "sequences": SEQ.GAMES_NEW}
+# A 7-inch 1024 x 600 panel in a theme's strip in larger text (#406): the long date
+# left the day's lines a box 0 px wide. The clock pinned to the afternoon: from
+# 05:00 the morning brief stands in for the day's lines, and the line judged
+# (audit.js: a shown line squeezed to nothing is cut) would come and go with
+# the hour the crawl runs at.
+PANEL7 = [{**variant, "clock": "16:00"} for variant in LARGE_STRIP]
 PANELS = {"panel5": PANEL5, "panel5-crowd": PANEL5_CROWD, "panel5-tall": PANEL5_TALL, "panel5-bedside": PANEL5_BEDSIDE,
           "panel5-cams": PANEL5_CAMS, "panel5-cams-tall": PANEL5_CAMS_TALL,
-          "panel7": LARGE_STRIP, "desk-cams": BIG_CAMS, "kitchen-cams": BIG_CAMS, "tablet-cams-tall": PANEL5_CAMS_TALL}
+          "panel7": PANEL7, "desk-cams": BIG_CAMS, "kitchen-cams": BIG_CAMS, "tablet-cams-tall": PANEL5_CAMS_TALL}
 A11Y_VARIANTS = ("day-photo", "edge-data", "stage", "rtl", "family-calendar", "family-month", "arranged")
 MATRIX = [
     BASE,
