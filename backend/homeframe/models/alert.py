@@ -30,11 +30,13 @@ exactly the kind of noise that teaches people to ignore the alert area.
 from __future__ import annotations
 
 from datetime import UTC, datetime
+from datetime import time as time_of_day
 from typing import Literal
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 from homeframe.ha.entity_ids import validate_entity_ids
+from homeframe.models.rules import parse_hhmm
 
 ALERT_COLLECTION = "alerts"
 ALERT_SCHEMA_VERSION = 1
@@ -108,7 +110,60 @@ class AlertRule(BaseModel):
         default=PERSISTENT_NOTIFICATION, pattern=NOTIFY_SERVICE_PATTERN, max_length=64
     )
 
+    # --- when and where it shows (#390) ------------------------------------
+    # Quiet hours, HH:MM: from `quiet_start` until `quiet_end` the alert stays
+    # off every screen and every phone (a window may wrap midnight). Its delay
+    # keeps counting, so a garage open since 9:50 shows at 10 PM when the
+    # quiet ends then. Both empty: any time.
+    quiet_start: str = Field(default="", max_length=5)
+    quiet_end: str = Field(default="", max_length=5)
+    # The walls it shows on, by screen id (a panel's, an e-ink display's).
+    # Empty: every screen. A phone and the admin see every alert either way:
+    # they are where somebody looks for what is wrong, not a room's wall.
+    screens: list[str] = Field(default_factory=list, max_length=64)
+
     schema_version: int = ALERT_SCHEMA_VERSION
+
+    @field_validator("quiet_start", "quiet_end")
+    @classmethod
+    def _quiet_is_a_time(cls, value: str) -> str:
+        value = value.strip()
+        if value:
+            parse_hhmm(value)  # raises on malformed input
+        return value
+
+    @field_validator("screens")
+    @classmethod
+    def _screens_are_ids(cls, screens: list[str]) -> list[str]:
+        out: list[str] = []
+        for screen in screens:
+            screen = screen.strip()
+            if not screen or len(screen) > 64:
+                raise ValueError("screens holds screen ids")
+            if screen not in out:
+                out.append(screen)
+        return out
+
+    @model_validator(mode="after")
+    def _quiet_has_both_ends(self) -> AlertRule:
+        if bool(self.quiet_start) != bool(self.quiet_end):
+            raise ValueError("quiet hours need a start and an end")
+        return self
+
+    def quiet_at(self, moment: time_of_day) -> bool:
+        """Whether `moment` is inside this rule's quiet hours."""
+        if not self.quiet_start or not self.quiet_end:
+            return False
+        start, end = parse_hhmm(self.quiet_start), parse_hhmm(self.quiet_end)
+        if start == end:
+            return False
+        if start < end:
+            return start <= moment < end
+        return moment >= start or moment < end
+
+    def shows_on(self, screen_id: str) -> bool:
+        """Whether a wall with this id shows the alert."""
+        return not self.screens or screen_id in self.screens
 
     @field_validator("entity_ids")
     @classmethod

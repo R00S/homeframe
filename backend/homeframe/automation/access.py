@@ -609,6 +609,14 @@ def view(ctx: Any, record: dict[str, Any]) -> dict[str, Any]:
             panel = ctx.panels.get(scope["panel_id"])
             if panel is not None:
                 names["panel"] = panel.name
+        # Several screens ticked: each one's name, by id.
+        screens = {}
+        for panel_id in scope.get("panel_ids") or []:
+            panel = ctx.panels.get(str(panel_id))
+            if panel is not None:
+                screens[panel.id] = panel.name
+        if screens:
+            names["panels"] = screens
         # Who the conditions name, as the household calls them (never an id).
         wanted = {c.get("entity_id") for c in rule.get("conditions") or []
                   if str(c.get("entity_id") or "").startswith("person.")}

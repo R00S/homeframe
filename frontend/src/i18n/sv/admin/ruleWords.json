@@ -14,7 +14,7 @@
   "admin.ruleWords.scope.global": "Varje skärm",
   "admin.ruleWords.scope.occupied": "Det rum som används",
   "admin.ruleWords.scope.room": "Ett rum",
-  "admin.ruleWords.scope.panel": "En skärm",
+  "admin.ruleWords.scope.panel": "Skärmar jag väljer",
   "admin.ruleWords.label.person": "En person",
   "admin.ruleWords.label.package": "Ett paket",
   "admin.ruleWords.label.car": "En bil",
@@ -67,5 +67,18 @@
   "admin.ruleWords.when.gameStarts": "ett spel startar på {console}",
   "admin.ruleWords.when.gameStops": "ett spel stoppas på {console}",
   "admin.ruleWords.when.gameNamedStarts": "{game} startar på {console}",
-  "admin.ruleWords.when.gameNamedStops": "{game} stoppas på {console}"
+  "admin.ruleWords.when.gameNamedStops": "{game} stoppas på {console}",
+  "admin.ruleWords.when.above": "{entity} stiger över {value}",
+  "admin.ruleWords.if.onlyWhen": "bara när {gates}",
+  "admin.ruleWords.if.between": "mellan {from} och {until}",
+  "admin.ruleWords.if.awake": "skärmen är vaken",
+  "admin.ruleWords.if.roomInUse": "{room} används",
+  "admin.ruleWords.if.aRoomInUse": "rummet används",
+  "admin.ruleWords.if.away": "{person} är borta",
+  "admin.ruleWords.if.inRoom": "{person} är i {room}",
+  "admin.ruleWords.if.nothing": "ett villkor utan val",
+  "admin.ruleWords.if.dark": "efter mörkrets inbrott",
+  "admin.ruleWords.if.daylight": "i dagsljus",
+  "admin.ruleWords.if.is": "{entity} är {value}",
+  "admin.ruleWords.if.isNot": "{entity} inte är {value}"
 }

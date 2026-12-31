@@ -51,7 +51,7 @@ class Article:
         for line in self.body.splitlines()[1:]:
             text = line.strip()
             if text and not text.startswith("#"):
-                return plain(text)[:200]
+                return clip(plain(text))
         return ""
 
 
@@ -92,6 +92,21 @@ def plain(text: str) -> str:
     text = text.replace("|", " ")
     text = re.sub(r"^\s*(#+|[-+>]|\d+\.)\s+", "", text)
     return re.sub(r"\s{2,}", " ", text).strip()
+
+
+PREVIEW = 200
+
+
+def clip(text: str, limit: int = PREVIEW) -> str:
+    """A preview of at most `limit` characters that ends on a whole word,
+    with an ellipsis when it was cut ("Music Assis" was #391)."""
+    if len(text) <= limit:
+        return text
+    cut = text[: limit - 1]
+    space = cut.rfind(" ")
+    if space > limit // 2:
+        cut = cut[:space]
+    return cut.rstrip(" ,;:.-–—") + "…"
 
 
 @lru_cache(maxsize=1)
@@ -295,4 +310,4 @@ def _line(article: Article, words: list[str]) -> str:
             best, best_count = ln, count
             if count == len(words):
                 break
-    return plain(best)[:200] if best else article.summary()
+    return clip(plain(best)) if best else article.summary()

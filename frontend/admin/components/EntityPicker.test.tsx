@@ -115,7 +115,7 @@ describe('EntityPicker devices it cannot offer', () => {
     await openPicker(['light']);
     const line = await screen.findByText(/2 Home Assistant devices aren't listed here/);
     expect(line.textContent).toMatch(/no ID of their own \(a unique ID\)/);
-    expect(screen.getByRole('link', { name: 'Why, and how to add them' }).getAttribute('href')).toBe('#help/missing-devices');
+    expect(screen.getByRole('link', { name: 'Why, and how to add them' }).getAttribute('href')).toBe('?help=missing-devices');
   });
 
   it('says nothing when every device can be picked', async () => {

@@ -179,7 +179,7 @@ describe('adopting a screen that runs a kiosk app', () => {
     const can = screen.getByRole('list', { name: 'What Homeframe can do through WallPanel' });
     expect(within(can).getByText(/WallPanel cannot turn the screen off/)).toBeTruthy();
     expect(screen.getByText(/switch to the Homeframe app later/)).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'Setting up WallPanel' }).getAttribute('href')).toBe('#help/wallpanel');
+    expect(screen.getByRole('link', { name: 'Setting up WallPanel' }).getAttribute('href')).toBe('?help=wallpanel');
   });
 
   it('shows a failed test in words and keeps Add off', async () => {
@@ -244,7 +244,7 @@ describe('adopting a screen that runs a kiosk app', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Test' }));
     await screen.findByText(/set its page by hand/);
     expect(mocks.testKiosk).toHaveBeenCalledWith({ app: 'kiosk_satellite', ref: 'dev1' });
-    expect(screen.getByRole('link', { name: 'Setting up Kiosk Satellite' }).getAttribute('href')).toBe('#help/kiosk-satellite');
+    expect(screen.getByRole('link', { name: 'Setting up Kiosk Satellite' }).getAttribute('href')).toBe('?help=kiosk-satellite');
   });
 
   it('picks the Home Assistant device of a Kiosk Satellite found on the network', async () => {

@@ -13,9 +13,11 @@
  * a web page.
  */
 
-import { el, replaceChildren, safeUrl } from './dom.js';
+import { el, icon as iconEl, replaceChildren, safeUrl } from './dom.js';
 import { DRAG_THRESHOLD_PX } from './dragcontrol.js';
 import { t } from './i18n.js';
+import { ICONS } from './icons.js';
+import { hasNativeKeyboard } from './keyboard.js';
 import { pinRefusalWords } from './pin-words.js';
 
 /* 450, the artifact's hold_duration_ms (interactions.tap_hold_semantics). */
@@ -537,15 +539,22 @@ export function withPinRetry(callService, { prompt = confirmDialog } = {}) {
  * Returns a promise resolving true/false. The PIN variant is verified
  * server-side; this only collects it.
  */
-export function confirmDialog(message, { requirePin = false } = {}) {
+export function confirmDialog(message, { requirePin = false, nativeKeys = hasNativeKeyboard() } = {}) {
   return new Promise((resolve) => {
     const pinInput = requirePin
       ? el('input', {
           class: 'hd-confirm__pin',
-          attrs: { type: 'password', inputmode: 'numeric', autocomplete: 'off',
-            'aria-label': t('confirm.pinLabel') },
+          attrs: { type: 'password', inputmode: 'numeric', pattern: '[0-9]*', autocomplete: 'off',
+            maxlength: String(MAX_PIN), 'aria-label': t('confirm.pinLabel') },
+          // Digits only, whichever keys typed them (#389).
+          on: { input: () => { pinInput.value = pinInput.value.replace(/\D+/g, '').slice(0, MAX_PIN); } },
         })
       : null;
+    // A screen with Homeframe's own keyboard (a Pi wall) gets a number pad like
+    // the alarm's instead of the letter keys (#389); a phone or a tablet raises
+    // its own number keys from `inputmode`.
+    const pad = pinInput && !nativeKeys ? pinPad(pinInput) : null;
+    if (pad) pinInput.dataset.noKeyboard = '';
 
     const finish = (value) => {
       overlay.remove();
@@ -564,6 +573,7 @@ export function confirmDialog(message, { requirePin = false } = {}) {
       children: [
         el('p', { class: 'hd-confirm__message', text: message }),
         pinInput,
+        pad,
         el('div', {
           class: 'hd-confirm__buttons',
           children: [
@@ -599,6 +609,32 @@ export function confirmDialog(message, { requirePin = false } = {}) {
     document.addEventListener('keydown', onKeyDown);
     document.body.appendChild(overlay);
     (pinInput ?? dialog.querySelector('.hd-btn--primary'))?.focus();
+  });
+}
+
+/** The longest PIN the box takes: an alarm's code is at most this long too. */
+const MAX_PIN = 12;
+
+/** The digits, an erase and a clear, writing into `field`: the alarm keypad's layout. */
+function pinPad(field) {
+  const put = (next) => {
+    field.value = next.slice(0, MAX_PIN);
+    field.dispatchEvent(new Event('input', { bubbles: true }));
+  };
+  const key = (text, onPress, { label = text, cls = '' } = {}) => el('button', {
+    class: ['hd-btn', 'hd-confirm__key', cls].filter(Boolean),
+    text,
+    attrs: { type: 'button', 'aria-label': label },
+    // The field keeps its focus: a key press is not a tap away from it.
+    on: { pointerdown: (event) => event.preventDefault(), click: onPress },
+  });
+  const digits = ['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((d) => key(d, () => put(field.value + d)));
+  const erase = key('', () => put(field.value.slice(0, -1)), { label: t('confirm.erase'), cls: 'hd-confirm__key--erase' });
+  erase.append(iconEl(ICONS.backspace, { size: 22 }));
+  return el('div', {
+    class: 'hd-confirm__pad',
+    attrs: { role: 'group', 'aria-label': t('confirm.pinPad') },
+    children: [...digits, erase, key('0', () => put(field.value + '0')), key(t('confirm.clear'), () => put(''))],
   });
 }
 

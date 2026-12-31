@@ -57,8 +57,6 @@
   "admin.ruleEditor.pickRoom": "— pick a room —",
   "admin.ruleEditor.noRooms": "No rooms yet — add one under People & rooms to target it.",
   "admin.ruleEditor.roomInUse.none": "“The room in use” needs rooms with an occupancy sensor — add them under People & rooms, or this reaches nothing.",
-  "admin.ruleEditor.whichScreen": "Which screen",
-  "admin.ruleEditor.pickScreen": "— pick a screen —",
   "admin.ruleEditor.schedule": "Schedule",
   "admin.ruleEditor.schedule.hint": "When it is allowed to fire, and how often.",
   "admin.ruleEditor.cooldown": "Wait before repeating",
@@ -105,6 +103,12 @@
   "admin.ruleEditor.noteHint": "The note the screens show, like \"The washer is done\".",
   "admin.ruleEditor.screensHint": "Every screen, a room's screens, or one screen.",
   "admin.ruleEditor.whichRoomHint": "The room whose screens act.",
-  "admin.ruleEditor.whichScreenHint": "The one screen that acts.",
-  "admin.ruleEditor.quietHint": "In these hours the rule does nothing."
+  "admin.ruleEditor.whichScreenHint": "The screens that act.",
+  "admin.ruleEditor.quietHint": "In these hours the rule does nothing.",
+  "admin.ruleEditor.firesWhen.above": "rises above a number",
+  "admin.ruleEditor.above": "Rises above",
+  "admin.ruleEditor.above.hint": "A freezer warming, say: degrees.",
+  "admin.ruleEditor.whichScreens": "Which screens",
+  "admin.ruleEditor.needsScreen": "Tick at least one screen.",
+  "admin.ruleEditor.noScreens": "No screens yet. Add one under Screens first."
 }

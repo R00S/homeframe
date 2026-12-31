@@ -57,8 +57,6 @@
   "admin.ruleEditor.pickRoom": "– välj ett rum –",
   "admin.ruleEditor.noRooms": "Inga rum än – lägg till ett under Personer och rum för att rikta det dit.",
   "admin.ruleEditor.roomInUse.none": "”Rummet som används” kräver rum med en närvarosensor – lägg till dem under Personer och rum, annars når detta ingen.",
-  "admin.ruleEditor.whichScreen": "Vilken skärm",
-  "admin.ruleEditor.pickScreen": "– välj en skärm –",
   "admin.ruleEditor.schedule": "Schema",
   "admin.ruleEditor.schedule.hint": "När det får utlösas, och hur ofta.",
   "admin.ruleEditor.cooldown": "Vänta innan upprepning",
@@ -93,5 +91,12 @@
   "admin.ruleEditor.game.game": "Spel",
   "admin.ruleEditor.game.gameHint": "En del av spelets namn, oavsett versaler. Lämna tomt för vilket spel som helst, eller en konsol som inte säger vilket.",
   "admin.ruleEditor.game.gamePlaceholder": "Minecraft",
-  "admin.ruleEditor.game.words": "En varning, en anteckning eller ett meddelande kan säga ”{console}”, ”{game}” och ”{person}”; ett skript får dem också."
+  "admin.ruleEditor.game.words": "En varning, en anteckning eller ett meddelande kan säga ”{console}”, ”{game}” och ”{person}”; ett skript får dem också.",
+  "admin.ruleEditor.whichScreenHint": "Skärmarna som reagerar.",
+  "admin.ruleEditor.firesWhen.above": "stiger över ett tal",
+  "admin.ruleEditor.above": "Stiger över",
+  "admin.ruleEditor.above.hint": "En frys som blir varmare, till exempel: grader.",
+  "admin.ruleEditor.whichScreens": "Vilka skärmar",
+  "admin.ruleEditor.needsScreen": "Kryssa i minst en skärm.",
+  "admin.ruleEditor.noScreens": "Inga skärmar än. Lägg till en under Skärmar först."
 }

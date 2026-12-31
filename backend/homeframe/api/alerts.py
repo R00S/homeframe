@@ -14,8 +14,9 @@ from __future__ import annotations
 import re
 
 from fastapi import APIRouter, Depends, HTTPException, status
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ValidationError
 
+from homeframe.alerts.engine import for_screen
 from homeframe.alerts.house import HouseActionError
 from homeframe.alerts.watcher import restricted, without_cameras
 from homeframe.auth.deps import caller_of, get_context, require_admin, require_viewer
@@ -52,6 +53,10 @@ class AlertRuleRequest(BaseModel):
     notify_service: str = Field(
         default=PERSISTENT_NOTIFICATION, pattern=NOTIFY_SERVICE_PATTERN, max_length=64
     )
+    # Quiet hours (HH:MM, both or neither) and the screens it shows on (#390).
+    quiet_start: str = Field(default="", max_length=5)
+    quiet_end: str = Field(default="", max_length=5)
+    screens: list[str] = Field(default_factory=list, max_length=64)
 
 
 @router.get("")
@@ -86,8 +91,12 @@ def live_document(ctx: AppContext, viewer: User) -> dict:
     # never disagree about what is wrong.
     alerts = ctx.alert_watcher.current()
     permissions = restricted(ctx)
-    if permissions is not None and not permissions.sees_cameras(caller_of(viewer)):
+    caller = caller_of(viewer)
+    if permissions is not None and not permissions.sees_cameras(caller):
         alerts = without_cameras(alerts)
+    # A wall is told the alerts for it (AlertRule.screens, #390); a person, all.
+    if caller.startswith("panel:"):
+        alerts = for_screen(alerts, caller.removeprefix("panel:"))
     return {"alerts": alerts}
 
 
@@ -130,7 +139,12 @@ async def save_rule(
     if not _ID_RE.match(rule_id):
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Invalid alert id")
 
-    rule = AlertRule(id=rule_id, **payload.model_dump())
+    try:
+        rule = AlertRule(id=rule_id, **payload.model_dump())
+    except ValidationError as exc:
+        # Quiet hours with one end, a time that is not one: said, not a 500.
+        message = exc.errors()[0].get("msg", "Invalid alert") if exc.errors() else "Invalid alert"
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, message) from exc
     # The phone it pushes to must be one Home Assistant has: a notify action
     # that does not exist failed at every alert, in a log line nobody read.
     if rule.notify and rule.notify_service.startswith("notify."):

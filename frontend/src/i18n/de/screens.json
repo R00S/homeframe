@@ -705,5 +705,8 @@
   "window.note.pinLockedMinutes": "Zu viele falsche PINs: versuch es in {n} Min. noch mal",
   "window.note.pinLockedHours": "Zu viele falsche PINs: versuch es in {n} Std. noch mal",
   "window.note.pinLocked": "Zu viele falsche PINs: versuch es später noch mal",
-  "window.note.lightHold": "Halte ein Licht gedrückt, um seine Helligkeit einzustellen"
+  "window.note.lightHold": "Halte ein Licht gedrückt, um seine Helligkeit einzustellen",
+  "confirm.erase": "Löschen",
+  "confirm.clear": "Leeren",
+  "confirm.pinPad": "Ziffernblock für die PIN"
 }

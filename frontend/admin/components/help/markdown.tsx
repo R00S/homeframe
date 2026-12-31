@@ -85,7 +85,7 @@ export function inline(text: string, onArticle: (name: string) => void, key = ''
       const href = match[7]!;
       const article = articleOf(href);
       if (article) {
-        out.push(<a key={k} href={`#help/${article}`} onClick={(event) => { event.preventDefault(); onArticle(article); }}>{label}</a>);
+        out.push(<a key={k} href={`?help=${encodeURIComponent(article)}`} onClick={(event) => { if (event.metaKey || event.ctrlKey) return; event.preventDefault(); onArticle(article); }}>{label}</a>);
       } else if (/^https?:\/\//.test(href)) {
         out.push(<a key={k} href={href} target="_blank" rel="noopener noreferrer">{label}</a>);
       } else {

@@ -20,6 +20,8 @@ const ARTICLE = {
 describe('the help sheet', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    // Each test starts on a page with no article in its address.
+    window.history.replaceState(null, '', '/admin/');
     mocks.helpArticles.mockResolvedValue({ articles: [{ name: 'plex', title: 'Plex and Seasons', summary: 'TV rows.' }] });
     mocks.helpArticle.mockImplementation(async (name: string) => (name === 'plex'
       ? { name: 'plex', title: 'Plex and Seasons', markdown: '# Plex and Seasons\n\nRows.' } : ARTICLE));
@@ -78,6 +80,55 @@ describe('the help sheet', () => {
     fireEvent.change(await screen.findByLabelText('Search help'), { target: { value: 'plex rows' } });
     await waitFor(() => expect(mocks.searchHelp).toHaveBeenCalledWith('plex rows'));
     expect(await screen.findByRole('list', { name: 'Search results' })).toBeTruthy();
+  });
+});
+
+describe("an article's address (#391)", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    window.history.replaceState(null, '', '/admin/#/home');
+    mocks.helpArticles.mockResolvedValue({ articles: [{ name: 'plex', title: 'Plex and Seasons', summary: 'TV rows.' }] });
+    mocks.helpArticle.mockImplementation(async (name: string) => (name === 'plex'
+      ? { name: 'plex', title: 'Plex and Seasons', markdown: '# Plex and Seasons\n\nRows.' } : ARTICLE));
+  });
+
+  it('puts the article in the address, and Back closes the article, then Help', async () => {
+    render(<><HelpHost /><HelpLink article="music-assistant">About it</HelpLink></>);
+    fireEvent.click(screen.getByRole('link', { name: 'About it' }));
+    expect(await screen.findByRole('heading', { name: 'What Music Assistant adds' })).toBeTruthy();
+    expect(window.location.search).toBe('?help=music-assistant');
+    expect(window.location.hash).toBe('#/home');
+
+    act(() => { window.history.back(); });
+    expect(await screen.findByRole('list', { name: 'More' })).toBeTruthy();
+    expect(window.location.search).toBe('?help=');
+    act(() => { window.history.back(); });
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(window.location.search).toBe('');
+    expect(window.location.hash).toBe('#/home');
+  });
+
+  it('opens the article a sent address names, and closing takes Help out of the history', async () => {
+    window.history.replaceState(null, '', '/admin/?help=plex#/home');
+    render(<HelpHost />);
+    expect(await screen.findByRole('heading', { name: 'Plex and Seasons' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Close help' }));
+    await waitFor(() => expect(window.location.search).toBe(''));
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('copies the address to send someone', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    render(<HelpHost />);
+    act(() => openHelp('plex'));
+    await screen.findByRole('heading', { name: 'Plex and Seasons' });
+    fireEvent.click(screen.getByRole('button', { name: 'Copy link' }));
+    await waitFor(() => expect(writeText).toHaveBeenCalledWith(`${window.location.origin}/admin/?help=plex`));
+    expect(await screen.findByRole('button', { name: 'Link copied' })).toBeTruthy();
+    writeText.mockRejectedValueOnce(new Error('no clipboard'));
+    fireEvent.click(screen.getByRole('button', { name: 'Link copied' }));
+    expect((await screen.findByRole('link', { name: /\?help=plex$/ })).getAttribute('href')).toBe(`${window.location.origin}/admin/?help=plex`);
   });
 });
 

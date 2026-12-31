@@ -20,6 +20,15 @@ const STOP_WORDS = new Set(`
 const wordsIn = (text) => String(text).toLowerCase().replace(/\u2019/g, "'").match(/[\p{L}\p{N}_']+/gu) ?? [];
 
 /** A word without its plural or possessive ending ("lights", "light's": "light"). */
+/** A preview ending on a whole word, as the server's (features/help.py `clip`, #391). */
+export function clip(text, limit = 200) {
+  if (text.length <= limit) return text;
+  let cut = text.slice(0, limit - 1);
+  const space = cut.lastIndexOf(' ');
+  if (space > limit / 2) cut = cut.slice(0, space);
+  return `${cut.replace(/[ ,;:.\-–—]+$/, '')}…`;
+}
+
 export function stem(raw) {
   const word = raw.replace(/'/g, '');
   for (const [end, keep] of [['ies', 'y'], ['sses', 'ss'], ['s', '']]) {
@@ -93,7 +102,7 @@ export function searchHelp(http, query) {
       const count = words.filter((w) => low.includes(w)).length;
       if (count > bestCount) { best = ln; bestCount = count; if (count === words.length) break; }
     }
-    scored.push({ found, score, row, line: best ? plain(best).slice(0, 200) : (row.summary ?? '') });
+    scored.push({ found, score, row, line: best ? clip(plain(best)) : (row.summary ?? '') });
   }
   if (!scored.length) return { results: [] };
   const most = Math.max(...scored.map((s) => s.found));
