@@ -128,7 +128,7 @@ describe('the date gives the day its first line in a strip', () => {
     const states = { 'weather.home': { state: 'partlycloudy', attributes: { temperature: 54 } } };
     const w = {
       config: { morning: false, weather: 'weather.home' },
-      root: { classList: { toggle() {} }, clientHeight: 600 },
+      root: Object.defineProperty(mk(), 'clientHeight', { value: 600 }),
       timeNode: mk(), ampmNode: mk(), dateNode, linesNode, hoursNode: mk(), quietNode: mk(),
       live: { states, dashboard: {} }, alerts: [], hourly: [], daily: [], events: [],
       roomy: () => false, nowPlaying: () => null, changed: () => true,
