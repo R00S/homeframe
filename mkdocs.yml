@@ -41,8 +41,6 @@ exclude_docs: |
   north-star/
   schema/
   store/
-  buffy-framework-*.x.md
-  old-branch-timelines/
 
 validation:
   nav:

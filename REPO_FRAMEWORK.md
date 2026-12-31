@@ -1,6 +1,6 @@
 # Repo framework
 
-Global framework: `framework/FRAMEWORK.md` in `R00S/buffy-partnership` at v0.1.16.
+Global framework: `framework/FRAMEWORK.md` in `R00S/buffy-partnership` at v0.1.21.
 
 ## Homeframe additions
 
