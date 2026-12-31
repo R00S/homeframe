@@ -19,5 +19,14 @@
   "admin.pair.noRoom": "No room",
   "admin.pair.idWillBe": "Its id will be {id}.",
   "admin.pair.namePlaceholder.tv": "Den TV",
-  "admin.pair.namePlaceholder.screen": "Hall screen"
+  "admin.pair.namePlaceholder.screen": "Hall screen",
+  "admin.pair.loopback": "This admin is open as {host}, and on a new screen that means the screen itself. Type this computer’s address on your network in its place: its IP address, with the same port.",
+  "admin.pair.awake.title": "Keep it on",
+  "admin.pair.awake.hint": "A wall in a browser should never dim or lock.",
+  "admin.pair.awake.https": "Opened over HTTPS, the board asks the browser to keep the screen awake by itself. Over plain HTTP the browser doesn’t allow that, so set the device not to sleep:",
+  "admin.pair.awake.ipadTitle": "An iPad or iPhone",
+  "admin.pair.awake.ipadLock": "Settings → Display & Brightness → Auto-Lock: Never. Keep it plugged in.",
+  "admin.pair.awake.ipadGuided": "Settings → Accessibility → Guided Access: on. Open the board, triple-click the top (or Home) button and tap Start. It stays on the board, and nobody can leave it without the Guided Access passcode.",
+  "admin.pair.awake.ipadHome": "To fill the display, use Safari’s Share → Add to Home Screen once the board shows, and open it from the new icon.",
+  "admin.pair.awake.android": "Android: in the device’s own Display settings, set Screen timeout to the longest there is, or turn on Stay awake under Developer options while it charges."
 }

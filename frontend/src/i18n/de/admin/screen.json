@@ -204,7 +204,6 @@
   "admin.screen.list.none": "Noch keine Bildschirme",
   "admin.screen.list.add": "Bildschirm hinzufügen",
   "admin.screen.list.noneBody": "Jedes Tablet, jeder Fernseher, jedes Handy oder übrige Monitor kann einer sein.",
-  "admin.screen.list.retired": "Ein ausgemustertes Board",
   "admin.screen.list.roomBoard": "{name} (das des Raums)",
   "admin.screen.list.nothing": "Noch nichts",
   "admin.screen.list.einkShows": "Seine E-Ink-Seite",

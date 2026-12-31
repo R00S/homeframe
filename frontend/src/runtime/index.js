@@ -56,6 +56,7 @@ import { wireStatus } from './boot-status.js';
 import { createVoiceIndicator } from './voice-indicator.js';
 import { wireIntercom } from './intercom-boot.js';
 import { createPresence } from './presence.js';
+import { keepAwake } from './wake-lock.js';
 import { setIntercomCall } from '../core/intercom.js';
 import { setMusicAccess } from '../core/music-access.js';
 import { setNowPlayingShown } from '../core/now-playing-pref.js';
@@ -204,6 +205,9 @@ export function bootRuntime({
     rt.ignoreTouch(Boolean(message?.ignore_touch));
     // This screen's own Now Playing switch (#202).
     setNowPlayingShown(message?.now_playing);
+    // A room's screen stays on (#387): the browser's wake lock where it has
+    // one. Not a person's own phone (no quiet spell is theirs: home_after_s null).
+    if (panelId && message?.home_after_s != null && !previewPins().preview) keepAwake();
   });
   rt.ignoreTouch();
   if (panelId) import('./home-return.js').then(({ wireHomeReturn }) => wireHomeReturn(rt)).catch(() => {});

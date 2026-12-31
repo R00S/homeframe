@@ -127,3 +127,34 @@ def test_pages_may_be_framed_by_home_assistant_only_through_ingress(app: FastAPI
         inside = c.get("/pair", headers=HEADERS)
     assert "frame-ancestors 'self'" in inside.headers["content-security-policy"]
     assert "frame-ancestors 'none'" in _csp("n", "/login")
+
+
+def test_an_admin_opened_as_localhost_tells_screens_its_network_address(
+    app: FastAPI, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """#387: the address and the QR for a new screen said localhost, the screen itself."""
+    import homeframe.announce as announce
+    from homeframe.api import admin
+
+    monkeypatch.setattr(announce, "lan_addresses", lambda: ["192.0.2.7"])
+    monkeypatch.setattr(admin, "DOCKERENV", tmp_path / "no-dockerenv")
+    # One client (one event loop for the app); each host signed in on its own.
+    with TestClient(app) as c:
+        said = _address(c, "http://localhost:8080")
+        assert said == {"origin": "http://192.0.2.7:8080", "ingress": False, "loopback": True}
+        # In a container on Docker's network its own addresses are no use to a screen.
+        (tmp_path / "dockerenv").touch()
+        monkeypatch.setattr(admin, "DOCKERENV", tmp_path / "dockerenv")
+        monkeypatch.setattr(announce, "lan_addresses", lambda: ["172.17.0.2"])
+        assert _address(c, "http://127.0.0.1:8080")["origin"] is None
+        # Opened by its network address: that one, as before.
+        assert _address(c, "http://192.0.2.9:8080")["origin"] == "http://192.0.2.9:8080"
+
+
+def _address(c: TestClient, origin: str) -> dict:
+    signed = c.post(
+        f"{origin}/api/auth/login",
+        json={"username": "owner", "password": "an-owners-long-password"},
+    )
+    assert signed.status_code == 200, signed.text
+    return c.get(f"{origin}/api/server/address").json()

@@ -42,6 +42,7 @@
   "admin.accounts.field.home": "Zuhause-Board",
   "admin.accounts.field.homeNone": "— keins – das Handy wird abgewiesen",
   "admin.accounts.field.homeLater": "— später wählen —",
+  "admin.accounts.field.homeLaterHint": "Ohne Board zeigt ihr Handy, dass sie angemeldet sind, und wartet. Wählst du hier später eins, öffnet es sich von selbst.",
   "admin.accounts.field.retired": "{id} – ausgemustertes Raster-Board",
   "admin.accounts.field.id": "ID",
   "admin.accounts.updated": "{name} aktualisiert.",

@@ -204,7 +204,6 @@
   "admin.screen.list.none": "لا شاشات بعد",
   "admin.screen.list.add": "إضافة شاشة",
   "admin.screen.list.noneBody": "يمكن لأي جهاز لوحي أو تلفاز أو هاتف أو شاشة احتياطية أن يكون واحدة.",
-  "admin.screen.list.retired": "لوحة متقاعدة",
   "admin.screen.list.roomBoard": "{name} (لوحة الغرفة)",
   "admin.screen.list.nothing": "لا شيء بعد",
   "admin.screen.list.einkShows": "صفحته بالحبر الإلكتروني",

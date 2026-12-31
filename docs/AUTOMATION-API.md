@@ -344,7 +344,7 @@ screen id is `tv:<id>` (see `screens`).
 | --- | --- | --- |
 | `show_message` | screens | `message`, `title`, `seconds` (5–3600, 60), `rooms`, `screens` |
 | `show_camera` | screens | `camera`, `title`, `seconds`, `rooms`, `screens` |
-| `show_page` | screens | `page` (a board's page; on TVs `home`, `weather`, `morning`, `night`, `cameras`), `rooms`, `screens` |
+| `show_page` | screens | `page` (a board's page, by id or name; on TVs `home`, `weather`, `morning`, `night`, `cameras`), `rooms`, `screens`. Only the screens that have the page get it; a page none there has is refused (404) with the pages there are |
 | `clear_screens` | screens | `rooms`, `screens` |
 | `display` | screens | `what` (`camera`, `message`, `page`, `clear`) and the fields above: Home Assistant's `homeframe.display` |
 | `show_board` | screens | `board` (id or name), `page`, `screens` or `rooms` (`["all"]`: every wall and tablet), `seconds` (0: stay) |

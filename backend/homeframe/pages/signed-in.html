@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!--__REFRESH__-->
+<title>Signed in · Homeframe</title>
+<link rel="icon" href="/pages/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/pages/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/pages/apple-touch-icon.png">
+<link rel="stylesheet" href="/pages/font.css">
+<link rel="stylesheet" href="/pages/auth.css">
+</head>
+<body>
+<!-- A person signed in who has no board yet, or who opened the admin and does
+     not run it (api/pages.py `signed_in_page`, #385): a page, not the raw
+     JSON refusal the API gives a program. With no board it looks again every
+     30 seconds, so a board picked in the admin arrives by itself. -->
+<main>
+  <h1>Homeframe</h1>
+  <p class="sub">You’re signed in as <strong>__NAME__</strong>.</p>
+  <p class="hint" id="no-board" hidden>Ask whoever runs Homeframe to pick a board for you. It opens here by itself once they have.</p>
+  <p class="hint" id="not-admin" hidden>The admin is for whoever runs Homeframe.</p>
+  <p class="hint" id="admin-pick" hidden>Pick one for yourself under <strong>People → Accounts</strong> in the admin.</p>
+  <p class="links"><a class="sso-link" id="board" href="/panel" hidden>Open your board</a><a class="sso-link" id="admin" href="/admin#/people/accounts" hidden>Open the admin</a><a class="sso-link" href="/account">Your account</a></p>
+</main>
+</body>
+</html>
