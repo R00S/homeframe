@@ -47,8 +47,11 @@ export const appPart = lazyPart('app face', () => Promise.all([
  * at once.
  */
 let appAnswer;
+/** The ask in flight: a boot's early one (primePhone) and the mount's are one request. */
+let asking = null;
 export function appLayoutFor(w, search = globalThis.location?.search ?? '') {
   if (appAnswer !== undefined) return Promise.resolve(appAnswer);
+  if (asking) return asking;
   const params = new URLSearchParams(search);
   const pin = params.get('app');
   const api = w.live?.api;
@@ -56,10 +59,12 @@ export function appLayoutFor(w, search = globalThis.location?.search ?? '') {
   if (pin === '0') asked = Promise.resolve(null);
   else if (pin === '1' && params.get('layout')) asked = appPart.load().then((m) => m.templateLayout(params.get('layout'))).then((got) => (got ? { ...got, preview: params.has('preview') } : null));
   else asked = Promise.resolve(api?.appLayout?.()).then((got) => got ?? null);
-  return asked.catch(() => null).then((got) => {
+  asking = asked.catch(() => null).then((got) => {
     appAnswer = got?.layout ? got : null;
+    asking = null;
     return appAnswer;
   });
+  return asking;
 }
 /**
  * A phone's boot, started before its board is drawn (#327): the page says
@@ -79,7 +84,7 @@ export function primePhone({ app, api } = {}, search = globalThis.location?.sear
   else appLayoutFor({ live: { api } }, search).then(face);
 }
 /** Tests: ask again. */
-export function _resetAppAnswer() { appAnswer = undefined; }
+export function _resetAppAnswer() { appAnswer = undefined; asking = null; }
 
 /** Is this window on a phone: the board's `phone` key, else the device class the canvas carries. */
 export function isPhoneFace(config = {}, doc = globalThis.document) {
