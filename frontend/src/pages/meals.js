@@ -166,6 +166,8 @@ export function createMealsFace(ctx) {
     suggestion: null,
     // The household's own plan (#398): shown, never planned from here.
     home: false,
+    // A recipe link's code on its way (openLink).
+    linking: null,
   };
 
   const note = el('p', { class: 'hd-meals__note', attrs: { role: 'status' } });
@@ -283,7 +285,8 @@ export function createMealsFace(ctx) {
         : null,
     );
     show('link');
-    linkCode(meal.url).then((svg) => {
+    // The code's room is held (`.hd-meals__codebox`), so it arrives in place.
+    state.linking = linkCode(meal.url).then((svg) => {
       if (!state.destroyed && holder.isConnected) holder.append(svg);
     }, () => {});
   };
@@ -322,7 +325,7 @@ export function createMealsFace(ctx) {
       tonight.replaceChildren(el('div', {
         class: 'hd-meals__hero is-empty',
         children: [
-          el('span', { class: 'hd-meals__eyebrow', text: 'Tonight' }),
+          el('span', { class: 'hd-meals__eyebrow', text: t('meals.tonight.eyebrow') }),
           el('b', { class: ['hd-meals__heroname', 'hd-figure'], text: t('meals.tonight.empty') }),
           el('span', { class: 'hd-meals__note', text: t('meals.home.planned') }),
         ],

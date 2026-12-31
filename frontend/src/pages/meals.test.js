@@ -260,7 +260,7 @@ describe("the household's own plan, without Mealie (#398)", () => {
     expect(view.hidden).toBe(false);
     expect(view.textContent).toContain('Tacos');
     expect(view.textContent).toContain('recipes.example');
-    for (let i = 0; i < 20 && !view.querySelector('svg'); i += 1) await flush();
+    await face._state.linking;
     expect(view.querySelector('svg[role="img"]')).toBeTruthy();
     expect(face.back()).toBe(true);
     expect(view.hidden).toBe(true);
