@@ -192,6 +192,9 @@ PROFILES = {
     "panel5-crowd": {"w": 800, "h": 480, "dpr": 1, "touch": 66},
     "panel5-tall": {"w": 480, "h": 800, "dpr": 1, "touch": 66},
     "panel5-bedside": {"w": 800, "h": 480, "dpr": 1, "touch": 66},
+    # A 7-inch 1024 x 600 panel (#406): the kitchen's board in a theme's header
+    # strip in larger text, where the long date left the day's lines no room.
+    "panel7": {"w": 1024, "h": 600, "dpr": 1, "touch": 60},
     # The same panel with six cameras behind its camera tile (#245), lying down and
     # upright: judged for the camera's sheet and tile (PANEL5_CAMS), not crawled.
     "panel5-cams": {"w": 800, "h": 480, "dpr": 1, "touch": 66},
@@ -353,7 +356,7 @@ GAMES_LARGER = {"name": "games-larger", "query": "photo=1&text=larger", "crawl":
                 "sequences": SEQ.GAMES_NEW}
 PANELS = {"panel5": PANEL5, "panel5-crowd": PANEL5_CROWD, "panel5-tall": PANEL5_TALL, "panel5-bedside": PANEL5_BEDSIDE,
           "panel5-cams": PANEL5_CAMS, "panel5-cams-tall": PANEL5_CAMS_TALL,
-          "desk-cams": BIG_CAMS, "kitchen-cams": BIG_CAMS, "tablet-cams-tall": PANEL5_CAMS_TALL}
+          "panel7": LARGE_STRIP, "desk-cams": BIG_CAMS, "kitchen-cams": BIG_CAMS, "tablet-cams-tall": PANEL5_CAMS_TALL}
 A11Y_VARIANTS = ("day-photo", "edge-data", "stage", "rtl", "family-calendar", "family-month", "arranged")
 MATRIX = [
     BASE,
