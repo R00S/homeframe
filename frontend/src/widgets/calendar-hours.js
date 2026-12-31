@@ -209,7 +209,7 @@ export function hoursGrid(entries, lanes, hidden, { days, now = new Date(), rows
       attrs: open
         ? { type: 'button', 'data-control': '', ...(day.getTime() === today ? { 'aria-current': 'date' } : {}) }
         : { role: 'group', 'aria-label': said },
-      children: open ? [el('span', { class: 'hd-calmonth__said', text: said })] : [],
+      children: open ? [el('span', { class: 'hd-calhours__said', text: said })] : [],
       on: open ? { click: (native) => { native.stopPropagation(); open(day, items); } } : {},
     });
   });
@@ -271,7 +271,7 @@ export function hoursView(entries, lanes, hidden, { from, count = 1, go, pick, .
     return button;
   };
   return el('div', {
-    class: ['hd-calmonth__view', 'is-hours'],
+    class: 'hd-calhours__view',
     children: [
       periodHead(title, {
         now: current ? null : t('calendar.today'),
@@ -279,7 +279,7 @@ export function hoursView(entries, lanes, hidden, { from, count = 1, go, pick, .
         previous: { go: () => go(step(-1)), label: t(count > 1 ? 'calendar.hours.previousWeek' : 'calendar.hours.previousDay') },
         next: { go: () => go(step(1)), label: t(count > 1 ? 'calendar.hours.nextWeek' : 'calendar.hours.nextDay') },
         extra: [el('div', {
-          class: 'hd-win__agenda-modes',
+          class: 'hd-calhours__span',
           attrs: { role: 'group', 'aria-label': t('calendar.hours.span') },
           children: [choice(1, t('calendar.hours.day')), choice(7, t('calendar.hours.week'))],
         })],

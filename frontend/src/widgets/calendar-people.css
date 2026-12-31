@@ -358,7 +358,18 @@ button.hd-calmonth__day { position: relative; overflow: hidden; }
   row-gap: .2em;
 }
 /* The view is the container: the grid's own gutter follows its width. */
-.hd-calmonth__view.is-hours { container-type: inline-size; }
+.hd-calhours__view { display: flex; flex-direction: column; gap: .6em; container-type: inline-size; }
+.hd-calhours__span { display: flex; flex-wrap: wrap; gap: .4em; }
+/* The day in words, for a screen reader: not on the glass (as the month's). */
+.hd-calhours__said {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  inline-size: 1px;
+  block-size: 1px;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 .hd-win__agenda .hd-calhours { --cal-dim: var(--hd-win-fg-a62); }
 .hd-calhours__day {
   display: flex;
