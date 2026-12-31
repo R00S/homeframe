@@ -42,6 +42,7 @@
   "admin.accounts.field.home": "لوحة الوجود في البيت",
   "admin.accounts.field.homeNone": "— لا شيء: يُرفض هاتفه",
   "admin.accounts.field.homeLater": "— اختر لاحقًا —",
+  "admin.accounts.field.homeLaterHint": "بدون لوحة، يعرض هاتفه أنه مسجّل الدخول وينتظر. اختر لوحة هنا لاحقًا وستُفتح تلقائيًا.",
   "admin.accounts.field.retired": "{id} — لوحة شبكية متقاعدة",
   "admin.accounts.field.id": "المعرّف",
   "admin.accounts.updated": "حُدِّث {name}.",

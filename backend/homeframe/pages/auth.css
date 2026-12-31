@@ -107,3 +107,12 @@ code { font-family: var(--mono); font-size: 12px; color: var(--dim);
 @media (prefers-contrast: more) {
   :root { --dim: var(--ink); --line: var(--ink); --accent-text: var(--ink); }
 }
+/* The signed-in and account pages (#385): their links and a quiet button,
+   one under another, below the page's one primary action. */
+.links { display: grid; gap: 10px; margin: 18px 0 0; }
+.links [hidden], .hint[hidden] { display: none; }
+button.quiet { color: var(--ink); background: var(--card); border-color: var(--line); }
+button.quiet:hover { border-color: rgba(128,128,128,.45); filter: none; }
+.ok { margin: 0 0 14px; padding: 9px 12px; font-size: 14px; color: var(--ink);
+      border-left: 2px solid var(--accent); border-radius: 0 10px 10px 0; background: var(--field); }
+.ok[hidden] { display: none; }

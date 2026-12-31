@@ -303,6 +303,20 @@ describe('a reassignment reaches the screen without a touch', () => {
     expect(assigned).toEqual([]);
   });
 
+  it('ignores a page its board does not have, and stays on its board (#384)', async () => {
+    // It was taken for a board's id: the wall went to /dashboards/weather
+    // and sat on "This board isn't published" until somebody touched it.
+    seedCache();
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    bootRuntime({ mountPoint, dashboardId: 'bedroom' });
+    deliver({ type: 'switch_page', page_id: 'weather' });
+    await vi.waitFor(() => expect(warn).toHaveBeenCalledTimes(1));
+    deliver({ type: 'switch_dashboard', dashboard_id: 'bedroom', page_id: 'weather' });
+    await vi.waitFor(() => expect(warn).toHaveBeenCalledTimes(2));
+    expect(assigned).toEqual([]);
+    warn.mockRestore();
+  });
+
   it('escapes a dashboard id it did not choose', async () => {
     // The id comes from the server, but the server takes it from an admin form;
     // a path-traversal shaped id must arrive encoded, not interpreted.

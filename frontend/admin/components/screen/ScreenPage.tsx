@@ -528,6 +528,9 @@ function Overview({ panel, rooms, dashboards, boardName, roomBoard, themeRow, on
   const editShows = shows ? boardModeHash(shows, panel.dashboard_id && panel.dashboard_id !== roomBoard ? 'settings' : 'tiles') : null;
   const house = useHouseLanguage();
   const houseTextSize = useHouseTextSize();
+  // Retired: a grid board in the list. One not in the list at all (made a
+  // moment ago elsewhere, #386) is said by its id, never called retired.
+  const listed = panel.dashboard_id ? dashboards.some((board) => board.id === panel.dashboard_id) : false;
   const retired = panel.dashboard_id && !windowBoards.some((board) => board.id === panel.dashboard_id) ? panel.dashboard_id : null;
   const roomName = (id: string | null | undefined) => rooms.find((room) => room.id === id)?.name ?? null;
   const boardOfRoom = (id: string | null | undefined) => rooms.find((room) => room.id === id)?.board_id ?? null;
@@ -599,7 +602,7 @@ function Overview({ panel, rooms, dashboards, boardName, roomBoard, themeRow, on
                 <option value="" disabled={!roomBoard && !!panel.dashboard_id}>
                   {roomBoard ? t('admin.screen.board.roomOption', { board: boardName(roomBoard) ?? t('admin.screen.board.its') }) : t('admin.screen.board.noRoomBoard')}
                 </option>
-                {retired ? <option value={retired} disabled>{t('admin.screen.board.retired')}</option> : null}
+                {retired ? <option value={retired} disabled>{listed ? t('admin.screen.board.retired') : retired}</option> : null}
                 {windowBoards.map((board) => (
                   <option key={board.id} value={board.id} disabled={!board.published}>
                     {board.published ? board.name : t('admin.screen.board.unpublished', { name: board.name })}

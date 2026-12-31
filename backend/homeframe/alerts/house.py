@@ -508,15 +508,8 @@ class HouseContracts:
         down — `display_request` from Home Assistant, and the voice brain's
         bridge commands (homeframe/tv), share it. Returns the panels reached."""
         what = str(data.get("what") or "")
-        # `screens` names panels by id (the Home Assistant integration's
-        # screen picker); with screens and no rooms, only those screens.
-        screens = {s.lower() for s in _ids(data.get("screens"))}
-        rooms = _rooms(data.get("rooms")) if data.get("rooms") or not screens else set()
-        panels = [
-            panel for panel in self._ctx.panels.list()
-            if "all" in rooms or (panel.room_id or "").lower() in rooms
-            or panel.id.lower() in screens
-        ]
+        rooms, panels = self.reached(data)
+        missed: list[str] = []
         seconds = _int(data.get("seconds")) or 60
         camera = str(data.get("camera") or "")[:64]
         text = " — ".join(
@@ -557,14 +550,72 @@ class HouseContracts:
                 })
             elif what == "page" and data.get("page"):
                 # A page of the screen's own board, the way a rule's
-                # `switch_page` action sends it (rules/engine.py).
-                self._ctx.directives.send(panel.id, {
-                    "type": "switch_page", "page_id": str(data.get("page"))[:64],
-                })
+                # `switch_page` action sends it (rules/engine.py). Only to a
+                # screen whose board has it (#384): a wall sent a page it does
+                # not have was left on "This board isn't published".
+                page_id = self.page_on(panel, str(data.get("page"))[:64])
+                if page_id is None:
+                    missed.append(panel.id)
+                    continue
+                self._ctx.directives.send(panel.id, {"type": "switch_page", "page_id": page_id})
             elif what == "clear":
                 self._ctx.directives.send(panel.id, {"type": "dismiss_overlay"})
-        log.info("display_request", what=what, rooms=sorted(rooms), panels=[p.id for p in panels])
-        return [p.id for p in panels]
+        reached = [p.id for p in panels if p.id not in missed]
+        log.info("display_request", what=what, rooms=sorted(rooms), panels=reached,
+                 **({"no_such_page": missed} if missed else {}))
+        return reached
+
+    def reached(self, data: dict[str, Any]) -> tuple[set[str], list[Any]]:
+        """The rooms named and the panels a display request reaches."""
+        # `screens` names panels by id (the Home Assistant integration's
+        # screen picker); with screens and no rooms, only those screens.
+        screens = {s.lower() for s in _ids(data.get("screens"))}
+        rooms = _rooms(data.get("rooms")) if data.get("rooms") or not screens else set()
+        panels = [
+            panel for panel in self._ctx.panels.list()
+            if "all" in rooms or (panel.room_id or "").lower() in rooms
+            or panel.id.lower() in screens
+        ]
+        return rooms, panels
+
+    def _pages_shown(self, panel: Any) -> list[Any] | None:
+        """The pages of the board this panel shows now, as published; None
+        when that cannot be told (no board attached, nothing published)."""
+        try:
+            presence = self._ctx.presence
+            board_id = presence.currently_shown().get(panel.id) or presence.resolve_for_panel(panel)
+            published = self._ctx.dashboards.get_published(board_id) if board_id else None
+        except Exception:  # noqa: BLE001 - not knowing is not a refusal
+            return None
+        return list(published.pages) if published is not None else None
+
+    def page_on(self, panel: Any, page: str) -> str | None:
+        """The id of the page called `page` (its id or its name) on the board
+        this panel shows, or None when the board has no such page. A board
+        that cannot be read is sent the page as asked, as before."""
+        pages = self._pages_shown(panel)
+        if pages is None:
+            return page
+        wanted = page.strip().casefold()
+        for candidate in pages:
+            if candidate.id == page or candidate.id.casefold() == wanted:
+                return candidate.id
+        for candidate in pages:
+            if (getattr(candidate, "name", "") or "").strip().casefold() == wanted:
+                return candidate.id
+        return None
+
+    def pages_there(self, data: dict[str, Any]) -> list[str]:
+        """The pages the boards of the panels a request reaches have, by
+        name (their id where they have none), for the refusal of one they
+        do not (#384)."""
+        names: list[str] = []
+        for panel in self.reached(data)[1]:
+            for page in self._pages_shown(panel) or []:
+                name = (getattr(page, "name", "") or "").strip() or page.id
+                if name not in names:
+                    names.append(name)
+        return names
 
 
 async def _hub_broadcast(message: dict[str, Any], rooms: list[str] | None) -> Any:

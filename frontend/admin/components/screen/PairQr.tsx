@@ -20,6 +20,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import { api, ApiError, type PairInvite, type ScreenWaiting } from '../../api';
 import { useServerOrigin } from '../../lib/serverOrigin';
+import { LoopbackNote } from './ServerAddress';
 import { Section } from '../Shell';
 import { Button, Status } from '../ui/ad';
 import { t } from '../../../src/core/i18n.js';
@@ -91,6 +92,7 @@ export function PairQr({ waiting, onSetUp }: {
         <div className="hda-stack min-w-0 flex-[1_1_18rem]">
           <p className="m-0">{t('admin.pairQr.how')}</p>
           <p className="m-0 hda-small hda-dim">{t('admin.pairQr.once', { origin })}</p>
+          <LoopbackNote origin={origin} />
           {error && (
             <>
               <Status status={{ tone: 'error', message: error }} />
