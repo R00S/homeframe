@@ -569,5 +569,9 @@
   "admin.chores.internet.note.title": "Vad varje router kan blockera",
   "admin.chores.internet.note.col.router": "Router",
   "admin.chores.internet.note.col.can": "Vad den kan och inte kan",
-  "admin.chores.internet.note.everywhere": "Med vilken router som helst: en telefon med mobildata, en grannes Wi-Fi eller en VPN stoppas inte, och en enhet som byter Wi-Fi-adress kan slinka ut tills du lägger till den igen."
+  "admin.chores.internet.note.everywhere": "Med vilken router som helst: en telefon med mobildata, en grannes Wi-Fi eller en VPN stoppas inte, och en enhet som byter Wi-Fi-adress kan slinka ut tills du lägger till den igen.",
+  "admin.chores.people.title": "Poäng och sviter",
+  "admin.chores.people.emptySolo": "Lägg till en barnprofil nedan, eller lägg till personer under Personer.",
+  "admin.chores.kid.hintSolo": "För ett barn som inte loggar in. Barnet väljs med sitt ansikte på en vägg.",
+  "admin.chores.house.away.hintSolo": "En syssla som är sen, ska vara klar inom två timmar eller fortfarande är öppen kl. 17:00 visas som ledig på schemat. Den som gör den får poängen."
 }

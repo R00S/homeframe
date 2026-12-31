@@ -22,5 +22,9 @@
   "admin.templates.tab.cameras": "Kameror",
   "admin.templates.tab.security": "Säkerhet",
   "admin.templates.tab.inbox": "Inkorg",
-  "admin.templates.tab.custom": "Egen flik"
+  "admin.templates.tab.custom": "Egen flik",
+  "admin.templates.use": "Använd i ett rum…",
+  "admin.templates.useWhich": "Vilket rum börjar från {name}?",
+  "admin.templates.usePick": "Välj ett rum…",
+  "admin.templates.useNoRooms": "Lägg först till ett rum under Rum."
 }
