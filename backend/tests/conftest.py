@@ -268,12 +268,21 @@ def without_session(client: AdminClient) -> Iterator[TestClient]:
             client.raw.cookies.set(name, value)
 
 
+def setup_code_of(client: TestClient) -> str:
+    """The server's one-time setup code (auth/setup_code.py), as its log
+    prints it: a test client is no home-network address."""
+    from homeframe.auth.setup_code import code_for
+
+    return code_for(client.app.state.ctx)
+
+
 @pytest.fixture
 def admin_client(app: FastAPI) -> Iterator[AdminClient]:
     with TestClient(app) as client:
         response = client.post(
             "/api/setup/admin",
             json={
+                "setup_code": setup_code_of(client),
                 "username": ADMIN_USER,
                 "display_name": "Admin",
                 "password": ADMIN_PASSWORD,

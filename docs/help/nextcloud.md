@@ -26,7 +26,7 @@ Leave **Add and change events from Homeframe** ticked for calendars the screens 
 
 ## Adding and changing events
 
-- Phones (the Homeframe app) can add, change and delete on any calendar with changes allowed. Wall screens can once their board allows it (Boards → the board → **Allow calendar edits**).
+- Phones (the Homeframe app) can add, change and delete on any calendar with changes allowed. Wall screens can once their board allows it (Design → Boards → the board → **Allow calendar edits**).
 - A change or delete on a repeating event applies to that day only, never the whole series.
 - Homeframe never overwrites a change made elsewhere a moment earlier: it says so, and you try again.
 - Homeframe reads each calendar every 15 minutes unless you chose otherwise, and at once after a change made from Homeframe.

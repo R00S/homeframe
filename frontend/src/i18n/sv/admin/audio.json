@@ -1,0 +1,14 @@
+{
+  "admin.audio.title": "Ljud",
+  "admin.audio.playsOn": "Spelas på",
+  "admin.audio.playsOn.tablet": "Den här surfplattans egen högtalare: plingljud, meddelanden, utrop och samtal. Slå på högtalaren nedan för att även spela husets musik här.",
+  "admin.audio.playsOn.itself": "Den här skärmens egen ljudutgång: dess plingljud och larm. Musik och utrop spelas på rummets högtalare.",
+  "admin.audio.playsOn.room": "Rummets högtalare: den här skärmen har inget eget ljud, så dess plingljud spelas på rummets rösthögtalare.",
+  "admin.audio.levels": "Volym",
+  "admin.audio.levels.house": "Den här skärmen har ingen egen volym. Ställ in nivåerna på rummets högtalare.",
+  "admin.audio.quiet": "Tysta timmar",
+  "admin.audio.quiet.window": "Tyst från {start} till {end}.",
+  "admin.audio.quiet.none": "Inget nattfönster är inställt.",
+  "admin.audio.quiet.rule": "Under den hålls intercom-samtal till den här skärmen som missade och plingsignaler för meddelanden är tysta, om inte samtalet eller meddelandet är brådskande. Ett rum som sover räknas också som tyst.",
+  "admin.audio.quiet.change": "Ändra nattfönstret på Översikt"
+}

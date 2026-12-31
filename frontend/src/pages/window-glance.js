@@ -40,6 +40,29 @@ export function houseWeather(states = {}) {
 }
 
 
+/**
+ * How long a line of the day holds on when the glance has no room for them all
+ * (#388): the song goes first, then the day's extras (the air, a trip, a
+ * birthday, dinner, the consoles), last first; then today's reminders (an
+ * event, trash day, a package, a family note, when to leave), then the
+ * weather; an alert and time to leave last. Before, the lines went from the
+ * end, and the song, which leads them, stayed while trash day went.
+ */
+export const KEEP = Object.freeze({ song: 0, extra: 1, reminder: 2, weather: 3, urgent: 4 });
+const KEEP_BY_ICON = { weather: KEEP.weather, alert: KEEP.urgent, calendar: KEEP.reminder, car: KEEP.reminder, package: KEEP.reminder, textBox: KEEP.reminder };
+
+/**
+ * Which lines to give up, in turn, when they do not all fit: the lowest `KEEP`
+ * first and, of one rank, the last first. `ranks[i]` is line i's; the answer is
+ * line indexes. One line is always kept.
+ */
+export function giveUpOrder(ranks) {
+  return ranks.map((rank, at) => ({ rank, at }))
+    .sort((a, b) => a.rank - b.rank || b.at - a.at)
+    .slice(0, Math.max(0, ranks.length - 1))
+    .map(({ at }) => at);
+}
+
 /** The glance part of a window face: `w` is the face's shared state (pages/window.js). */
 export function installGlance(w) {
   const { config, root, timeNode, ampmNode, dateNode, linesNode, hoursNode, quietNode } = w;
@@ -74,6 +97,88 @@ export function installGlance(w) {
     return el('div', { class: ['hd-win__line', mark].filter(Boolean), children: [glyph(iconName), el('span', { text })] });
   }
 
+  /* The lines drawn, each with its rank (KEEP), in their order. */
+  let drawn = [];
+  /** A line inside the lines' box, whole: not wrapped into the clipped column,
+   *  not on a row under the strip's first, not hidden by a rule. */
+  function wholeIn(node, box) {
+    const r = node.getBoundingClientRect();
+    return r.width > 0 && r.height > 0 && r.left >= box.left - 1 && r.right <= box.right + 1
+      && r.top >= box.top - 1 && r.bottom <= box.bottom + 1;
+  }
+  /**
+   * Every line back, then the fewest given up, by rank (giveUpOrder), for the
+   * rest to show whole. A line given up is hidden and moved last, so a rule
+   * counting lines (:nth-child, themes/window.css) counts the ones shown, and
+   * it stays in the page, said as given up (the crawl's audit lists it).
+   */
+  function fitLines() {
+    if (!drawn.length) return;
+    for (const { node } of drawn) {
+      node.hidden = false;
+      node.classList.remove('is-given-up');
+    }
+    if (drawn.some(({ node }, i) => linesNode.children[i] !== node)) linesNode.replaceChildren(...drawn.map(({ node }) => node));
+    const box = linesNode.getBoundingClientRect();
+    // Not laid out (a face not shown yet, a page with no layout): nothing to measure.
+    if (!box.width && !box.height) return;
+    const kept = new Set(drawn.map(({ node }) => node));
+    const fits = () => [...kept].every((node) => wholeIn(node, linesNode.getBoundingClientRect()));
+    for (const at of giveUpOrder(drawn.map(({ rank }) => rank))) {
+      if (fits()) return;
+      const { node } = drawn[at];
+      kept.delete(node);
+      node.hidden = true;
+      node.classList.add('is-given-up');
+      linesNode.append(node);
+    }
+  }
+  /**
+   * The next hours on one row, each whole: an hour past the row's end goes,
+   * from the last ("10 PM" wrapped to two lines at 1024 x 600 in larger text,
+   * and the row took the room of a line, #388). Returns whether any are shown.
+   */
+  function fitHours() {
+    const hours = [...hoursNode.children];
+    for (const hour of hours) hour.hidden = false;
+    hoursNode.hidden = !hours.length;
+    const box = hoursNode.getBoundingClientRect();
+    if (!hours.length || (!box.width && !box.height)) return false;
+    for (let i = hours.length - 1; i > 0 && !wholeIn(hours[i], box); i -= 1) hours[i].hidden = true;
+    return true;
+  }
+  /**
+   * The glance fitted: the hours, then the lines. With one line left of
+   * several, the hours give way when that lets more lines show (1024 x 600 in
+   * larger text: the weather alone under the hours, #388).
+   */
+  function fitGlance() {
+    if (!fitHours()) {
+      fitLines();
+      return;
+    }
+    const shown = () => drawn.filter(({ node }) => !node.hidden).length;
+    fitLines();
+    const one = shown();
+    if (one !== 1 || drawn.length < 2) return;
+    hoursNode.hidden = true;
+    fitLines();
+    if (shown() > one) return;
+    hoursNode.hidden = false;
+    fitLines();
+  }
+  // A glass turned, or its words a size larger: the lines fitted again.
+  const RO = globalThis.ResizeObserver;
+  if (RO && globalThis.Element && root instanceof globalThis.Element) {
+    let size = '';
+    new RO(() => {
+      const now = `${root.clientWidth}x${root.clientHeight}`;
+      if (now === size) return;
+      size = now;
+      fitGlance();
+    }).observe(root);
+  }
+
   let machine = null;
   /* The weather line off this board (`weather.line: false`, or `weather: false`):
      its weather entity still feeds alerts and forecasts. */
@@ -81,6 +186,9 @@ export function installGlance(w) {
   function paintLines(states) {
     const weatherId = idOf(config.weather) ?? w.live.dashboard?.chrome?.weather_entity ?? houseWeather(w.live.states);
     const out = [];
+    // Each line's rank when they do not all fit (KEEP); untold, by its icon.
+    const ranked = new Map();
+    const rank = (entry, keep) => { ranked.set(entry, keep); return entry; };
     const morning = isMorningFor(config, states);
     root.classList.toggle('is-morning', morning);
     if (morning && w.brief?.people?.length) {
@@ -115,7 +223,7 @@ export function installGlance(w) {
       if (weather && !hideWeather) out.push(['weather', weather]);
       // A big screen (the kitchen's and bedroom's 15") has room for more of
       // the day; the desk's 7" keeps one line of each.
-      for (const next of nextEventLines(w.events, new Date(), w.roomy() ? 2 : 1)) out.push(['calendar', next]);
+      for (const next of nextEventLines(w.events, new Date(), w.roomy() ? 2 : 1)) out.push(rank(['calendar', next], KEEP.reminder));
     }
     // A person's own brief already says when to leave for its first event: not twice.
     if (morning) {
@@ -130,7 +238,7 @@ export function installGlance(w) {
       count: w.roomy() ? 2 : 1, only: w.brief?.person?.entity_id ?? '',
     });
     const afterWeather = out.findIndex(([icon]) => icon === 'weather') + 1;
-    out.splice(afterWeather, 0, ...leaving.filter((l) => !l.lead).map((l) => l.entry));
+    out.splice(afterWeather, 0, ...leaving.filter((l) => !l.lead).map((l) => rank(l.entry, KEEP.reminder)));
     if (hideWeather) {
       for (let i = out.length - 1; i >= 0; i -= 1) if (out[i][0] === 'weather') out.splice(i, 1);
     }
@@ -140,7 +248,7 @@ export function installGlance(w) {
     if (alertEntry) out.splice(out.findIndex(([icon]) => icon === 'weather') + 1, 0, alertEntry);
     // The air, pollen and UV when they matter (window-air.js, #350), under the
     // weather and its alert; in the morning with the brief's for the day.
-    const air = airLines(w.air, morning ? w.brief?.air : null, w.roomy() ? 2 : 1);
+    const air = airLines(w.air, morning ? w.brief?.air : null, w.roomy() ? 2 : 1).map((entry) => rank(entry, KEEP.extra));
     if (air.length) {
       const after = Math.max(out.findIndex(([icon]) => icon === 'alert'), out.findIndex(([icon]) => icon === 'weather'));
       out.splice(after + 1, 0, ...air);
@@ -150,40 +258,40 @@ export function installGlance(w) {
     // Its code is on demand: asked for once the board has a machine, then the lines again.
     const left = extras.loaded;
     machine ??= JSON.stringify(config).includes('"appliance"');
-    if (left) for (const said of left.windowCountdowns(w, config, states)) out.push(['autorenew', said.text]);
+    if (left) for (const said of left.windowCountdowns(w, config, states)) out.push(rank(['autorenew', said.text], KEEP.extra));
     else if (machine) extras.load().then(() => paintLines(w.live.states), () => {});
     // The house's next trip, morning and evening: "Vietnam in 4 days".
     const trip = tripLine(w.trip, w.brief);
-    if (trip) out.push(['airplane', trip]);
+    if (trip) out.push(rank(['airplane', trip], KEEP.extra));
     // Birthdays and big days the household typed in (Household → Countdowns).
-    for (const text of countdownLines(w.countdowns, w.roomy() ? 2 : 1)) out.push(['calendar', text]);
+    for (const text of countdownLines(w.countdowns, w.roomy() ? 2 : 1)) out.push(rank(['calendar', text], KEEP.extra));
     // Trash day (Household → Countdowns → Trash day): the evening before and on the day.
     const trash = trashLine(w.trash);
     const trashEntry = trash ? [w.trash.recycling ? 'autorenew' : 'calendar', trash] : null;
-    if (trashEntry) out.push(trashEntry);
+    if (trashEntry) out.push(rank(trashEntry, KEEP.reminder));
     // Packages (#348, Household → Packages): one at the door, else today's.
     const packages = packagesLine(getPackages());
     const packagesEntry = packages ? ['package', packages.text] : null;
-    if (packagesEntry) out.push(packagesEntry);
+    if (packagesEntry) out.push(rank(packagesEntry, KEEP.reminder));
     // Playing now on the consoles (#342): "Robin is playing Astro Bot on the PS5".
-    for (const text of gameLines(getGames(), w.roomy() ? 2 : 1)) out.push(['gamepad', text]);
+    for (const text of gameLines(getGames(), w.roomy() ? 2 : 1)) out.push(rank(['gamepad', text], KEEP.extra));
     // Energy on the screens (#347): the car done charging and a good time to run
     // the dishwasher or laundry while they hold; in the morning, yesterday's use.
-    for (const entry of energyLines(w.energyNow, morning ? w.brief?.energy : null).slice(0, w.roomy() ? 2 : 1)) out.push(entry);
+    for (const entry of energyLines(w.energyNow, morning ? w.brief?.energy : null).slice(0, w.roomy() ? 2 : 1)) out.push(rank(entry, KEEP.extra));
     // Tonight's dinner from the meal plan (window-meals.js), morning and evening.
-    for (const text of w.mealLines?.(morning) ?? []) out.push(['food', text]);
+    for (const text of w.mealLines?.(morning) ?? []) out.push(rank(['food', text], KEEP.extra));
     // What this room is playing leads the lines, at rest too.
     const np = w.nowPlaying(states);
-    if (np) out.unshift(['music', [np.title, np.artist].filter(Boolean).map(isolate).join(' · ')]);
+    if (np) out.unshift(rank(['music', [np.title, np.artist].filter(Boolean).map(isolate).join(' · ')], KEEP.song));
     // Time to leave leads even that.
-    out.unshift(...leaving.filter((l) => l.lead).map((l) => l.entry));
+    out.unshift(...leaving.filter((l) => l.lead).map((l) => rank(l.entry, KEEP.urgent)));
     // A short glass (800 x 480) holds one line at rest, and the rest were not drawn
     // (#262): a Severe or worse alert leads, else a package at the door (#348),
     // else trash day, else the usual lead.
     const urgent = (root.clientHeight || globalThis.innerHeight) < 560
       && (['extreme', 'severe'].includes(alerts[0]?.severity) ? alertEntry
         : packages?.porch ? packagesEntry : trashEntry);
-    if (urgent) out.unshift(...out.splice(out.indexOf(urgent), 1));
+    if (urgent) out.unshift(...out.splice(out.indexOf(urgent), 1).map((entry) => rank(entry, KEEP.urgent)));
     // Family notes, the same ones the TVs show (backend tv/notes.py): quiet
     // lines, newest first, two on a big screen and one on the desk's.
     // A note the brief already gave its person ("Alex: call the plumber") is not said twice.
@@ -191,22 +299,30 @@ export function installGlance(w) {
       : w.brief?.people?.length ? w.brief.people.flatMap((person) => person.notes ?? [])
       : w.brief?.person ? w.brief.notes ?? [] : [];
     const notes = getNotes().filter((item) => !briefNotes.some((text) => String(item.text).endsWith(text)));
-    for (const item of notes.slice(0, w.roomy() ? 2 : 1)) out.push(['textBox', isolate(item.text)]);
+    for (const item of notes.slice(0, w.roomy() ? 2 : 1)) out.push(rank(['textBox', isolate(item.text)], KEEP.reminder));
     for (const extra of config.lines ?? []) {
       const s = states?.[extra.entity];
       const said = lineWords(s);
-      if (said) out.push([extra.icon ?? 'clockOutline', `${isolate(extra.label ?? friendlyName(s, {}, extra.entity))} ${said}`]);
+      if (said) out.push(rank([extra.icon ?? 'clockOutline', `${isolate(extra.label ?? friendlyName(s, {}, extra.entity))} ${said}`], KEEP.extra));
     }
     const hours = w.roomy() ? hourStrip(w.hourly) : [];
-    if (w.changed('hours', JSON.stringify(hours))) {
+    const hoursChanged = w.changed('hours', JSON.stringify(hours));
+    if (hoursChanged) {
       hoursNode.hidden = !hours.length;
       hoursNode.replaceChildren(...hours.map((h) => el('div', {
         class: 'hd-win__hour',
         children: [el('span', { text: h.at }), el('b', { text: h.temp }), ...(h.wet ? [el('small', { text: h.wet })] : [])],
       })));
     }
-    if (!w.changed('lines', JSON.stringify(out))) return;
-    linesNode.replaceChildren(...out.map(([icon, text, mark]) => line(icon, text, mark)));
+    if (!w.changed('lines', JSON.stringify(out))) {
+      if (hoursChanged) fitGlance();
+      return;
+    }
+    drawn = out.map((entry) => ({
+      node: line(entry[0], entry[1], entry[2]), rank: ranked.get(entry) ?? KEEP_BY_ICON[entry[0]] ?? KEEP.extra,
+    }));
+    linesNode.replaceChildren(...drawn.map(({ node }) => node));
+    fitGlance();
   }
 
   function paintQuiet(states) {

@@ -10,7 +10,7 @@ from homeframe.core.settings import Settings
 from homeframe.provision import scan as scan_module
 from homeframe.provision import sweep as sweep_module
 from homeframe.provision.scan import Device
-from tests.conftest import ADMIN_PASSWORD, ADMIN_USER, AdminClient, without_session
+from tests.conftest import ADMIN_PASSWORD, ADMIN_USER, AdminClient, setup_code_of, without_session
 
 
 def _quiet_network(monkeypatch, *, heard, knocked=(), mode="host", knocks=None) -> None:
@@ -154,7 +154,9 @@ def test_the_hidden_set_survives_a_restart_and_rides_in_the_backup(tmp_path, mon
     with TestClient(create_app(Settings(data_dir=tmp_path))) as one:
         made = one.post(
             "/api/setup/admin",
-            json={"username": ADMIN_USER, "display_name": "Admin", "password": ADMIN_PASSWORD},
+            json={
+                "setup_code": setup_code_of(one),
+                "username": ADMIN_USER, "display_name": "Admin", "password": ADMIN_PASSWORD},
         )
         headers = {CSRF_HEADER_NAME: made.json()["csrf_token"]}
         assert one.post(

@@ -135,13 +135,13 @@ export function wireDirectives(rt) {
                 (directive.page_id ? `?page=${encodeURIComponent(directive.page_id)}` : ''),
             ));
           } else if (directive.page_id) {
-            navigateTo(directive.page_id);
+            navigateTo(directive.page_id, { page: true });
           }
         });
         break;
 
       case 'switch_page':
-        if (directive.page_id) whenFree('switch', directive, () => navigateTo(directive.page_id));
+        if (directive.page_id) whenFree('switch', directive, () => navigateTo(directive.page_id, { page: true }));
         break;
 
       case 'popup_widget':

@@ -9,6 +9,8 @@
 
 import { useState } from 'react';
 
+import { t } from '../../../src/core/i18n.js';
+
 import type { Alarm, AlarmDefaults, AlarmFields, SoundInfo } from '../../api/alarms';
 import { Button, Check, EmptyState, Field, FIELD_FLOW, Input, RowForm, Select } from '../ui/ad';
 import { bounded, RiseSelect, SoundSelect, SpeakerList, TakeTurns, VolumeSlider, WakeFields } from './fields';
@@ -107,7 +109,7 @@ export function AlarmForm({ initial, isNew, panels, people, sounds, saving, onSa
         <Field label="Label" hint="Optional: “Work”, “Gym”.">
           <Input value={draft.label} maxLength={60} placeholder="Work" onChange={(e) => set({ label: e.target.value })} />
         </Field>
-        <Field label="For">
+        <Field label="For" hint={t('admin.alarms.forHint')}>
           <Select value={draft.person ?? ''} onChange={(e) => set({ person: e.target.value || null })}>
             <option value="">Nobody in particular</option>
             {people.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
@@ -123,7 +125,7 @@ export function AlarmForm({ initial, isNew, panels, people, sounds, saving, onSa
           ))}
         </div>
       </Field>
-      <Field as="div" label="Rings on" error={draft.panels.length ? undefined : 'Pick at least one screen'}>
+      <Field as="div" label="Rings on" error={draft.panels.length ? undefined : 'Pick at least one screen'} hint={t('admin.alarms.ringsOnHint')}>
         <div className="flex flex-wrap gap-sm">
           {panelChoices.length === 0 ? <EmptyState
               title="No screens yet"
@@ -152,7 +154,7 @@ export function AlarmForm({ initial, isNew, panels, people, sounds, saving, onSa
         <div className="mt-md grid gap-lg">
           <TakeTurns library={sounds} value={draft.sounds} onChange={(ids) => set({ sounds: ids })} />
           <div className={FIELD_FLOW}>
-            <Field label="Snooze (minutes)">
+            <Field label="Snooze (minutes)" hint={t('admin.alarms.snoozeHint')}>
               <Input type="number" inputMode="numeric" min={1} max={30} value={draft.snooze_minutes}
                 onChange={(e) => set({ snooze_minutes: bounded(e.target.value, 1, 30) })} />
             </Field>

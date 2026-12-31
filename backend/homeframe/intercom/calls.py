@@ -1424,7 +1424,7 @@ class Intercom:
         if base is None:
             raise IntercomError(
                 503, "Speakers can't reach Homeframe: add this server's local IP address and "
-                "port to Allowed hosts under Settings → Network.", "no_base")
+                "port to Allowed hosts under Settings → Network & sign-in.", "no_base")
         token = secrets.token_hex(16)
         self._clips[token] = (wav, self._clock() + CLIP_KEEP_SECONDS)
         entity_id: str | list[str] = call.callee.key.removeprefix("puck:")

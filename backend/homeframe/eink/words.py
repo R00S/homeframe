@@ -166,6 +166,8 @@ WORDS: dict[str, dict[str, str]] = {
         "basic_pin_title": "Enter the PIN",
         "basic_pin_wrong": "Wrong PIN: nothing changed",
         "basic_pin_locked": "Too many wrong PINs: try again later",
+        "basic_pin_locked_minutes": "Too many wrong PINs: try again in {n} min",
+        "basic_pin_locked_hours": "Too many wrong PINs: try again in {n} h",
         "basic_pin_ok": "OK",
         "basic_pin_cancel": "Cancel",
         "basic_pin_delete": "Delete",
@@ -177,6 +179,34 @@ WORDS: dict[str, dict[str, str]] = {
         # takes its place when the page is served (tests/unit/test_page_words.py).
         "pair_title": "Pair this screen",
         "login_wall": "This is a wall screen: show a code",
+        # The signed-in and account pages (#385, api/pages.py `signed_in_page`).
+        "me_title": "Signed in · Homeframe",
+        "me_signed_in": "You’re signed in as <strong>__NAME__</strong>.",
+        "me_no_board": (
+            "Ask whoever runs Homeframe to pick a board for you. "
+            "It opens here by itself once they have."
+        ),
+        "me_not_admin": "The admin is for whoever runs Homeframe.",
+        "me_open_board": "Open your board",
+        "me_account": "Your account",
+        "me_admin_pick": (
+            "Pick one for yourself under <strong>People → Accounts</strong>"
+            " in the admin."
+        ),
+        "me_open_admin": "Open the admin",
+        "acct_title": "Account · Homeframe",
+        "acct_current": "Current password",
+        "acct_new": "New password",
+        "acct_again": "Type it again",
+        "acct_hint": "At least 12 characters.",
+        "acct_change": "Change password",
+        "acct_sign_out": "Sign out",
+        "acct_short": "Use at least 12 characters.",
+        "acct_mismatch": "The two new passwords don’t match.",
+        "acct_changed": "Password changed. Your other devices are signed out.",
+        "acct_wrong": "That isn’t your current password.",
+        "acct_failed": "That password wasn’t accepted. Try another.",
+        "acct_offline": "Couldn’t reach Homeframe. Try again.",
         "pair_new": "new screen",
         "pair_sub": (
             "In the admin, open <strong>Screens → Add a screen</strong> and type this code "
@@ -330,6 +360,8 @@ WORDS: dict[str, dict[str, str]] = {
         "basic_pin_title": "أدخل رمز PIN",
         "basic_pin_wrong": "رمز PIN خاطئ: لم يتغيّر شيء",
         "basic_pin_locked": "محاولات خاطئة كثيرة: حاول لاحقًا",
+        "basic_pin_locked_minutes": "محاولات خاطئة كثيرة: حاول مرة أخرى بعد {n} دقيقة",
+        "basic_pin_locked_hours": "محاولات خاطئة كثيرة: حاول مرة أخرى بعد {n} ساعة",
         "basic_pin_ok": "موافق",
         "basic_pin_cancel": "إلغاء",
         "basic_pin_delete": "حذف",
@@ -337,6 +369,34 @@ WORDS: dict[str, dict[str, str]] = {
         "basic_battery_ok": "طبيعية",
         "pair_title": "إقران هذه الشاشة",
         "login_wall": "هذه شاشة حائط: اعرض رمزًا",
+        # The signed-in and account pages (#385, api/pages.py `signed_in_page`).
+        "me_title": "تم تسجيل الدخول - Homeframe",
+        "me_signed_in": "أنت مسجل الدخول باسم <strong>__NAME__</strong>.",
+        "me_no_board": (
+            "اطلب من الشخص الذي يدير Homeframe أن يختار لوحة لك. "
+            "ستفتح هنا تلقائيا بعد ذلك."
+        ),
+        "me_not_admin": "لوحة الإدارة مخصصة لمن يدير Homeframe.",
+        "me_open_board": "افتح لوحتك",
+        "me_account": "حسابك",
+        "me_admin_pick": (
+            "اختر لوحة لنفسك من <strong>الحسابات</strong>"
+            " ضمن الأشخاص في لوحة الإدارة."
+        ),
+        "me_open_admin": "افتح لوحة الإدارة",
+        "acct_title": "الحساب - Homeframe",
+        "acct_current": "كلمة المرور الحالية",
+        "acct_new": "كلمة المرور الجديدة",
+        "acct_again": "اكتبها مرة أخرى",
+        "acct_hint": "12 حرفا على الأقل.",
+        "acct_change": "تغيير كلمة المرور",
+        "acct_sign_out": "تسجيل الخروج",
+        "acct_short": "استخدم 12 حرفا على الأقل.",
+        "acct_mismatch": "كلمتا المرور الجديدتان غير متطابقتين.",
+        "acct_changed": "تم تغيير كلمة المرور. تم تسجيل خروج أجهزتك الأخرى.",
+        "acct_wrong": "هذه ليست كلمة المرور الحالية.",
+        "acct_failed": "لم تقبل كلمة المرور هذه. جرب كلمة أخرى.",
+        "acct_offline": "تعذر الوصول إلى Homeframe. حاول مرة أخرى.",
         "pair_new": "شاشة جديدة",
         "pair_sub": (
             "في الإدارة، افتح <strong>الشاشات ← إضافة شاشة</strong> واكتب هذا الرمز "
@@ -483,6 +543,8 @@ WORDS: dict[str, dict[str, str]] = {
         "basic_pin_title": "输入 PIN 码",
         "basic_pin_wrong": "PIN 错误：未作更改",
         "basic_pin_locked": "PIN 错误次数过多：请稍后再试",
+        "basic_pin_locked_minutes": "PIN 错误次数过多：请 {n} 分钟后再试",
+        "basic_pin_locked_hours": "PIN 错误次数过多：请 {n} 小时后再试",
         "basic_pin_ok": "好",
         "basic_pin_cancel": "取消",
         "basic_pin_delete": "删除",
@@ -490,6 +552,28 @@ WORDS: dict[str, dict[str, str]] = {
         "basic_battery_ok": "正常",
         "pair_title": "配对此屏幕",
         "login_wall": "这是墙面屏幕：显示代码",
+        # The signed-in and account pages (#385, api/pages.py `signed_in_page`).
+        "me_title": "已登录 · Homeframe",
+        "me_signed_in": "你已以 <strong>__NAME__</strong> 的身份登录。",
+        "me_no_board": "请让管理 Homeframe 的人为你选一个面板。选好后它会自动在这里打开。",
+        "me_not_admin": "管理后台供管理 Homeframe 的人使用。",
+        "me_open_board": "打开你的面板",
+        "me_account": "你的账户",
+        "me_admin_pick": "在管理后台的<strong>People → Accounts</strong>中为自己选一个。",
+        "me_open_admin": "打开管理后台",
+        "acct_title": "账户 · Homeframe",
+        "acct_current": "当前密码",
+        "acct_new": "新密码",
+        "acct_again": "再输入一次",
+        "acct_hint": "至少 12 个字符。",
+        "acct_change": "更改密码",
+        "acct_sign_out": "退出登录",
+        "acct_short": "请至少使用 12 个字符。",
+        "acct_mismatch": "两次输入的新密码不一致。",
+        "acct_changed": "密码已更改。你的其他设备已退出登录。",
+        "acct_wrong": "这不是你当前的密码。",
+        "acct_failed": "该密码未被接受，请换一个。",
+        "acct_offline": "无法连接 Homeframe，请重试。",
         "pair_new": "新屏幕",
         "pair_sub": (
             "在管理页中打开<strong>屏幕 → 添加屏幕</strong>，然后在<strong"
@@ -640,6 +724,8 @@ WORDS: dict[str, dict[str, str]] = {
         "basic_pin_title": "輸入 PIN 碼",
         "basic_pin_wrong": "PIN 錯誤：未變更",
         "basic_pin_locked": "PIN 錯誤次數過多：請稍後再試",
+        "basic_pin_locked_minutes": "PIN 錯誤次數過多：請 {n} 分鐘後再試",
+        "basic_pin_locked_hours": "PIN 錯誤次數過多：請 {n} 小時後再試",
         "basic_pin_ok": "好",
         "basic_pin_cancel": "取消",
         "basic_pin_delete": "刪除",
@@ -647,6 +733,28 @@ WORDS: dict[str, dict[str, str]] = {
         "basic_battery_ok": "正常",
         "pair_title": "配對此螢幕",
         "login_wall": "這是牆面螢幕：顯示代碼",
+        # The signed-in and account pages (#385, api/pages.py `signed_in_page`).
+        "me_title": "已登入 · Homeframe",
+        "me_signed_in": "你已以 <strong>__NAME__</strong> 的身分登入。",
+        "me_no_board": "請讓管理 Homeframe 的人為你選一個面板。選好後它會自動在這裡開啟。",
+        "me_not_admin": "管理後台供管理 Homeframe 的人使用。",
+        "me_open_board": "開啟你的面板",
+        "me_account": "你的帳戶",
+        "me_admin_pick": "在管理後台的<strong>People → Accounts</strong>中為自己選一個。",
+        "me_open_admin": "開啟管理後台",
+        "acct_title": "帳戶 · Homeframe",
+        "acct_current": "目前密碼",
+        "acct_new": "新密碼",
+        "acct_again": "再輸入一次",
+        "acct_hint": "至少 12 個字元。",
+        "acct_change": "變更密碼",
+        "acct_sign_out": "登出",
+        "acct_short": "請至少使用 12 個字元。",
+        "acct_mismatch": "兩次輸入的新密碼不一致。",
+        "acct_changed": "密碼已變更。你的其他裝置已登出。",
+        "acct_wrong": "這不是你目前的密碼。",
+        "acct_failed": "這個密碼未被接受，請換一個。",
+        "acct_offline": "無法連線到 Homeframe，請再試一次。",
         "pair_new": "新螢幕",
         "pair_sub": (
             "在管理頁中開啟<strong>螢幕 → 新增螢幕</strong>，然後在<strong"
@@ -799,6 +907,8 @@ WORDS: dict[str, dict[str, str]] = {
         "basic_pin_title": "PIN を入力",
         "basic_pin_wrong": "PINが違います。変更されていません",
         "basic_pin_locked": "PINの間違いが多すぎます。しばらくしてからお試しください",
+        "basic_pin_locked_minutes": "PINの間違いが多すぎます。{n}分後にお試しください",
+        "basic_pin_locked_hours": "PINの間違いが多すぎます。{n}時間後にお試しください",
         "basic_pin_ok": "OK",
         "basic_pin_cancel": "キャンセル",
         "basic_pin_delete": "削除",
@@ -806,6 +916,31 @@ WORDS: dict[str, dict[str, str]] = {
         "basic_battery_ok": "正常",
         "pair_title": "この画面をペアリング",
         "login_wall": "これは壁の画面です：コードを表示",
+        # The signed-in and account pages (#385, api/pages.py `signed_in_page`).
+        "me_title": "サインイン済み · Homeframe",
+        "me_signed_in": "<strong>__NAME__</strong> としてサインインしています。",
+        "me_no_board": (
+            "Homeframe を管理している人に、"
+            "ボードを選んでもらってください。選ばれると、ここに自動で開きます。"
+        ),
+        "me_not_admin": "管理画面は Homeframe を管理する人のためのものです。",
+        "me_open_board": "自分のボードを開く",
+        "me_account": "自分のアカウント",
+        "me_admin_pick": "管理画面の<strong>People → Accounts</strong>で自分用に選んでください。",
+        "me_open_admin": "管理画面を開く",
+        "acct_title": "アカウント · Homeframe",
+        "acct_current": "現在のパスワード",
+        "acct_new": "新しいパスワード",
+        "acct_again": "もう一度入力",
+        "acct_hint": "12 文字以上。",
+        "acct_change": "パスワードを変更",
+        "acct_sign_out": "サインアウト",
+        "acct_short": "12 文字以上にしてください。",
+        "acct_mismatch": "新しいパスワードが一致しません。",
+        "acct_changed": "パスワードを変更しました。ほかのデバイスはサインアウトされました。",
+        "acct_wrong": "現在のパスワードが違います。",
+        "acct_failed": "そのパスワードは使えません。別のものを試してください。",
+        "acct_offline": "Homeframe に接続できません。もう一度お試しください。",
         "pair_new": "新しい画面",
         "pair_sub": (
             "管理画面で<strong>画面 → 画面を追加</strong>を開き、<strong"
@@ -970,6 +1105,8 @@ WORDS: dict[str, dict[str, str]] = {
         "basic_pin_title": "PIN eingeben",
         "basic_pin_wrong": "Falsche PIN: nichts geändert",
         "basic_pin_locked": "Zu viele falsche PINs: versuch es später noch mal",
+        "basic_pin_locked_minutes": "Zu viele falsche PINs: versuch es in {n} Min. noch mal",
+        "basic_pin_locked_hours": "Zu viele falsche PINs: versuch es in {n} Std. noch mal",
         "basic_pin_ok": "OK",
         "basic_pin_cancel": "Abbrechen",
         "basic_pin_delete": "Löschen",
@@ -977,6 +1114,34 @@ WORDS: dict[str, dict[str, str]] = {
         "basic_battery_ok": "Normal",
         "pair_title": "Diesen Bildschirm koppeln",
         "login_wall": "Das ist ein Wandbildschirm: Code anzeigen",
+        # The signed-in and account pages (#385, api/pages.py `signed_in_page`).
+        "me_title": "Angemeldet · Homeframe",
+        "me_signed_in": "Du bist als <strong>__NAME__</strong> angemeldet.",
+        "me_no_board": (
+            "Bitte die Person, die Homeframe einrichtet, dir ein Board auszuwählen. "
+            "Danach öffnet es sich hier von selbst."
+        ),
+        "me_not_admin": "Die Verwaltung ist für die Person, die Homeframe einrichtet.",
+        "me_open_board": "Dein Board öffnen",
+        "me_account": "Dein Konto",
+        "me_admin_pick": (
+            "Wähle dir eins unter <strong>Personen → Konten</strong>"
+            " in der Verwaltung."
+        ),
+        "me_open_admin": "Verwaltung öffnen",
+        "acct_title": "Konto · Homeframe",
+        "acct_current": "Aktuelles Passwort",
+        "acct_new": "Neues Passwort",
+        "acct_again": "Noch einmal eingeben",
+        "acct_hint": "Mindestens 12 Zeichen.",
+        "acct_change": "Passwort ändern",
+        "acct_sign_out": "Abmelden",
+        "acct_short": "Verwende mindestens 12 Zeichen.",
+        "acct_mismatch": "Die beiden neuen Passwörter stimmen nicht überein.",
+        "acct_changed": "Passwort geändert. Deine anderen Geräte sind abgemeldet.",
+        "acct_wrong": "Das ist nicht dein aktuelles Passwort.",
+        "acct_failed": "Dieses Passwort wurde nicht angenommen. Versuch ein anderes.",
+        "acct_offline": "Homeframe ist nicht erreichbar. Versuch es noch einmal.",
         "pair_new": "neuer Bildschirm",
         "pair_sub": (
             "Öffne in der Verwaltung <strong>Bildschirme → Bildschirm hinzufügen</strong> und gib "
@@ -1131,6 +1296,8 @@ WORDS: dict[str, dict[str, str]] = {
         "basic_pin_title": "Ange PIN-koden",
         "basic_pin_wrong": "Fel PIN-kod: inget ändrades",
         "basic_pin_locked": "För många fel PIN-koder: försök igen senare",
+        "basic_pin_locked_minutes": "För många fel PIN-koder: försök igen om {n} min",
+        "basic_pin_locked_hours": "För många fel PIN-koder: försök igen om {n} tim",
         "basic_pin_ok": "OK",
         "basic_pin_cancel": "Avbryt",
         "basic_pin_delete": "Radera",
@@ -1138,6 +1305,34 @@ WORDS: dict[str, dict[str, str]] = {
         "basic_battery_ok": "Normalt",
         "pair_title": "Parkoppla den här skärmen",
         "login_wall": "Det här är en väggskärm: visa en kod",
+        # The signed-in and account pages (#385, api/pages.py `signed_in_page`).
+        "me_title": "Inloggad · Homeframe",
+        "me_signed_in": "Du är inloggad som <strong>__NAME__</strong>.",
+        "me_no_board": (
+            "Be den som sköter Homeframe att välja en tavla åt dig. "
+            "Den öppnas här av sig själv när det är gjort."
+        ),
+        "me_not_admin": "Administrationen är för den som sköter Homeframe.",
+        "me_open_board": "Öppna din tavla",
+        "me_account": "Ditt konto",
+        "me_admin_pick": (
+            "Välj en åt dig själv under <strong>People → Accounts</strong>"
+            " i administrationen."
+        ),
+        "me_open_admin": "Öppna administrationen",
+        "acct_title": "Konto · Homeframe",
+        "acct_current": "Nuvarande lösenord",
+        "acct_new": "Nytt lösenord",
+        "acct_again": "Skriv det igen",
+        "acct_hint": "Minst 12 tecken.",
+        "acct_change": "Byt lösenord",
+        "acct_sign_out": "Logga ut",
+        "acct_short": "Använd minst 12 tecken.",
+        "acct_mismatch": "De två nya lösenorden stämmer inte överens.",
+        "acct_changed": "Lösenordet är bytt. Dina andra enheter är utloggade.",
+        "acct_wrong": "Det är inte ditt nuvarande lösenord.",
+        "acct_failed": "Lösenordet godtogs inte. Prova ett annat.",
+        "acct_offline": "Kunde inte nå Homeframe. Försök igen.",
         "pair_new": "ny skärm",
         "pair_sub": (
             "Öppna <strong>Skärmar → Lägg till skärm</strong> i admin och skriv den här "
@@ -1192,6 +1387,25 @@ WORDS: dict[str, dict[str, str]] = {
         "console_chores_say": "Gör klart dagens sysslor först. Sedan är {console} din.",
         "console_bedtime": "{person}: läggdags, speltiden är slut",
         "console_bedtime_say": "Det är läggdags. Dags att spara och sluta spela på {console}.",
+        # Internet time (#345, internet/service.py): the heads-up on the kid's phone.
+        "internet_warn": "{person}: {minutes} min internettid kvar",
+        "internet_warn_say": "Runda av snart. Din internettid tar slut om {minutes} min.",
+        "internet_up": "{person}: internettiden är slut",
+        "internet_up_say": "Dags att sluta med internet för i dag.",
+        "internet_up_off": "Runda av nu. Internet stängs av om en minut.",
+        "internet_chores": "{person}: sysslor först, sedan internet",
+        "internet_chores_say": "Gör klart dagens sysslor först. Sedan är internet ditt.",
+        "internet_chores_off": (
+            "Gör klart dagens sysslor först. Internet stängs av om en minut "
+            "tills de är klara."
+        ),
+        "internet_bedtime": "{person}: läggdags, internet är avstängt",
+        "internet_bedtime_say": "Det är läggdags. Dags att sluta med internet.",
+        "internet_bedtime_off": "Det är läggdags. Internet stängs av om en minut.",
+        "internet_paused": "{person}: internet är pausat",
+        "internet_paused_say": "En vuxen har pausat ditt internet.",
+        "internet_back": "{person}: internet är tillbaka",
+        "internet_back_say": "En vuxen har satt på ditt internet igen.",
     },
 }
 

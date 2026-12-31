@@ -1,0 +1,21 @@
+{
+  "admin.roomWindow.tiles": "Brickor ({count}/{max})",
+  "admin.roomWindow.page": "Sida {n}",
+  "admin.roomWindow.pagesHint": "{perPage} brickor ryms på en sida. Resten hamnar på nästa sida, ett svep bort; Ordna brickor flyttar en bricka till en annan sida.",
+  "admin.roomWindow.kindFor": "Bricka för {label}",
+  "admin.roomWindow.addDevice": "Lägg till en enhet",
+  "admin.roomWindow.addDeviceHint": "En lampa, persienn, fläkt, termostat, högtalare eller kamera, eller vilken sensor, strömbrytare, lås, apparat, kontakt, robotdammsugare eller larm som helst. Det här rummets enheter först; välj ett annat område för resten av huset.",
+  "admin.roomWindow.shows.this": "visar den här tavlan",
+  "admin.roomWindow.shows.other": "visar en annan tavla",
+  "admin.roomWindow.shows.nothing": "visar inget än",
+  "admin.roomWindow.deleteRoom": "Ta bort rum",
+  "admin.roomWindow.preview.label": "Förhandsvisning",
+  "admin.roomWindow.preview.title": "{name}s tavla, som skärmarna visar den nu",
+  "admin.roomWindow.preview.stage": "Visa {name}s tavla kl.",
+  "admin.roomWindow.preview.hint": "Som skärmarna visar den nu.",
+  "admin.roomWindow.preview.unpublished": "Som skärmarna visar den nu. Publicera för att se dina ändringar här.",
+  "admin.roomWindow.preview.changesTitle": "{name}s tavla med dina ändringar, inte publicerad än",
+  "admin.roomWindow.preview.changes": "Med dina ändringar. Skärmarna får dem när du publicerar.",
+  "admin.roomWindow.preview.toDesign": "Utseende och layout i Design",
+  "admin.roomWindow.unsaved": "rummets brickor och scener"
+}

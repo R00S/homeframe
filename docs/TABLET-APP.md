@@ -150,7 +150,7 @@ existed stays a room's screen after the update and is never asked.
 **Pairing.** The same code as a wall's: the app says it was chosen as someone's
 own (`use: "personal"` on `POST /api/pair/start`), and the admin's **Enter the
 code on the screen** offers **What is it for?** with **Whose app is it?** (an
-account under Rooms & people → Accounts). A personal app is a panel record
+account under People → Accounts). A personal app is a panel record
 like any other (`use: "personal"`, `user_id`), with its own revocable key, no
 room and no board of its own. The pairing hands the app its `use`; the admin's
 choice wins over the app's.

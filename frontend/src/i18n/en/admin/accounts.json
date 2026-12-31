@@ -42,6 +42,7 @@
   "admin.accounts.field.home": "Home board",
   "admin.accounts.field.homeNone": "— none — their phone is refused",
   "admin.accounts.field.homeLater": "— choose later —",
+  "admin.accounts.field.homeLaterHint": "Without one, their phone says they’re signed in and waits for one. Pick it here later and it opens by itself.",
   "admin.accounts.field.retired": "{id} — retired grid board",
   "admin.accounts.field.id": "Sign-in name",
   "admin.accounts.updated": "{name} updated.",

@@ -19,7 +19,7 @@ With more than six walls and tablets, each one in Screens has a tick box. Tick t
 - **Text size**
 - **Who uses it:** the profile for a person at the screen. A guest's time limit is kept.
 
-Each screen saves on its own, so if one changed somewhere else in the meantime, the rest still change and the message names the one that didn't. Screens → Night has the same tick boxes for night hours.
+Each screen saves on its own, so if one changed somewhere else in the meantime, the rest still change and the message names the one that didn't. Design → Night has the same tick boxes for night hours.
 
 ## Where a device is used
 
@@ -29,17 +29,17 @@ The device picker on every page says the same thing beside each device, so you c
 
 ## Swap a tile's device
 
-When you replace a device and Home Assistant gives it a new id, the tile doesn't need to be rebuilt. Boards → open the board → **Arrange tiles** → **Change device** on the tile, then type the new id. It has to be the same kind of device (a light for a light), Home Assistant has to have it, and the board can't already have a tile for it. The tile keeps its place, size, pin, rule and copies on every screen shape. Save and publish as usual. Undo takes it back.
+When you replace a device and Home Assistant gives it a new id, the tile doesn't need to be rebuilt. Design → Boards → open the board → **Arrange tiles** → **Change device** on the tile, then type the new id. It has to be the same kind of device (a light for a light), Home Assistant has to have it, and the board can't already have a tile for it. The tile keeps its place, size, pin, rule and copies on every screen shape. Save and publish as usual. Undo takes it back.
 
 ## A board's history
 
-Boards → open a board → **History** lists each published version, newest first: when, who published it, and what changed from the version before ("added Front door; moved Lights"). A version that put an older one back says so. Settings → Activity names the board for each publish and roll back.
+Design → Boards → open a board → **History** lists each published version, newest first: when, who published it, and what changed from the version before ("added Front door; moved Lights"). A version that put an older one back says so. Settings → Activity names the board for each publish and roll back.
 
 **Look at it** shows that version in the device frame, here only, and says what rolling back would change on the screens now. Nothing is saved or sent to a screen until you press **Roll back**.
 
 ## Duplicate a board
 
-Boards → **More…** on a board → **Duplicate** makes an unpublished copy, its tiles, settings and arrangement included, and opens it. Change it and publish it when it's ready.
+Design → Boards → **More…** on a board → **Duplicate** makes an unpublished copy, its tiles, settings and arrangement included, and opens it. Change it and publish it when it's ready.
 
 ## Keyboard shortcuts
 

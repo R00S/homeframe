@@ -109,5 +109,15 @@
   "admin.moments.wifi.guestNetwork": "This is my guest network, not the one my own devices use",
   "admin.moments.wifi.hidden": "This is a hidden network (it does not show its name)",
   "admin.moments.wifi.tvs": "TVs that show it",
-  "admin.moments.wifi.tvsHint": "A ticked TV has a Wi-Fi button on its home screen that opens the code. A Guest TV has it too."
+  "admin.moments.wifi.tvsHint": "A ticked TV has a Wi-Fi button on its home screen that opens the code. A Guest TV has it too.",
+  "admin.moments.doorbell.hint": "What the screens do when someone rings the doorbell.",
+  "admin.moments.doorbell.cameraHint": "The camera on the ring's card. Pick another if the one found is wrong.",
+  "admin.moments.dinner.hint": "One press in a screen's menu tells everyone at home.",
+  "admin.moments.dinner.textHint": "What the screens show and the speakers say.",
+  "admin.moments.guest.hint": "What the house does when a guest's stay starts.",
+  "admin.moments.morning.hint": "What the house does when the first person gets up.",
+  "admin.moments.morning.kitchenRoomHint": "The room whose screen shows the morning brief.",
+  "admin.moments.morning.lightsOffMinutesHint": "How long the room stays empty before its lights go off.",
+  "admin.moments.wifi.ssidHint": "The guest network's name, as phones list it.",
+  "admin.moments.wifi.securityHint": "How the network is locked. Most home networks use WPA."
 }

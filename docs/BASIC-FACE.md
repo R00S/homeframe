@@ -34,8 +34,10 @@ screen's page in the admin says the screen shows the basic view and how many til
 it leaves out; the iPad never shows a gap.
 
 A tile or a scene the board guards with a PIN asks for a PIN on a pad of digits
-first: any adult's own PIN, and the one typed is written down as theirs. The server checks it; the iPad never keeps it. Five wrong PINs in ten
-minutes (or twenty in a day) lock that screen's pad until they age out. A PIN with
+first: any adult's own PIN, and the one typed is written down as theirs. The server checks it; the iPad never keeps it. Five wrong PINs in a
+row make that screen's pad wait fifteen minutes (Settings → Network & sign-in → Wrong PINs on screens; the screen's page has Unlock). The count is
+shared with the screen's other PIN pads, and the house has its own over every
+screen (docs/PERMISSIONS.md); the pad says how long to wait. A PIN with
 letters in it cannot be typed there, and with no adult's PIN set in the house a
 guarded tile is shown and cannot be switched.
 
@@ -115,8 +117,8 @@ modules, no dependencies, about 31 KB together.
   them to `services.call` with `pin_owner` (chores/household.py), which checks
   them against each adult's stored hash, off the event loop, as it does for the
   socket (FR-SEC-5) and writes down whose PIN it was, and answers `pin_required` (none, or wrong) or
-  `pin_locked`. Wrong PINs are counted for each screen (`PIN_TRIES` in
-  `panels/basic_face.py`), in memory; a right one clears the count.
+  `pin_locked`. Wrong PINs are counted for each screen, with the wall's own count
+  (`auth/pin_lockout.py`, a setting), in memory; a right one clears the count.
 - **Reads.** The same sources the board uses, and no new ones: the screen's board
   (`presence.choose_for_panel`), the state store for exactly the entities shown,
   `weather.get_forecasts` (kept 15 minutes) and `calendar.get_events` (kept 5

@@ -147,6 +147,21 @@ def test_device_class_and_unit_come_from_the_state_when_the_registry_list_has_no
     assert bare.entities["binary_sensor.bed_occupied"].device_class is None
 
 
+def test_a_state_with_no_registry_entry_is_counted_as_unlisted() -> None:
+    """A template sensor made in YAML without a `unique_id` has a state and no
+    registry entry: no picker can offer it, so the picker says how many."""
+    entities = [{"entity_id": "light.kitchen", "original_name": "Kitchen"}]
+    states = [
+        {"entity_id": "light.kitchen", "attributes": {}},
+        {"entity_id": "sensor.yaml_template", "attributes": {"friendly_name": "Made in YAML"}},
+        {"entity_id": "light.old_yaml_light", "attributes": {}},
+        {"entity_id": "sun.sun", "attributes": {}},
+    ]
+    snapshot = build_snapshot(entities, [], [], states)
+    assert snapshot.unlisted == ("light.old_yaml_light", "sensor.yaml_template")
+    assert "sensor.yaml_template" not in snapshot.entities
+
+
 def test_name_precedence_user_override_wins() -> None:
     """`name` (operator's rename) beats `original_name` (integration's name)."""
     entities = [

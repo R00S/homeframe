@@ -10,7 +10,7 @@ Only if you have motorized blinds or a garage door opener in Home Assistant.
 
 Add them to Home Assistant with their own integration (for example Somfy, IKEA, Lutron, Shelly, Zigbee or Z-Wave blinds; Meross, ratgdo or MyQ alternatives for a garage), and put each in its room's area. [Cover entities](https://www.home-assistant.io/integrations/cover/).
 
-Set a garage door's device class to **Garage door** in Home Assistant, so Homeframe treats it as a garage and not a blind. Position limits (for a blind that should never close fully) are under Household → Blinds.
+Set a garage door's device class to **Garage door** in Home Assistant, so Homeframe treats it as a garage and not a blind. Position limits (for a blind that should never close fully) are under Rooms → Travel limits.
 
 ## How Homeframe finds it
 

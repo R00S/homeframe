@@ -51,7 +51,8 @@ export function languageChoices(surface: 'screens' | 'admin'): LanguageChoice[] 
         : languageName(language.tag);
     const partial = share < 1 ? t('admin.language.partial', { share }) : '';
     // "中文 · machine-translated": no native speaker has read these words yet.
-    const note = [language.machine ? t('admin.language.machine') : '', partial].filter(Boolean).join(' · ');
+    const machine = language.machine || (surface === 'admin' && language.machineAdmin);
+    const note = [machine ? t('admin.language.machine') : '', partial].filter(Boolean).join(' · ');
     const base = { dir: language.dir, screens: language.screens, admin: language.admin };
     out.push({ value: language.tag, label: note ? `${name} · ${note}` : name, ...base });
     if (language.digits) {

@@ -9,6 +9,8 @@
 
 import { useEffect, useState } from 'react';
 
+import { t } from '../../../src/core/i18n.js';
+
 import type { AlarmDefaults as Defaults, SoundInfo } from '../../api/alarms';
 import { Section } from '../Shell';
 import { Button, Check, Empty, EmptyState, Field, FIELD_FLOW, FieldGroup, Input, Select, Status } from '../ui/ad';
@@ -87,7 +89,7 @@ export function AlarmDefaults({ defaults, sounds, panels, people, onSave }: {
       </FieldGroup>
       <FieldGroup legend="Snooze and away">
         <div className={FIELD_FLOW}>
-          <Field label="Snooze (minutes)">
+          <Field label="Snooze (minutes)" hint={t('admin.alarms.snoozeHint')}>
             <Input type="number" inputMode="numeric" min={1} max={30} value={draft.snooze_minutes}
               onChange={(e) => set({ snooze_minutes: bounded(e.target.value, 1, 30) })} />
           </Field>
@@ -96,7 +98,7 @@ export function AlarmDefaults({ defaults, sounds, panels, people, onSave }: {
           onChange={(e) => set({ skip_when_away: e.target.checked })} />
       </FieldGroup>
       <WakeFields value={draft.wake} onChange={setWake} />
-      <FieldGroup legend="Speakers">
+      <FieldGroup legend="Speakers" hint={t('admin.alarms.speakersHint')}>
         <SpeakerList value={draft.speakers} onChange={(speakers) => set({ speakers })} />
       </FieldGroup>
       <FieldGroup legend="Sleep sound at bedtime"
@@ -104,14 +106,14 @@ export function AlarmDefaults({ defaults, sounds, panels, people, onSave }: {
         <Check label="Start a sleep sound when getting into bed" checked={bedtime.enabled}
           onChange={(e) => setBedtime({ enabled: e.target.checked })} />
         <div className={FIELD_FLOW}>
-          <Field label="Bedtime sound">
+          <Field label="Bedtime sound" hint={t('admin.alarms.bedtimeSoundHint')}>
             <Select aria-label="Bedtime sleep sound" value={bedtime.sound} disabled={!bedtime.enabled}
               onChange={(e) => setBedtime({ sound: e.target.value })}>
               {sleepSounds.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
               {!sleepSounds.some((s) => s.id === bedtime.sound) ? <option value={bedtime.sound}>{bedtime.sound}</option> : null}
             </Select>
           </Field>
-          <Field label="Bedtime volume (%)">
+          <Field label="Bedtime volume (%)" hint={t('admin.alarms.bedtimeVolumeHint')}>
             <Input type="number" inputMode="numeric" min={1} max={100} value={bedtime.volume} disabled={!bedtime.enabled}
               onChange={(e) => setBedtime({ volume: bounded(e.target.value, 1, 100) })} />
           </Field>

@@ -8,7 +8,7 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
-  features: vi.fn(), switchFeature: vi.fn(), moments: vi.fn(), testDoorbell: vi.fn(),
+  features: vi.fn(), switchFeature: vi.fn(), moments: vi.fn(), testDoorbell: vi.fn(), tryGoal: vi.fn(),
 }));
 vi.mock('../../api', async (importOriginal) => {
   const real = await importOriginal<typeof import('../../api')>();
@@ -96,8 +96,26 @@ describe('the seven outcomes', () => {
     // Music Assistant connected: the walk-through gives way to the try.
     _setFeatures({ ...CATALOG, features: CATALOG.features.map((f) => (f.id === 'music' ? { ...f, enabled: true, state: 'ready' } : f)) });
     await waitFor(() => expect(within(music).getByText('Working')).toBeTruthy());
-    expect(within(music).getByText(/open the menu, choose Music/)).toBeTruthy();
-    expect(within(music).getByRole('link', { name: 'Open Screens' }).getAttribute('href')).toBe('#/screens');
+    expect(within(music).getByText(/Open Find music on every open screen/)).toBeTruthy();
+    expect(within(music).getByRole('link', { name: 'Set it up' }).getAttribute('href')).toBe('#/screens');
+    // The try itself puts something on the screens, and says how many.
+    mocks.tryGoal.mockResolvedValue({ goal: 'music', screens: ['a', 'b'], tvs: [] });
+    fireEvent.click(within(music).getByRole('button', { name: 'Show the music' }));
+    expect(await within(music).findByText('On 2 screens now.')).toBeTruthy();
+    expect(mocks.tryGoal).toHaveBeenCalledWith('music');
+  });
+
+  it("ends every goal but the door's with a try on the screens, and says when nothing showed it", async () => {
+    _setFeatures({ ...CATALOG, features: CATALOG.features.map((f) => ({ ...f, enabled: true, state: 'ready' })),
+      dependencies: [...CATALOG.dependencies, { ...MA, id: 'immich', state: 'working' }] });
+    mocks.tryGoal.mockResolvedValue({ goal: 'tv', screens: [], tvs: [] });
+    render(<Goals />);
+    const tries = document.querySelectorAll('[data-goal-try-now]');
+    expect([...tries].map((b) => b.closest('[data-goal]')?.getAttribute('data-goal'))).toEqual(
+      ['kids', 'calendar', 'photos', 'music', 'cameras', 'tv']);
+    const tv = screen.getByRole('listitem', { name: 'Make the TV part of the house' });
+    fireEvent.click(within(tv).getByRole('button', { name: 'Say hello on the TVs' }));
+    expect(await within(tv).findByText('Nothing showed it: no screen has a page open.')).toBeTruthy();
   });
 
   it('turns on what an outcome builds on first: chores, then kids', async () => {

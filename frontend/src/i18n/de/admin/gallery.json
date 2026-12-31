@@ -49,6 +49,6 @@
   "admin.gallery.source": "Die Liste kommt von {source}; nichts über dieses Haus wird gesendet.",
   "admin.gallery.back": "Zurück zur Galerie",
   "admin.gallery.fetching": "Wird heruntergeladen und geprüft…",
-  "admin.gallery.tile.added": "„{name}“ hinzugefügt. Setze sie unter Boards → ein Board → Kacheln anordnen auf ein Board.",
+  "admin.gallery.tile.added": "„{name}“ hinzugefügt. Setze sie unter Design → Boards → ein Board → Kacheln anordnen auf ein Board.",
   "admin.gallery.from": "Aus der Community-Galerie · von {author} · {license}"
 }

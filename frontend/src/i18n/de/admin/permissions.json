@@ -286,5 +286,10 @@
   "admin.permissions.matrix.say.alarm.secure": "{name} kann die Alarmanlage scharf schalten, aber nie unscharf.",
   "admin.permissions.unsavedWhat": "wer was darf",
   "admin.permissions.grants.unsavedWhat": "den Zugang, den du gerade gibst",
-  "admin.permissions.accountOnly": "Meldet sich als {id} an, mit niemandem in Home Assistant verknüpft"
+  "admin.permissions.accountOnly": "Meldet sich als {id} an, mit niemandem in Home Assistant verknüpft",
+  "admin.permissions.musicHint": "Welche Musik diese Person auf den Bildschirmen abspielen darf.",
+  "admin.permissions.endsHint": "Der letzte Tag des Gastes. Danach kehrt der Bildschirm zu seinem üblichen Profil zurück.",
+  "admin.permissions.screenMusicHint": "Welche Musik auf diesem Bildschirm laufen darf.",
+  "admin.permissions.unknownVoice.hint": "Was eine Stimme, die dieser Bildschirm nicht erkennt, hier tun darf.",
+  "admin.permissions.kinds.hint": "Nur die angehakten Gerätearten lassen sich von den Bildschirmen dieses Profils schalten."
 }

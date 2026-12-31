@@ -418,19 +418,20 @@ def test_no_alert_unless_it_is_turned_on(monkeypatch: pytest.MonkeyPatch) -> Non
 
 
 def test_the_alert_words_in_each_language() -> None:
-    for tag in ("en-US", "de-DE", "ar"):
+    for tag in ("en-US", "de-DE", "ar", "sv-SE"):
         for key in words.WORDS["en"]:
             assert words.WORDS[tag.split("-")[0]][key]
     assert words.word("de-AT", "outdoor_message", aqi=160).startswith("Luftqualitätsindex 160")
     assert words.word("fr-FR", "indoor_title", room="Cuisine") == "Cuisine: the air is poor"
-    assert set(words.WORDS["de"]) == set(words.WORDS["en"]) == set(words.WORDS["ar"])
+    assert (set(words.WORDS["de"]) == set(words.WORDS["en"])
+            == set(words.WORDS["ar"]) == set(words.WORDS["sv"]))
 
 
 # --- the leftovers (#371) ---------------------------------------------------------------------
 
 
 def test_the_words_have_every_key_in_every_language() -> None:
-    for lang in ("de", "ar", "ja", "zh", "zh-Hant"):
+    for lang in ("de", "ar", "ja", "zh", "zh-Hant", "sv"):
         assert set(words.WORDS[lang]) == set(words.WORDS["en"]), lang
         assert all(words.WORDS[lang].values()), lang
     assert words.word("zh-TW", "indoor_title_house") == "室內空氣差"
@@ -512,6 +513,10 @@ def test_a_kids_outside_today_hint(notices: list[dict[str, Any]], hint: str) -> 
         ("ja-JP", {"kind": "pollen", "band": "high", "pollen": "tree"}, "今日は樹木の花粉が多い"),
         ("zh-CN", {"kind": "uv", "band": "high", "uv": 7}, "紫外线强（7），请涂防晒"),
         ("zh-TW", {"kind": "stuffy", "room": "書房"}, "書房：悶，請開窗"),
+        ("sv-SE", {"kind": "pollen", "band": "high", "pollen": "grass"},
+         "Gräspollen hög i dag"),
+        ("sv-SE", {"kind": "outdoor", "band": "unhealthy", "aqi": 162},
+         "Luften är ohälsosam, håll fönstren stängda · AQI 162"),
     ],
 )
 def test_the_line_in_each_language(tag: str, notice: dict[str, Any], text: str) -> None:
@@ -528,6 +533,7 @@ def test_the_spoken_brief_says_it_without_the_numbers() -> None:
     assert words.spoken("en-US", []) == ""
     outside = [{"kind": "outdoor", "band": "unhealthy", "aqi": 160}]
     assert words.spoken("de-DE", outside) == "Luft ungesund, Fenster zu lassen."
+    assert words.spoken("sv-SE", outside) == "Luften är ohälsosam, håll fönstren stängda."
 
 
 def test_a_rooms_alert_goes_to_its_room_only(monkeypatch: pytest.MonkeyPatch) -> None:

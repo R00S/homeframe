@@ -109,5 +109,15 @@
   "admin.moments.wifi.guestNetwork": "هذه شبكة الضيوف، وليست شبكة أجهزتي",
   "admin.moments.wifi.hidden": "هذه شبكة مخفية (لا تُظهر اسمها)",
   "admin.moments.wifi.tvs": "أجهزة التلفاز التي تعرضها",
-  "admin.moments.wifi.tvsHint": "جهاز التلفاز المحدد يحمل زر Wi-Fi في شاشته الرئيسية يفتح الرمز. وجهاز تلفاز الضيوف يحمله أيضًا."
+  "admin.moments.wifi.tvsHint": "جهاز التلفاز المحدد يحمل زر Wi-Fi في شاشته الرئيسية يفتح الرمز. وجهاز تلفاز الضيوف يحمله أيضًا.",
+  "admin.moments.doorbell.hint": "ما تفعله الشاشات عندما يرن أحدٌ جرس الباب.",
+  "admin.moments.doorbell.cameraHint": "الكاميرا الظاهرة على بطاقة الرنين. اختر غيرها إن كانت المكتشفة خاطئة.",
+  "admin.moments.dinner.hint": "ضغطة واحدة في قائمة الشاشة تُخبر كل من في البيت.",
+  "admin.moments.dinner.textHint": "ما تعرضه الشاشات وتقوله السماعات.",
+  "admin.moments.guest.hint": "ما يفعله البيت عندما تبدأ إقامة ضيف.",
+  "admin.moments.morning.hint": "ما يفعله البيت عندما يستيقظ أول شخص.",
+  "admin.moments.morning.kitchenRoomHint": "الغرفة التي تعرض شاشتها ملخص الصباح.",
+  "admin.moments.morning.lightsOffMinutesHint": "المدة التي تبقى فيها الغرفة فارغة قبل أن تنطفئ أضواؤها.",
+  "admin.moments.wifi.ssidHint": "اسم شبكة الضيوف كما تظهر في الهواتف.",
+  "admin.moments.wifi.securityHint": "طريقة حماية الشبكة. معظم الشبكات المنزلية تستخدم WPA."
 }

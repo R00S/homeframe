@@ -37,6 +37,7 @@ import { Section } from './Shell';
 import { useAction } from './action';
 import { useServerOrigin } from '../lib/serverOrigin';
 import { StarterBoard } from './StarterBoard';
+import { LoopbackNote } from './screen/ServerAddress';
 import { t } from '../../src/core/i18n.js';
 
 type Mode = 'new' | 'existing';
@@ -274,7 +275,7 @@ export function PairByCode({ focus = false, onPaired, adopting, handed, room: in
       title={adopting ? `Adopt ${adopting.label || 'the screen'}` : 'Enter the code on the screen'}
       hint={adopting
         ? 'The code proves you can see the screen, so nobody can adopt a screen they cannot see.'
-        : 'The quickest way for any screen with a browser: no addresses, nothing typed on the screen.'}
+        : 'The quickest way for any screen with a browser: open one address on it, then type the code it shows here.'}
     >
       <div className="hda-stack min-w-0 max-w-(--measure)">
         {adopting ? (
@@ -287,6 +288,7 @@ export function PairByCode({ focus = false, onPaired, adopting, handed, room: in
             its browser (or start the Homeframe tablet or TV app). It shows a code like <strong>ACD-3FG</strong>.
           </p>
         )}
+        {adopting ? null : <LoopbackNote origin={origin} />}
         <div className="hda-row">
           <Field label="Code">
             <Input

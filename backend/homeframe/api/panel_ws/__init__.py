@@ -146,6 +146,16 @@ async def panel_websocket(
     if (seen_as and panel is None and user is not None and _is_admin(ctx, user)
             and _AS.match(seen_as)):
         identity = f"as:{seen_as}/user:{user}"
+    # A Guest's or a Kid's account opens its own boards and the guest board,
+    # nothing else (permissions/boards.py); an admin's Preview as is the admin's.
+    if panel is None and user is not None and not previewing and not seen_as:
+        from homeframe.permissions.boards import may_open
+
+        if not may_open(ctx, ctx.users.get(user), dashboard_id):
+            log.warning("panel_board_not_theirs", caller=identity)
+            await websocket.close(code=status.WS_1008_POLICY_VIOLATION,
+                                  reason="This board isn't yours to open")
+            return
     dashboard = (
         (
             ctx.dashboards.get_draft(dashboard_id)

@@ -33,7 +33,7 @@
   "admin.jump.guestWifi.where": "Automations → Ready-made",
   "admin.jump.guestWifi.words": "wifi, wi-fi, wlan, wireless, guest network, ssid, network password, qr code",
   "admin.jump.network.label": "Home network and addresses",
-  "admin.jump.network.where": "Settings → Network and sign-in",
+  "admin.jump.network.where": "Settings → Network & sign-in",
   "admin.jump.network.words": "network, address, ip, https, domain, remote access, proxy, router",
   "admin.jump.night.label": "Night: when screens go dark",
   "admin.jump.night.where": "Design → Night",

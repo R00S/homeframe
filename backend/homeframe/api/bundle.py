@@ -51,6 +51,9 @@ ALLOWED: frozenset[str] = frozenset({
     "/api/updates", "/api/tv-hub/deploy-when-idle", "/api/tv-hub/home-rows",
     "/api/tv-hub/icons", "/api/screen-software", "/api/household-report",
     "/api/problem-report/settings",
+    # Settings → Network & sign-in.
+    "/api/setup/network", "/api/setup/oidc", "/api/setup/proxy-sign-in",
+    "/api/admin/pin-lockout", "/api/tv-hub/connection",
     # Household → Chores.
     "/api/chores/setup", "/api/chores/suggestions", "/api/chores/sensors",
     "/api/chores/ledger", "/api/chores/wallets/ledger", "/api/games/settings",

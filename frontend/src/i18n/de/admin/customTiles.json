@@ -24,7 +24,7 @@
   "admin.customTiles.review.fromFile": "Aus einer Datei: Niemand hat sie für Homeframe geprüft. Füge sie nur hinzu, wenn du der Quelle vertraust.",
   "admin.customTiles.review.revoked": "Die Community-Galerie hat diese Kachel zurückgezogen ({reason}), daher kann sie nicht hinzugefügt werden.",
   "admin.customTiles.review.note": "Das Hinzufügen gibt ihr noch nichts. Was sie sieht und was sie darf, wählst du, wenn du sie auf ein Board setzt.",
-  "admin.customTiles.added": "„{name}“ hinzugefügt. Setze sie unter Boards → ein Board → Kacheln anordnen auf ein Board.",
+  "admin.customTiles.added": "„{name}“ hinzugefügt. Setze sie unter Design → Boards → ein Board → Kacheln anordnen auf ein Board.",
   "admin.customTiles.slot.reads": "Liest {label}: eines deiner {kinds}",
   "admin.customTiles.slot.attributes": "Liest auch: {list}",
   "admin.customTiles.slot.actions": "Möchte: {list}",

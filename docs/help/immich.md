@@ -14,7 +14,7 @@ No. Without it, screens show the bundled sample photos and anything you upload u
 
 1. Install Immich ([requirements](https://immich.app/docs/install/requirements)) and upload or sync your photos.
 2. In Immich: Account settings → API keys → New API key.
-3. In Homeframe: Settings → Connections → Immich, with its address (for example `http://immich.local:2283`) and the key. Then Pictures → Link an Immich album.
+3. In Homeframe: Settings → Connections → Immich, with its address (for example `http://immich.local:2283`) and the key. Then Design → Pictures → Link an Immich album.
 
 ## How Homeframe finds it
 

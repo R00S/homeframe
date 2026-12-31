@@ -891,7 +891,9 @@ html.hd-win-assembling .hd-backdrop { opacity: 0 !important; }
 .hd-win__hours { display: flex; gap: 1.6em; margin-top: 1em; color: var(--hd-win-fg-a94);
   text-shadow: 0 1px 3px var(--hd-win-shadow-a65), 0 2px 18px var(--hd-win-shadow-a40); }
 .hd-win__hour { display: flex; flex-direction: column; align-items: flex-start; gap: .1em; font-size: .9em; }
-.hd-win__hour span { font-size: .8em; color: var(--hd-win-fg-a86); }
+/* An hour's time on one line ("10 PM" wrapped under "10" at 1024 x 600 in larger
+   text, #388): an hour with no room on the row is left off whole (window-glance.js fitHours). */
+.hd-win__hour span { font-size: .8em; color: var(--hd-win-fg-a86); white-space: nowrap; }
 .hd-win__hour b { font-weight: 400; font-size: 1.15em; }
 .hd-win__hour small { font-size: .75em; color: var(--hd-win-wet-a85); }
 .hd-win.is-night .hd-win__hours, .hd-win.is-night .hd-win__hour span { color: var(--hd-win-night-ink-a60); }

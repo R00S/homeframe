@@ -204,7 +204,6 @@
   "admin.screen.list.none": "لا شاشات بعد",
   "admin.screen.list.add": "إضافة شاشة",
   "admin.screen.list.noneBody": "يمكن لأي جهاز لوحي أو تلفاز أو هاتف أو شاشة احتياطية أن يكون واحدة.",
-  "admin.screen.list.retired": "لوحة متقاعدة",
   "admin.screen.list.roomBoard": "{name} (لوحة الغرفة)",
   "admin.screen.list.nothing": "لا شيء بعد",
   "admin.screen.list.einkShows": "صفحته بالحبر الإلكتروني",
@@ -298,5 +297,7 @@
   "admin.screen.textSize.savedHouse": "تعرض {name} النص الآن بحجم البيت.",
   "admin.screen.diagnostics.health": "كيف حالها وما تبلّغ به عن نفسها، بجانب كل شاشة أخرى:",
   "admin.screen.diagnostics.healthLink": "صحة الأجهزة",
-  "admin.screen.board.edit": "تعديل ما تعرضه"
+  "admin.screen.board.edit": "تعديل ما تعرضه",
+  "admin.screen.now.pinLocked": "لوحة PIN فيها تنتظر بعد عدد كبير من أرقام PIN الخاطئة: متبقٍ {time}.",
+  "admin.screen.now.pinUnlock": "إلغاء القفل"
 }

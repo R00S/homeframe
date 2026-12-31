@@ -121,14 +121,21 @@ def test_an_api_client_keeps_its_401(panel) -> None:
 def test_a_signed_in_browser_with_no_board_is_not_bounced_to_login(panel) -> None:
     """`/login` sends signed-in callers straight on to `next`. Redirecting a
     session that /panel itself refuses would ping-pong the browser between the
-    two routes forever — the refusal has to stay a refusal."""
+    two routes forever — the refusal has to stay a refusal: a page that says
+    where to pick a board (#385), never a redirect; JSON to a program."""
     client, _token = panel
 
     response = client.raw.get(
         "/panel", headers={"Accept": "text/html"}, follow_redirects=False
     )
 
-    assert response.status_code == 401
+    assert response.status_code == 403
+    assert "location" not in response.headers
+    assert response.headers["content-type"].startswith("text/html")
+    assert 'href="/admin#/people/accounts"' in response.text
+    program = client.raw.get("/panel", headers={"Accept": "application/json"})
+    assert program.status_code == 401
+    assert program.json()["detail"] == "A panel device token is required"
 
 
 @pytest.mark.adversarial

@@ -551,9 +551,11 @@ export function ScreenList({ dashboards }: { dashboards: DashboardSummary[] }) {
       // The Homeframe tablet app: an agent, but no Pi to SSH into.
       const tablet = panel.platform === 'android' || panel.platform === 'ios';
       const href = `#/screens/panel/${encodeURIComponent(panel.id)}`;
-      // A Frame shows its photos, whatever board it once had.
+      // A Frame shows its photos, whatever board it once had. A board not in
+      // the list (made a moment ago elsewhere, #386) is said by its id, not
+      // called retired: the list reads again when a board is made.
       const shows = panel.frame ? 'Frame' : panel.dashboard_id
-        ? (dashboards.find((board) => board.id === panel.dashboard_id)?.name ?? t('admin.screen.list.retired'))
+        ? (dashboards.find((board) => board.id === panel.dashboard_id)?.name ?? panel.dashboard_id)
         : roomBoardName(panel.room_id) ? t('admin.screen.list.roomBoard', { name: roomBoardName(panel.room_id) }) : t('admin.screen.list.nothing');
       return {
         key: `panel-${panel.id}`, family: 'panel', name: panel.name, id: panel.id, roomId: panel.room_id ?? null,

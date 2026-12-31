@@ -380,8 +380,9 @@ function CreateViewer({
           onChange={setPerson}
           domains={['person']}
         />
-        <Field label={t('admin.accounts.field.home')}>
-          <Select value={board} onChange={(event) => setBoard(event.target.value)}>
+        {/* What "choose later" means (#385), said under it; the select named by its word alone. */}
+        <Field as="div" label={t('admin.accounts.field.home')} hint={board ? undefined : t('admin.accounts.field.homeLaterHint')}>
+          <Select aria-label={t('admin.accounts.field.home')} value={board} onChange={(event) => setBoard(event.target.value)}>
             <option value="">{t('admin.accounts.field.homeLater')}</option>
             {/* Published window boards only: an unpublished entry board would
                 greet the phone with a closed socket, and the server refuses it

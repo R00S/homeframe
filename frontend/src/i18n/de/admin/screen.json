@@ -204,7 +204,6 @@
   "admin.screen.list.none": "Noch keine Bildschirme",
   "admin.screen.list.add": "Bildschirm hinzufügen",
   "admin.screen.list.noneBody": "Jedes Tablet, jeder Fernseher, jedes Handy oder übrige Monitor kann einer sein.",
-  "admin.screen.list.retired": "Ein ausgemustertes Board",
   "admin.screen.list.roomBoard": "{name} (das des Raums)",
   "admin.screen.list.nothing": "Noch nichts",
   "admin.screen.list.einkShows": "Seine E-Ink-Seite",
@@ -298,5 +297,7 @@
   "admin.screen.textSize.savedHouse": "{name} zeigt Text jetzt in der Größe des Hauses.",
   "admin.screen.diagnostics.health": "Wie es ihm geht und was er über sich meldet, neben allen anderen Bildschirmen:",
   "admin.screen.diagnostics.healthLink": "Gerätezustand",
-  "admin.screen.board.edit": "Bearbeiten, was er zeigt"
+  "admin.screen.board.edit": "Bearbeiten, was er zeigt",
+  "admin.screen.now.pinLocked": "Sein PIN-Feld wartet nach zu vielen falschen PINs: noch {time}.",
+  "admin.screen.now.pinUnlock": "Entsperren"
 }

@@ -11,7 +11,8 @@ var note = '';
 var WORDS = {
   en: { on: 'On', off: 'Off', fallback: 'Switch', refused: 'Not allowed here', failed: 'Did not work' },
   ar: { on: 'تشغيل', off: 'إيقاف', fallback: 'مفتاح', refused: 'غير مسموح هنا', failed: 'لم ينجح' },
-  de: { on: 'Ein', off: 'Aus', fallback: 'Schalter', refused: 'Hier nicht erlaubt', failed: 'Hat nicht geklappt' }
+  de: { on: 'Ein', off: 'Aus', fallback: 'Schalter', refused: 'Hier nicht erlaubt', failed: 'Hat nicht geklappt' },
+  sv: { on: 'På', off: 'Av', fallback: 'Strömbrytare', refused: 'Inte tillåtet här', failed: 'Det gick inte' }
 };
 var words = WORDS.en;
 

@@ -206,7 +206,6 @@
   "admin.screen.list.none": "No screens yet",
   "admin.screen.list.add": "Add a screen",
   "admin.screen.list.noneBody": "Any tablet, TV, phone or spare monitor can be one.",
-  "admin.screen.list.retired": "A retired board",
   "admin.screen.list.roomBoard": "{name} (the room's)",
   "admin.screen.list.nothing": "Nothing yet",
   "admin.screen.list.einkShows": "Its e-ink page",
@@ -300,5 +299,7 @@
   "admin.screen.textSize.savedHouse": "{name} draws at the house’s text size now.",
   "admin.screen.diagnostics.health": "How it is doing and what it reports about itself, beside every other screen:",
   "admin.screen.diagnostics.healthLink": "Device health",
-  "admin.screen.board.edit": "Edit what this shows"
+  "admin.screen.board.edit": "Edit what this shows",
+  "admin.screen.now.pinLocked": "Its PIN pad is waiting after too many wrong PINs: {time} left.",
+  "admin.screen.now.pinUnlock": "Unlock"
 }

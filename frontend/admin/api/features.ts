@@ -132,7 +132,7 @@ export interface FeatureCatalog {
 }
 
 /** `group`: the task its index heading names (docs/help/index.md); "" for one the index does not link. */
-export interface HelpListing { name: string; title: string; summary: string; group?: string }
+export interface HelpListing { name: string; title: string; summary: string; group?: string; part?: string }
 export interface HelpArticle { name: string; title: string; markdown: string }
 
 export const featuresApi = {

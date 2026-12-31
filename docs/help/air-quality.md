@@ -69,7 +69,7 @@ A wall screen or phone with the **Kid** profile says the day outside in one simp
 
 ## On the TVs, e-ink, the basic view, phones and ESP32 screens
 
-- **TVs**: a line on the info card, for a TV whose editor ticked **Air, pollen and UV** under **Info panel** (Screens → TVs → the TV). It says the most pressing line, and the TV gets a new one when it changes. It is off on TVs until you tick it.
+- **TVs**: a line on the info card, for a TV whose editor ticked **Air, pollen and UV** under **Info panel** (Screens → the TV). It says the most pressing line, and the TV gets a new one when it changes. It is off on TVs until you tick it.
 - **E-ink displays** and the **basic view** for old iPads say the most pressing line under the date.
 - **Phones** say it in the status card.
 - **Small ESP32 touchscreens** say it on the line under the weather, where a followed team's game goes when one is on. A screen set up before needs its config installed again to get that line.

@@ -7,7 +7,7 @@ resting screens and the TVs, like any other album.
 
 Only if your family's photos are in Nextcloud. Photos in Immich work through
 [Immich](immich.md); an iCloud shared album or pictures on the web work
-without any account (Pictures → **An album from a link**).
+without any account (Design → Pictures → **An album from a link**).
 
 ## What you need
 

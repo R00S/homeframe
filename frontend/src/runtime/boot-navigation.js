@@ -97,8 +97,18 @@ export function wireNavigation(rt) {
     rememberPage();
     prebuildNext();
   };
-  function navigateTo(target) {
+  /**
+   * A page of this board, or (a tap through) another board. `{ page: true }`:
+   * only a page of this board, for the server's `switch_page` (#384): a page
+   * this board does not have is ignored and the wall stays where it is. Taken
+   * for a board's id, it left the wall on "This board isn't published".
+   */
+  function navigateTo(target, { page: pageOnly = false } = {}) {
     const page = connection.dashboard?.pages?.find((candidate) => candidate.id === target);
+    if (!page && pageOnly) {
+      console.warn('[homeframe] no page', target, 'on this board: staying');
+      return;
+    }
     if (page) {
       // A navigation means "leave", not "back": every open screen goes, or
       // the panel lands on the new page with the old page's light detail

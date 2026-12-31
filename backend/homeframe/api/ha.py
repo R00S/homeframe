@@ -55,6 +55,10 @@ def ha_status(
     }
 
 
+#: The most unlisted entities one answer names (a picker says how many).
+MAX_UNLISTED = 2000
+
+
 @router.get("/entities")
 def search_entities(
     q: str = Query(default="", max_length=256),
@@ -94,6 +98,9 @@ def search_entities(
         "limit": limit,
         "offset": offset,
         "entities": [entity.to_dict() for entity in results[offset : offset + limit]],
+        # What no search can find: in Home Assistant with no id of its own
+        # (no `unique_id`), so the picker says how many of its kinds and why.
+        "unlisted": ctx.registry.unlisted(domain)[:MAX_UNLISTED] if offset == 0 else [],
     }
 
 
@@ -451,6 +458,11 @@ def _grid_flows(prefs: dict) -> list[dict]:
     for source in (prefs or {}).get("energy_sources", []) or []:
         if isinstance(source, dict) and source.get("type") == "grid":
             flows.extend(f for f in source.get("flow_from", []) or [] if isinstance(f, dict))
+            # Home Assistant 2026.12 sends the grid source flat: its import
+            # stat, cost and price sit on the source itself (energy/read.py
+            # `parse_prefs` reads both shapes too).
+            if source.get("stat_energy_from"):
+                flows.append(source)
     return flows
 
 

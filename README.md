@@ -42,7 +42,7 @@ curl -fsSL -o compose.yml https://raw.githubusercontent.com/homeframe/homeframe/
 docker compose up -d
 ```
 
-Open **http://&lt;your-server&gt;:8080/admin**. You'll see **Welcome** and a form for the first account; its password needs 12 or more characters. Setup then asks about Home Assistant: press **Sign in with Home Assistant**, or answer that you don't use it. To build from source or pin a version, see [docs/INSTALL.md](docs/INSTALL.md).
+Right away, open **http://&lt;your-server&gt;:8080/admin** from your home network and make the first account: until it exists, whoever reaches the port first can make it. Don't open the port to the internet before then. You'll see **Welcome** and a form for the first account; its password needs 12 or more characters. From outside your home network the form also asks for the setup code that `docker logs homeframe` shows. Setup then asks about Home Assistant: press **Sign in with Home Assistant**, or answer that you don't use it. To build from source or pin a version, see [docs/INSTALL.md](docs/INSTALL.md).
 
 </details>
 
@@ -219,6 +219,9 @@ built from [docs/](docs/):
 | Back up, or move to a new server | [docs/BACKUP-AND-RESTORE.md](docs/BACKUP-AND-RESTORE.md) |
 | Upgrade, or go back a version | [docs/UPGRADE.md](docs/UPGRADE.md) |
 | Get help with a dependency (Frigate, MQTT, Music Assistant…) | [docs/help/](docs/help/index.md) |
+| Go further: my own tiles, rules, the API and AI assistants | [docs/POWER-USERS.md](docs/POWER-USERS.md) |
+| Write a tile of my own | [docs/CUSTOM-TILES.md](docs/CUSTOM-TILES.md) |
+| Drive the screens from a script, a webhook or an assistant | [docs/AUTOMATION-API.md](docs/AUTOMATION-API.md) |
 
 ## Contributing
 

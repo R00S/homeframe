@@ -5,7 +5,7 @@ All of these start in the admin under **Screens → Add a screen**. For a TV, se
 
 **Boards.** A screen shows a board: its own, or its room's. The guided setup
 shows your first screen's room its ready-made board, to keep or start blank; change one
-under **Rooms & people → Rooms → Window**. A room added later gets one the same
+under **Rooms → Window**. A room added later gets one the same
 way (open its **Window**, press **Create and publish**).
 
 **Board templates.** Kitchen, Bedroom, Hallway, Kids' room and Guest room are
@@ -452,7 +452,7 @@ stream, or a room camera facing a wall panel), and MQTT set up under
    type the Frigate camera's name, and press **Save**. **Min score** (0.85) is
    how sure Frigate must be; **Greet again after** (10 minutes) is how often
    one person is greeted at this screen.
-2. Under **Rooms & people → People**, check each person's **Face name in
+2. Under **People**, check each person's **Face name in
    Frigate**: empty means their Home Assistant name (`person.alex` is matched
    as `alex`). **Their calendar** is what their greeting reads; empty, it
    reads the screen's calendars.
@@ -477,7 +477,7 @@ Then, in the **Screens** list, choose its room and what it shows.
 
 ## Phones
 
-Phones are people, not screens. Under **Rooms & people → Accounts** (or the
+Phones are people, not screens. Under **People → Accounts** (or the
 guided setup's **People** step) give someone a sign-in; they scan the invite on
 their phone and choose their own password.
 
@@ -511,7 +511,7 @@ own away board. Leave the away board unset to use the home board everywhere.
   minutes, so it opens on the right board rather than jumping after a moment.
 - The away board is a board like any other: build it under **Boards**,
   publish it, then pick it. Its own presence rules (if any) still apply.
-  **Boards → Who sees what** shows which of the two each person gets right now
+  **Design → Boards → Who sees what** shows which of the two each person gets right now
   and why.
 
 ### What a phone shows

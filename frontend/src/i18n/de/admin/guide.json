@@ -165,5 +165,7 @@
   "admin.guide.more.people": "Wer wer ist, und Anmeldungen für die Handys der Familie.",
   "admin.guide.more.have": "Kameras, Musik, Fotos, Rezepte: Sag, was du hast.",
   "admin.guide.more.sources": "Deine Kalender und das Wetter für deinen Ort.",
-  "admin.guide.more.pictures": "Deine eigenen Fotos, für wenn die Bildschirme ruhen."
+  "admin.guide.more.pictures": "Deine eigenen Fotos, für wenn die Bildschirme ruhen.",
+  "admin.guide.done.hosts": "{count, plural, one {Homeframe antwortet jetzt nur auf diesen Namen. Deine Bildschirme nutzen ihn:} other {Homeframe antwortet jetzt nur auf diese Namen. Deine Bildschirme nutzen sie:}}",
+  "admin.guide.done.hostsEdit": "Namen ändern"
 }

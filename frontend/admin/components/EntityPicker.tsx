@@ -43,6 +43,7 @@ import { isolate } from '../../src/core/format.js';
 import { t } from '../../src/core/i18n.js';
 import { useDeviceUses, usesLine } from '../lib/deviceUses';
 import { useShowIds } from '../lib/showIds';
+import { HelpLink } from './help/HelpSheet';
 
 /** Rendering more than this is wasted work — nobody scans a thousand rows. */
 const MAX_RENDERED = 100;
@@ -99,6 +100,8 @@ let entityCache: EntityInfo[] | null = null;
 let areaCache: AreaInfo[] | null = null;
 /** Group id → its direct members (backend api/ha.py `group_members`). */
 let groupCache: Record<string, string[]> = {};
+/** What Home Assistant has that no search can find: no id of its own (no unique ID), so no registry entry. */
+let unlistedCache: string[] = [];
 let inflight: Promise<void> | null = null;
 let loadedAt = 0;
 /** Shared by every picker on the page, but not for the whole session: an
@@ -180,6 +183,7 @@ const PAGE = 500;
 
 async function loadAllEntities(): Promise<EntityInfo[]> {
   const first = await api.searchEntities({ limit: PAGE });
+  unlistedCache = first.unlisted ?? [];
   const all = [...first.entities];
   // `total` is the unlimited match count, so we know how many pages remain.
   // A server that pages (#383, it says `offset`) gives the rest a page at a
@@ -341,6 +345,12 @@ export function EntityPicker({
       else next.add(key);
       return next;
     });
+
+  /** The devices of the picker's kinds it cannot offer, said under the list (no id of their own). */
+  const unlisted = useMemo(
+    () => (loading ? [] : unlistedCache.filter((id) => !domainSet || domainSet.has(id.split('.')[0] ?? ''))),
+    [loading, domainSet],
+  );
 
   const byId = useMemo(() => new Map(entities.map((entity) => [entity.entity_id, entity])), [entities]);
   const selected = value ? byId.get(value) ?? named.get(value) : undefined;
@@ -587,6 +597,12 @@ export function EntityPicker({
               </li>
             )}
           </ul>
+          {unlisted.length > 0 && (
+            <p className="hda-picker__meta" data-picker-unlisted="" title={withIds ? unlisted.slice(0, 20).join(', ') : undefined}>
+              {t('admin.picker.unlisted', { count: unlisted.length })}{' '}
+              <HelpLink article="missing-devices">{t('admin.picker.unlistedWhy')}</HelpLink>
+            </p>
+          )}
         </div>
       )}
 
@@ -642,6 +658,7 @@ export function _resetEntityCache(): void {
   entityCache = null;
   areaCache = null;
   groupCache = {};
+  unlistedCache = [];
   inflight = null;
   named.clear();
   answered.clear();

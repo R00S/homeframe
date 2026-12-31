@@ -78,5 +78,7 @@
   "admin.picker.kind.tts": "Speech",
   "admin.picker.kind.stt": "Speech to text",
   "admin.picker.kind.wake_word": "Wake words",
-  "admin.picker.kind.assist_satellite": "Voice satellites"
+  "admin.picker.kind.assist_satellite": "Voice satellites",
+  "admin.picker.unlisted": "{count, plural, one {# Home Assistant device isn't listed here: it has no ID of its own (a unique ID), so it can't be picked.} other {# Home Assistant devices aren't listed here: they have no ID of their own (a unique ID), so they can't be picked.}}",
+  "admin.picker.unlistedWhy": "Why, and how to add them"
 }

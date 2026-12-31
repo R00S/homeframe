@@ -573,5 +573,10 @@
   "admin.chores.people.title": "Punkte und Serien",
   "admin.chores.people.emptySolo": "Lege unten ein Kinderprofil an oder füge unter Personen Leute hinzu.",
   "admin.chores.kid.hintSolo": "Für ein Kind, das sich nicht anmeldet. Es wird an einer Wand über sein Gesicht ausgewählt.",
-  "admin.chores.house.away.hintSolo": "Eine Aufgabe, die überfällig ist, innerhalb von zwei Stunden fällig wird oder um 17:00 noch offen ist, erscheint auf der Übersicht als frei verfügbar. Wer sie erledigt, bekommt die Punkte."
+  "admin.chores.house.away.hintSolo": "Eine Aufgabe, die überfällig ist, innerhalb von zwei Stunden fällig wird oder um 17:00 noch offen ist, erscheint auf der Übersicht als frei verfügbar. Wer sie erledigt, bekommt die Punkte.",
+  "admin.chores.adjust.whyHint": "Steht im Verlauf, damit alle sehen, warum sich die Punkte geändert haben.",
+  "admin.chores.streak.show.hint": "Zeigt die Serie jedes Kindes neben seinen Punkten auf der Tafel.",
+  "admin.chores.chore.hint": "Aufgaben, die die Familie auf der Tafel sieht, jede mit wer und wann.",
+  "admin.chores.routine.hint": "Eine Routine ist eine Liste von Schritten, die ein Kind abhakt, etwa fürs Zubettgehen.",
+  "admin.chores.reward.hint": "Wofür Kinder ihre Punkte ausgeben können."
 }

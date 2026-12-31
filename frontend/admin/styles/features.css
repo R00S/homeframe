@@ -183,6 +183,8 @@
 .hda-help__groups { display: grid; gap: var(--space-md); }
 .hda-help__group { display: grid; gap: var(--space-2xs); }
 .hda-help__grouphead { margin: 0; font-size: var(--text-sm); font-weight: 650; color: var(--color-ink-2); }
+.hda-help__parthead { margin: var(--space-sm) 0 0; font-size: var(--text-base); font-weight: 700; color: var(--color-ink); }
+.hda-help__group:first-child .hda-help__parthead { margin-top: 0; }
 .hda-help__list button {
   display: grid;
   gap: 2px;

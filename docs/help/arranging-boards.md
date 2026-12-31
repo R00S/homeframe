@@ -4,7 +4,7 @@ Put a room's tiles in your own order, make some bigger or smaller, pin the ones 
 
 ## Where
 
-Boards → open a board → **Arrange tiles**. A room's board is edited in one place: **Tiles & scenes** (which tiles the room has), **Settings** (its look) and **Arrange tiles** sit side by side in the same editor, and Rooms → the room → **Tiles & scenes** or a screen's **Edit what this shows** opens it at its tiles. Arrange mode only changes how they sit.
+Design → Boards → open a board → **Arrange tiles**. A room's board is edited in one place: **Tiles & scenes** (which tiles the room has), **Settings** (its look) and **Arrange tiles** sit side by side in the same editor, and Rooms → the room → **Tiles & scenes** or a screen's **Edit what this shows** opens it at its tiles. Arrange mode only changes how they sit.
 
 ## What you can do
 

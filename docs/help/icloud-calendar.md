@@ -32,7 +32,7 @@ Each family member can connect their own account, and each calendar can be given
 ## Adding and changing events
 
 - **Phones** (the Homeframe app, signed in): add, change and delete on any calendar with changes allowed.
-- **Wall screens**: only when the board allows it (Boards → the board → **Allow calendar edits**), so a guest at the kitchen wall cannot move your dentist appointment by accident.
+- **Wall screens**: only when the board allows it (Design → Boards → the board → **Allow calendar edits**), so a guest at the kitchen wall cannot move your dentist appointment by accident.
 - **Repeating events**: a change or a delete applies to **that day only**, never the whole series. Change the series in the Calendar app.
 
 A change shows on the screen at once. Changes made on a phone's Calendar app reach Homeframe when it next reads the calendar: every 15 minutes unless you chose otherwise, or at once with **Read now**.
