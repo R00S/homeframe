@@ -9,7 +9,7 @@ export const groupsApi = {
   // --- groups -----------------------------------------------------------
   listGroups: () => request<{ groups: GroupInfo[] }>('GET', '/api/groups'),
   suggestedGroups: () =>
-    request<{ synced: boolean; suggestions: GroupInfo[] }>('GET', '/api/groups/suggested'),
+    request<{ synced: boolean; areas?: number; suggestions: GroupInfo[] }>('GET', '/api/groups/suggested'),
   acceptGroups: (groupIds: string[]) =>
     request<{ created: GroupInfo[] }>('POST', '/api/groups/suggested', { group_ids: groupIds }),
   saveGroup: (id: string, body: { name: string; members: string[]; domain?: string | null }) =>

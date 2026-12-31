@@ -119,6 +119,16 @@ describe('the gallery', () => {
     expect(screen.getAllByText('Timer · Lights').length).toBe(2);
   });
 
+  it('uses a template in a room from its own row (#393)', async () => {
+    render(<Templates route={['templates']} go={go} />);
+    fireEvent.click((await screen.findAllByRole('button', { name: 'Use in a room…' }))[1]!);
+    const pick = await screen.findByRole('combobox', { name: 'Which room starts from Kitchen?' });
+    await screen.findByRole('option', { name: 'Nook' });
+    fireEvent.change(pick, { target: { value: 'nook' } });
+    expect(window.location.hash).toBe('#/rooms/nook/tiles/kitchen');
+    window.location.hash = '';
+  });
+
   it('uninstalls after asking, with an undo', async () => {
     render(<Templates route={['templates']} go={go} />);
     fireEvent.click(await screen.findByRole('button', { name: 'Uninstall' }));

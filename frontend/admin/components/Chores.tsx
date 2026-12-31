@@ -26,6 +26,7 @@ import { SensorChores } from './chores/SensorChores';
 import { Wallets } from './chores/Wallets';
 import { AwayForm, GoalForm, goalWords, StreakBonuses, StreakForm, streakWords, TurnForm } from './chores/RewardsExtras';
 import { AddRow } from './NamedRow';
+import { isStandalone, useFeatures } from './features/useFeatures';
 import { RowMenu } from './RowMenu';
 import { Section } from './Shell';
 import { Button, Check, Chip, Empty, EmptyState, Field, Input, Status, Table, Skeleton } from './ui/ad';
@@ -58,6 +59,8 @@ function signed(points: number): string {
 }
 
 export function Chores() {
+  // Without Home Assistant, people are added here or under People, never "in Home Assistant".
+  const catalog = useFeatures();
   const [setup, setSetup] = useState<ChoreSetup | null>(null);
   const [ledger, setLedger] = useState<LedgerEntry[]>([]);
   const [status, setStatus] = useState<Feedback>(null);
@@ -315,13 +318,49 @@ export function Chores() {
 
   return (
     <>
-      <Section id="chores-people" title={t('admin.chores.page.title')}
-        hint={t('admin.chores.page.hint')}>
+      <Section id="chores-list" title={t('admin.chores.page.title')} hint={t('admin.chores.page.hint')} actions={<Button onClick={() => open('chores', null)}>{t('admin.chores.chore.add')}</Button>}>
+        {calendarChores.length === 0 ? <EmptyState title={t('admin.chores.chore.empty.title')} action={<Button variant="primary" onClick={() => open('chores', null)}>{t('admin.chores.chore.add')}</Button>}>
+            {t('admin.chores.chore.empty')}
+          </EmptyState> : (
+          <Table>
+            <thead><tr><th scope="col">{t('admin.chores.chore.col')}</th><th scope="col">{t('admin.chores.wallet.person')}</th><th scope="col">{t('admin.chores.wallet.ledger.when')}</th><th scope="col" className="hda-num">{t('admin.chores.col.points')}</th><th scope="col"><span className="hda-sr-only">{t('admin.chores.house.col.actions')}</span></th></tr></thead>
+            <tbody>
+              {calendarChores.map((c: Chore) => (
+                <tr key={c.id}>
+                  <td><span className="hda-table__name" dir="auto">{c.name}</span> {paused(c.active)}</td>
+                  <td dir="auto">{whose(c)}</td>
+                  <td>{when(c)}</td>
+                  <td className="hda-num">{c.points}{setup.money?.on && c.pays ? ` · ${formatMoney(c.pays, setup.money.currency)}` : ''}</td>
+                  <td>{menu('chores', c, [
+                    ...(goesRound(c) ? [{ label: t('admin.chores.turn.swap'), onSelect: () => setTurnFor(c.id) }] : []),
+                    { label: t('admin.chores.history.action'), onSelect: () => setHistoryOf({ chore: c.id }) },
+                  ])}</td>
+                </tr>
+              ))}
+            </tbody>
+          </Table>
+        )}
+        {historyChore && (
+          <ChoreHistory key={`chore:${historyChore.id}`} chore={historyChore.id}
+            title={t('admin.chores.history.chore', { name: isolate(historyChore.name) })} onClose={() => setHistoryOf(null)} />
+        )}
+        {turnChore && (
+          <TurnForm key={`${turnChore.id}:${turns[turnChore.id]?.person ?? ''}`} chore={turnChore} turn={turns[turnChore.id]} people={people}
+            onSave={(person, trade) => void saveTurn(turnChore, person, trade)} onCancel={() => setTurnFor(null)} />
+        )}
+        {editingChore && <ChoreForm key={editing?.id ?? 'new'} initial={editingChore} isNew={!editing?.id} {...formProps} pets={pets} suggestions={suggestions}
+          money={setup.money?.on && (setup.wallets ?? []).length > 0 ? setup.money.currency : null} onSave={(item) => void save('chores', item, !editing?.id)} />}
+        <Field label={t('admin.chores.house.away.title')} as="div" hint={isStandalone(catalog) ? t('admin.chores.house.away.hintSolo') : t('admin.chores.house.away.hint')}>
+          <Check label={t('admin.chores.house.away.label')} checked={setup.offer_away ?? true} onChange={(event) => void setOption({ offer_away: event.target.checked })} />
+        </Field>
+      </Section>
+
+      <Section id="chores-people" title={t('admin.chores.people.title')}>
         {people.length === 0 ? <EmptyState
             title={t('admin.chores.people.empty.title')}
             action={<Button variant="primary" onClick={() => goTo('chores-kid-name')}>{t('admin.chores.kid.add')}</Button>}
           >
-            {t('admin.chores.people.empty')}
+            {isStandalone(catalog) ? t('admin.chores.people.emptySolo') : t('admin.chores.people.empty')}
           </EmptyState> : (
           <Table>
             <thead><tr><th scope="col">{t('admin.chores.wallet.col.person')}</th><th scope="col" className="hda-num">{t('admin.chores.col.points')}</th>{hasRewards && <th scope="col">{t('admin.chores.goal.col')}</th>}{showStreaks && <th scope="col">{t('admin.chores.streak.col')}</th>}<th scope="col"><span className="hda-sr-only">{t('admin.chores.house.col.actions')}</span></th></tr></thead>
@@ -374,7 +413,7 @@ export function Chores() {
             onSave={(days) => void saveAway(awayPerson.id, days)} onCancel={() => setAwayFor(null)} />
         )}
         <AddRow>
-          <Field label={t('admin.chores.kid.add')} hint={t('admin.chores.kid.hint')}>
+          <Field label={t('admin.chores.kid.add')} hint={isStandalone(catalog) ? t('admin.chores.kid.hintSolo') : t('admin.chores.kid.hint')}>
             <Input id="chores-kid-name" value={kidName} placeholder={t('admin.chores.kid.placeholder')} maxLength={64} onChange={(e) => setKidName(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') void addKid(); }} />
           </Field>
           <Button disabled={!kidName.trim()} onClick={() => void addKid()}>{t('admin.chores.kid.addAction')}</Button>
@@ -387,43 +426,6 @@ export function Chores() {
         </Field>
         <StreakBonuses key={JSON.stringify(setup.streak_bonuses ?? [])} initial={setup.streak_bonuses ?? []}
           onSave={(bonuses) => void setOption({ streak_bonuses: bonuses }).then((ok) => { if (ok) setStatus({ tone: 'ok', message: t('admin.chores.streak.bonus.saved') }); })} />
-      </Section>
-
-      <Section id="chores-list" title={t('admin.chores.house.pets.col.chores')} actions={<Button onClick={() => open('chores', null)}>{t('admin.chores.chore.add')}</Button>}>
-        {calendarChores.length === 0 ? <EmptyState title={t('admin.chores.chore.empty.title')} action={<Button variant="primary" onClick={() => open('chores', null)}>{t('admin.chores.chore.add')}</Button>}>
-            {t('admin.chores.chore.empty')}
-          </EmptyState> : (
-          <Table>
-            <thead><tr><th scope="col">{t('admin.chores.chore.col')}</th><th scope="col">{t('admin.chores.wallet.person')}</th><th scope="col">{t('admin.chores.wallet.ledger.when')}</th><th scope="col" className="hda-num">{t('admin.chores.col.points')}</th><th scope="col"><span className="hda-sr-only">{t('admin.chores.house.col.actions')}</span></th></tr></thead>
-            <tbody>
-              {calendarChores.map((c: Chore) => (
-                <tr key={c.id}>
-                  <td><span className="hda-table__name" dir="auto">{c.name}</span> {paused(c.active)}</td>
-                  <td dir="auto">{whose(c)}</td>
-                  <td>{when(c)}</td>
-                  <td className="hda-num">{c.points}{setup.money?.on && c.pays ? ` · ${formatMoney(c.pays, setup.money.currency)}` : ''}</td>
-                  <td>{menu('chores', c, [
-                    ...(goesRound(c) ? [{ label: t('admin.chores.turn.swap'), onSelect: () => setTurnFor(c.id) }] : []),
-                    { label: t('admin.chores.history.action'), onSelect: () => setHistoryOf({ chore: c.id }) },
-                  ])}</td>
-                </tr>
-              ))}
-            </tbody>
-          </Table>
-        )}
-        {historyChore && (
-          <ChoreHistory key={`chore:${historyChore.id}`} chore={historyChore.id}
-            title={t('admin.chores.history.chore', { name: isolate(historyChore.name) })} onClose={() => setHistoryOf(null)} />
-        )}
-        {turnChore && (
-          <TurnForm key={`${turnChore.id}:${turns[turnChore.id]?.person ?? ''}`} chore={turnChore} turn={turns[turnChore.id]} people={people}
-            onSave={(person, trade) => void saveTurn(turnChore, person, trade)} onCancel={() => setTurnFor(null)} />
-        )}
-        {editingChore && <ChoreForm key={editing?.id ?? 'new'} initial={editingChore} isNew={!editing?.id} {...formProps} pets={pets} suggestions={suggestions}
-          money={setup.money?.on && (setup.wallets ?? []).length > 0 ? setup.money.currency : null} onSave={(item) => void save('chores', item, !editing?.id)} />}
-        <Field label={t('admin.chores.house.away.title')} as="div" hint={t('admin.chores.house.away.hint')}>
-          <Check label={t('admin.chores.house.away.label')} checked={setup.offer_away ?? true} onChange={(event) => void setOption({ offer_away: event.target.checked })} />
-        </Field>
       </Section>
 
       <SensorChores people={people} onChanged={() => void refresh()} />

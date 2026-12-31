@@ -31,8 +31,8 @@ describe('a page of typed fields keeps its Save in reach (#356)', () => {
     const screen = css('screen.css');
     const shell = css('shell.css');
     expect(screen).toMatch(/\.hda-savebar \{\s*position: sticky;\s*top: 0;/);
-    // The phone's top bar is 56px tall and sticky at the top itself.
-    expect(shell).toMatch(/\.hda-topbar \{\s*position: sticky;\s*top: 0;[^}]*min-height: 56px;/);
-    expect(screen).toMatch(/@media \(max-width: 767px\) \{ \.hda-savebar \{ top: 56px; \} \}/);
+    // The phone's top bar is 56px tall below the notch, and sticky at the top itself.
+    expect(shell).toMatch(/\.hda-topbar \{\s*position: sticky;\s*top: 0;[^}]*min-height: calc\(56px \+ env\(safe-area-inset-top\)\);/);
+    expect(screen).toMatch(/@media \(max-width: 767px\) \{ \.hda-savebar \{ top: calc\(56px \+ env\(safe-area-inset-top\)\); \} \}/);
   });
 });

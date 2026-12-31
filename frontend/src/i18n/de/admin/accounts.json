@@ -9,7 +9,7 @@
   "admin.accounts.col.inHa": "In Home Assistant",
   "admin.accounts.col.boards": "Handy-Boards",
   "admin.accounts.col.actions": "Aktionen",
-  "admin.accounts.owes": "muss das Passwort noch ändern",
+  "admin.accounts.owes": "braucht ein neues Passwort",
   "admin.accounts.retiredRow": "ausgemustertes Raster-Board: wähle ein anderes",
   "admin.accounts.awayRow": "Unterwegs: {board}",
   "admin.accounts.awaySame": "Unterwegs: wie zu Hause",
@@ -24,8 +24,8 @@
   "admin.accounts.invite.copyFailed": "Dieser Browser hat nicht kopiert – markiere den Link oben und kopiere ihn von Hand.",
   "admin.accounts.invite.expiry24h": "Gilt 24 Stunden, einmal nutzbar.",
   "admin.accounts.invite.expiry": "Gilt bis {when} – einmal nutzbar.",
-  "admin.accounts.invite.owes": "Dieses Konto muss das Passwort noch ändern – die Anmeldung über die Einladung erledigt das: Mit einer neuen Einladung setzt du das Passwort eines Handys zurück.",
-  "admin.accounts.invite.once": "Die Anmeldung über die Einladung meldet das Konto überall sonst ab, und eine neue Einladung macht diese ungültig.",
+  "admin.accounts.invite.owes": "Diese Person muss noch ein neues Passwort wählen. Die Anmeldung mit dieser Einladung erledigt das, also setzt du ein verlorenes Handy-Passwort mit einer neuen Einladung zurück.",
+  "admin.accounts.invite.once": "Die Anmeldung mit der Einladung meldet das Konto überall sonst ab, und eine neue Einladung macht diese ungültig.",
   "admin.accounts.invite.copy": "Link kopieren",
   "admin.accounts.invite.copied": "Kopiert",
   "admin.accounts.invite.done": "Fertig",
@@ -43,7 +43,7 @@
   "admin.accounts.field.homeNone": "— keins – das Handy wird abgewiesen",
   "admin.accounts.field.homeLater": "— später wählen —",
   "admin.accounts.field.retired": "{id} – ausgemustertes Raster-Board",
-  "admin.accounts.field.id": "ID",
+  "admin.accounts.field.id": "Anmeldename",
   "admin.accounts.updated": "{name} aktualisiert.",
   "admin.accounts.saving": "Wird gespeichert…",
   "admin.accounts.save": "Speichern",
@@ -70,5 +70,8 @@
   "admin.accounts.field.profileHint": "Erwachsene können alles nutzen, auch Schlösser und die Alarmanlage. Kinder und Gäste können keine Schlösser, keine Alarmanlage und kein Garagentor bedienen. Später unter Berechtigungen änderbar.",
   "admin.accounts.profile.adult": "Erwachsener",
   "admin.accounts.profile.kid": "Kind",
-  "admin.accounts.profile.guest": "Gast"
+  "admin.accounts.profile.guest": "Gast",
+  "admin.accounts.field.idHint": "Kurz, in Kleinbuchstaben, ohne Leerzeichen. Er lässt sich später nicht ändern.",
+  "admin.accounts.role.admin": "Admin",
+  "admin.accounts.role.viewer": "Nur Handy"
 }

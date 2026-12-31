@@ -1,5 +1,6 @@
 {
   "admin.groups.more": "+{count} more",
   "admin.groups.automatic": "Automatic",
-  "admin.groups.automaticAs": "Automatic ({domain})"
+  "admin.groups.automaticAs": "Automatic ({domain})",
+  "admin.groups.noTwoOfAKind": "A group is what one card controls. Home Assistant suggests one for an area with two or more lights, covers, switches or fans, and none of your areas has that yet. Add your own."
 }

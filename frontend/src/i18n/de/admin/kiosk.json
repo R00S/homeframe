@@ -108,5 +108,7 @@
   "admin.kiosk.rest.change.noKey": "FreeKiosk hat jetzt keinen API-Schlüssel",
   "admin.kiosk.rest.change.save": "Testen und speichern",
   "admin.kiosk.rest.change.saving": "FreeKiosk wird abgefragt…",
-  "admin.kiosk.rest.brightness.hint": "Für die Helligkeit muss in den Einstellungen von FreeKiosk „App Brightness Control“ eingeschaltet sein. Solange es aus ist, ignoriert FreeKiosk die von Homeframe gesendete Helligkeit und meldet keinen Fehler, sodass Dimmen nichts bewirkt. Homeframe kann diese Einstellung von hier aus nicht sehen."
+  "admin.kiosk.rest.brightness.hint": "Für die Helligkeit muss in den Einstellungen von FreeKiosk „App Brightness Control“ eingeschaltet sein. Solange es aus ist, ignoriert FreeKiosk die von Homeframe gesendete Helligkeit und meldet keinen Fehler, sodass Dimmen nichts bewirkt. Homeframe kann diese Einstellung von hier aus nicht sehen.",
+  "admin.kiosk.fullyUnderTablet": "Ein Tablet mit Fully Kiosk fügst du auf der Seite Tablet hinzu.",
+  "admin.kiosk.fullyUnderTabletLink": "Zu Tablet"
 }

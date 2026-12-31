@@ -569,5 +569,9 @@
   "admin.chores.internet.note.title": "ما يستطيع كل جهاز توجيه حظره",
   "admin.chores.internet.note.col.router": "جهاز التوجيه",
   "admin.chores.internet.note.col.can": "ما يستطيعه وما لا يستطيعه",
-  "admin.chores.internet.note.everywhere": "مع أي جهاز توجيه: لا يُوقف هاتف يستخدم بيانات الهاتف أو Wi-Fi الجيران أو VPN، وقد يفلت جهاز يغيّر عنوان Wi-Fi حتى تضيفه من جديد."
+  "admin.chores.internet.note.everywhere": "مع أي جهاز توجيه: لا يُوقف هاتف يستخدم بيانات الهاتف أو Wi-Fi الجيران أو VPN، وقد يفلت جهاز يغيّر عنوان Wi-Fi حتى تضيفه من جديد.",
+  "admin.chores.people.title": "النقاط والسلاسل",
+  "admin.chores.people.emptySolo": "أضف ملفًا لطفل أدناه، أو أضف أشخاصًا من الأشخاص.",
+  "admin.chores.kid.hintSolo": "لطفل لا يسجّل الدخول. يُختار من صورته على الشاشة.",
+  "admin.chores.house.away.hintSolo": "المهمة المتأخرة، أو المستحقة خلال ساعتين، أو التي ما زالت مفتوحة عند 5:00 مساءً تظهر متاحة للجميع على اللوحة. ومن يُنجزها يحصل على النقاط."
 }

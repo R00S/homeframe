@@ -2,5 +2,9 @@
   "admin.templates.gallery": "Galerie durchsuchen",
   "admin.templates.fromGallery": "Aus der Community-Galerie, installiert {when}",
   "admin.templates.builtInConflict": "Du hast eine eingebaute Vorlage namens „{name}“. Diese wird daneben installiert.",
-  "admin.templates.alreadyHave": "Du hast „{name}“ bereits."
+  "admin.templates.alreadyHave": "Du hast „{name}“ bereits.",
+  "admin.templates.use": "In einem Raum verwenden…",
+  "admin.templates.useWhich": "Welcher Raum startet mit {name}?",
+  "admin.templates.usePick": "Raum wählen…",
+  "admin.templates.useNoRooms": "Lege zuerst unter Räume einen Raum an."
 }

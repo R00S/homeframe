@@ -569,5 +569,9 @@
   "admin.chores.internet.note.title": "Was jeder Router sperren kann",
   "admin.chores.internet.note.col.router": "Router",
   "admin.chores.internet.note.col.can": "Was er kann und was nicht",
-  "admin.chores.internet.note.everywhere": "Bei jedem Router gilt: Ein Handy mit mobilen Daten, das WLAN der Nachbarn oder ein VPN wird nicht aufgehalten, und ein Gerät, das seine WLAN-Adresse wechselt, kann durchrutschen, bis du es neu hinzufügst."
+  "admin.chores.internet.note.everywhere": "Bei jedem Router gilt: Ein Handy mit mobilen Daten, das WLAN der Nachbarn oder ein VPN wird nicht aufgehalten, und ein Gerät, das seine WLAN-Adresse wechselt, kann durchrutschen, bis du es neu hinzufügst.",
+  "admin.chores.people.title": "Punkte und Serien",
+  "admin.chores.people.emptySolo": "Lege unten ein Kinderprofil an oder füge unter Personen Leute hinzu.",
+  "admin.chores.kid.hintSolo": "Für ein Kind, das sich nicht anmeldet. Es wird an einer Wand über sein Gesicht ausgewählt.",
+  "admin.chores.house.away.hintSolo": "Eine Aufgabe, die überfällig ist, innerhalb von zwei Stunden fällig wird oder um 17:00 noch offen ist, erscheint auf der Übersicht als frei verfügbar. Wer sie erledigt, bekommt die Punkte."
 }

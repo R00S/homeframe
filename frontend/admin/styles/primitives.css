@@ -303,7 +303,15 @@
   gap: 2px;
   border: 1px solid var(--color-rule);
   border-radius: var(--radius-chip);
-  background: var(--color-paper-3);
+  /* With its scrollbar hidden, a shade at an edge says more choices are there
+     (#393): the ground's own color covers it at either end once nothing is
+     past it (`local` moves with the choices, `scroll` stays on the edge). */
+  background:
+    linear-gradient(to right, var(--color-paper-3) 40%, transparent) left / 28px 100% no-repeat local,
+    linear-gradient(to left, var(--color-paper-3) 40%, transparent) right / 28px 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, color-mix(in oklab, var(--color-ink) 28%, transparent), transparent) left / 12px 100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, color-mix(in oklab, var(--color-ink) 28%, transparent), transparent) right / 12px 100% no-repeat scroll,
+    var(--color-paper-3);
 }
 .hda-segmented > button, .hda-segmented > label {
   flex: none;
@@ -733,7 +741,7 @@ button.hda-chip[aria-pressed='true'] { background: var(--color-accent); color: v
 /* The undo toast (components/ui/UndoToast.tsx): rises at the foot, 10 s. */
 /* A stack (#373): up to three, newest on top, each its own ten seconds; the
    arrival and the closing up are played by core/list-motion.js. */
-.hda-toast { position: fixed; inset-inline: 0; bottom: var(--space-lg); display: flex; flex-direction: column; align-items: center; pointer-events: none; z-index: 60; padding-inline: var(--space-md); }
+.hda-toast { position: fixed; inset-inline: 0; bottom: var(--space-lg); display: flex; flex-direction: column; align-items: center; pointer-events: none; z-index: var(--z-toast); padding-inline: var(--space-md); }
 .hda-toast__stack { display: grid; justify-items: center; gap: var(--space-xs); width: 100%; }
 .hda-toast__stack:not(:empty) + .hda-toast__stack:not(:empty) { margin-top: var(--space-xs); }
 .hda-toast__body {
@@ -861,3 +869,10 @@ button.hda-chip[aria-pressed='true'] { background: var(--color-accent); color: v
   animation: hda-spotlight 2400ms var(--ease-out) forwards;
 }
 @keyframes hda-spotlight { 0%, 50% { opacity: 1; } to { opacity: 0; } }
+
+/* Safari on an iPhone or iPad zooms the page into any field whose text is
+   under 16px, and stays zoomed (#393): there, fields are 16px. */
+@supports (-webkit-touch-callout: none) {
+  input.hda-input, select.hda-select, textarea.hda-textarea,
+  .hda-pane input.hda-input, .hda-pane select.hda-select { font-size: max(16px, 1em); }
+}

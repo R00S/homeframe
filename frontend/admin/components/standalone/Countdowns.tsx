@@ -7,11 +7,20 @@ import { useState } from 'react';
 
 import { api } from '../../api';
 import type { CountdownInput, CountdownItem } from '../../api/standalone';
-import { t } from '../../../src/core/i18n.js';
+import { formatLocale, t } from '../../../src/core/i18n.js';
 import { useAction, StatusLine } from '../action';
 import { Section } from '../Shell';
 import { Button, Check, Empty, Field, Input } from '../ui/ad';
 import { useStandalone } from './Sources';
+
+/** A YYYY-MM-DD day in words ("January 20, 2027"; "January 20" when it comes each year). */
+function dayInWords(date: string, yearly: boolean): string {
+  const [year, month, day] = date.split('-').map(Number);
+  if (!year || !month || !day) return date;
+  return new Intl.DateTimeFormat(formatLocale(), {
+    month: 'long', day: 'numeric', ...(yearly ? {} : { year: 'numeric' }), timeZone: 'UTC',
+  }).format(new Date(Date.UTC(year, month - 1, day)));
+}
 
 const BLANK: CountdownInput = { title: '', date: '', yearly: false, show_days: 30, emoji: '', person: '' };
 
@@ -40,7 +49,9 @@ export function Countdowns() {
               <span>
                 {item.emoji ? `${item.emoji} ` : ''}<strong>{item.title}</strong>{' '}
                 <span className="hda-hint">
-                  {item.yearly ? t('admin.solo.countdowns.everyYear', { date: item.date.slice(5) }) : item.date}
+                  {item.yearly
+                    ? t('admin.solo.countdowns.everyYear', { date: dayInWords(item.date, true) })
+                    : dayInWords(item.date, false)}
                 </span>
               </span>
               <Button size="sm" variant="quiet" onClick={() => remove(item)}>{t('admin.solo.countdowns.remove')}</Button>

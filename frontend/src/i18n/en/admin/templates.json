@@ -2,5 +2,9 @@
   "admin.templates.gallery": "Browse the gallery",
   "admin.templates.fromGallery": "From the community gallery, installed {when}",
   "admin.templates.builtInConflict": "You have a built-in template called “{name}”. This one is installed beside it.",
-  "admin.templates.alreadyHave": "You already have “{name}”."
+  "admin.templates.alreadyHave": "You already have “{name}”.",
+  "admin.templates.use": "Use in a room…",
+  "admin.templates.useWhich": "Which room starts from {name}?",
+  "admin.templates.usePick": "Choose a room…",
+  "admin.templates.useNoRooms": "Add a room under Rooms first."
 }

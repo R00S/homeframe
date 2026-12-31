@@ -2,5 +2,9 @@
   "admin.templates.gallery": "تصفّح المعرض",
   "admin.templates.fromGallery": "من معرض المجتمع، ثُبّت {when}",
   "admin.templates.alreadyHave": "لديك «{name}» بالفعل.",
-  "admin.templates.builtInConflict": "لديك قالب مدمج باسم «{name}». يُثبَّت هذا بجانبه."
+  "admin.templates.builtInConflict": "لديك قالب مدمج باسم «{name}». يُثبَّت هذا بجانبه.",
+  "admin.templates.use": "استخدمه في غرفة…",
+  "admin.templates.useWhich": "أي غرفة تبدأ من {name}؟",
+  "admin.templates.usePick": "اختر غرفة…",
+  "admin.templates.useNoRooms": "أضف غرفة من الغرف أولًا."
 }

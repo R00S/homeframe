@@ -295,8 +295,11 @@ export function Announce({ tvs: _tvs }: { tvs: TvInfo[] }) {
     run(t('admin.tvs.announcing'), async () => {
       const result = await tvHub.announce(words, [room]);
       setText('');
-      const count = (result.sent?.length ?? 0) + (result.walls?.length ?? 0);
-      return count ? t('admin.tvs.shownOn', { count }) : t('admin.tvs.noScreen');
+      // A wall with no screen connected missed it: said, not counted (#393).
+      const offline = result.offline?.length ?? 0;
+      const count = (result.sent?.length ?? 0) + (result.walls?.length ?? 0) - offline;
+      const shown = count ? t('admin.tvs.shownOn', { count }) : t('admin.tvs.noScreen');
+      return offline ? `${shown}. ${t('admin.tvs.offlineMissed', { count: offline })}` : shown;
     });
 
   return (

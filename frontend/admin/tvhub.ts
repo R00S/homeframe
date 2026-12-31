@@ -594,7 +594,7 @@ export const tvHub = {
 
   // --- announcements ------------------------------------------------------
   announce: (text: string, rooms: string[]) =>
-    request<{ sent: string[]; walls?: string[] }>('POST', `${BASE}/announce`, { text, rooms }),
+    request<{ sent: string[]; walls?: string[]; offline?: string[] }>('POST', `${BASE}/announce`, { text, rooms }),
 
   // --- remote -------------------------------------------------------------
   remoteKey: (id: string, key: string, long = false) =>

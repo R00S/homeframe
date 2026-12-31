@@ -137,7 +137,7 @@ export function SettingsSection({
     case 'rooms':
       // A room's blinds' travel limits are a fact about its hardware.
       // Light groups are rooms' business (#358), not people's.
-      return <><Rooms focus={route[0]} drawer={route[1]} /><Groups /><CoverLimits /></>;
+      return <><Rooms focus={route[0]} drawer={route[1]} template={route[2]} /><Groups /><CoverLimits /></>;
     case 'people':
       return tab === 'where' ? <><DependencyBadge feature="room_presence" /><Where /></>
         : tab === 'accounts' ? <Users dashboards={dashboards} />
