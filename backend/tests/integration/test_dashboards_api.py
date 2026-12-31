@@ -101,6 +101,28 @@ def test_list_dashboards_reports_live_version_and_drift(admin_client: AdminClien
     assert row["has_unpublished_changes"] is True
 
 
+def test_open_tile_status_entity_is_saved_and_subscribed(admin_client: AdminClient, app) -> None:
+    """An open link tile's live status entity survives saving and joins the subscription."""
+    from homeframe.models.dashboard import collect_entity_ids
+
+    tiles = [
+        {"kind": "open", "path": "link:weather", "icon": "weather", "label": "Weather", "status_entity": "weather.example_home"},
+        {"kind": "open", "path": "link:pollen", "icon": "fan", "label": "Pollen", "status_entity": "sensor.example_pollen"},
+    ]
+    links = [
+        {"id": "weather", "label": "Weather", "url": "https://weather.example/"},
+        {"id": "pollen", "label": "Pollen", "url": "https://pollen.example/"},
+    ]
+    record = window_board("home", name="Home", tiles=tiles, links=links)
+    assert admin_client.put("/api/dashboards/home", json=record).status_code == 200
+    saved = admin_client.get("/api/dashboards/home").json()
+    got = saved["pages"][0]["widgets"][0]["config"]["tiles"]
+    assert [tile["status_entity"] for tile in got] == ["weather.example_home", "sensor.example_pollen"]
+    assert [tile["path"] for tile in got] == ["link:weather", "link:pollen"]
+    draft = app.state.ctx.dashboards.get_draft("home")
+    assert {"weather.example_home", "sensor.example_pollen"} <= collect_entity_ids(draft)
+
+
 def test_delete_dashboard(admin_client: AdminClient) -> None:
     admin_client.put("/api/dashboards/kitchen", json=board())
     admin_client.post("/api/dashboards/kitchen/publish")
