@@ -1,0 +1,14 @@
+{
+  "admin.featureSolo.boards": "Tavlor har klockan, kalendern, vädret, foton, listor, sysslor och anteckningar, men inga enheter att styra.",
+  "admin.featureSolo.rooms": "Rum skapas i Homeframe för hand; det finns inga enheter i dem att styra.",
+  "admin.featureSolo.phone_view": "Varje person får en tavla; den byter inte när de lämnar hemmet.",
+  "admin.featureSolo.night_mode": "Skärmar dimmas och sover enligt ett tidsschema, inte när huset går och lägger sig.",
+  "admin.featureSolo.battery_care": "Bara på surfplattor som begränsar sin egen laddning (Samsung); en smart kontakt behöver Home Assistant.",
+  "admin.featureSolo.esp_touchscreens": "Skärmen visar tiden, datumet, vädret och stundens larm, utan knappar: en ESPHome-enhet kan bara trycka på saker genom Home Assistant.",
+  "admin.featureSolo.morning_brief": "Vädret, händelser, nedräkningar och anteckningar, för hela huset; ingen gå senast eller sömn.",
+  "admin.featureSolo.guest_board": "Gästtavlan visar klockan, vädret och foton, utan kontroller.",
+  "admin.featureSolo.camera_popups": "Popupfönster från Frigate fungerar; rumskontrollerna som använder närvarosensorer gör det inte.",
+  "admin.featureSolo.greeting_by_name": "Hälsningen fungerar; att visa den personens egen brief behöver Home Assistant.",
+  "admin.featureSolo.alarms": "Larm ringer på skärmarna; de kan inte slå på lampor eller högtalare.",
+  "admin.featureSolo.ok_to_wake": "Klockan visas på skärmen enligt dess tider. Inget ljus följer den, och den kan inte börja tidigt från en sömnsignal."
+}

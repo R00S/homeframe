@@ -1,0 +1,20 @@
+{
+  "admin.homedocs.title": "Homedocs",
+  "admin.homedocs.hint": "Valfritt. Dina egna sidor om huset, lästa på TV-apparaterna: en Guide-knapp bredvid kalendern och listorna. Lägg guidernas sidor i en mapp i Homedocs, dela mappen och kopiera dess länk.",
+  "admin.homedocs.link": "Delningslänk",
+  "admin.homedocs.linkHint": "Hela länken som Homedocs ger dig, med dess /s/-del. Homeframe sparar den krypterad och visar den inte igen.",
+  "admin.homedocs.readers": "TV-apparaterna kan läsa de här sidorna, och det kan alla som har länken. Håll lösenord och koder borta från dem.",
+  "admin.homedocs.save": "Anslut",
+  "admin.homedocs.replace": "Använd den här länken",
+  "admin.homedocs.saving": "Frågar Homedocs…",
+  "admin.homedocs.saved": "{count, plural, one {Ansluten. # sida.} other {Ansluten. # sidor.}}",
+  "admin.homedocs.forget": "Koppla från",
+  "admin.homedocs.forgetting": "Kopplar från…",
+  "admin.homedocs.forgotten": "Frånkopplad. Guide-knappen är borta från TV-apparaterna.",
+  "admin.homedocs.guests": "Visa guiden på en gäst-TV",
+  "admin.homedocs.guestsHint": "När det här är av har en TV med gästprofilen ingen Guide-knapp. En guide kan säga när ingen är hemma och hur dörrarna fungerar, så gå igenom den innan du slår på det här.",
+  "admin.homedocs.kids": "Visa guiden på en barn-TV",
+  "admin.homedocs.kidsHint": "När det här är av har en TV med barnprofilen ingen Guide-knapp. Att ansluta en annan länk slår av båda igen.",
+  "admin.homedocs.savingOptions": "Sparar…",
+  "admin.homedocs.savedOptions": "Sparat."
+}

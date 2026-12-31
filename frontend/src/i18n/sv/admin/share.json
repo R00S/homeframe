@@ -1,0 +1,14 @@
+{
+  "admin.share.back.themes": "Tillbaka till teman",
+  "admin.share.theme.menu": "Dela…",
+  "admin.share.theme.hint": "Detta skapar en .homeframe-fil av temat: dess färger, typsnitt och former. Den som importerar den lägger till den i sina teman.",
+  "admin.share.theme.description": "Valfritt. Hur temat känns, och var det passar.",
+  "admin.share.license.label": "Licens",
+  "admin.share.license.hint": "CC0 låter alla använda det utan villkor; CC BY ber dem ange dig. Den gemensamma galleriet tar dessa två; välj en för att exportera till det.",
+  "admin.share.license.cc0": "CC0: inga villkor",
+  "admin.share.license.ccby": "CC BY: ange mig",
+  "admin.share.gallery.button": "Exportera för galleriet",
+  "admin.share.gallery.hint": "Exportera för galleriet laddar ner en mapp för det gemensamma galleriet: den här filen och en gallery.json att fylla i. Galleriets guide på Homeframes webbplats säger hur du lägger till en bild och skickar in den.",
+  "admin.share.title": "Dela ”{name}”",
+  "admin.share.download": "Ladda ner {file}"
+}

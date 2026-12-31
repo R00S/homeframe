@@ -1,0 +1,13 @@
+{
+  "admin.watchTargets.title": "Tittmål",
+  "admin.watchTargets.hint": "TV-apparaterna som en titel kan startas på. En TV med Homeframe-appen behöver inget här. En utan den behöver ett tittmål: en kedja för ström, app och spela över en fjärrkontrollhubb och en Plex-spelare, skriven via API:et mot husets egna entitets-id:n.",
+  "admin.watchTargets.count": "{count, plural, one {# mål} other {# mål}}",
+  "admin.watchTargets.none": "Inga konfigurerade",
+  "admin.watchTargets.loading": "Läser in…",
+  "admin.watchTargets.empty": "Ingen TV utan Homeframe-appen har ett mål än. För att lägga till ett, skicka en lista till",
+  "admin.watchTargets.col.room": "Rum",
+  "admin.watchTargets.col.player": "Plex-spelare",
+  "admin.watchTargets.col.power": "Strömaktivitet",
+  "admin.watchTargets.col.app": "Appaktivitet",
+  "admin.watchTargets.auto": "Homeframe-appen: inget mål behövs"
+}

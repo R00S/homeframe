@@ -1,0 +1,10 @@
+{
+  "admin.featureWords.camera_popups": "dörrklocka, dörr, någon vid dörren, någon, besökare, person, ring, ytterdörr",
+  "admin.featureWords.doorbell_from_automations": "dörrklocka, dörr, någon vid dörren, någon, besökare, ring, ytterdörr",
+  "admin.featureWords.send_photo": "foto från min telefon, bild, dela, kamerarulle, telefon",
+  "admin.featureWords.todo_lists": "inköpslista, varor, matvaror, att göra, att göra-lista, lista, tavla",
+  "admin.featureWords.security_pin": "lås, garage, larm, lås upp, kod, PIN-kod",
+  "admin.featureWords.kids": "barn, ungar, unge, son, dotter, familj",
+  "admin.featureWords.household_report": "övervakning, övervaka, drifttid, användning, rapport",
+  "admin.featureWords.calendar": "kalender, kök, schema, bokade tider, händelser, familjekalender"
+}
