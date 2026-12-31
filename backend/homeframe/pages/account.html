@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Account · Homeframe</title>
+<link rel="icon" href="/pages/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/pages/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/pages/apple-touch-icon.png">
+<link rel="stylesheet" href="/pages/font.css">
+<link rel="stylesheet" href="/pages/auth.css">
+<script src="/pages/account.js" defer></script>
+</head>
+<body>
+<!-- Anyone signed in, admin or not (#385): their password and signing out.
+     The admin's Account page is the admin's; this is everyone's. -->
+<form id="f" autocomplete="on">
+  <h1>Homeframe</h1>
+  <p class="sub">You’re signed in as <strong>__NAME__</strong>.</p>
+  <p class="error" id="err" role="alert" hidden></p>
+  <p class="ok" id="ok" role="status" hidden></p>
+  <input type="text" name="username" autocomplete="username" value="__ID__" hidden>
+  <label>Current password
+    <input id="p0" type="password" autocomplete="current-password" required>
+  </label>
+  <label>New password
+    <input id="p1" type="password" autocomplete="new-password" required minlength="12">
+  </label>
+  <label>Type it again
+    <input id="p2" type="password" autocomplete="new-password" required minlength="12">
+  </label>
+  <p class="hint">At least 12 characters.</p>
+  <button type="submit" id="go">Change password</button>
+  <p class="links"><a class="sso-link" href="/panel">Open your board</a><button type="button" class="quiet" id="out">Sign out</button></p>
+</form>
+</body>
+</html>

@@ -23,7 +23,7 @@ from fastapi.testclient import TestClient
 from homeframe.app import create_app
 from homeframe.core.settings import Settings
 from homeframe.rules.presence import RERESOLVE_DEBOUNCE_SECONDS, viewer_key
-from tests.conftest import ADMIN_PASSWORD, ADMIN_USER, AdminClient, without_session
+from tests.conftest import ADMIN_PASSWORD, ADMIN_USER, AdminClient, setup_code_of, without_session
 from tests.doubles.boards import window_board
 from tests.doubles.mock_ha import VALID_TOKEN, MockHA, threaded_mock_ha
 
@@ -331,7 +331,9 @@ LAN_SETTINGS = {"trusted_local_cidrs": "192.0.2.0/24"}
 def make_admin(client: TestClient) -> AdminClient:
     response = client.post(
         "/api/setup/admin",
-        json={"username": ADMIN_USER, "display_name": "Admin", "password": ADMIN_PASSWORD},
+        json={
+            "setup_code": setup_code_of(client),
+            "username": ADMIN_USER, "display_name": "Admin", "password": ADMIN_PASSWORD},
     )
     assert response.status_code == 201, response.text
     return AdminClient(client, response.json()["csrf_token"])

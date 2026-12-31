@@ -84,7 +84,7 @@
   "admin.sound.voice.name.bad": "Lowercase letters, digits and hyphens, at most 31.",
   "admin.sound.voice.mute": "Mute the microphone for the voice assistant",
   "admin.sound.voice.save": "Save",
-  "admin.sound.voice.saved.on": "The voice assistant is on. Add it in Home Assistant under Settings → Devices → ESPHome when it is found.",
+  "admin.sound.voice.saved.on": "The voice assistant is on. Add it in Home Assistant under Settings → Devices & services → ESPHome when it is found.",
   "admin.sound.voice.saved.off": "The voice assistant is off. The microphone is closed.",
   "admin.sound.voice.saved": "Saved.",
   "admin.sound.voice.status.off": "Off.",

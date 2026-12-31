@@ -223,6 +223,8 @@
   "admin.automation.alerts.edit": "تعديل",
   "admin.automation.alerts.shapes": "ابدأ من مثال",
   "admin.automation.apiDocs": "كل طلب يمكن للمفتاح إجراؤه، مع أمثلة",
+  "admin.automation.alerts.nameHint": "يظهر على بطاقة التنبيه وفي هذه القائمة.",
+  "admin.automation.alerts.beyondHint": "أرسله أيضًا خارج الشاشات، إلى Home Assistant.",
   "admin.automation.alerts.watch": "ما يُراقَب",
   "admin.automation.alerts.watch.lock": "الأقفال",
   "admin.automation.alerts.watch.lock.unlocked": "غير مقفل",

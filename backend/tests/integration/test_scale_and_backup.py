@@ -15,7 +15,7 @@ import time
 import pytest
 
 from homeframe.api.panel_ws import CHROME_DOMAINS
-from tests.conftest import AdminClient
+from tests.conftest import AdminClient, setup_code_of
 from tests.doubles.boards import window_board
 from tests.doubles.mock_ha import VALID_TOKEN, MockHA, build_large_state, threaded_mock_ha
 
@@ -206,8 +206,10 @@ def restore_headers(client) -> dict:
     """A fresh instance's admin, created and carrying its CSRF token."""
     created = client.post(
         "/api/setup/admin",
-        json={"username": "admin", "display_name": "A",
-              "password": "a-sufficiently-long-password"},
+        json={
+            "setup_code": setup_code_of(client),
+            "username": "admin", "display_name": "A",
+            "password": "a-sufficiently-long-password"},
     )
     return {"X-CSRF-Token": created.json()["csrf_token"]}
 

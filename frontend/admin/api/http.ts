@@ -259,6 +259,19 @@ export function readTogether(paths: readonly string[]): void {
   }
 }
 
+/**
+ * Said on `window` after a write that may have made, published or deleted a
+ * board (#386): a board's own, a starter board (a room's, the house's, setup's),
+ * a room's window, a pairing that gave its screen one, a package. The board
+ * list the admin keeps (App.tsx) reads again on it; nothing polls.
+ */
+export const BOARDS_CHANGED_EVENT = 'hadash:boards-changed';
+const BOARD_WRITES = /^\/api\/(dashboards|starter|setup\/starter-boards|setup\/rooms|window\/rooms|pair\/claim|packages)(\/|$)/;
+
+function boardsChanged(): void {
+  if (typeof window !== 'undefined') window.dispatchEvent(new Event(BOARDS_CHANGED_EVENT));
+}
+
 /** The JSON request every endpoint goes through. Exported for the modules
  *  that keep their own endpoint table beside this one (`tvhub.ts`). */
 export async function request<T>(
@@ -276,7 +289,11 @@ export async function request<T>(
 
   if (method !== 'GET' || body !== undefined) {
     staleReads();
-    return send<T>(method, url, path, body);
+    if (method === 'GET' || !BOARD_WRITES.test(path)) return send<T>(method, url, path, body);
+    return send<T>(method, url, path, body).then((answer) => {
+      boardsChanged();
+      return answer;
+    });
   }
   const key = url.href;
   const keep = keeping() && KEPT.test(path) && !params;

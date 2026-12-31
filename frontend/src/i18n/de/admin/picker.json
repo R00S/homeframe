@@ -78,5 +78,7 @@
   "admin.picker.membersHide": "Die {count} in {name} ausblenden",
   "admin.picker.membersOf": "In {name}",
   "admin.picker.addAnother": "Weitere zu {label} hinzufügen",
-  "admin.picker.remove": "{name} entfernen"
+  "admin.picker.remove": "{name} entfernen",
+  "admin.picker.unlisted": "{count, plural, one {# Gerät aus Home Assistant fehlt hier: Es hat keine eigene ID (eine eindeutige ID) und lässt sich daher nicht auswählen.} other {# Geräte aus Home Assistant fehlen hier: Sie haben keine eigene ID (eine eindeutige ID) und lassen sich daher nicht auswählen.}}",
+  "admin.picker.unlistedWhy": "Warum, und wie du sie hinzufügst"
 }

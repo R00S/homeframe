@@ -26,7 +26,7 @@ from urllib.parse import quote
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from fastapi.responses import HTMLResponse, RedirectResponse, Response
 
-from homeframe.api.pages import PAGES_DIR, icon_links, page_html
+from homeframe.api.pages import PAGES_DIR, icon_links, page_html, signed_in_page
 from homeframe.api.panels import PANEL_TOKEN_COOKIE, _authenticate_panel
 from homeframe.api.service_worker import build_assets, mediapipe_key, service_worker_source
 from homeframe.auth.csrf import CSRF_COOKIE_NAME, generate_token
@@ -361,6 +361,10 @@ def serve_assigned(
             # Never cached: the answer changes the moment they sign in.
             response.headers["Cache-Control"] = "no-store"
             return response
+        # Signed in with no board yet (#385): a page that says so, and looks
+        # again by itself, where the new person's phone showed the JSON.
+        if user is not None and "text/html" in (request.headers.get("accept") or ""):
+            return signed_in_page(ctx, user, has_board=False)
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="A panel device token is required",
@@ -433,6 +437,15 @@ def serve_runtime(
                 status_code=status.HTTP_401_UNAUTHORIZED,
                 detail="A panel device token or admin session is required",
             )
+
+    # A Guest's or a Kid's account opens its own boards and the guest board,
+    # nothing else (permissions/boards.py): a plain page, nothing of the board.
+    if panel is None and user is not None:
+        from homeframe.permissions.boards import may_open
+
+        if not may_open(ctx, user, dashboard_id):
+            log.warning("board_not_theirs", user=user.id)
+            return _not_yours_page()
 
     if not runtime_available(ctx.settings):
         raise HTTPException(
@@ -562,6 +575,28 @@ _MISSING_BOARD_HTML = (
     "<small>Publish it in Homeframe's admin. This screen looks again every minute.</small></p>"
     "</body></html>"
 )
+
+
+_NOT_YOURS_HTML = (
+    "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\">"
+    "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"
+    "<title>Not your board</title>"
+    "<style>html,body{margin:0;height:100%;background:#0b0f14;color:#c9d1d9;"
+    "font:20px/1.5 system-ui,sans-serif;display:grid;place-items:center;text-align:center}"
+    "p{max-width:32em;padding:0 1em}small{color:#8b949e}a{color:#c9d1d9}</style></head>"
+    "<body><p>This board isn't yours to open.<br>"
+    "<small><a href=\"/panel\">Open your own board</a>, or ask an adult in the house "
+    "to give you this one.</small></p>"
+    "</body></html>"
+)
+
+
+def _not_yours_page() -> Response:
+    """What a Guest's or a Kid's account gets at a board that is not theirs: a
+    plain page, never JSON, with nothing of the board in it."""
+    response = HTMLResponse(_NOT_YOURS_HTML, status_code=status.HTTP_403_FORBIDDEN)
+    response.headers["Cache-Control"] = "no-store"
+    return response
 
 
 def _missing_board_page() -> Response:

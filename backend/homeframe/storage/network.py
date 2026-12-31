@@ -6,9 +6,9 @@ sign-in lasts. Each was an environment variable (HOMEFRAME_*, once HADASH_*);
 the environment still supplies the starting value, and a value saved in Setup replaces it (`apply`).
 
 Some take effect at once because they are read per request (home networks,
-embed hosts, secure cookies). The rest are fixed when the server starts — the
-Host allow-list is middleware, the proxy is uvicorn's, the session length is
-the signer's — and `needs_restart` says so, so the page can tell the admin.
+embed hosts, secure cookies, the names it answers to). The rest are fixed when
+the server starts — the proxy is uvicorn's, the session length is the
+signer's — and `needs_restart` says so, so the page can tell the admin.
 """
 
 from __future__ import annotations
@@ -33,9 +33,12 @@ RECORD_ID = "network"
 COLLECTION = "config"
 
 # Read per request: a saved value is live as soon as it is applied.
-LIVE = ("trusted_local_cidrs", "allowed_embed_hosts", "cookie_secure", "scan_cidrs")
+# The names this server answers to too: the Host check reads them per request
+# (core/hosts.py), so the list filled at the end of setup applies at once.
+LIVE = ("trusted_local_cidrs", "allowed_embed_hosts", "cookie_secure", "scan_cidrs",
+        "allowed_hosts")
 # Bound when the server starts.
-AT_START = ("allowed_hosts", "trusted_proxy_ips", "session_max_age_seconds")
+AT_START = ("trusted_proxy_ips", "session_max_age_seconds")
 
 
 class NetworkSettings(BaseModel):

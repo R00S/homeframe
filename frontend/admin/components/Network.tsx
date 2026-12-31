@@ -4,8 +4,8 @@
  * up (tv/connection.py).
  *
  * The environment still gives the first value; what is saved here replaces it.
- * Home networks, embed hosts and secure cookies apply at once. The names this
- * server answers to, the proxy and how long a sign-in lasts are fixed when the
+ * Home networks, embed hosts, secure cookies and the names this server answers
+ * to apply at once. The proxy and how long a sign-in lasts are fixed when the
  * server starts, so the page says when a restart is still owed. The server
  * refuses a list of names that would shut out the address in use.
  */
@@ -67,6 +67,12 @@ export function NetworkAndSignIn() {
         <Field label="Names this server answers to" hint="Empty accepts any. Set it once you know every name the screens use, including the one you are on now.">
           <Input mono value={values.allowed_hosts} autoComplete="off" onChange={(e) => set('allowed_hosts', e.target.value)} />
         </Field>
+        {!values.allowed_hosts.trim() && values.suggested_hosts?.length ? (
+          <div className="hda-row flex-wrap gap-sm" data-suggested-hosts="">
+            <span className="text-sm text-ink-2">{t('admin.network.hosts.used', { names: values.suggested_hosts.join(', ') })}</span>
+            <Button size="sm" onClick={() => set('allowed_hosts', (values.suggested_hosts ?? []).join(','))}>{t('admin.network.hosts.use')}</Button>
+          </div>
+        ) : null}
         <Field label="Reverse proxy address" hint="Only this address's forwarded headers are believed (for example your Nginx Proxy Manager).">
           <Input mono value={values.trusted_proxy_ips} autoComplete="off" onChange={(e) => set('trusted_proxy_ips', e.target.value)} />
         </Field>

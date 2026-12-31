@@ -223,6 +223,8 @@
   "admin.automation.alerts.edit": "Edit",
   "admin.automation.alerts.shapes": "Start from an example",
   "admin.automation.apiDocs": "Every call a key can make, with examples",
+  "admin.automation.alerts.nameHint": "Shown on the alert's card and in this list.",
+  "admin.automation.alerts.beyondHint": "Also send it outside the screens, to Home Assistant.",
   "admin.automation.alerts.watch": "What to watch",
   "admin.automation.alerts.watch.lock": "Locks",
   "admin.automation.alerts.watch.lock.unlocked": "Unlocked",

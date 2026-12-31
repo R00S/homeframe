@@ -9,7 +9,7 @@ from fastapi.testclient import TestClient
 
 from homeframe.api.admin import admin_available
 from homeframe.core.settings import Settings
-from tests.conftest import AdminClient
+from tests.conftest import AdminClient, setup_code_of
 
 SAMPLE_PLUGIN = Path(__file__).resolve().parents[3] / "examples" / "plugins" / "sample-badge.js"
 
@@ -54,8 +54,10 @@ def test_admin_requires_authentication(app) -> None:
     with TestClient(app) as anon:
         anon.post(
             "/api/setup/admin",
-            json={"username": "admin", "display_name": "A",
-                  "password": "a-sufficiently-long-password"},
+            json={
+                "setup_code": setup_code_of(anon),
+                "username": "admin", "display_name": "A",
+                "password": "a-sufficiently-long-password"},
         )
         anon.cookies.clear()
         assert anon.get("/admin").status_code == 401

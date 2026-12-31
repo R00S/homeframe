@@ -142,12 +142,21 @@ class EntityInfo:
         }
 
 
+#: Kinds of state that are not a device anybody picks (the sun, people, zones…).
+UNPICKED = frozenset({"sun", "zone", "person", "persistent_notification", "update", "conversation",
+                      "tts", "stt", "wake_word", "event", "device_tracker"})
+
+
 @dataclass
 class RegistrySnapshot:
     entities: dict[str, EntityInfo] = field(default_factory=dict)
     devices: dict[str, DeviceInfo] = field(default_factory=dict)
     areas: dict[str, AreaInfo] = field(default_factory=dict)
     synced_at: float | None = None
+    #: Entities Home Assistant has a state for and no registry entry: made in
+    #: YAML without a `unique_id` (template sensors, many helpers and scripts).
+    #: A picker cannot offer them, so it says how many there are.
+    unlisted: tuple[str, ...] = ()
 
     @property
     def is_synced(self) -> bool:
@@ -328,6 +337,13 @@ class Registry:
     def domains(self) -> list[str]:
         return sorted({e.domain for e in self._snapshot.entities.values()})
 
+    def unlisted(self, domains: list[str] | None = None) -> list[str]:
+        """The entities a picker cannot offer: a state in Home Assistant and
+        no registry entry (no `unique_id`), of these domains if given."""
+        wanted = set(domains) if domains else None
+        return [e for e in self._snapshot.unlisted
+                if wanted is None or e.split(".", 1)[0] in wanted]
+
     def search(
         self,
         query: str = "",
@@ -473,8 +489,13 @@ def build_snapshot(
             search_text=search_text,
         )
 
+    unlisted = tuple(sorted(
+        entity_id for entity_id in attributes
+        if "." in entity_id and entity_id not in entities
+        and entity_id.split(".", 1)[0] not in UNPICKED
+    ))
     return RegistrySnapshot(
-        entities=entities, devices=devices, areas=areas, synced_at=time.time()
+        entities=entities, devices=devices, areas=areas, synced_at=time.time(), unlisted=unlisted
     )
 
 

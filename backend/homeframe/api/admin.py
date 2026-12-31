@@ -17,13 +17,14 @@ with names that cannot traverse out of it.
 
 from __future__ import annotations
 
+import ipaddress
 import re
 from pathlib import Path
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
 
-from homeframe.api.pages import icon_links, page_html
+from homeframe.api.pages import icon_links, page_html, signed_in_page, wants_html
 from homeframe.auth.deps import current_user, get_context
 from homeframe.auth.ingress import ingress_path
 from homeframe.auth.users import User
@@ -126,6 +127,10 @@ def serve_admin(
             status_code=status.HTTP_401_UNAUTHORIZED, detail="Authentication required"
         )
     if user is not None and user.role != "admin":
+        # A person who does not run the house, in a browser (#385): a page
+        # that says so, with their board and their account, not the JSON.
+        if wants_html(request):
+            return signed_in_page(ctx, user, has_board=bool(user.dashboard_id))
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN, detail="Admin role required"
         )
@@ -175,7 +180,47 @@ def server_address(
         if addresses:
             return {"origin": f"http://{addresses[0]}:{ctx.settings.port}", "ingress": True}
         return {"origin": None, "ingress": True}
+    host = request.url.hostname or ""
+    if _loopback(host):
+        # The admin opened as localhost (#387): the address shown to a new
+        # screen, and in its QR code, was localhost too, which is the screen
+        # itself. This computer's own address on the network, where it can be
+        # told; else None, and the admin says what to put in its place.
+        port = f":{request.url.port}" if request.url.port else ""
+        found = _network_addresses()
+        origin = f"{request.url.scheme}://{found[0]}{port}" if found else None
+        return {"origin": origin, "ingress": False, "loopback": True}
     return {"origin": str(request.base_url).rstrip("/"), "ingress": False}
+
+
+#: Docker puts it in every container: on its own network, its addresses are Docker's.
+DOCKERENV = Path("/.dockerenv")
+
+
+def _loopback(host: str) -> bool:
+    name = host.lower()
+    if name in ("localhost", "localhost.localdomain") or name.endswith(".localhost"):
+        return True
+    try:
+        return ipaddress.ip_address(host.strip("[]")).is_loopback
+    except ValueError:
+        return False
+
+
+def _network_addresses() -> list[str]:
+    """This computer's addresses on the home network. In a container on
+    Docker's own network its addresses are Docker's (172.16.0.0/12), which no
+    screen can reach: none, then, and the admin asks for the address."""
+    from homeframe.announce import lan_addresses
+
+    try:
+        addresses = lan_addresses()
+    except Exception:  # noqa: BLE001 - no address known is said as such
+        return []
+    if DOCKERENV.exists():
+        bridge = ipaddress.ip_network("172.16.0.0/12")
+        addresses = [a for a in addresses if ipaddress.ip_address(a) not in bridge]
+    return addresses
 
 
 @router.get("/api/server/ports")

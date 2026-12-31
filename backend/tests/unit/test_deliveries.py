@@ -145,10 +145,11 @@ def test_a_door_sensor_that_is_on_is_a_package_there_since_it_changed() -> None:
 # --- the words ----------------------------------------------------------------------------
 
 
-def test_the_line_in_three_languages() -> None:
+def test_the_line_in_english_german_arabic_and_swedish() -> None:
     view = {"on": True, "today": 2, "delivered": ["UPS", "Amazon"], "delivered_count": 2}
     assert words.line("en-US", view) == "2 packages today · Delivered: UPS and Amazon"
     assert words.line("de-DE", view) == "Heute 2 Pakete · Zugestellt: UPS und Amazon"
+    assert words.line("sv-SE", view) == "2 paket i dag · Levererat: UPS och Amazon"
     assert words.line("ar", {"on": True, "today": 2}) == "طردان اليوم"
     assert words.line("ar-EG", {"on": True, "today": 5}) == "٥ طرود اليوم"
     assert words.line("en", {"on": True, "today": 1}) == "1 package today"

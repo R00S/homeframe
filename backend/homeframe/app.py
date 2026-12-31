@@ -15,7 +15,6 @@ from datetime import datetime
 
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
-from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from homeframe import __version__, eink
 from homeframe.api import admin as admin_api
@@ -38,6 +37,7 @@ from homeframe.core.context import AppContext
 from homeframe.core.env import getenv
 from homeframe.core.errors import ServiceError
 from homeframe.core.forwarded import ForwardedMiddleware
+from homeframe.core.hosts import HostGuard
 from homeframe.core.logging import configure_logging, get_logger
 from homeframe.core.security_headers import SecurityHeadersMiddleware
 from homeframe.core.settings import Settings, get_settings
@@ -120,6 +120,10 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         first_run=ctx.is_first_run,
     )
     _log_local_time(ctx)
+    # No account yet: the setup code, where `docker logs` shows it.
+    from homeframe.auth import setup_code
+
+    setup_code.announce(ctx)
     # Onto the one rule for which board a screen shows, once, before anything
     # is served (rules/board_migrate.py).
     from homeframe.rules import board_migrate
@@ -466,16 +470,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.ctx = AppContext.build(settings)
 
     # The Host allow-list (security-6), inside the headers middleware so its
-    # 400 wears `nosniff` too. Unset is accepted and named: a wrong list would
-    # refuse every wall panel, so the gap is logged rather than guessed at.
-    allowed_hosts = settings.allowed_hosts_list
-    if allowed_hosts:
-        # Loopback too: the container's own health check asks 127.0.0.1, and a
-        # list without it made Docker call a healthy server unhealthy (#361).
-        # A rebinding page can't arrive under these names.
-        loopback = [h for h in ("127.0.0.1", "localhost") if h not in allowed_hosts]
-        app.add_middleware(TrustedHostMiddleware, allowed_hosts=[*allowed_hosts, *loopback])
-    else:
+    # 400 wears `nosniff` too. Read at each request (core/hosts.py), so the
+    # list filled at the end of setup applies at once. Unset is accepted and
+    # named, and Home says it is still to finish.
+    app.add_middleware(HostGuard, settings=settings)
+    if not settings.allowed_hosts_list:
         log.warning(
             "allowed_hosts_unset",
             hint=(

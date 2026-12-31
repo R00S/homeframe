@@ -51,3 +51,14 @@ describe('"close that" on this screen (#241)', () => {
     expect(close).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("what a goal's try on the admin's Home opens (api/admin_test.py GOAL_OPENS)", () => {
+  it('opens the chore chart and Find music', () => {
+    const open = vi.fn();
+    const stop = onOpenRequest(open);
+    expect(requestOpen({ type: 'open', path: 'chores' })).toBe(true);
+    expect(requestOpen({ type: 'open', path: 'music' })).toBe(true);
+    expect(open.mock.calls).toEqual([['chores'], ['music']]);
+    stop();
+  });
+});

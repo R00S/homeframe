@@ -163,7 +163,7 @@ export function WakeFields({ value, onChange }: { value: AlarmWake; onChange: (p
       <EntityList label="Lights" hint="Ramped up from 1 % to the brightness below." domain="light"
         value={value.lights} onChange={(lights) => onChange({ lights })} />
       <div className={FIELD_FLOW}>
-        <Field label="Brightness (%)">
+        <Field label="Brightness (%)" hint={t('admin.alarms.brightnessHint')}>
           <Input type="number" inputMode="numeric" min={1} max={100} value={value.brightness}
             onChange={(e) => onChange({ brightness: bounded(e.target.value, 1, 100) })} />
         </Field>

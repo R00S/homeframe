@@ -176,12 +176,23 @@ async def _display(ctx: Any, body: DisplayBody) -> dict[str, Any]:
     data = body.model_dump(mode="json")
     data["rooms"] = rooms or ([] if screens else ["all"])
     data["screens"] = panel_ids
-    # The walls: `display_request`'s own handler.
-    walls = ctx.house.display(data) if rooms or panel_ids or not screens else []
+    on_walls = rooms or panel_ids or not screens
+    tv_action = (
+        TV_PAGES.get(body.page.strip().lower()) if body.what == "page" else TV_ACTION[body.what]
+    )
+    if body.what == "page" and not tv_action:
+        # A page no screen there has is refused, with the ones there are
+        # (#384), as a rule's switch_page is (rules/engine.py): it was
+        # answered ok and the wall was left on an error.
+        reached = ctx.house.reached(data)[1] if on_walls else []
+        if not any(ctx.house.page_on(panel, body.page) for panel in reached):
+            there = ctx.house.pages_there(data) if on_walls else []
+            raise ActionError(_no_such_page(body.page, there), status=404)
+    # The walls: `display_request`'s own handler (a page only to those whose board has it).
+    walls = ctx.house.display(data) if on_walls else []
 
     # The TVs: the command the voice bridge sends for the same thing.
     targets: list[str] | None = rooms + tv_named if rooms or screens else None
-    tv_action = TV_PAGES.get(body.page) if body.what == "page" else TV_ACTION[body.what]
     tvs: list[str] = []
     if tv_action and (targets is None or targets):
         tv_data: dict[str, Any] = {"seconds": body.seconds}
@@ -191,6 +202,14 @@ async def _display(ctx: Any, body: DisplayBody) -> dict[str, Any]:
             tv_data.update(title=body.title, message=body.message)
         tvs = await to_tvs(ctx, tv_action, tv_data, targets)
     return {"ok": True, "walls": walls, "tvs": tvs}
+
+
+def _no_such_page(page: str, there: list[str]) -> str:
+    tv = ", ".join(TV_PAGES)
+    if there:
+        return (f"No screen there has a page {page!r}. Their boards' pages: "
+                f"{', '.join(there)}. A TV's: {tv}.")
+    return f"No screen there has a page {page!r}. A TV's pages: {tv}."
 
 
 @action(

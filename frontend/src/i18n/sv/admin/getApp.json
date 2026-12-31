@@ -1,0 +1,10 @@
+{
+  "admin.getApp.title": "Ladda ner appen",
+  "admin.getApp.hint": "För en första installation på en telefon eller surfplatta: Homeframe-appen som den här servern har. Efter det uppdaterar den sig själv som någons personliga app, eller från servern som en rums skärm.",
+  "admin.getApp.qrLabel": "QR-kod för att ladda ner Homeframe-appen",
+  "admin.getApp.link": "Ladda ner Homeframe {version} ({size})",
+  "admin.getApp.how": "Skanna koden med telefonens kamera eller öppna länken på den och installera filen. Android frågar första gången om du vill tillåta installationer från webbläsaren.",
+  "admin.getApp.where": "Fungerar på hemnätverket utan inloggning; utanför hemmet loggar du först in i Homeframe i telefonens webbläsare.",
+  "admin.getApp.none": "Ingen Homeframe-app på den här servern än. Ladda upp en i surfplattans guide (Eller välj enheten → Surfplatta).",
+  "admin.getApp.error": "Kunde inte fråga servern."
+}

@@ -330,9 +330,6 @@ WALL_PIN = "4826"
 @pytest.fixture
 def wall_token(connected: AdminClient, app, monkeypatch) -> str:
     """A room's screen, by its own token; the admin has a PIN."""
-    from homeframe.api import chores as chores_api
-
-    monkeypatch.setattr(chores_api, "PIN_LIMITER", chores_api.RateLimiter(5, 300))
     ctx = app.state.ctx
     ctx.users.set_pin(ctx.users.get("admin"), WALL_PIN)
     connected.post("/api/panels", json={"id": "kitchen", "name": "Kitchen"})

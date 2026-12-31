@@ -1,0 +1,21 @@
+{
+  "admin.coverLimits.title": "Rörelsegränser",
+  "admin.coverLimits.hint": "Hur långt varje persienn får öppnas och stängas. Skärmarna flyttar aldrig en persienn förbi dessa gränser, inte ens för ”Öppna alla”.",
+  "admin.coverLimits.save": "Spara gränser",
+  "admin.coverLimits.saving": "Sparar…",
+  "admin.coverLimits.saved": "Sparat",
+  "admin.coverLimits.loading": "Laddar…",
+  "admin.coverLimits.col.cover": "Persienn",
+  "admin.coverLimits.col.closed": "Stängd vid",
+  "admin.coverLimits.col.open": "Öppen vid",
+  "admin.coverLimits.col.range": "Intervall",
+  "admin.coverLimits.col.actions": "Åtgärder",
+  "admin.coverLimits.every": "Alla persienner",
+  "admin.coverLimits.everyHint": "Standardvärdet, om ett skydd nedan inte säger något annat",
+  "admin.coverLimits.closedAtFor": "{name} – stängd vid",
+  "admin.coverLimits.openAtFor": "{name} – öppen vid",
+  "admin.coverLimits.useDefault": "Använd standardvärdet",
+  "admin.coverLimits.addOne": "Ge en persienn en egen gräns",
+  "admin.coverLimits.invalid": "En stängd position måste vara lägre än dess öppna position.",
+  "admin.coverLimits.unsavedWhat": "persienngränserna"
+}

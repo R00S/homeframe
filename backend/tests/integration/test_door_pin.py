@@ -79,11 +79,11 @@ def test_wrong_pins_from_a_wall_wait_and_say_for_how_long(house, ha) -> None:
     """Five wrong PINs from one wall and its guarded controls wait, the right
     PIN too, and the refusal says how long (seconds) without the PIN in it.
     None typed is asked, never counted, so a canceled pad is no wrong try."""
-    from homeframe.ha.service import PIN_TRIES
+    from homeframe.auth.pin_lockout import PinLockoutSettings
 
     admin, token = house
     assert admin.put("/api/auth/pin", json={"pin": PIN}).status_code in (200, 204)
-    allowed = PIN_TRIES[0][0]
+    allowed = PinLockoutSettings().tries
     results = wall(admin, token, [("lock", "unlock", LOCK, {})] * 3
                    + [("lock", "unlock", LOCK, {"pin": "1357"})] * allowed
                    + [("lock", "unlock", LOCK, {"pin": PIN}), ("lock", "unlock", LOCK, {})])
@@ -92,17 +92,17 @@ def test_wrong_pins_from_a_wall_wait_and_say_for_how_long(house, ha) -> None:
                      + ["pin_locked"] * 3), codes
     for locked in results[-3:]:
         assert locked["success"] is False
-        assert 0 < locked["retry_after"] <= PIN_TRIES[0][1] + 1
+        assert 0 < locked["retry_after"] <= PinLockoutSettings().minutes * 60
         assert PIN not in str(locked) and "1357" not in str(locked)
     assert not ha.service_calls
 
 
 def test_the_right_pin_starts_the_count_over(house, ha) -> None:
-    from homeframe.ha.service import PIN_TRIES
+    from homeframe.auth.pin_lockout import PinLockoutSettings
 
     admin, token = house
     assert admin.put("/api/auth/pin", json={"pin": PIN}).status_code in (200, 204)
-    allowed = PIN_TRIES[0][0]
+    allowed = PinLockoutSettings().tries
     wrong = [("lock", "unlock", LOCK, {"pin": "1357"})] * (allowed - 1)
     results = wall(admin, token, wrong + [("lock", "unlock", LOCK, {"pin": PIN})] + wrong)
     assert results[allowed - 1]["success"] is True

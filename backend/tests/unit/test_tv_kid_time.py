@@ -79,7 +79,6 @@ def house(tmp_path: Path, monkeypatch):
     ctx._allowance = AllowanceService(ctx, clock=clock)  # noqa: SLF001
     monkeypatch.setattr(household, "adult_by_pin", lambda _ctx, pin: alex if pin == PIN else None)
     monkeypatch.setattr(household, "wall_pin_set", lambda _ctx: True)
-    monkeypatch.setattr(kid_time, "PIN_LIMITER", kid_time.RateLimiter(5, 300))
     hub = FakeHub()
     monkeypatch.setattr(kid_time, "hub", hub)
     service = kid_time.KidTime(ctx)
@@ -131,9 +130,12 @@ def test_a_kid_is_picked_without_a_pin_and_a_grown_up_with_one(house) -> None:
 
 
 def test_wrong_pins_pause_the_tv(house) -> None:
-    for _ in range(5):
+    for _ in range(4):
         assert ask(house, op="viewer", person="adult", pin="0000")["code"] == "pin_wrong"
+    # The fifth locks the TV; then even the right PIN is not checked.
+    assert ask(house, op="viewer", person="adult", pin="0000")["code"] == "rate_limited"
     assert ask(house, op="viewer", person="adult", pin=PIN)["code"] == "rate_limited"
+    assert house.service.viewer("den") != "adult"
 
 
 def test_the_day_starts_with_the_question_again(house) -> None:

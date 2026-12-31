@@ -143,5 +143,18 @@
   "admin.brief.log.title": "ما كان سيقوله",
   "admin.brief.log.matched": "{count, plural, one {تطابق مع Home Assistant في {matched} من صباح واحد.} two {تطابق مع Home Assistant في {matched} من صباحين.} few {تطابق مع Home Assistant في {matched} من # صباحات.} many {تطابق مع Home Assistant في {matched} من # صباحًا.} other {تطابق مع Home Assistant في {matched} من # صباح.}}",
   "admin.brief.log.none": "لا موجزات بعد من أي جانب.",
-  "admin.brief.log.empty": "لا شيء بعد. يظهر سطر في المرة القادمة التي يبدأ فيها أحد صباحاته."
+  "admin.brief.log.empty": "لا شيء بعد. يظهر سطر في المرة القادمة التي يبدأ فيها أحد صباحاته.",
+  "admin.brief.edit.hint": "ملخص قصير لليوم يُعرض ويُقال لمن هو موجّه إليهم.",
+  "admin.brief.edit.onHint": "الإيقاف يُبقي الملخص لكنه لا يبدأ من تلقاء نفسه.",
+  "admin.brief.when.daysHint": "الأيام التي يبدأ فيها من تلقاء نفسه.",
+  "admin.brief.when.atHint": "الوقت الذي يبدأ فيه.",
+  "admin.brief.when.addStartHint": "طريقة أخرى لبدئه، مثل وقت محدد.",
+  "admin.brief.where.hint": "أين يظهر الملخص ويُقال.",
+  "admin.brief.where.tvMinutesHint": "المدة التي يبقى فيها على التلفاز قبل أن يعود.",
+  "admin.brief.where.otherwiseHint": "أين يُشغَّل حين لا تُعرف غرفة أحد.",
+  "admin.brief.preview.showOnHint": "الشاشة التي تُرسم لها هذه المعاينة.",
+  "admin.brief.preview.whoseHint": "يوم من تعرضه المعاينة.",
+  "admin.brief.commutes.placeHint": "المكان كما تسمّيه.",
+  "admin.brief.commutes.sensorHint": "مستشعر وقت السفر من Home Assistant للطريق إليه.",
+  "admin.brief.commutes.wordsHint": "حدث يحتوي إحدى هذه الكلمات يجعل هذا المكان أولًا."
 }

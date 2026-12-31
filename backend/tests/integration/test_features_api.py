@@ -96,6 +96,13 @@ def test_help_articles_are_grouped_by_the_index_headings(admin_client: AdminClie
     assert len(by_name) == len(listed) == len(help_articles.articles()) - 1
     assert by_name["getting-started"]["group"] == "Start here"
     assert by_name["raspberry-pi"]["group"] == "Set up a screen"
+    # In three parts: Start, Do and Look up, in that order.
+    assert by_name["getting-started"]["part"] == "Start"
+    assert by_name["raspberry-pi"]["part"] == "Do"
+    assert by_name["server-updates"]["part"] == "Look up"
+    seen = [a["part"] for a in listed if a["part"]]
+    runs_of_parts = [p for i, p in enumerate(seen) if i == 0 or seen[i - 1] != p]
+    assert runs_of_parts == ["Start", "Do", "Look up"]
     # In the index's order: a group's articles sit together, Start here first.
     order = [a["group"] for a in listed]
     assert order[0] == "Start here"

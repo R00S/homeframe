@@ -130,25 +130,42 @@ LINK = re.compile(r"\]\(([a-z0-9][a-z0-9-]{0,63})\.md\)")
 
 @lru_cache(maxsize=1)
 def groups() -> list[tuple[str, list[str]]]:
-    """The index's headings (docs/help/index.md), each a task ("Set up a
-    screen"), with the articles linked under it, in the index's order. An
-    article linked under two headings counts under the first."""
+    """The index's groups (docs/help/index.md), each a task ("Set up a
+    screen"), with the articles linked under it, in the index's order. The
+    index is in three parts (## Start, Do, Look up), each with its groups
+    (###); a part with no groups of its own is a group. An article linked
+    under two headings counts under the first."""
+    return [(title, names) for _part, title, names in _parted()]
+
+
+@lru_cache(maxsize=1)
+def parts() -> dict[str, str]:
+    """Each group's part of the index: "Start", "Do" or "Look up"."""
+    return {title: part for part, title, _names in _parted()}
+
+
+def _parted() -> list[tuple[str, str, list[str]]]:
     index = articles().get("index")
     if index is None:
         return []
-    out: list[tuple[str, list[str]]] = []
+    out: list[tuple[str, str, list[str]]] = []
     seen: set[str] = set()
+    part = ""
     for line in index.body.splitlines():
         if line.startswith("## "):
-            out.append((line[3:].strip(), []))
+            part = line[3:].strip()
+            out.append((part, part, []))
+            continue
+        if line.startswith("### "):
+            out.append((part, line[4:].strip(), []))
             continue
         if not out:
             continue
         for name in LINK.findall(line):
             if name not in seen and name in articles():
                 seen.add(name)
-                out[-1][1].append(name)
-    return [(title, names) for title, names in out if names]
+                out[-1][2].append(name)
+    return [row for row in out if row[2]]
 
 
 def get(name: str) -> Article | None:

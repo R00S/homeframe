@@ -105,6 +105,26 @@ describe('EntityPicker groups', () => {
   });
 });
 
+describe('EntityPicker devices it cannot offer', () => {
+  it('says how many of its kinds are left out and why, with the help', async () => {
+    mocked.searchEntities?.mockResolvedValue({
+      total: 1,
+      entities: [entity('light.landing', 'Landing')],
+      unlisted: ['light.old_yaml', 'light.other_yaml', 'sensor.template'],
+    });
+    await openPicker(['light']);
+    const line = await screen.findByText(/2 Home Assistant devices aren't listed here/);
+    expect(line.textContent).toMatch(/no ID of their own \(a unique ID\)/);
+    expect(screen.getByRole('link', { name: 'Why, and how to add them' }).getAttribute('href')).toBe('#help/missing-devices');
+  });
+
+  it('says nothing when every device can be picked', async () => {
+    await openPicker();
+    await screen.findByRole('button', { name: /Landing/ });
+    expect(document.querySelector('[data-picker-unlisted]')).toBeNull();
+  });
+});
+
 describe('EntityListPicker', () => {
   it('shows the chosen ones by name, adds from the picker and removes from a chip', async () => {
     const onChange = vi.fn();

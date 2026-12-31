@@ -14,7 +14,7 @@ This page is three things: [the design](#design) (what was decided and why), [th
 2. **Design → Custom tiles → Add a tile from a file…** Choose a `.hftile` file. Homeframe reads it and shows what it is and everything it asks for (the kinds of things it reads, what it wants to do, its fingerprint) before anything is kept. **Add this tile** keeps it. Adding gives it nothing yet.
 
    Or, with **Community gallery** on too: **Design → Gallery**, a tile marked **Reviewed and signed**, **Install…**. The same review, with the maintainers' signature checked first ([Sharing a tile](#sharing-a-tile)).
-3. **Boards → a board → Arrange tiles → Custom tiles → Add a custom tile.** Choose the thing for each entity the tile asks for, and tick what it may do. Every action starts unticked.
+3. **Design → Boards → a board → Arrange tiles → Custom tiles → Add a custom tile.** Choose the thing for each entity the tile asks for, and tick what it may do. Every action starts unticked.
 4. The tile is now a row in the Arrange list: order it, size it, pin it, hide it, give it "only show when…", like any tile. Save and publish.
 
 Two examples come with Homeframe, in [`examples/custom-tiles/`](../examples/custom-tiles): **Big number** (reads one sensor) and **Light switch** (reads one light or plug and asks to toggle it).
@@ -309,7 +309,7 @@ Before the port exists, three one-word window messages set it up: the relay tell
 1. Start the demo as [DEMO.md](DEMO.md) says (one `docker run`), and sign in at `/admin` as `demo`.
 2. **Features → Custom tiles**: switch it on.
 3. Pack your folder: `python3 scripts/pack-tile.py examples/custom-tiles/big-number` writes `big-number-2.1.0.hftile` and prints its fingerprint. (Any zip with the two files at its top level works.)
-4. **Design → Custom tiles → Add a tile from a file…**, then place it on the Kitchen board under **Boards → Kitchen → Arrange tiles**, save the draft and look at the preview, or publish and open the Kitchen wall.
+4. **Design → Custom tiles → Add a tile from a file…**, then place it on the Kitchen board under **Design → Boards → Kitchen → Arrange tiles**, save the draft and look at the preview, or publish and open the Kitchen wall.
 5. Open the browser's developer tools on the board: the tile's frame is the inner of two under the card. Its console says why a tree was not drawn and what your script threw, and the tile's worker is listed under the frame for breakpoints.
 
 A changed file is a new fingerprint: add it again, then on the board choose "Review and use version X" (bump `version`), or take the tile off and place the new one.

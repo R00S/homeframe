@@ -27,7 +27,7 @@ from homeframe.automation import scopes as scope_catalog
 from homeframe.standalone import ics
 from homeframe.storage import oauth_grants
 from homeframe.tv import pubsub
-from tests.conftest import AdminClient, without_session
+from tests.conftest import AdminClient, setup_code_of, without_session
 
 BASE = "http://testserver"
 RESOURCE = f"{BASE}/api/mcp"
@@ -260,6 +260,7 @@ def test_a_configured_public_name_is_the_issuer_always_https(tmp_path) -> None:
     app = create_app(Settings(data_dir=tmp_path, allowed_hosts="testserver,home.example.com"))
     with TestClient(app) as client:
         client.post("/api/setup/admin", json={
+            "setup_code": setup_code_of(client),
             "username": ADMIN_USER, "display_name": "Admin", "password": ADMIN_PASSWORD})
         from homeframe.auth.csrf import CSRF_COOKIE_NAME, CSRF_HEADER_NAME
 

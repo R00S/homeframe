@@ -19,5 +19,14 @@
   "admin.pair.noRoom": "Kein Raum",
   "admin.pair.idWillBe": "Die ID wird {id}.",
   "admin.pair.namePlaceholder.tv": "Fernseher Arbeitszimmer",
-  "admin.pair.namePlaceholder.screen": "Bildschirm Flur"
+  "admin.pair.namePlaceholder.screen": "Bildschirm Flur",
+  "admin.pair.loopback": "Diese Verwaltung ist als {host} geöffnet, und auf einem neuen Bildschirm ist das der Bildschirm selbst. Gib stattdessen die Adresse dieses Computers in deinem Netzwerk ein: seine IP-Adresse, mit demselben Port.",
+  "admin.pair.awake.title": "Eingeschaltet lassen",
+  "admin.pair.awake.hint": "Ein Wandbildschirm im Browser sollte nie dunkler werden oder sperren.",
+  "admin.pair.awake.https": "Über HTTPS geöffnet bittet das Board den Browser selbst, den Bildschirm wach zu halten. Über einfaches HTTP erlaubt der Browser das nicht, also stell das Gerät so ein, dass es nicht schläft:",
+  "admin.pair.awake.ipadTitle": "Ein iPad oder iPhone",
+  "admin.pair.awake.ipadLock": "Einstellungen → Anzeige & Helligkeit → Automatische Sperre: Nie. Lass es angeschlossen.",
+  "admin.pair.awake.ipadGuided": "Einstellungen → Bedienungshilfen → Geführter Zugriff: ein. Öffne das Board, drück dreimal die obere (oder die Home-)Taste und tippe auf Starten. Es bleibt auf dem Board, und niemand verlässt es ohne den Code für den geführten Zugriff.",
+  "admin.pair.awake.ipadHome": "Für das ganze Display nutze in Safari Teilen → Zum Home-Bildschirm, sobald das Board erscheint, und öffne es über das neue Symbol.",
+  "admin.pair.awake.android": "Android: Einstellungen → Display → Bildschirm-Timeout: der längste Wert, oder schalte unter den Entwickleroptionen „Aktiv lassen“ ein, solange es lädt."
 }

@@ -12,6 +12,12 @@ Assistant's. The first visit opens the guided setup, where everything else
 (rooms, people, cameras, photos, screens, TVs) is set up. Left before the end,
 it waits on the admin's Home as **Finish setting up**.
 
+Open it once from Home Assistant right after the first start: that makes the
+first account. Opening the screens' port (8095) directly before then shows the
+first-account form to whoever reaches it first; from outside your home
+network that form also asks for the setup code in the add-on's **Log**. Don't
+forward the port to the internet.
+
 Data lives in the add-on's own storage and is included in Home Assistant
 backups. The admin's **Settings → Backups** makes a copy you can keep elsewhere.
 

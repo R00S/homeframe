@@ -16,7 +16,7 @@ import { createHouse } from './house.js';
 import { createQueues } from './queues.js';
 import { COVERS, coverArt, slug } from './pictures.js';
 import { calendarEvents, eventsBetween, forecast, shifter, sunUp } from './time.js';
-import { eventFrames } from './events.js';
+import { KITCHEN_LIGHTS, eventFrames } from './events.js';
 import { hear, read, tell, write } from './shared.js';
 import { deviceLocales, t } from '../../src/core/i18n.js';
 import { createMeals } from './meals.js';
@@ -276,6 +276,13 @@ export function createServer({ capture, base = '', device = 'wall', clock = () =
   for (const [key, entry] of Object.entries(capture.http)) http[key] = { status: entry.status, body: shift(entry.body) };
   const sockets = {};
   for (const [key, frames] of Object.entries(capture.sockets)) sockets[key] = shift(frames);
+  // The house keeps the visitor's clock: its calendar is made on the visitor's
+  // day (time.js), so its events are said in the visitor's zone too. The captured
+  // house's zone (America/New_York) put a 7 PM dinner at 2 PM for a visitor on
+  // UTC, beside a clock saying 8 PM (#396).
+  for (const frames of Object.values(sockets)) {
+    for (const frame of frames) if (typeof frame?.appearance === 'object' && frame.appearance && 'zone' in frame.appearance) frame.appearance.zone = null;
+  }
   // The alarms, from the capture's rules rather than its times (`alarmsAt`).
   const rules = capture.http['/api/alarms']?.body;
   http['/api/alarms'] = { status: 200, body: alarmsAt(rules, clock()) };
@@ -597,8 +604,16 @@ export function createServer({ capture, base = '', device = 'wall', clock = () =
   let notes = copy(http['/api/notes/here']?.body?.notes ?? []);
   const pushAlerts = () => pushAll({ type: 'alerts', alerts: copy(liveAlerts) });
 
-  /** Something happens in the house: `doorbell`, `timer`, `reminder`, `weather`, `note`, `music`. */
+  /** Something happens in the house: `doorbell`, `lights`, `timer`, `reminder`, `weather`, `note`, `music`. */
   async function fire(name, { text = '' } = {}) {
+    if (name === 'lights') {
+      // The kitchen's lights, switched as a tap on their tile would: all on, or all off when any is on.
+      const ids = KITCHEN_LIGHTS.filter((id) => house.states[id]);
+      if (!ids.length) return false;
+      const on = ids.some((id) => house.states[id].state === 'on');
+      house.call('light', on ? 'turn_off' : 'turn_on', { entity_id: ids }, {});
+      return on ? 'off' : 'on';
+    }
     if (name === 'music') {
       // A new playlist everywhere, as music mode starts it (docs/MUSIC-MODE.md).
       const playlists = library().shelves.playlists;

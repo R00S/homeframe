@@ -17,6 +17,7 @@ from homeframe.app import create_app
 from homeframe.auth.csrf import CSRF_HEADER_NAME
 from homeframe.core.settings import Settings
 from homeframe.ha.client import check_connection
+from tests.conftest import setup_code_of
 from tests.doubles.mock_ha import VALID_TOKEN, MockHA, build_default_state, threaded_mock_ha
 
 USERNAME = "alex"
@@ -43,7 +44,9 @@ def client(data_dir: Path) -> TestClient:
 def admin(client: TestClient) -> dict[str, str]:
     response = client.post(
         "/api/setup/admin",
-        json={"username": USERNAME, "display_name": "Alex", "password": PASSWORD},
+        json={
+            "setup_code": setup_code_of(client),
+            "username": USERNAME, "display_name": "Alex", "password": PASSWORD},
     )
     assert response.status_code == 201, response.text
     return {CSRF_HEADER_NAME: response.json()["csrf_token"]}

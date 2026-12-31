@@ -1,0 +1,11 @@
+{
+  "admin.pc.other": "Andra sätt: textinstallationen eller Debian själv",
+  "admin.pc.path.text": "Textinstallationen",
+  "admin.pc.skipped": "Hoppade du över Wi-Fi? Skärmen visar sin egen Wi-Fi-inställning efter omstarten: välj ditt nätverk där.",
+  "admin.pc.text.why": "För en dator som inte startar Homeframe-avbildningen: skärmen förblir mörk med båda posterna i dess första meny, eller datorn visar aldrig menyn. Den här installerar i enkla textskärmar och hämtar systemet medan den går, så datorn behöver en nätverkskabel, eller Wi-Fi som den frågar efter. Det tar 15 till 20 minuter.",
+  "admin.pc.text.download": "Hämta textinstallationen",
+  "admin.pc.text.how": "Skriv den till en USB-sticka och starta datorn från den på samma sätt. Den frågar efter Wi-Fi bara utan kabel, frågar en gång innan den raderar disken som den anger, installerar och startar om till samma kod och inställningsnyckel.",
+  "admin.pc.text.help": "Textinstallationen, steg för steg",
+  "admin.pc.setup.starts": "Homeframes installation startar på skärmen; touch, en mus eller ett tangentbord fungerar allt.",
+  "admin.pc.setup.network": "Med en nätverkskabel inkopplad finns inget att ställa in. Utan en, välj ditt Wi-Fi på skärmen och skriv dess lösenord. Du kan också hoppa över det: själva installationen behöver inget nätverk."
+}
