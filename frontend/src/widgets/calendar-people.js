@@ -756,7 +756,7 @@ export function monthGrid(entries, lanes, hidden, { month = null, weeks: given =
       // No bars at all (a short tile): the numbers, and each day's count.
       class: ['hd-calmonth__week', rows > 0 ? null : 'is-bare'],
       style: { '--rows': String(Math.max(1, rows)) },
-      children: [...cells, ...bars.filter((item) => item.slot < rows).map(monthBar)],
+      children: [...cells, ...bars.filter((item) => item.slot < rows).map((item) => monthBar(item))],
     });
   });
   return el('div', {

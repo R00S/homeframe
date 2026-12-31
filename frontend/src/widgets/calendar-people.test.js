@@ -8,7 +8,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { familyView, loadFamilyView } from '../core/calendar-owners.js';
 import { setLocale, t } from '../core/i18n.js';
 import {
-  FAMILY, calendarLanes, laneDays, laneEvents, laneLegend, lanesSideBySide, mergeShared, monthGrid, monthRange,
+  FAMILY, calendarLanes, fourWeeks, laneDays, laneEvents, laneLegend, lanesSideBySide, mergeShared, monthGrid, monthRange,
   monthWeeks, spanOf, styled, weekBars, weekStartDay,
 } from './calendar-people.js';
 
@@ -274,6 +274,38 @@ describe('the month (#81)', () => {
     const today = grid.querySelector('.hd-calmonth__day.is-today');
     expect(today.getAttribute('role')).toBe('group');
     expect(today.getAttribute('aria-label')).toContain('Dinner, 6:00 PM – 8:00 PM, Alex, Sam');
+  });
+
+  it('a bar sits in its slot\'s row, under the day\'s number (row 1), whatever its place in the week', () => {
+    const grid = monthGrid(laneEvents(EVENTS, lanes), lanes, new Set(), { month: july, now: NOW, firstDay: 0 });
+    const week = [...grid.querySelectorAll('.hd-calmonth__week')].find((w) => w.textContent.includes('Dentist'));
+    const rows = [...week.querySelectorAll('.hd-calmonth__bar')].map((bar) => Number(bar.style.gridRow));
+    expect(rows.length).toBeGreaterThan(2);
+    expect(Math.min(...rows)).toBe(2);
+    expect(Math.max(...rows)).toBeLessThanOrEqual(4);
+  });
+});
+
+describe('four weeks (#398)', () => {
+  it('this week and the three after it: 28 days, no month of their own, a month named where one starts', () => {
+    const weeks = fourWeeks(new Date(2026, 6, 29), 0);
+    expect(weeks).toHaveLength(4);
+    expect(weeks[0][0]).toEqual(new Date(2026, 6, 26));
+    expect(weeks[3][6]).toEqual(new Date(2026, 7, 22));
+    const grid = monthGrid(laneEvents(EVENTS, lanes), lanes, new Set(), { weeks, now: new Date(2026, 6, 29, 10), firstDay: 0 });
+    expect(grid.classList.contains('is-weeks')).toBe(true);
+    expect(grid.querySelectorAll('.hd-calmonth__day')).toHaveLength(28);
+    expect(grid.querySelector('.is-out')).toBeNull();
+    expect([...grid.querySelectorAll('.hd-calmonth__num.is-dated')].map((n) => n.textContent)).toEqual(['Jul 26', 'Aug 1']);
+    expect(grid.getAttribute('aria-label')).toMatch(/^Jul 26(, 2026)? – Aug 22(, 2026)?$/);
+  });
+
+  it('a color by word takes the bar over its lane\'s color', () => {
+    const tinted = EVENTS.map((event) => (event.summary === 'Dinner' ? { ...event, hfTint: '#2f9e6a' } : event));
+    const grid = monthGrid(laneEvents(tinted, lanes), lanes, new Set(), { month: new Date(2026, 6, 1), now: NOW, firstDay: 0 });
+    const dinner = [...grid.querySelectorAll('.hd-calmonth__bar')].find((bar) => bar.textContent.includes('Dinner'));
+    expect(dinner.style.getPropertyValue('--lane-colour')).toBe('#2f9e6a');
+    expect(dinner.classList.contains('is-shared')).toBe(false);
   });
 });
 
