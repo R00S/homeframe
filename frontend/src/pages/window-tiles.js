@@ -87,10 +87,11 @@ function sensorValue(s, entityId = '') {
 }
 
 /**
- * A scene tile's live status (`status_entity`): a small icon and a few words
- * from another entity, in place of the static value. A weather entity shows its
- * condition icon and temperature; any other entity its value, with the tile's
- * own icon. Compact: the tile still opens what its own entity opens.
+ * A scene or open link tile's live status (`status_entity`): a small icon and
+ * a few words from another entity, in place of the static value. A weather
+ * entity shows its condition icon and temperature; any other entity its value,
+ * with the tile's own icon. Compact: the tile still opens what its own control
+ * opens.
  */
 function statusValue(tile, s, entityId) {
   const compact = true;
@@ -321,7 +322,9 @@ export function tileValue(tile, states, ctx = {}) {
       if (tile.status_entity) return statusValue(tile, states?.[tile.status_entity], tile.status_entity);
       return { value: tile.value ?? tr('window.tile.set') };
     case 'page':
+      return { value: tile.value ?? tr('window.tile.openPage') };
     case 'open':
+      if (tile.status_entity) return statusValue(tile, states?.[tile.status_entity], tile.status_entity);
       return { value: tile.value ?? tr('window.tile.openPage') };
     case 'messages': {
       // How many messages wait for this screen (window-messages.js).
@@ -610,7 +613,7 @@ export function installTiles(w) {
         }
       }
       t.node.classList.toggle('is-on', Boolean(v.on));
-      if (t.tile.kind === 'scene' && t.tile.status_entity) t.node.classList.toggle('hd-win__tile--status', Boolean(v.compact));
+      if ((t.tile.kind === 'scene' || t.tile.kind === 'open') && t.tile.status_entity) t.node.classList.toggle('hd-win__tile--status', Boolean(v.compact));
       if (t.tile.kind === 'pets') paintTileFaces(t.label, v.faces);
       // The Sports tile (#306) words itself, once its part is in (./window-sports.js).
       w.paintSports?.(t);
