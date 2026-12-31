@@ -241,6 +241,8 @@ BOARDS['panel5-cams-tall'] = BOARDS['panel5-cams'];
 BOARDS['desk-cams'] = BOARDS['panel5-cams'];
 BOARDS['kitchen-cams'] = BOARDS['panel5-cams'];
 BOARDS['tablet-cams-tall'] = BOARDS['panel5-cams'];
+// A 7-inch 1024 x 600 panel (#406): the kitchen's board, judged in a theme's strip in larger text.
+BOARDS.panel7 = BOARDS.kitchen;
 BOARDS['panel5-bedside'] = {
   config: { ...BOARDS.panel5.config, face: 'bedside', job: 'bedside', rest: 'photo', menu_hide: ['recipes', 'meals', 'shopping', 'chores'] },
   tier: 'standard',
