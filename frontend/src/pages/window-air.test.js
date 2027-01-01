@@ -85,7 +85,7 @@ describe('the leftovers (#371)', () => {
 
   it('has the words in every language, not English', async () => {
     const keys = Object.keys(german).filter((k) => k.startsWith('air.'));
-    expect(keys).toHaveLength(19);
+    expect(keys).toHaveLength(44);
     for (const catalog of [arabic, japanese, chinese, traditional]) {
       for (const key of keys) expect(catalog[key], key).toBeTruthy();
     }
