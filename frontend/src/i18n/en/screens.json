@@ -708,5 +708,8 @@
   "window.note.lightHold": "Press and hold a light for its brightness",
   "confirm.erase": "Erase",
   "confirm.clear": "Clear",
-  "confirm.pinPad": "PIN number pad"
+  "confirm.pinPad": "PIN number pad",
+  "link.notAllowed": "This page can't be opened here",
+  "link.failed.title": "This page did not load",
+  "link.failed.why": "The site did not answer. Check the address, or try again later."
 }
