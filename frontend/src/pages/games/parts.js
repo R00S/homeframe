@@ -30,6 +30,9 @@ export const MARKS = ['▲', '◆', '●', '■'];
 /** The games' root: the shared screen's or a phone's. */
 export const frame = (tag, o = {}) => el(tag, { ...o, class: ['hd-games', o.class] });
 export const ask = (tag, o = {}) => el(tag, { ...o, class: ['hd-games__ask', o.class] });
+/** A bar that fills (`fill`'s width): the quiz's progress, trivia's clock. */
+export const bar = (tag, o = {}) => el(tag, { ...o, class: ['hd-games__bar', o.class] });
+export const fill = (tag, o = {}) => el(tag, { ...o, class: ['hd-games__fill', o.class] });
 export const big = (tag, o = {}) => el(tag, { ...o, class: ['hd-games__big', o.class] });
 export const btn = (tag, o = {}) => el(tag, { ...o, class: ['hd-games__btn', o.class] });
 export const chip = (tag, o = {}) => el(tag, { ...o, class: ['hd-games__chip', o.class] });

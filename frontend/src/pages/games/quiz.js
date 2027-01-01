@@ -28,8 +28,8 @@ export function shared(view, ctx) {
     const mine = view?.players?.[p.id];
     if (!mine) return null;
     const count = view.count || 1;
-    const bar = el('div', { class: 'hd-games__bar', children: [
-      el('span', { class: 'hd-games__fill', style: { width: `${Math.round((100 * mine.asked) / count)}%` } }),
+    const bar = hg.bar('div', { children: [
+      hg.fill('span', { style: { width: `${Math.round((100 * mine.asked) / count)}%` } }),
     ] });
     return hg.row('li', {
       class: [mine.done ? 'is-done' : null],

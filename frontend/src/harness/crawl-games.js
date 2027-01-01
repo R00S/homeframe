@@ -45,12 +45,12 @@ function view(game, players) {
   }
   if (game === 'photos') {
     return { phase: 'question', answered: ['p1'], gained: {}, empty: false,
-      q: { n: 3, of: 8, kind: 'year', params: {}, options: [2016, 2017, 2018, 2019], months: false, left: 11, photo: 0 } };
+      q: { n: 3, of: 8, kind: 'year', params: {}, options: [2016, 2017, 2018, 2019], months: false, left: 11, total: 20, photo: 0 } };
   }
   // A general question (the longer text, and the set's credit under it), as a mixed game asks one.
   return { phase: 'question', answered: ['p1'], gained: {}, empty: false,
     q: { n: 1, of: 8, kind: 'general', params: {}, text: 'Which car tire manufacturer is famous for its "Eagle" brand of tires, and is the official tire supplier of NASCAR?',
-      lang: 'en', options: ['Goodyear', 'Pirelli', 'Bridgestone', 'Michelin'], months: false, left: 14,
+      lang: 'en', options: ['Goodyear', 'Pirelli', 'Bridgestone', 'Michelin'], months: false, left: 14, total: 20,
       credit: { source: 'Open Trivia Database', url: 'https://opentdb.com', license: 'CC BY-SA 4.0' } } };
 }
 

@@ -60,6 +60,8 @@
   "games.trivia.q.mostPoints": "من لديه أكثر نقاط المهام الآن؟",
   "games.trivia.q.birthdayMonth": "في أي شهر {title}؟",
   "games.trivia.q.roomCount": "كم غرفة يعرف Homeframe في هذا المنزل؟",
+  "games.trivia.q.choresBy": "كم مهمة أنجز {name} هذا الأسبوع؟",
+  "games.trivia.q.nextBirthday": "عيد ميلاد من هو التالي؟",
   "games.trivia.waiting": "تم. بانتظار الآخرين…",
   "games.trivia.right": "صحيح! +{gained}",
   "games.trivia.wrong": "ليس هذه المرة.",

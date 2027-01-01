@@ -60,6 +60,8 @@
   "games.trivia.q.mostPoints": "Wer hat gerade die meisten Aufgabenpunkte?",
   "games.trivia.q.birthdayMonth": "In welchem Monat ist {title}?",
   "games.trivia.q.roomCount": "Wie viele Räume kennt Homeframe in diesem Zuhause?",
+  "games.trivia.q.choresBy": "Wie viele Aufgaben hat {name} diese Woche erledigt?",
+  "games.trivia.q.nextBirthday": "Wer hat als Nächstes Geburtstag?",
   "games.trivia.waiting": "Eingeloggt. Warte auf die anderen …",
   "games.trivia.right": "Richtig! +{gained}",
   "games.trivia.wrong": "Diesmal nicht.",

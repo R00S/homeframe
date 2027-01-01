@@ -18,12 +18,14 @@ from homeframe.games.model import GameSettings
 from homeframe.games.quiz import KidsQuiz, math_question
 from homeframe.games.sessions import GameError, Games, Who, clean_name
 from homeframe.games.trivia import (
+    ANSWER_KIDS_S,
     ANSWER_S,
     BASE,
     REVEAL_S,
     TOP,
     Facts,
     HouseholdTrivia,
+    birthdays_of,
     general_questions,
     general_set,
     make_questions,
@@ -178,8 +180,61 @@ def test_questions_come_from_the_house_and_are_right() -> None:
 
 def test_a_tie_or_too_little_data_is_never_asked() -> None:
     tie = Facts(chores_week={"Ann": 2, "Bo": 2}, points={"Ann": 0, "Bo": 0})
-    assert questions(tie, 8, random.Random(1)) == []
+    # Only how many chores one of them did: never "who did the most" or "has the most points".
+    assert {q["kind"] for q in questions(tie, 8, random.Random(1))} == {"choresBy"}
     assert questions(Facts(), 8, random.Random(1)) == []
+
+
+def test_chores_by_one_person_and_the_next_birthday_are_right() -> None:
+    facts = Facts(chores_week={"Ann": 4, "Bo": 1, "Cy": 0},
+                  next_birthdays={"Ann": 40, "Bo": 3, "Cy": 200})
+    made = questions(facts, 12, random.Random(7))
+    kinds = {q["kind"] for q in made}
+    assert {"choresBy", "nextBirthday"} <= kinds
+    for q in made:
+        right = q["options"][q["answer"]]
+        if q["kind"] == "choresBy":
+            assert right == facts.chores_week[q["params"]["name"]]
+        elif q["kind"] == "nextBirthday":
+            assert right == "Bo" and set(q["options"]) == {"Ann", "Bo", "Cy"}
+    # Nobody did a chore, one birthday known, or two on the same day: not asked.
+    quiet = Facts(chores_week={"Ann": 0, "Bo": 0}, next_birthdays={"Ann": 3})
+    assert questions(quiet, 8, random.Random(1)) == []
+    twins = Facts(next_birthdays={"Ann": 3, "Bo": 3})
+    assert questions(twins, 8, random.Random(1)) == []
+
+
+def test_birthdays_are_the_yearly_countdowns_tied_to_a_person() -> None:
+    from datetime import date
+
+    from homeframe.standalone.model import Countdown
+
+    countdowns = [
+        Countdown(id="1", title="Ann's birthday", date="2015-03-02", yearly=True, person="p_ann"),
+        Countdown(id="2", title="Bo's birthday", date="2012-12-30", yearly=True,
+                  person="person.bo"),
+        Countdown(id="3", title="Our anniversary", date="2010-06-01", yearly=True),
+        Countdown(id="4", title="Trip", date="2027-02-01", person="p_ann"),
+        Countdown(id="5", title="Gran's birthday", date="1950-01-09", yearly=True,
+                  person="p_gone"),
+    ]
+    names = {"p_ann": "Ann", "p_bo": "Bo", "person.bo": "Bo"}
+    months, soon = birthdays_of(countdowns, names, date(2026, 12, 31))
+    assert months == [("Ann's birthday", 3), ("Bo's birthday", 12), ("Gran's birthday", 1)]
+    # Bo's was yesterday: next year's. Gran is not in the household: no "whose is next".
+    assert soon == {"Ann": 61, "Bo": 364}
+
+
+def test_kids_get_longer_to_answer_and_every_view_says_the_whole_time() -> None:
+    game = HouseholdTrivia()
+    for ages, seconds in (("family", ANSWER_S), ("kids", ANSWER_KIDS_S)):
+        table = Table(players=[Seat("a")], facts=FACTS, rng=random.Random(1),
+                      options=game.options({"mix": "house", "ages": ages, "count": 5}))
+        state = game.start(table, 0.0)
+        assert state["until"] == seconds
+        assert game.shared(state, 5.0)["q"]["total"] == round(seconds)
+        assert game.private(state, "a", 5.0)["q"]["left"] == round(seconds - 5)
+    assert ANSWER_KIDS_S > ANSWER_S
 
 
 def _trivia(players=("a", "b")):

@@ -60,6 +60,8 @@
   "games.trivia.q.mostPoints": "Who has the most chore points right now?",
   "games.trivia.q.birthdayMonth": "Which month is {title}?",
   "games.trivia.q.roomCount": "How many rooms does Homeframe know in this house?",
+  "games.trivia.q.choresBy": "How many chores did {name} do this week?",
+  "games.trivia.q.nextBirthday": "Whose birthday comes next?",
   "games.trivia.waiting": "Locked in. Waiting for the others…",
   "games.trivia.right": "Right! +{gained}",
   "games.trivia.wrong": "Not this time.",
