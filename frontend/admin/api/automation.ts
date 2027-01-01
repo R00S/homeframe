@@ -60,6 +60,11 @@ export interface AlertRule {
   /** `persistent_notification` (the tray card, dismissed when the alert clears)
    *  or `notify.<target>` (a message when it goes live; nothing to take back). */
   notify_service?: string;
+  /** Quiet hours, HH:MM, both or neither: off the screens from start until end (#390). */
+  quiet_start?: string;
+  quiet_end?: string;
+  /** The screens it shows on, by id; empty: every screen. */
+  screens?: string[];
 }
 
 export interface LiveAlert {
@@ -111,6 +116,8 @@ export interface RuleTrigger {
   for_seconds?: number | null;
   /** Numeric: fires when the value drops below this, instead of landing on `to`. */
   below?: number | null;
+  /** Numeric: fires when the value rises above this. One of `below` and `above`. */
+  above?: number | null;
   event_type?: string | null;
   event_data?: Record<string, unknown>;
   at?: string | null;
@@ -179,6 +186,8 @@ export interface CameraWatch {
 export interface RuleScope {
   kind: RuleScopeKind;
   panel_id?: string | null;
+  /** Several screens ticked (a `panel` scope), as well as `panel_id`. */
+  panel_ids?: string[];
   room_id?: string | null;
 }
 

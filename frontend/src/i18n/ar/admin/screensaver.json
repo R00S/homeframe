@@ -27,5 +27,6 @@
   "admin.screensaver.face.own": "كشاشة توقف لها",
   "admin.screensaver.face.ownHint": "اختر واجهة لتستريح هذه الشاشة على ساعة، أيًّا كان ما تعرضه شاشة التوقف. ساعة الكلمات بالإنجليزية؛ والشاشة بلغة أخرى تعرض الوقت الكبير بدلًا منها.",
   "admin.screensaver.crossLink": "تعرض شاشة التوقف صور الألبومات التي تختارها لها. وللألبومات، ومن أين تأتي صورها، صفحة خاصة بها.",
-  "admin.screensaver.crossLinkTo": "الصور"
+  "admin.screensaver.crossLinkTo": "الصور",
+  "admin.screensaver.builtInWhenNone": "إن لم تحدد أي ألبوم، تظهر الصور المدمجة."
 }

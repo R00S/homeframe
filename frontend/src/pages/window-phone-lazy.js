@@ -9,7 +9,8 @@
  *
  * On a phone the face is mounted at boot, so the chunk is fetched then (and
  * kept: a remount is the synchronous install it always was), its stylesheet
- * with it. Until it lands
+ * with it; a phone's page asks for it earlier still, beside the bundle and
+ * before the board is drawn (`primePhone`, #327). Until it lands
  * the window is a phone in every other way (`w.phone`: no clock, no wall tiles,
  * no day refreshes) and draws nothing: its root is hidden and `aria-busy`,
  * then the face is built and painted with the latest states.
@@ -46,8 +47,11 @@ export const appPart = lazyPart('app face', () => Promise.all([
  * at once.
  */
 let appAnswer;
+/** The ask in flight: a boot's early one (primePhone) and the mount's are one request. */
+let asking = null;
 export function appLayoutFor(w, search = globalThis.location?.search ?? '') {
   if (appAnswer !== undefined) return Promise.resolve(appAnswer);
+  if (asking) return asking;
   const params = new URLSearchParams(search);
   const pin = params.get('app');
   const api = w.live?.api;
@@ -55,13 +59,32 @@ export function appLayoutFor(w, search = globalThis.location?.search ?? '') {
   if (pin === '0') asked = Promise.resolve(null);
   else if (pin === '1' && params.get('layout')) asked = appPart.load().then((m) => m.templateLayout(params.get('layout'))).then((got) => (got ? { ...got, preview: params.has('preview') } : null));
   else asked = Promise.resolve(api?.appLayout?.()).then((got) => got ?? null);
-  return asked.catch(() => null).then((got) => {
+  asking = asked.catch(() => null).then((got) => {
     appAnswer = got?.layout ? got : null;
+    asking = null;
     return appAnswer;
   });
+  return asking;
+}
+/**
+ * A phone's boot, started before its board is drawn (#327): the page says
+ * this is a phone's board and hands over the app layout the server would
+ * answer (`app`, api/runtime.py `phone_boot`; absent when it could not), so
+ * the face's code is asked for at once, beside the socket's hello, and not
+ * after the board was mounted and the layout asked for, one round trip after
+ * another, hidden all the while. A preview's pin (`?app=`) still wins.
+ */
+export function primePhone({ app, api } = {}, search = globalThis.location?.search ?? '') {
+  const pinned = new URLSearchParams(search).has('app');
+  if (!pinned && app !== undefined && appAnswer === undefined) appAnswer = app?.layout ? app : null;
+  // Which face, once known: the phone page's code alone is drawn as the phone page
+  // (installPhone), so it is not asked for ahead of an answer that may say app.
+  const face = (got) => (got ? appPart : phonePart).load().catch(() => {});
+  if (appAnswer !== undefined) face(appAnswer);
+  else appLayoutFor({ live: { api } }, search).then(face);
 }
 /** Tests: ask again. */
-export function _resetAppAnswer() { appAnswer = undefined; }
+export function _resetAppAnswer() { appAnswer = undefined; asking = null; }
 
 /** Is this window on a phone: the board's `phone` key, else the device class the canvas carries. */
 export function isPhoneFace(config = {}, doc = globalThis.document) {
@@ -96,10 +119,15 @@ export function installPhone(w, doc = globalThis.document) {
   root.style.visibility = 'hidden';
   root.setAttribute('aria-busy', 'true');
   Object.assign(w, { paintPhone: noop, releasePhone: () => { gone = true; } });
-  // The phone page's code is asked for beside the answer: most phones are not an app yet.
-  const draw = () => appLayoutFor(w).then((app) => (app
-    ? appPart.load().then((module) => [module, app])
-    : phonePart.load().then((module) => [module, null]))).then(([module, app]) => {
+  // The phone page's code is asked for beside the answer: the app's face draws on it too.
+  const draw = () => {
+    const page = phonePart.load();
+    page.catch(() => {});
+    return appLayoutFor(w).then((app) => (app
+      ? appPart.load().then((module) => [module, app])
+      : page.then((module) => [module, null])));
+  };
+  const show = () => draw().then(([module, app]) => {
     if (gone) return;
     if (app) module.installApp(w, doc, app);
     else module.installPhone(w, doc);
@@ -110,7 +138,7 @@ export function installPhone(w, doc = globalThis.document) {
   }, (error) => {
     // A failed fetch is forgotten (core/lazy.js): ask again in a moment.
     console.error('homeframe: the phone face could not be loaded', error);
-    if (!gone) setTimeout(draw, RETRY_MS);
+    if (!gone) setTimeout(show, RETRY_MS);
   });
-  draw();
+  show();
 }

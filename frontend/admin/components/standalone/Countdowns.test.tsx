@@ -1,7 +1,8 @@
 /**
  * Countdowns: a yearly one can be somebody's birthday (#355), picked from the
  * household's people when it is added or later on its row, so Household
- * trivia can ask about it. A one-off countdown asks nobody.
+ * trivia can ask about it. A one-off countdown asks nobody. Dates are said in
+ * words, not as 2027-01-20 or 01-09 (#393).
  */
 
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
@@ -70,5 +71,19 @@ describe('Countdowns: whose birthday', () => {
     await waitFor(() => expect(mocks.addCountdown).toHaveBeenCalledWith(expect.objectContaining({
       title: "Sam's birthday", yearly: true, person: 'p_sam',
     })));
+  });
+});
+
+describe('Countdowns: dates', () => {
+  it('says each date in words', async () => {
+    mocks.standalone.mockResolvedValue(state([
+      { ...trip, id: 'a', title: 'Trip', date: '2027-01-20' },
+      { ...birthday, id: 'b', title: 'Birthday', date: '2027-01-09' },
+    ]));
+    mocks.listPeople.mockResolvedValue({ people: [] });
+    render(<Countdowns />);
+    expect(await screen.findByText('January 20, 2027')).toBeTruthy();
+    expect(screen.getByText('every year on January 9')).toBeTruthy();
+    expect(screen.queryByText(/2027-01-20|01-09/)).toBeNull();
   });
 });

@@ -249,3 +249,34 @@ def test_a_fresh_install_seeds_the_panel_rule_with_notify() -> None:
     assert seeded["panel_offline"].notify is True
     assert panel_offline_rule().notify is False
     assert all(not r.notify for r in default_rules() if r.id != "panel_offline")
+
+
+# --- an alert for some screens only (#390) --------------------------------------------
+
+
+def test_an_alert_ticked_for_two_walls_reaches_only_them_and_every_phone() -> None:
+    class Each(FakeDirectives):
+        def __init__(self) -> None:
+            super().__init__()
+            self.each: dict[str, dict] = {}
+
+        def send_each(self, shape) -> int:
+            for key in ("kitchen-wall", "bedroom-wall", "office-wall", "viewer:u1"):
+                self.each[key] = shape(key)
+            return len(self.each)
+
+    live, engine, _ = watcher(rule("panel_offline", notify=False))
+    live._ctx.directives = directives = Each()
+    engine.live = [
+        alert("panel_offline", "panel.x"),
+        {**alert("garage", "cover.garage", "Garage"), "screens": ["kitchen-wall", "bedroom-wall"]},
+    ]
+    live.push()
+    said = {key: [a["entity_id"] for a in d["alerts"]] for key, d in directives.each.items()}
+    assert said == {
+        "kitchen-wall": ["panel.x", "cover.garage"],
+        "bedroom-wall": ["panel.x", "cover.garage"],
+        "office-wall": ["panel.x"],
+        "viewer:u1": ["panel.x", "cover.garage"],
+    }
+    assert directives.sent == [], "not sent to every screen as well"

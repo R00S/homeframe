@@ -116,6 +116,8 @@ def suggested_groups(
     areas, entities = _registry_for_suggestions(ctx)
     return {
         "synced": ctx.registry.snapshot.is_synced,
+        # How many areas Home Assistant has: none, or none with two of a kind.
+        "areas": len(areas),
         "suggestions": [
             group.model_dump(mode="json") for group in ctx.groups.suggest(areas, entities)
         ],

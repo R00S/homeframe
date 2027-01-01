@@ -211,6 +211,26 @@ def open_listeners(settings: Any, *, as_addon: bool, bind: Bind = bind) -> dict[
     return opened
 
 
+def admin_addresses(settings: Any, *, lan: Callable[[], list[str]] | None = None) -> list[str]:
+    """Where to open the admin from another device on the home network, for the
+    first log lines: the address listened on when it is a single one, else each
+    of the host's private addresses (homeframe/announce.py), else this
+    machine's name."""
+    host = str(getattr(settings, "host", "") or "")
+    if host in ("", "0.0.0.0", "::"):  # noqa: S104 - comparing, not binding
+        try:
+            if lan is None:
+                from homeframe.announce import lan_addresses as lan
+            found = lan()
+        except Exception:  # noqa: BLE001 - only a hint in the log
+            found = []
+        hosts = found or [socket.gethostname()]
+    else:
+        hosts = [host]
+    port = settings.port
+    return [f"http://{f'[{h}]' if ':' in h else h}:{port}/admin" for h in hosts]
+
+
 def notices() -> list[dict[str, Any]]:
     """The moves, worded for the admin's home page."""
     out = []

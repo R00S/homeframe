@@ -179,7 +179,7 @@ describe('adopting a screen that runs a kiosk app', () => {
     const can = screen.getByRole('list', { name: 'What Homeframe can do through WallPanel' });
     expect(within(can).getByText(/WallPanel cannot turn the screen off/)).toBeTruthy();
     expect(screen.getByText(/switch to the Homeframe app later/)).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'Setting up WallPanel' }).getAttribute('href')).toBe('#help/wallpanel');
+    expect(screen.getByRole('link', { name: 'Setting up WallPanel' }).getAttribute('href')).toBe('?help=wallpanel');
   });
 
   it('shows a failed test in words and keeps Add off', async () => {
@@ -191,11 +191,12 @@ describe('adopting a screen that runs a kiosk app', () => {
     expect((screen.getByRole('button', { name: 'Add screen' }) as HTMLButtonElement).disabled).toBe(true);
   });
 
-  it('keeps Fully Kiosk on its own form', async () => {
+  it('sends Fully Kiosk to its one form, under Tablet (#393)', async () => {
     render(<AdoptKiosk />);
     await waitFor(() => expect(screen.getByRole('option', { name: 'Fully Kiosk Browser' })).toBeTruthy());
     fireEvent.change(screen.getByLabelText('App'), { target: { value: 'fully' } });
-    expect(screen.getByText('the Fully form')).toBeTruthy();
+    expect(screen.queryByText('the Fully form')).toBeNull();
+    expect(screen.getByRole('link', { name: 'Go to Tablet' }).getAttribute('href')).toBe('#/screens/add/tablet');
     expect(screen.queryByRole('button', { name: 'Add screen' })).toBeNull();
   });
 
@@ -244,7 +245,7 @@ describe('adopting a screen that runs a kiosk app', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Test' }));
     await screen.findByText(/set its page by hand/);
     expect(mocks.testKiosk).toHaveBeenCalledWith({ app: 'kiosk_satellite', ref: 'dev1' });
-    expect(screen.getByRole('link', { name: 'Setting up Kiosk Satellite' }).getAttribute('href')).toBe('#help/kiosk-satellite');
+    expect(screen.getByRole('link', { name: 'Setting up Kiosk Satellite' }).getAttribute('href')).toBe('?help=kiosk-satellite');
   });
 
   it('picks the Home Assistant device of a Kiosk Satellite found on the network', async () => {

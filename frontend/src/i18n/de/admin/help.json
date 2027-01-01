@@ -7,5 +7,8 @@
   "admin.help.all": "Alle Hilfeartikel",
   "admin.help.results": "Suchergebnisse",
   "admin.help.missing": "Diesen Hilfeartikel gibt es nicht. Such nach dem, was du brauchst.",
-  "admin.help.group.more": "Weitere"
+  "admin.help.group.more": "Weitere",
+  "admin.help.copyLink": "Link kopieren",
+  "admin.help.copied": "Link kopiert",
+  "admin.help.addressIs": "Seine Adresse:"
 }

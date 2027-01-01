@@ -23,7 +23,10 @@ from __future__ import annotations
 
 import math
 import time
+from collections.abc import Callable
 from dataclasses import dataclass, field
+from datetime import datetime
+from datetime import time as time_of_day
 
 from homeframe.core.logging import get_logger
 from homeframe.models.alert import SEVERITY_ORDER, AlertRule
@@ -65,9 +68,11 @@ class Alert:
     # the panel says "open for 20 minutes", and the delay should not be
     # subtracted from that.
     since: float
+    # The walls it is for (AlertRule.screens); empty: every screen.
+    screens: tuple[str, ...] = ()
 
     def to_wire(self, now: float) -> dict:
-        return {
+        wire = {
             "rule_id": self.rule_id,
             "entity_id": self.entity_id,
             "text": self.text,
@@ -75,6 +80,19 @@ class Alert:
             "severity": self.severity,
             "seconds": max(0, int(now - self.since)),
         }
+        if self.screens:
+            wire["screens"] = list(self.screens)
+        return wire
+
+
+def for_screen(alerts: list[dict], screen_id: str) -> list[dict]:
+    """The alerts a wall with this id shows: those for every screen, and
+    those that name it (AlertRule.screens)."""
+    return [a for a in alerts if not a.get("screens") or screen_id in a["screens"]]
+
+
+def _local_time() -> time_of_day:
+    return datetime.now().time()
 
 
 @dataclass
@@ -82,12 +100,15 @@ class AlertEngine:
     """Evaluates the rules against the current states, with memory of when."""
 
     monotonic: callable = time.monotonic
+    # The house's time of day, for quiet hours (AlertRule.quiet_at).
+    clock: Callable[[], time_of_day] = _local_time
     # entity_id + rule_id -> when this pairing first went bad.
     _since: dict[tuple[str, str], float] = field(default_factory=dict)
 
     def evaluate(self, rules: list[AlertRule], states: dict) -> list[Alert]:
         """Which alerts are live right now, worst first."""
         now = self.monotonic()
+        moment = self.clock()
         live: list[Alert] = []
         seen: set[tuple[str, str]] = set()
 
@@ -116,6 +137,10 @@ class AlertEngine:
                 started = self._since.setdefault(key, now)
                 if now - started < rule.delay_seconds:
                     continue
+                # Quiet: not said, but still timed, so it shows the moment
+                # the quiet ends if it is still true then.
+                if rule.quiet_at(moment):
+                    continue
 
                 name = attributes.get("friendly_name") or entity_id
                 live.append(Alert(
@@ -125,6 +150,7 @@ class AlertEngine:
                     name=name,
                     severity=rule.severity,
                     since=started,
+                    screens=tuple(rule.screens),
                 ))
 
         # Anything we stopped watching — a rule disabled, an entity that

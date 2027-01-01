@@ -30,6 +30,7 @@ from __future__ import annotations
 import asyncio
 from typing import Any
 
+from homeframe.alerts.engine import for_screen
 from homeframe.alerts.remedy import kind_for, remedy_for, tv_actions
 from homeframe.core.logging import get_logger
 from homeframe.models.alert import PERSISTENT_NOTIFICATION, AlertRule
@@ -250,14 +251,17 @@ class AlertWatcher:
     def upcoming(self) -> list[dict]:
         """The rule alerts counting down their delay, as of the last
         `current()`: what each will say and how many seconds until it does.
-        Rule alerts are for every screen, so these carry no rooms."""
+        These carry no rooms; one ticked for some screens carries them."""
         out = []
         for rule, entity_id, seconds in self._ctx.alert_engine.upcoming(self._ctx.alerts.list()):
             state = self._ctx.states.get(entity_id) if not entity_id.startswith(
                 FLEET_PREFIXES) else None
             name = ((state or {}).get("attributes") or {}).get("friendly_name") or entity_id
-            out.append({"rule_id": rule.id, "entity_id": entity_id, "text": rule.render(name),
-                        "name": name, "severity": rule.severity, "due_in": seconds})
+            row = {"rule_id": rule.id, "entity_id": entity_id, "text": rule.render(name),
+                   "name": name, "severity": rule.severity, "due_in": seconds}
+            if rule.screens:
+                row["screens"] = list(rule.screens)
+            out.append(row)
         return out
 
     def _with_remedy(self, alert: dict) -> dict:
@@ -289,17 +293,27 @@ class AlertWatcher:
         self._last = alerts
         directives = self._ctx.directives
         permissions = restricted(self._ctx)
-        if permissions is None or not any(a.get("camera") for a in alerts) or not hasattr(
-                directives, "send_each"):
+        cameras = permissions is not None and any(a.get("camera") for a in alerts)
+        placed = any(a.get("screens") for a in alerts)
+        if not (cameras or placed) or not hasattr(directives, "send_each"):
             directives.send_all({"type": "alerts", "alerts": alerts})
             return
         # A screen that may not see the cameras (a Guest screen) is told what
         # is wrong, never which camera shows it (#372): the camera routes
         # refuse it anyway, and the card offers no live view it cannot open.
-        full = {"type": "alerts", "alerts": alerts}
-        plain = {"type": "alerts", "alerts": without_cameras(alerts)}
-        directives.send_each(
-            lambda key: full if permissions.screen_sees_cameras(key) else plain)
+        # And an alert ticked for some screens only (#390) goes to those walls
+        # (a phone, `viewer:<id>`, is told every one).
+        from homeframe.rules.presence import VIEWER_KEY_PREFIX
+
+        plain = without_cameras(alerts) if cameras else alerts
+
+        def shape(key: str) -> dict:
+            mine = alerts if not cameras or permissions.screen_sees_cameras(key) else plain
+            if placed and not key.startswith(VIEWER_KEY_PREFIX):
+                mine = for_screen(mine, key)
+            return {"type": "alerts", "alerts": mine}
+
+        directives.send_each(shape)
 
     # --- the TVs -------------------------------------------------------------
 
@@ -314,6 +328,8 @@ class AlertWatcher:
             for alert in alerts
             if not str(alert.get("rule_id", "")).startswith("house:")
             and not str(alert.get("entity_id", "")).startswith(FLEET_PREFIXES)
+            # Ticked for some walls only (#390): not the living room's TV.
+            and not alert.get("screens")
         }
         shown, gone = live.keys() - self._tv_chips.keys(), self._tv_chips.keys() - live.keys()
         if not shown and not gone:

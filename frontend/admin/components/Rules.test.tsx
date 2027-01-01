@@ -444,6 +444,55 @@ describe('the house-wide shapes', () => {
     expect((screen.getByRole('button', { name: 'Save' }) as HTMLButtonElement).disabled).toBe(true);
   });
 
+  it('fires when a number rises above a line (#390)', async () => {
+    seed([{ ...motion, id: 'freezer', name: 'Freezer warming', enabled: true,
+      trigger: { type: 'entity_state', entity_id: 'sensor.freezer', to: null, above: -10 },
+      action: { type: 'note', message: 'The freezer is warming', hours: 4 } }]);
+    render(<Rules dashboards={boards} />);
+    const row = (await screen.findByText('Freezer warming')).closest('tr')!;
+    expect(row.textContent).toContain('sensor.freezer rises above -10');
+    fireEvent.click(screen.getByRole('button', { name: 'Edit' }));
+    const above = (await screen.findByLabelText(/^Rises above/)) as HTMLInputElement;
+    expect(above.value).toBe('-10');
+    fireEvent.change(screen.getByLabelText('Fires when it'), { target: { value: 'below' } });
+    expect(((await screen.findByLabelText(/^Drops below/)) as HTMLInputElement).value).toBe('-10');
+    fireEvent.change(screen.getByLabelText('Fires when it'), { target: { value: 'above' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(saveRule).toHaveBeenCalled());
+    expect((saveRule.mock.calls[0]?.[0] as ContextRule).trigger).toMatchObject({ above: -10, below: null });
+  });
+
+  it('says its gates in the list, "after dark" too (#390)', async () => {
+    seed([{ ...motion, id: 'dark', name: 'Garage after dark', enabled: true,
+      conditions: [
+        { type: 'entity_state', entity_id: 'sun.sun', state: 'below_horizon' },
+        { type: 'time_window', after: '22:00', before: '06:00' },
+      ] }]);
+    render(<Rules dashboards={boards} />);
+    const row = (await screen.findByText('Garage after dark')).closest('tr')!;
+    expect(row.querySelector('[data-rule-conditions]')?.textContent)
+      .toMatch(/^only when after dark and between 10:00\sPM and 6:00\sAM$/);
+  });
+
+  it('ticks several screens for one rule (#390)', async () => {
+    listPanels.mockResolvedValue({ panels: [
+      { id: 'kitchen', name: 'Kitchen' }, { id: 'bedroom', name: 'Bedroom' }, { id: 'office', name: 'Office' },
+    ] });
+    seed([{ ...motion, enabled: true, scope: { kind: 'panel', panel_id: 'kitchen' } }]);
+    render(<Rules dashboards={boards} />);
+    const row = (await screen.findByText('Motion wakes the screen')).closest('tr')!;
+    await waitFor(() => expect(row.textContent).toContain('Kitchen'));
+    fireEvent.click(screen.getByRole('button', { name: 'Edit' }));
+    const kitchen = (await screen.findByLabelText('Kitchen')) as HTMLInputElement;
+    expect(kitchen.checked).toBe(true);
+    fireEvent.click(screen.getByLabelText('Bedroom'));
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(saveRule).toHaveBeenCalled());
+    expect((saveRule.mock.calls[0]?.[0] as ContextRule).scope).toMatchObject({
+      kind: 'panel', panel_id: null, panel_ids: ['kitchen', 'bedroom'],
+    });
+  });
+
   it('keeps a time window as its own row, untouched by an entity condition', async () => {
     const morning: ContextRule = {
       ...motion,

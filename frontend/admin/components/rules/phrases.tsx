@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react';
 
 import { Id } from '../ui/ad';
-import type { ContextRule, DashboardSummary, PanelInfo, RoomInfo } from '../../api';
+import type { ContextRule, DashboardSummary, PanelInfo, RoomInfo, RuleCondition } from '../../api';
 import { FIRES, cameraOf, isCameraRule, isGameTrigger, kindOf, labelInSentence } from './model';
-import { isolate } from '../../../src/core/format.js';
+import { formatTime, isolate } from '../../../src/core/format.js';
 import { formatList, t } from '../../../src/core/i18n.js';
 import { sentence } from '../../lib/sentence';
 
@@ -56,8 +56,72 @@ export function scopePhrase(rule: ContextRule, rooms: RoomInfo[], panels: PanelI
     const room = rooms.find((r) => r.id === scope.room_id)?.name ?? scope.room_id;
     return room ? t('admin.ruleWords.on.room', { room }) : t('admin.ruleWords.on.aRoom');
   }
-  const panel = panels.find((p) => p.id === scope.panel_id)?.name ?? scope.panel_id;
-  return panel ? isolate(panel) : t('admin.ruleWords.on.aScreen');
+  const ids = screensOf(rule);
+  if (!ids.length) return t('admin.ruleWords.on.aScreen');
+  return formatList(ids.map((id) => isolate(panels.find((p) => p.id === id)?.name ?? id)));
+}
+
+/** Every screen a `panel` scope names: `panel_id`, then the ticked `panel_ids`. */
+export function screensOf(rule: Pick<ContextRule, 'scope'>): string[] {
+  const scope = rule.scope;
+  return [...new Set([...(scope.panel_id ? [scope.panel_id] : []), ...(scope.panel_ids ?? [])])];
+}
+
+/** "22:00" in the house's clock: 10:00 PM, or 22:00. */
+export function clockWords(value: string): string {
+  const [hours, minutes] = value.split(':').map(Number);
+  const when = new Date();
+  when.setHours(hours ?? 0, minutes ?? 0, 0, 0);
+  return formatTime(when, { house: true });
+}
+
+/** The sun's two states, said as the household would ("after dark"). */
+const SUN: Record<string, string> = { below_horizon: 'dark', above_horizon: 'daylight' };
+
+/** One "only when" gate in words (#390: "after dark" was invisible in the list). */
+export function conditionPhrase(
+  condition: RuleCondition, rooms: RoomInfo[] = [], names: Record<string, string> = {},
+): string {
+  const roomName = (id?: string | null) => rooms.find((r) => r.id === id)?.name ?? id ?? '';
+  const entity = (id?: string | null) => names[id ?? ''] ?? id ?? '';
+  switch (condition.type) {
+    case 'time_window':
+      return t('admin.ruleWords.if.between', {
+        from: clockWords(condition.after || '00:00'), until: clockWords(condition.before || '00:00'),
+      });
+    case 'panel_awake':
+      return t('admin.ruleWords.if.awake');
+    case 'room_occupied':
+      return condition.room_id
+        ? t('admin.ruleWords.if.roomInUse', { room: roomName(condition.room_id) })
+        : t('admin.ruleWords.if.aRoomInUse');
+    case 'person_in_room':
+      return condition.room_id === 'away'
+        ? t('admin.ruleWords.if.away', { person: entity(condition.entity_id) })
+        : t('admin.ruleWords.if.inRoom', { person: entity(condition.entity_id), room: roomName(condition.room_id) });
+    default: {
+      if (!condition.entity_id) return t('admin.ruleWords.if.nothing');
+      const not = condition.state_not !== undefined && condition.state_not !== null;
+      const value = (not ? condition.state_not : condition.state) ?? '';
+      if (condition.entity_id === 'sun.sun' && SUN[value]) {
+        const dark = SUN[value] === 'dark';
+        return t(dark !== not ? 'admin.ruleWords.if.dark' : 'admin.ruleWords.if.daylight');
+      }
+      return t(not ? 'admin.ruleWords.if.isNot' : 'admin.ruleWords.if.is', {
+        entity: entity(condition.entity_id), value,
+      });
+    }
+  }
+}
+
+/** A rule's gates as one line, "only when after dark and …", or null when it has none. */
+export function conditionsPhrase(
+  rule: Pick<ContextRule, 'conditions'>, rooms: RoomInfo[] = [], names: Record<string, string> = {},
+  skip: (condition: RuleCondition) => boolean = () => false,
+): string | null {
+  const shown = (rule.conditions ?? []).filter((c) => !skip(c));
+  if (!shown.length) return null;
+  return t('admin.ruleWords.if.onlyWhen', { gates: formatList(shown.map((c) => conditionPhrase(c, rooms, names))) });
 }
 
 /** The trigger as the row reads it — the entity as an identifier, the value in ink. */
@@ -91,8 +155,11 @@ export function triggerPhrase(rule: ContextRule): ReactNode {
   }
   const entity = <Id>{trigger.entity_id}</Id>;
   const below = trigger.below !== undefined && trigger.below !== null;
+  const above = trigger.above !== undefined && trigger.above !== null;
   const lands = below
     ? sentence('admin.ruleWords.when.below', { entity, value: <b>{trigger.below}</b> })
+    : above
+    ? sentence('admin.ruleWords.when.above', { entity, value: <b>{trigger.above}</b> })
     : trigger.to
       ? sentence(trigger.type === 'entity_state' ? 'admin.ruleWords.when.becomes' : 'admin.ruleWords.when.is', {
         entity, value: <b>{trigger.to}</b>,

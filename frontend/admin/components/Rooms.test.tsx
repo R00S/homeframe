@@ -48,6 +48,7 @@ import { api } from '../api';
 import type { RoomInfo } from '../api';
 import { _resetEntityCache } from './EntityPicker';
 import { Rooms } from './Rooms';
+import { _setFeatures } from './features/useFeatures';
 
 const mocked = api as unknown as Record<string, ReturnType<typeof vi.fn>>;
 
@@ -94,17 +95,28 @@ afterEach(() => {
 
 describe('Rooms', () => {
   it('lists rooms from the store', async () => {
+    _setFeatures({ features: [{ id: 'room_presence', enabled: true }] } as never);
     mocked.listRooms?.mockResolvedValue({ rooms: [KITCHEN] });
     render(<Rooms />);
 
     expect(await screen.findByLabelText('Name of Kitchen')).toBeTruthy();
     // No sensors yet is said plainly, because a room with none never fires.
     expect(screen.getByText(/never counts as occupied/i)).toBeTruthy();
+    _setFeatures(null);
     // Jump to finds the row by this (#368).
     expect(document.getElementById('room-row-kitchen')?.tagName).toBe('LI');
     // The page's heading says "Rooms" and what they are for; the list does not say it again.
     expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('Your rooms');
     expect(screen.queryByText('Rooms')).toBeNull();
+  });
+
+  it('says nothing about sensors while Where is everyone is off (#393)', async () => {
+    _setFeatures({ features: [{ id: 'room_presence', enabled: false }] } as never);
+    mocked.listRooms?.mockResolvedValue({ rooms: [KITCHEN] });
+    render(<Rooms />);
+    expect(await screen.findByLabelText('Name of Kitchen')).toBeTruthy();
+    expect(screen.queryByText(/never counts as occupied/i)).toBeNull();
+    _setFeatures(null);
   });
 
   it('creates a room under a slugged id with no sensors yet', async () => {

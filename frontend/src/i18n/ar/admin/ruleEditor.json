@@ -57,8 +57,6 @@
   "admin.ruleEditor.pickRoom": "— اختر غرفة —",
   "admin.ruleEditor.noRooms": "لا غرف بعد — أضف غرفة من صفحة الغرف لتستهدفها.",
   "admin.ruleEditor.roomInUse.none": "«الغرفة المستخدمة» تحتاج إلى غرف فيها مستشعر إشغال — أضفها من صفحة الغرف، وإلا فلن يصل هذا إلى شيء.",
-  "admin.ruleEditor.whichScreen": "أي شاشة",
-  "admin.ruleEditor.pickScreen": "— اختر شاشة —",
   "admin.ruleEditor.schedule": "الجدول",
   "admin.ruleEditor.schedule.hint": "متى يُسمح لها بالانطلاق، وكم مرة.",
   "admin.ruleEditor.cooldown": "الانتظار قبل التكرار",
@@ -105,6 +103,12 @@
   "admin.ruleEditor.noteHint": "الملاحظة التي تعرضها الشاشات، مثل «انتهت الغسالة».",
   "admin.ruleEditor.screensHint": "كل الشاشات، أو شاشات غرفة، أو شاشة واحدة.",
   "admin.ruleEditor.whichRoomHint": "الغرفة التي تستجيب شاشاتها.",
-  "admin.ruleEditor.whichScreenHint": "الشاشة الوحيدة التي تستجيب.",
-  "admin.ruleEditor.quietHint": "لا تفعل القاعدة شيئًا في هذه الساعات."
+  "admin.ruleEditor.whichScreenHint": "الشاشات التي تستجيب.",
+  "admin.ruleEditor.quietHint": "لا تفعل القاعدة شيئًا في هذه الساعات.",
+  "admin.ruleEditor.firesWhen.above": "يرتفع فوق رقم",
+  "admin.ruleEditor.above": "يرتفع فوق",
+  "admin.ruleEditor.above.hint": "مجمّد ترتفع حرارته مثلًا: بالدرجات.",
+  "admin.ruleEditor.whichScreens": "أي الشاشات",
+  "admin.ruleEditor.needsScreen": "اختر شاشة واحدة على الأقل.",
+  "admin.ruleEditor.noScreens": "لا توجد شاشات بعد. أضف واحدة من الشاشات أولًا."
 }

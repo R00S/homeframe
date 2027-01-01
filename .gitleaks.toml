@@ -31,4 +31,8 @@ regexes = [
   # frontend/src/i18n/de/admin (Frigate form): the German label for the
   # go2rtc RTSP password field, matched by generic-api-key for its key name.
   '''go2rtc-RTSP-Passwort''',
+  # frontend/demo/fixtures/capture.json: the activity log names an API key by
+  # its public id (storage/api_tokens.py, 12 hex characters, made fresh by each
+  # demo capture), never by the key itself, which starts with its own prefix.
+  '''apikey:[0-9a-f]{12}"''',
 ]

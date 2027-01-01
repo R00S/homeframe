@@ -35,6 +35,7 @@
 
 import { X } from 'lucide-react';
 import { useEffect, useId, useMemo, useReducer, useRef, useState } from 'react';
+import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { api } from '../api';
 import type { AreaInfo, EntityInfo } from '../types';
 import { Button, Chip, Input, Segmented, Select } from './ui/ad';
@@ -421,6 +422,38 @@ export function EntityPicker({
     );
   };
 
+  /** Arrow keys move through the list from the search box, Enter there picks the first (#393). */
+  function moveByKeys(event: ReactKeyboardEvent<HTMLDivElement>) {
+    const target = event.target as HTMLElement;
+    const fromSearch = target instanceof HTMLInputElement && target.type === 'search';
+    const inList = target.matches('.hda-picker__option, .hda-picker__group-head');
+    if (!fromSearch && !inList) return;
+    const items = Array.from(
+      event.currentTarget.querySelectorAll<HTMLButtonElement>('.hda-picker__option:not(:disabled), .hda-picker__group-head'),
+    );
+    if (!items.length) return;
+    const at = items.indexOf(target as HTMLButtonElement);
+    let next: HTMLButtonElement | undefined;
+    if (event.key === 'Enter' && fromSearch) {
+      event.preventDefault();
+      items.find((item) => item.classList.contains('hda-picker__option'))?.click();
+      return;
+    }
+    if (event.key === 'ArrowDown') next = items[Math.min(at + 1, items.length - 1)];
+    else if (event.key === 'ArrowUp') {
+      if (at <= 0) {
+        event.preventDefault();
+        event.currentTarget.querySelector<HTMLInputElement>('input[type="search"]')?.focus();
+        return;
+      }
+      next = items[at - 1];
+    } else if (event.key === 'Home' && inList) next = items[0];
+    else if (event.key === 'End' && inList) next = items[items.length - 1];
+    if (!next) return;
+    event.preventDefault();
+    next.focus();
+  }
+
   // Gone only once the list is in and does not hold it: not while it loads,
   // and not when it could not be read (#357).
   const gone = Boolean(value) && !selected && !loading && !loadError && (entities.length > 0 || answered.has(value ?? ''));
@@ -468,7 +501,12 @@ export function EntityPicker({
       </button>
 
       {open && (
-        <div className="hda-picker__panel" role="dialog" aria-label={label ? t('admin.picker.choose', { label: isolate(label) }) : t('admin.picker.chooseAny')}>
+        <div
+          className="hda-picker__panel"
+          role="dialog"
+          aria-label={label ? t('admin.picker.choose', { label: isolate(label) }) : t('admin.picker.chooseAny')}
+          onKeyDown={moveByKeys}
+        >
           <div className="hda-picker__filters">
             <Input
               autoFocus

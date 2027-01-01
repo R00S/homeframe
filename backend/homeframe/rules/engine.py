@@ -23,8 +23,8 @@ because of a specific failure §6½ or the requirements call out:
 
 Rules fire on *transitions*, not on state. Evaluating "is the door open" on
 every tick would re-fire for as long as the door stayed open; the engine tracks
-the previous value and acts on the edge. A numeric trigger (`below`) is an edge
-too: the washer's power *dropping* under the line, not every reading under it.
+the previous value and acts on the edge. A numeric trigger (`below`, `above`) is an
+edge too: the washer's power *dropping* under the line, not every reading under it.
 
 Three actions are the house's rather than a panel's — an alert, a note, the
 morning brief (rules/outputs.py) — and go once to the scope's rooms. Every
@@ -259,6 +259,9 @@ class RuleEngine:
         if trigger.below is not None:
             value = _number(current)
             return value is not None and value < trigger.below
+        if trigger.above is not None:
+            value = _number(current)
+            return value is not None and value > trigger.above
         return trigger.to_state is None or current == trigger.to_state
 
     def _trigger_matches(
@@ -275,6 +278,12 @@ class RuleEngine:
             now_value, was = _number(new), _number(old)
             return now_value is not None and now_value < trigger.below and not (
                 was is not None and was < trigger.below
+            )
+        if trigger.above is not None:
+            # The same edge, upward: over the line now, and not already over it.
+            now_value, was = _number(new), _number(old)
+            return now_value is not None and now_value > trigger.above and not (
+                was is not None and was > trigger.above
             )
         if trigger.from_state is not None and old != trigger.from_state:
             return False
@@ -472,8 +481,9 @@ class RuleEngine:
         if scope.kind == "room":
             return [scope.room_id or ""]
         if scope.kind == "panel":
-            panel = self._panels.get(scope.panel_id or "")
-            return [panel.room_id] if panel is not None and panel.room_id else ["all"]
+            panels = [self._panels.get(panel_id) for panel_id in scope.panels]
+            rooms = list(dict.fromkeys(p.room_id for p in panels if p is not None and p.room_id))
+            return rooms or ["all"]
         if scope.kind == "occupied-room":
             rooms = [r.id for r in self._panels.list_rooms() if self.room_is_occupied(r.id)]
             return rooms or None
@@ -505,8 +515,8 @@ class RuleEngine:
     def _resolve_targets(self, rule: ContextRule) -> list[Panel]:
         scope = rule.scope
         if scope.kind == "panel":
-            panel = self._panels.get(scope.panel_id or "")
-            return [panel] if panel else []
+            found = [self._panels.get(panel_id) for panel_id in scope.panels]
+            return [panel for panel in found if panel is not None]
 
         if scope.kind == "room":
             return self._panels.panels_in_room(scope.room_id or "")

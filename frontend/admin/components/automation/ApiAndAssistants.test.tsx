@@ -231,6 +231,25 @@ describe('ApiAndAssistants', () => {
     expect(within(list).getByText('Only while these people are away: Sam.')).toBeTruthy();
     expect(within(list).queryByText(/person\./)).toBeNull();
   });
+
+  it('shows a proposed rule\'s other gates and every screen it names before it is approved (#390)', async () => {
+    const proposed = {
+      id: '0123456789abcdef', kind: 'rule', owner_id: ASSISTANT.id, owner_kind: 'assistant',
+      name: 'Desk assistant', reason: 'Garage at night', created_at: '2026-12-21T10:00:00+00:00',
+      rule: {
+        name: 'Garage at night', trigger: { type: 'entity_state', entity_id: 'cover.garage', to: 'open' },
+        conditions: [{ type: 'entity_state', entity_id: 'sun.sun', state: 'below_horizon' }],
+        action: { type: 'toast', message: 'Garage' },
+        scope: { kind: 'panel', panel_ids: ['kitchen', 'bedroom'] },
+      },
+      names: { panels: { kitchen: 'Kitchen', bedroom: 'Bedroom' } },
+    };
+    mocked.listAssistantRequests.mockResolvedValue({ requests: [proposed] });
+    render(<ApiAndAssistants />);
+    const list = await screen.findByRole('list', { name: 'Assistants are asking' });
+    expect(list.querySelector('[data-request-conditions]')?.textContent).toBe('only when after dark');
+    expect(list.textContent).toContain('on Kitchen and Bedroom.');
+  });
 });
 
 describe('the API reference (#359)', () => {

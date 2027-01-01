@@ -108,5 +108,7 @@
   "admin.kiosk.rest.change.noKey": "FreeKiosk har ingen API-nyckel nu",
   "admin.kiosk.rest.change.save": "Testa och spara",
   "admin.kiosk.rest.change.saving": "Frågar FreeKiosk…",
-  "admin.kiosk.rest.brightness.hint": "Ljusstyrka kräver att App Brightness Control är på i FreeKiosks inställningar. När det är av ignoreras ljusstyrkan som Homeframe skickar och FreeKiosk rapporterar inget fel, så dimning gör ingenting. Homeframe kan inte se den inställningen härifrån."
+  "admin.kiosk.rest.brightness.hint": "Ljusstyrka kräver att App Brightness Control är på i FreeKiosks inställningar. När det är av ignoreras ljusstyrkan som Homeframe skickar och FreeKiosk rapporterar inget fel, så dimning gör ingenting. Homeframe kan inte se den inställningen härifrån.",
+  "admin.kiosk.fullyUnderTablet": "En surfplatta som kör Fully Kiosk läggs till på sidan Tablet.",
+  "admin.kiosk.fullyUnderTabletLink": "Gå till Tablet"
 }

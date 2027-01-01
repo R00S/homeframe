@@ -350,6 +350,14 @@ that was plainly resting. The two directives now mean two different things:
   owed and is retried on the next push. `alert_notified` / `alert_notify_failed`
   name the rule, entity and action. A fresh install's seeded `panel_offline`
   rule ships with `notify: true`; an existing store keeps its record.
+- **`AlertRule.quiet_start` / `quiet_end` and `screens` (#390).** Quiet
+  hours are `HH:MM`, both or neither (a window may wrap midnight): inside
+  them the alert is off every screen, TV and phone, while its delay keeps
+  counting. `screens` names the walls it is for (panel or e-ink ids; empty:
+  every screen). A live alert for some walls carries `screens` on the wire;
+  a screen's socket push and `GET /api/alerts/live` as a panel leave out the
+  ones not for it, a phone and the admin see all of them, and the TVs are
+  not sent one that names walls. Older screens ignore the field.
 
 
 ## Update — 2026-12-11, a third agent platform: `ios` (#92)

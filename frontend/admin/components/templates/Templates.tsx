@@ -13,8 +13,8 @@
 
 import { useCallback, useEffect, useState } from 'react';
 
-import { api, ApiError, type AppLayoutEntry, type AppTemplateEntry, type TemplateEntry } from '../../api';
-import { Button, Chip, EmptyState, Status } from '../ui/ad';
+import { api, ApiError, type AppLayoutEntry, type AppTemplateEntry, type RoomInfo, type TemplateEntry } from '../../api';
+import { Button, Chip, EmptyState, Select, Status } from '../ui/ad';
 import { confirmDialog } from '../ui/confirm';
 import { RESTORED_EVENT, showUndo } from '../ui/UndoToast';
 import { ImportTemplate } from './ImportTemplate';
@@ -39,6 +39,32 @@ export function Templates({ route, go }: { route: string[]; go: (path: string) =
   return <Gallery go={go} />;
 }
 
+/** Start a room's tiles from this template, from here (#393): the room's tiles open with it picked. */
+function UseInRoom({ entry, rooms }: { entry: TemplateEntry; rooms: RoomInfo[] | null }) {
+  const [open, setOpen] = useState(false);
+  if (!open) {
+    return <Button size="sm" onClick={() => setOpen(true)}>{t('admin.templates.use')}</Button>;
+  }
+  if (rooms !== null && rooms.length === 0) {
+    return <span className="hda-hint">{t('admin.templates.useNoRooms')}</span>;
+  }
+  return (
+    <Select
+      className="w-auto"
+      autoFocus
+      aria-label={t('admin.templates.useWhich', { name: isolate(entry.name) })}
+      value=""
+      onChange={(event) => {
+        const room = event.target.value;
+        if (room) window.location.hash = `#/rooms/${encodeURIComponent(room)}/tiles/${encodeURIComponent(entry.id)}`;
+      }}
+    >
+      <option value="">{t('admin.templates.usePick')}</option>
+      {(rooms ?? []).map((room) => <option key={room.id} value={room.id}>{room.name}</option>)}
+    </Select>
+  );
+}
+
 function Gallery({ go }: { go: (path: string) => void }) {
   const [templates, setTemplates] = useState<TemplateEntry[] | null>(null);
   const [status, setStatus] = useState<{ tone: 'busy' | 'ok' | 'error'; message: string } | null>(null);
@@ -46,6 +72,10 @@ function Gallery({ go }: { go: (path: string) => void }) {
     api.boardTemplates()
       .then(({ templates: list }) => setTemplates(list))
       .catch((error: ApiError) => setStatus({ tone: 'error', message: error.message }));
+  }, []);
+  const [rooms, setRooms] = useState<RoomInfo[] | null>(null);
+  useEffect(() => {
+    api.listRooms().then(({ rooms: list }) => setRooms(list)).catch(() => setRooms([]));
   }, []);
   useEffect(() => {
     load();
@@ -101,6 +131,7 @@ function Gallery({ go }: { go: (path: string) => void }) {
         </p>
       </div>
       <div className="hda-rowitem__actions self-start pt-px max-[720px]:justify-start">
+        <UseInRoom entry={entry} rooms={rooms} />
         <Button size="sm" variant="quiet" onClick={() => go(`templates/share/template/${entry.id}`)}>Share…</Button>
         {!entry.builtin && (
           <Button size="sm" variant="danger" disabled={status?.tone === 'busy'} onClick={() => void uninstall(entry)}>
@@ -116,7 +147,7 @@ function Gallery({ go }: { go: (path: string) => void }) {
       <div className="flex flex-wrap items-end justify-between gap-sm">
         <p className="hda-pagehead__hint m-0 max-w-[65ch]">
           A template is where a room’s board starts: which tiles lead, its scenes, and what it shows at rest.
-          Pick one under Rooms, in a room’s tiles. Share one as a file, or import one somebody shared with you.
+          Use one in a room from here, or pick one in a room’s tiles under Rooms. Share one as a file, or import one somebody shared with you.
         </p>
         <div className="flex flex-wrap gap-sm">
           <Button onClick={() => go('gallery')}>{t('admin.templates.gallery')}</Button>

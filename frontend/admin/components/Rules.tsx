@@ -62,7 +62,7 @@ import { isWindowBoard } from '../lib/boards';
 import { EngineLine } from './rules/EngineLine';
 import { Editor } from './rules/Editor';
 import { emptyRule, type ScreenStatus } from './rules/model';
-import { PHRASE, actionPhrase, scopePhrase, triggerPhrase } from './rules/phrases';
+import { PHRASE, actionPhrase, conditionsPhrase, scopePhrase, triggerPhrase } from './rules/phrases';
 import { presets } from './rules/presets';
 import { t } from '../../src/core/i18n.js';
 
@@ -269,7 +269,13 @@ export function Rules({ dashboards }: { dashboards: DashboardSummary[] }) {
                     <td><span className="hda-table__name" dir="auto">{rule.name}</span></td>
                     {/* One line each while there is room: wrapped, a list of rules turns ragged
                         and the action buttons stop lining up. */}
-                    <td className={`${PHRASE} [&_.hda-id]:text-ink [&_b]:font-semibold`}>{triggerPhrase(rule)}</td>
+                    <td className={`${PHRASE} [&_.hda-id]:text-ink [&_b]:font-semibold`}>
+                      {triggerPhrase(rule)}
+                      {/* Its gates under it (#390): "after dark" said, not hidden. */}
+                      {conditionsPhrase(rule, rooms) ? (
+                        <span className="block text-sm text-ink-2" data-rule-conditions="">{conditionsPhrase(rule, rooms)}</span>
+                      ) : null}
+                    </td>
                     <td className={PHRASE}>{actionPhrase(rule, dashboards)}</td>
                     <td className={PHRASE}>{scopePhrase(rule, rooms, panels)}</td>
                     <td className="[&_.hda-chip]:tabular-nums">

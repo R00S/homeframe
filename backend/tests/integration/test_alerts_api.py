@@ -157,3 +157,17 @@ def test_a_panel_can_run_a_house_alerts_action(admin_client: AdminClient, app, m
             "X-Panel-Token": token, CSRF_HEADER_NAME: admin_client.csrf_token})
     assert reply.status_code == 200, reply.text
     assert scripts.calls[0][3] == "panel:kitchen"
+
+
+def test_an_alert_keeps_its_quiet_hours_and_screens(admin_client: AdminClient) -> None:
+    body = {"name": "Garage left open", "domain": "cover", "device_classes": ["garage"],
+            "states": ["open"], "delay_seconds": 600, "quiet_start": "06:00",
+            "quiet_end": "22:00", "screens": ["kitchen", "bedroom"]}
+    saved = admin_client.put("/api/alerts/garage_late", json=body)
+    assert saved.status_code == 200, saved.text
+    rule = next(r for r in admin_client.get("/api/alerts").json()["alerts"]
+                if r["id"] == "garage_late")
+    assert (rule["quiet_start"], rule["quiet_end"], rule["screens"]) == (
+        "06:00", "22:00", ["kitchen", "bedroom"])
+    half = admin_client.put("/api/alerts/garage_late", json={**body, "quiet_end": ""})
+    assert half.status_code == 422

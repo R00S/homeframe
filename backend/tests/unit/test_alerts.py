@@ -442,3 +442,59 @@ def test_one_unreadable_record_does_not_blank_the_list(tmp_path) -> None:
     json_store.collection("alerts").put("broken", {"id": "broken", "nonsense": True})
 
     assert len(store.list()) >= 4
+
+
+# --- quiet hours and screens (#390) -------------------------------------------
+
+
+def garage_after_ten() -> AlertRule:
+    """"Garage open after 10 PM, kitchen and bedroom only", as the form saves it."""
+    return AlertRule(
+        id="garage", name="Garage left open", domain="cover", device_classes=["garage"],
+        states=["open", "opening"], delay_seconds=600, text="{name} has been open a while",
+        quiet_start="06:00", quiet_end="22:00", screens=["kitchen-wall", "bedroom-wall"],
+    )
+
+
+def test_quiet_hours_keep_it_off_but_keep_the_time() -> None:
+    from datetime import time
+
+    alerts, clock = engine()
+    now = {"t": time(21, 50)}
+    alerts.clock = lambda: now["t"]
+    states = {"cover.garage": state("open", name="Garage", device_class="garage")}
+    rule = garage_after_ten()
+
+    assert alerts.evaluate([rule], states) == []
+    clock.advance(601)
+    assert alerts.evaluate([rule], states) == [], "quiet until 10 PM"
+    now["t"] = time(22, 0)
+    live = alerts.evaluate([rule], states)
+    assert [a.entity_id for a in live] == ["cover.garage"], "the delay ran through the quiet"
+    assert live[0].to_wire(clock.now)["screens"] == ["kitchen-wall", "bedroom-wall"]
+    now["t"] = time(3, 0)
+    assert len(alerts.evaluate([rule], states)) == 1, "the window wraps midnight"
+
+
+def test_a_rule_without_screens_or_hours_wires_as_before() -> None:
+    alerts, clock = engine()
+    clock.advance(0)
+    wire = alerts.wire([LOCK.model_copy(update={"delay_seconds": 0})],
+                       {"lock.front": state("unlocked")})
+    assert "screens" not in wire[0]
+
+
+def test_for_screen_keeps_the_alerts_for_that_wall() -> None:
+    from homeframe.alerts.engine import for_screen
+
+    alerts = [{"rule_id": "a"}, {"rule_id": "b", "screens": ["kitchen-wall"]}]
+    assert [a["rule_id"] for a in for_screen(alerts, "kitchen-wall")] == ["a", "b"]
+    assert [a["rule_id"] for a in for_screen(alerts, "office-wall")] == ["a"]
+
+
+def test_quiet_hours_need_both_ends_and_real_times() -> None:
+    with pytest.raises(ValueError):
+        AlertRule(id="x", name="X", states=["on"], quiet_start="22:00")
+    with pytest.raises(ValueError):
+        AlertRule(id="x", name="X", states=["on"], quiet_start="25:00", quiet_end="07:00")
+    assert not AlertRule(id="x", name="X", states=["on"]).quiet_at(__import__("datetime").time(3))

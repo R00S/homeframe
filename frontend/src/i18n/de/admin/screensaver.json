@@ -27,5 +27,6 @@
   "admin.screensaver.face.own": "Wie sein Bildschirmschoner",
   "admin.screensaver.face.ownHint": "Wähle ein Ziffernblatt, damit dieser Bildschirm auf einer Uhr ruht, was auch immer sein Bildschirmschoner zeigt. Die Wortuhr ist auf Englisch; ein Bildschirm in einer anderen Sprache zeigt stattdessen die große Uhrzeit.",
   "admin.screensaver.crossLink": "Ein Bildschirmschoner zeigt die Fotos der Alben, die du für ihn wählst. Die Alben, und woher ihre Fotos kommen, haben eine eigene Seite.",
-  "admin.screensaver.crossLinkTo": "Bilder"
+  "admin.screensaver.crossLinkTo": "Bilder",
+  "admin.screensaver.builtInWhenNone": "Ist kein Album angehakt, zeigt er die eingebauten Bilder."
 }

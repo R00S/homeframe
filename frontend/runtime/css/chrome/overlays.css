@@ -98,3 +98,17 @@
   color: inherit;
 }
 .hd-confirm__buttons { display: flex; gap: 8px; justify-content: flex-end; }
+/* The PIN's number pad on a screen with Homeframe's own keyboard (#389): the
+   alarm keypad's three columns, each key a full touch target. */
+.hd-confirm__pad {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(var(--hd-touch-min, 48px), 1fr));
+  gap: 8px;
+}
+.hd-confirm__key {
+  justify-content: center;
+  min-height: var(--hd-touch-min, 48px);
+  font-size: var(--hd-font-lg);
+  font-variant-numeric: tabular-nums;
+}
+.hd-confirm__key--erase svg { width: 1.2em; height: 1.2em; }

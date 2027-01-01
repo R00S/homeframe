@@ -90,8 +90,10 @@ function ProfileForm({ initial, albums, albumsError, onSave, saveLabel, onCancel
     setDraft(JSON.parse(initialKey) as ScreensaverBody);
   }
   const set = (patch: Partial<ScreensaverBody>) => setDraft((d) => ({ ...d, ...patch }));
+  // No album ticked means the built-in pictures (core/screensavers.py), so it shows ticked (#393).
+  const shown = draft.albums.length ? draft.albums : ['bundled'];
   const toggleAlbum = (id: string) =>
-    set({ albums: draft.albums.includes(id) ? draft.albums.filter((a) => a !== id) : [...draft.albums, id] });
+    set({ albums: shown.includes(id) ? shown.filter((a) => a !== id) : [...shown, id] });
   const changed = JSON.stringify(draft) !== JSON.stringify(initial);
 
   return (
@@ -108,12 +110,13 @@ function ProfileForm({ initial, albums, albumsError, onSave, saveLabel, onCancel
             <Check
               key={album.id}
               label={`${album.name} (${album.count})`}
-              checked={draft.albums.includes(album.id)}
+              checked={shown.includes(album.id)}
               onChange={() => toggleAlbum(album.id)}
             />
           ))}
           <Check label="Immich memories (TVs)" checked={draft.memories} onChange={(e) => set({ memories: e.target.checked })} />
         </div>
+        {draft.albums.length === 0 ? <p className="hda-hint">{t('admin.screensaver.builtInWhenNone')}</p> : null}
       </Field>
       <div className="hda-fields hda-fields--pair">
         <Field label="Start after">

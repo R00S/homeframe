@@ -24,7 +24,6 @@ import type {
 import { isWindowBoard } from '../../lib/boards';
 import { freeId } from '../../lib/ids';
 import { useAction } from '../action';
-import { AddFully } from '../FullyDevice';
 import { HelpLink } from '../help/HelpSheet';
 import { Section } from '../Shell';
 import { TokenReveal, type Issued } from '../TokenReveal';
@@ -282,7 +281,11 @@ export function AdoptKiosk({ prefill }: { prefill?: KioskPrefill } = {}) {
       {app ? <WhatItCanDo app={app} /> : null}
 
       {appId === 'fully' ? (
-        <AddFully onCreated={setIssued} />
+        // One place to add a Fully Kiosk tablet, under Tablet (#393): said here, not a second form.
+        <Note>
+          {t('admin.kiosk.fullyUnderTablet')}{' '}
+          <a href="#/screens/add/tablet">{t('admin.kiosk.fullyUnderTabletLink')}</a>
+        </Note>
       ) : (
         <>
           <div className="hda-fields hda-fields--pair max-w-[48rem] [&>.hda-field]:content-start">

@@ -14,7 +14,7 @@
   "admin.ruleWords.scope.global": "كل شاشة",
   "admin.ruleWords.scope.occupied": "الغرفة المستخدمة أيًّا كانت",
   "admin.ruleWords.scope.room": "غرفة واحدة",
-  "admin.ruleWords.scope.panel": "شاشة واحدة",
+  "admin.ruleWords.scope.panel": "شاشات أختارها",
   "admin.ruleWords.label.person": "شخص",
   "admin.ruleWords.label.package": "طرد",
   "admin.ruleWords.label.car": "سيارة",
@@ -67,5 +67,18 @@
   "admin.ruleWords.when.gameStarts": "تبدأ لعبة على {console}",
   "admin.ruleWords.when.gameStops": "تنتهي لعبة على {console}",
   "admin.ruleWords.when.gameNamedStarts": "تبدأ {game} على {console}",
-  "admin.ruleWords.when.gameNamedStops": "تنتهي {game} على {console}"
+  "admin.ruleWords.when.gameNamedStops": "تنتهي {game} على {console}",
+  "admin.ruleWords.when.above": "يرتفع {entity} فوق {value}",
+  "admin.ruleWords.if.onlyWhen": "فقط عندما {gates}",
+  "admin.ruleWords.if.between": "بين {from} و{until}",
+  "admin.ruleWords.if.awake": "تكون الشاشة مستيقظة",
+  "admin.ruleWords.if.roomInUse": "تكون {room} قيد الاستخدام",
+  "admin.ruleWords.if.aRoomInUse": "تكون الغرفة قيد الاستخدام",
+  "admin.ruleWords.if.away": "يكون {person} خارج المنزل",
+  "admin.ruleWords.if.inRoom": "يكون {person} في {room}",
+  "admin.ruleWords.if.nothing": "شرط لم يُختر له شيء",
+  "admin.ruleWords.if.dark": "بعد حلول الظلام",
+  "admin.ruleWords.if.daylight": "في ضوء النهار",
+  "admin.ruleWords.if.is": "يكون {entity} {value}",
+  "admin.ruleWords.if.isNot": "لا يكون {entity} {value}"
 }

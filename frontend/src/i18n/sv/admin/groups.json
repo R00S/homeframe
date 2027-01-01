@@ -1,5 +1,6 @@
 {
   "admin.groups.more": "+{count} till",
   "admin.groups.automatic": "Automatisk",
-  "admin.groups.automaticAs": "Automatisk ({domain})"
+  "admin.groups.automaticAs": "Automatisk ({domain})",
+  "admin.groups.noTwoOfAKind": "En grupp är det som ett kort styr. Home Assistant föreslår en för ett område med två eller fler lampor, persienner, brytare eller fläktar, och inget av dina områden har det än. Lägg till en egen."
 }

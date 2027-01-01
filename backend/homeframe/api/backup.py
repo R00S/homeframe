@@ -46,6 +46,11 @@ The household records (house_records/, 2026-12) are one of those
 collections; their uploaded manuals are listed beside the people's photos and
 the pictures, and named after a restore when the volume copy has not brought
 them.
+
+The installed custom tiles' code rides along too (`custom_tiles`, #394,
+api/backup_tiles.py): each version is rebuilt and kept only when its code
+still has the hash its boards approved, and the restore names any board's
+tile that is still not installed.
 """
 
 from __future__ import annotations
@@ -60,7 +65,7 @@ from anyio import to_thread
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from pydantic import BaseModel, Field
 
-from homeframe.api import backup_more
+from homeframe.api import backup_more, backup_tiles
 from homeframe.auth.deps import get_context, require_admin
 from homeframe.auth.users import User
 from homeframe.core.context import AppContext
@@ -132,6 +137,8 @@ class RestoreRequest(BaseModel):
     collections: dict[str, list[dict[str, Any]]] | None = None
     notes: list[dict[str, Any]] | None = None
     tv_icons: list[dict[str, Any]] | None = None
+    # The installed custom tiles' code (api/backup_tiles.py): only ever added.
+    custom_tiles: list[dict[str, Any]] | None = None
     # Refuse to overwrite an instance that already has content unless asked.
     replace: bool = False
 
@@ -228,6 +235,7 @@ def build_export(ctx: AppContext) -> dict:
         "collections": backup_more.export_collections(ctx),
         "notes": backup_more.export_notes(),
         "tv_icons": backup_more.export_icons(),
+        "custom_tiles": backup_tiles.export_tiles(ctx),
         "media": _media_manifest(ctx),
         "note": (
             "Credentials are deliberately excluded. After restoring, re-enter the "
@@ -370,7 +378,7 @@ async def restore(
         for name in (
             "profiles", "dashboards", "published", "rooms", "panels", "rules",
             "alerts", "groups", "people", "config", "screensavers", "tvs", "albums",
-            "album_photos", "collections", "notes", "tv_icons", "deleted",
+            "album_photos", "collections", "notes", "tv_icons", "custom_tiles", "deleted",
         )
     }
     restored_collections: list[str] = []
@@ -515,6 +523,8 @@ async def restore(
             backup_more.restore_notes(body.notes, counts, problems)
         if body.tv_icons is not None:
             backup_more.restore_icons(body.tv_icons, counts, problems)
+        if body.custom_tiles is not None:
+            backup_tiles.restore_tiles(ctx, body.custom_tiles, counts, problems)
 
         # Records that promise bytes the volume backup has not brought yet: named,
         # so the operator copies the directories rather than finding out from a
@@ -540,9 +550,9 @@ async def restore(
         media_missing = sorted(
             f"{kind}/{path.name}" for kind, path in promised if not path.exists()
         )
-        return media_missing
+        return media_missing, backup_tiles.missing(ctx)
 
-    media_missing = await to_thread.run_sync(apply)
+    media_missing, tiles_missing = await to_thread.run_sync(apply)
 
     # The subscriptions that were derived from the old fleet: the rules engine
     # and alert watcher (reload_rules), the screen scheduler's wake entities
@@ -574,6 +584,7 @@ async def restore(
         **counts,
         problems=len(problems),
         media_missing=len(media_missing),
+        tiles_missing=len(tiles_missing),
         format_version=body.format_version,
     )
 
@@ -584,6 +595,8 @@ async def restore(
         "restored": counts,
         "problems": problems,
         "media_missing": media_missing,
+        # Boards' custom tiles whose approved version is not installed here.
+        "tiles_missing": tiles_missing,
         # Only the walls this box did not already know: the rest kept their tokens.
         "panels_need_reprovisioning": any(panel.token_hash is None for panel in ctx.panels.list()),
         # Features that keep their records in memory once started (alarms, sleep,

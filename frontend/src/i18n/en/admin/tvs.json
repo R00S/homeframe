@@ -76,5 +76,6 @@
   "admin.tvs.result.movedOldToken": "moved to the new TV app (not back with its new token yet; still on the old one)",
   "admin.tvs.result.updatedOldToken": "updated (not back with its new token yet; still on the old one)",
   "admin.tvs.result.failed": "failed: {detail}",
-  "admin.tvs.result.line": "{room}: {outcome}"
+  "admin.tvs.result.line": "{room}: {outcome}",
+  "admin.tvs.offlineMissed": "{count, plural, one {# screen is offline and missed it.} other {# screens are offline and missed it.}}"
 }

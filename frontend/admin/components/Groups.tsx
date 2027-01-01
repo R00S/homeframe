@@ -181,6 +181,8 @@ export function Groups() {
   // What this page showed last, at once (api/http.ts peekRead).
   const [groups, setGroups] = useState<GroupInfo[] | null>(() => peekRead<{ groups: GroupInfo[] }>('/api/groups')?.groups ?? null);
   const [suggestions, setSuggestions] = useState<GroupInfo[]>(() => peekRead<{ suggestions: GroupInfo[] }>('/api/groups/suggested')?.suggestions ?? []);
+  /** How many areas Home Assistant has, so "no areas" is said only when true. */
+  const [areas, setAreas] = useState<number>(() => peekRead<{ areas?: number }>('/api/groups/suggested')?.areas ?? 0);
   const [status, setStatus] = useState<Feedback>(null);
   const [newName, setNewName] = useState('');
   const [creating, setCreating] = useState(false);
@@ -195,6 +197,7 @@ export function Groups() {
       ]);
       setGroups(stored.groups);
       setSuggestions(offered.suggestions);
+      setAreas('areas' in offered ? offered.areas ?? 0 : 0);
     } catch (error) {
       setStatus({ tone: 'error', message: (error as ApiError).message });
       setGroups([]);
@@ -260,6 +263,8 @@ export function Groups() {
           >
             {suggestions.length > 0
               ? 'A group is what one card controls. Accept one Home Assistant suggests below, or add your own.'
+              : areas > 0
+              ? t('admin.groups.noTwoOfAKind')
               : 'A group is what one card controls. Home Assistant has no areas to suggest any from: assign areas to your devices there and they are offered here, or add your own.'}
           </EmptyState>
         )}

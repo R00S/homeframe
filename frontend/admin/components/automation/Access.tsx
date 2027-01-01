@@ -20,7 +20,7 @@ import { t } from '../../../src/core/i18n.js';
 import { StatusLine, useAction } from '../action';
 import { Section } from '../Shell';
 import { Button, Check, ChipAction, Chip, FieldGroup, Field, Select } from '../ui/ad';
-import { actionPhrase, scopePhrase, triggerPhrase } from '../rules/phrases';
+import { actionPhrase, conditionsPhrase, scopePhrase, triggerPhrase } from '../rules/phrases';
 import { scopeLabel, when } from './ApiKeys';
 
 /** How long an approval lasts, in hours; 0 is until taken back. */
@@ -88,14 +88,18 @@ function RuleLines({ request }: { request: AssistantRequest }) {
     ? [{ id: rule.action.dashboard_id, name: names.board }] : []) as unknown as DashboardSummary[];
   const rooms = (names.room && rule.scope?.room_id
     ? [{ id: rule.scope.room_id, name: names.room }] : []) as unknown as RoomInfo[];
-  const panels = (names.panel && rule.scope?.panel_id
-    ? [{ id: rule.scope.panel_id, name: names.panel }] : []) as unknown as PanelInfo[];
+  const panels = [
+    ...(names.panel && rule.scope?.panel_id ? [{ id: rule.scope.panel_id, name: names.panel }] : []),
+    ...Object.entries(names.panels ?? {}).map(([id, name]) => ({ id, name })),
+  ] as unknown as PanelInfo[];
   // Who must be home or away, the board presence rules' way of saying it, by the names people go by.
   const people = names.people ?? {};
   const who = (condition: { entity_id?: string | null }) => isolate(people[condition.entity_id ?? ''] ?? '');
   const conditions = (rule.conditions ?? []).filter((c) => c.type === 'entity_state' && people[c.entity_id ?? '']);
   const home = conditions.filter((c) => c.state === 'home').map(who);
   const away = conditions.filter((c) => c.state_not === 'home').map(who);
+  const gates = conditionsPhrase(rule, rooms, people, (c) => conditions.includes(c)
+    && (c.state === 'home' || c.state_not === 'home'));
   return (
     <>
       <p className="m-0 text-sm">
@@ -106,6 +110,8 @@ function RuleLines({ request }: { request: AssistantRequest }) {
       </p>
       {home.length ? <p className="m-0 text-sm">{t('admin.automation.requests.ruleHome', { people: home.join(', ') })}</p> : null}
       {away.length ? <p className="m-0 text-sm">{t('admin.automation.requests.ruleAway', { people: away.join(', ') })}</p> : null}
+      {/* The rest of its gates (#390): an approval sees "after dark" before it says yes. */}
+      {gates ? <p className="m-0 text-sm" data-request-conditions="">{gates}</p> : null}
     </>
   );
 }

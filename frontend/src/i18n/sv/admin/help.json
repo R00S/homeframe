@@ -7,5 +7,8 @@
   "admin.help.all": "Alla hjälpartiklar",
   "admin.help.results": "Sökresultat",
   "admin.help.missing": "Den hjälpartikeln finns inte. Sök efter det du behöver.",
-  "admin.help.group.more": "Mer"
+  "admin.help.group.more": "Mer",
+  "admin.help.copyLink": "Kopiera länk",
+  "admin.help.copied": "Länken kopierad",
+  "admin.help.addressIs": "Dess adress:"
 }

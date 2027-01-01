@@ -185,20 +185,27 @@ class TileStore:
         (folder / signing.SIGNATURE_FILE).write_text(json.dumps(body, indent=1))
         return True
 
-    def reviewed(self, package: TilePackage) -> bool:
-        """Whether this version carries a signature that verifies now."""
+    def signature(self, package: TilePackage) -> dict[str, str] | None:
+        """The gallery's signature kept beside this version, only while it
+        verifies now (what a backup carries, api/backup_tiles.py)."""
         folder = self._dir(package.manifest.id, package.hash)
         if folder is None:
-            return False
+            return None
         try:
             raw = json.loads((folder / signing.SIGNATURE_FILE).read_text())
         except (OSError, ValueError):
-            return False
+            return None
         record = signing.read_record(raw)
-        return record is not None and signing.verify(
+        if record is None or not signing.verify(
             package.manifest.id, package.manifest.version, package.hash,
             record["key"], record["signature"],
-        )
+        ):
+            return None
+        return record
+
+    def reviewed(self, package: TilePackage) -> bool:
+        """Whether this version carries a signature that verifies now."""
+        return self.signature(package) is not None
 
     def _revoked_path(self) -> Path:
         return self._root / "revoked.json"

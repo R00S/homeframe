@@ -14,7 +14,7 @@
   "admin.ruleWords.scope.global": "Jeder Bildschirm",
   "admin.ruleWords.scope.occupied": "Der Raum, der gerade genutzt wird",
   "admin.ruleWords.scope.room": "Ein Raum",
-  "admin.ruleWords.scope.panel": "Ein Bildschirm",
+  "admin.ruleWords.scope.panel": "Ausgewählte Bildschirme",
   "admin.ruleWords.label.person": "Eine Person",
   "admin.ruleWords.label.package": "Ein Paket",
   "admin.ruleWords.label.car": "Ein Auto",
@@ -67,5 +67,18 @@
   "admin.ruleWords.when.gameStarts": "ein Spiel auf {console} beginnt",
   "admin.ruleWords.when.gameStops": "ein Spiel auf {console} endet",
   "admin.ruleWords.when.gameNamedStarts": "{game} auf {console} beginnt",
-  "admin.ruleWords.when.gameNamedStops": "{game} auf {console} endet"
+  "admin.ruleWords.when.gameNamedStops": "{game} auf {console} endet",
+  "admin.ruleWords.when.above": "{entity} steigt über {value}",
+  "admin.ruleWords.if.onlyWhen": "nur wenn {gates}",
+  "admin.ruleWords.if.between": "zwischen {from} und {until}",
+  "admin.ruleWords.if.awake": "der Bildschirm wach ist",
+  "admin.ruleWords.if.roomInUse": "{room} genutzt wird",
+  "admin.ruleWords.if.aRoomInUse": "der Raum genutzt wird",
+  "admin.ruleWords.if.away": "{person} weg ist",
+  "admin.ruleWords.if.inRoom": "{person} in {room} ist",
+  "admin.ruleWords.if.nothing": "eine Bedingung ohne Auswahl",
+  "admin.ruleWords.if.dark": "es dunkel ist",
+  "admin.ruleWords.if.daylight": "es hell ist",
+  "admin.ruleWords.if.is": "{entity} {value} ist",
+  "admin.ruleWords.if.isNot": "{entity} nicht {value} ist"
 }

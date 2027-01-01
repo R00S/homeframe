@@ -76,8 +76,10 @@ and [Adopting screens](ADOPT-KIOSKS.md) says so app by app.
   [sections view](https://www.home-assistant.io/dashboards/sections/) lets you
   place any card for any entity on a grid, and Home Assistant takes custom
   cards from its community. Homeframe arranges a room's tiles in rows (you can reorder,
-  size, pin and hide them); it is not a dashboard builder and has no custom
-  tiles yet.
+  size, pin and hide them); it is not a dashboard builder. Its
+  [custom tiles](CUSTOM-TILES.md) (beta) run sandboxed and may only do what an
+  admin approved, so there are far fewer of them than Home Assistant's
+  community cards.
 - **You have one tablet and a dashboard you are happy with.** Homeframe pays
   off with the second screen.
 - **You want nothing extra to run.** Home Assistant makes its default
@@ -113,8 +115,10 @@ Home Assistant, the same screen controls the house.
   and sign in. Homeframe is installed and set up by you.
 - **You want a company to ask for help.** Homeframe is open source and
   supported by its community.
-- **Someone needs an iPhone app.** Both have apps for iPhone and Android.
-  Homeframe has an Android app; on an iPhone it runs in the browser.
+- **Someone needs an iPhone app today.** Both have apps for iPhone and
+  Android. Homeframe has an Android app; its iPhone and iPad app is in a
+  closed TestFlight beta ([iPhone and iPad](IPAD-APP.md)), and until it is in
+  the App Store an iPhone runs Homeframe in the browser.
 - **You have no always-on computer at home.** Homeframe needs one: a
   Raspberry Pi, a mini PC, a NAS or the machine that runs Home Assistant.
 - **You want meal planning built in.** Both offer it. Homeframe's meal plan
@@ -182,11 +186,15 @@ on its own service or on a server of yours; Homeframe can be that server
 - **Young.** Version 0.x, one main developer, run daily in one household.
   Features marked beta have not yet run for weeks on real devices.
 - **No free-form layout.** Tiles sit in rows, not anywhere on the page.
-- **No plugin system or custom tiles yet.**
-- **No iPhone or iPad app yet;** it is in development, and the browser works.
-- **English only** (US and British), plus Arabic on the screens. Other
-  languages need translators ([Translating](TRANSLATING.md)).
-- **Apple TV** is not supported yet. **Amazon Fire TV and Fire tablets** on
+- **Custom tiles are new.** They are beta, sandboxed by design, and few have
+  been written yet ([Custom tiles](CUSTOM-TILES.md)).
+- **The iPhone, iPad and Apple TV apps are in a closed TestFlight beta**, not
+  in the App Store yet; an iPhone or iPad works in the browser meanwhile.
+- **Few reviewed languages.** English (US and British) and Arabic. German is
+  machine-drafted throughout; Japanese and Chinese are machine-translated on
+  the screens only. Native speakers are welcome ([Translating](TRANSLATING.md)).
+- **Apple TV** can't show the doorbell over another app (tvOS does not allow
+  it: [Apple TV](APPLE-TV.md)). **Amazon Fire TV and Fire tablets** on
   Fire OS 7 or later run the Android apps, installed by hand for now and not
   yet tested by us on real Fire hardware; Fire OS 6 and older and Vega OS
   sticks are not supported ([Fire TV](ADD-A-TV.md#fire-tv)).

@@ -647,5 +647,8 @@
   "window.note.pinLockedMinutes": "PIN 錯誤次數過多：請 {n} 分鐘後再試",
   "window.note.pinLockedHours": "PIN 錯誤次數過多：請 {n} 小時後再試",
   "window.note.pinLocked": "PIN 錯誤次數過多：請稍後再試",
-  "window.note.lightHold": "長按燈可調整亮度"
+  "window.note.lightHold": "長按燈可調整亮度",
+  "confirm.erase": "刪除",
+  "confirm.clear": "清除",
+  "confirm.pinPad": "PIN 數字鍵盤"
 }

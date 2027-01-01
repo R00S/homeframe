@@ -172,12 +172,14 @@ nav:
           - Your car: help/car.md
           - Alerts on phones: help/phone-notifications.md
       - The home:
+          - Lights: help/lights.md
           - Blinds and garage: help/blinds-and-covers.md
           - Heating and cooling: help/thermostat.md
           - Robot vacuum: help/vacuum.md
           - Energy: help/energy.md
           - Energy on the screens: help/energy-on-screens.md
           - Tiles for any device: help/tiles-for-any-device.md
+          - The screen is blank or black: help/screen-is-blank.md
           - Devices missing from the picker: help/missing-devices.md
           - MQTT broker: help/mqtt.md
       - People and presence:

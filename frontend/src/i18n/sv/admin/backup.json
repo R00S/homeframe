@@ -28,5 +28,7 @@
   "admin.backup.schedule.downloadOne": "Ladda ner säkerhetskopian från {at}",
   "admin.backup.schedule.downloading": "Laddar ner…",
   "admin.backup.schedule.downloaded": "Laddade ner {name}.",
-  "admin.backup.schedule.elsewhere": "{count, plural, one {Den här kopian ligger på samma disk som allt annat, så förvara en på ett annat ställe också: ladda ner en då och då, eller kopiera datamappen från den här datorn.} other {Dessa # kopior ligger på samma disk som allt annat, så förvara en på ett annat ställe också: ladda ner en då och då, eller kopiera datamappen från den här datorn.}}"
+  "admin.backup.schedule.elsewhere": "{count, plural, one {Den här kopian ligger på samma disk som allt annat, så förvara en på ett annat ställe också: ladda ner en då och då, eller kopiera datamappen från den här datorn.} other {Dessa # kopior ligger på samma disk som allt annat, så förvara en på ett annat ställe också: ladda ner en då och då, eller kopiera datamappen från den här datorn.}}",
+  "admin.backup.tilesMissing": "{count, plural, one {En anpassad ruta är inte installerad här: {list}. Installera den igen under Design → Anpassade rutor.} other {# anpassade rutor är inte installerade här: {list}. Installera dem igen under Design → Anpassade rutor.}}",
+  "admin.backup.tileOnBoard": "{tile} på {board}"
 }

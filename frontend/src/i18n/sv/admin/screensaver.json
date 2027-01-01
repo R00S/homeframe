@@ -27,5 +27,6 @@
   "admin.screensaver.face.own": "Som dess skärmsläckare",
   "admin.screensaver.face.ownHint": "Välj en klockyta för att låta den här skärmen vila på en klocka, oavsett vad dess skärmsläckare visar. Ordklockan är på engelska; en skärm på ett annat språk visar stor tid i stället.",
   "admin.screensaver.crossLink": "En skärmsläckare visar fotona från de album du väljer för den. Albumen, och var deras foton kommer från, har en egen sida.",
-  "admin.screensaver.crossLinkTo": "Bilder"
+  "admin.screensaver.crossLinkTo": "Bilder",
+  "admin.screensaver.builtInWhenNone": "Om inget album är markerat visas de inbyggda bilderna."
 }

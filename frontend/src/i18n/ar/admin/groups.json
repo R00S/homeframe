@@ -1,5 +1,6 @@
 {
   "admin.groups.more": "+{count} أخرى",
   "admin.groups.automatic": "تلقائي",
-  "admin.groups.automaticAs": "تلقائي ({domain})"
+  "admin.groups.automaticAs": "تلقائي ({domain})",
+  "admin.groups.noTwoOfAKind": "المجموعة هي ما تتحكم فيه بطاقة واحدة. يقترح Home Assistant مجموعة لكل منطقة فيها مصباحان أو أكثر، أو ستائر أو مفاتيح أو مراوح، ولا توجد منطقة لديك بهذا بعد. أضف مجموعتك."
 }

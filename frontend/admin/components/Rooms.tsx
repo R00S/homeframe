@@ -44,6 +44,7 @@ import { DevicePreview, StageStrip, type Stage } from './ui/DevicePreview';
 import { ListTools } from './ui/ListTools';
 import { ShownId } from './ui/ShownId';
 import { MANY, matches, sortBy } from '../lib/listTools';
+import { featureById, useFeatures } from './features/useFeatures';
 
 /** What the Rooms list can be narrowed to and ordered by (#359). */
 export type RoomFilter = 'all' | 'board' | 'noBoard' | 'noScreens';
@@ -73,6 +74,7 @@ function RoomRow({
   onDeleted,
   onStatus,
   showTiles,
+  startTemplate,
 }: {
   room: RoomInfo;
   /** Window boards, for the room's board picker. */
@@ -85,6 +87,8 @@ function RoomRow({
   onStatus: (status: Feedback) => void;
   /** Opened at its tiles from the board editor's button (`#/rooms/<id>/tiles`, #332). */
   showTiles?: boolean;
+  /** A template to start the tiles from (`#/rooms/<id>/tiles/<template>`, from Templates, #393). */
+  startTemplate?: string;
 }) {
   const [open, setOpen] = useState(false);
   const [windowOpen, setWindowOpen] = useState(Boolean(showTiles));
@@ -118,6 +122,8 @@ function RoomRow({
   }
 
   const count = room.occupancy_sources.length;
+  // Occupancy only matters with Where is everyone on: otherwise "no sensors" is noise.
+  const presenceOn = featureById(useFeatures(), 'room_presence')?.enabled === true;
 
   /** The room's board: what its screens show unless one picks its own. */
   async function pickBoard(boardId: string | null) {
@@ -160,7 +166,7 @@ function RoomRow({
           {room.floor ? <Chip tone="plain">{t('admin.starter.floor', { floor: room.floor })}</Chip> : null}
           {ownTheme && library ? <Chip tone="plain">{t('admin.starter.wears', { theme: themeName(library.themes, ownTheme) })}</Chip> : null}
           {count === 0 ? (
-            <span className="hda-dim hda-small">{t('admin.rooms.noSensors')}</span>
+            presenceOn ? <span className="hda-dim hda-small">{t('admin.rooms.noSensors')}</span> : null
           ) : (
             room.occupancy_sources.map((entityId) => (
               <Chip key={entityId} tone="idle"><EntityName id={entityId} /></Chip>
@@ -259,7 +265,7 @@ function RoomRow({
       {windowOpen && (
         <RowDrawer>
           <div ref={rowRef} className="scroll-mt-md">
-            <RoomWindow roomId={room.id} onDirty={setWindowDirty} />
+            <RoomWindow roomId={room.id} onDirty={setWindowDirty} startTemplate={startTemplate} />
           </div>
         </RowDrawer>
       )}
@@ -478,10 +484,12 @@ function RoomWhere({
   );
 }
 
-export function Rooms({ focus, drawer }: {
+export function Rooms({ focus, drawer, template }: {
   /** A room to open (`#/rooms/<id>/tiles`): the board editor's button over to its tiles (#332). */
   focus?: string;
   drawer?: string;
+  /** With `tiles`: the template to start them from (Design → Templates → Use, #393). */
+  template?: string;
 } = {}) {
   // What this page showed last, at once; its reads bring it up to date (api/http.ts peekRead).
   const [rooms, setRooms] = useState<RoomInfo[] | null>(() => peekRead<{ rooms: RoomInfo[] }>('/api/rooms')?.rooms ?? null);
@@ -600,6 +608,7 @@ export function Rooms({ focus, drawer }: {
               }
               onStatus={setStatus}
               showTiles={drawer === 'tiles' && focus === room.id}
+              startTemplate={drawer === 'tiles' && focus === room.id ? template : undefined}
             />
           ))}
         </NamedList>

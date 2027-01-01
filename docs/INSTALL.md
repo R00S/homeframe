@@ -127,8 +127,9 @@ and the setting to change (`port_in_use`) rather than starting half-way.
 
 Everything the server knows — boards, screens, rooms, people, photos, the TV
 records and the encrypted passwords and tokens — is in one Docker volume,
-`<folder>_homeframe-data` (`homeframe_homeframe-data` if you cloned into `homeframe/`),
-mounted at `/data` in the container. Removing the containers keeps it;
+`homeframe_homeframe-data` with the published image's `compose.yml`, or
+`<folder>_homeframe-data` for a source build (`homeframe_homeframe-data` if
+you cloned into `homeframe/`), mounted at `/data` in the container. Removing the containers keeps it;
 `docker compose down -v` deletes it. Back it up:
 [BACKUP-AND-RESTORE.md](BACKUP-AND-RESTORE.md).
 
@@ -220,6 +221,57 @@ the server is run; none of these needs changing on a normal install. A
 
 The TV hub's hand-made `bridge-token` and `activity-webhook` files are copied
 into **Settings → Network & sign-in → TVs** the same way, once.
+
+## Going back a version
+
+First take a volume copy of the data as it is now
+([BACKUP-AND-RESTORE.md](BACKUP-AND-RESTORE.md#the-volume-copy)).
+
+- **With the updater helper:** **Settings → System → Updates → Roll back**,
+  for 30 days after an update ([Updating Homeframe](help/server-updates.md)).
+- **The published image, by hand:** in `.env` beside `compose.yml`, set
+  `HOMEFRAME_IMAGE=ghcr.io/homeframe/homeframe:<version>` (the release page
+  lists the versions), then:
+
+  ```bash
+  docker compose pull server announce
+  docker compose up -d server announce
+  ```
+
+  Remove the line again, or set it to a newer version, to move forward.
+- **A source build:** [Upgrade → Going back a version](UPGRADE.md#going-back-a-version).
+- **The Home Assistant app:** restore the backup Home Assistant took as it
+  updated the app (Settings → System → Backups in Home Assistant).
+
+A newer version may have brought some records forward to a format the older
+one cannot read. The older version then refuses them with a message saying
+the data is newer than it supports. In that case, stop the server, restore
+the volume copy you took **before** the update, and start the older version.
+
+## Removing Homeframe
+
+1. **Keep a copy first** if you may come back: a backup file and a volume
+   copy ([BACKUP-AND-RESTORE.md](BACKUP-AND-RESTORE.md)).
+2. **Stop and remove the containers**, from the folder with `compose.yml`
+   (or the cloned repository):
+
+   ```bash
+   docker compose --profile tls --profile updater down
+   ```
+
+   This keeps the data volume. To delete the data too (boards, screens,
+   photos list, the encrypted passwords and tokens), add `-v`. Nothing else
+   on the machine is changed.
+3. **Remove the images and the folder**: `docker image ls | grep homeframe`
+   lists them; `docker image rm <name>` each one, then delete the folder.
+4. **In Home Assistant**, remove the Homeframe integration under Settings →
+   Devices & services if you added it. The Home Assistant app is removed from
+   its own page (**Uninstall**).
+5. **The screens** keep showing that the server cannot be reached. Uninstall
+   the Homeframe app from tablets, phones and TVs like any other app. A tablet
+   that was made the *device owner* (lockdown) can only be freed by a factory
+   reset. A Raspberry Pi keeps the Homeframe agent until its card is written
+   again.
 
 ## Known limits
 

@@ -17,6 +17,13 @@ kitchen's morning brief, a bedroom's earlier night — and never names an entity
 of its own. The room's name suggests one ("Guest bedroom" → Guest room); the
 starter boards use that suggestion. Everything stays editable afterwards.
 
+**Which port.** The addresses on this page use 8080, the port of a Docker or
+source install (`HOMEFRAME_PORT`). The Home Assistant app (add-on) uses 8095
+instead, or another free port when something else already has 8095 (Music
+Assistant does): the admin's home page names it, and the app's Configuration
+→ Network in Home Assistant changes it. Use that port wherever this page says
+8080.
+
 ## By its code (any screen with a browser — the quickest)
 
 Section: **Enter the code on the screen**, at the top of **Add a screen**.
@@ -46,7 +53,8 @@ screen. Someone's own app is named after its person once you choose them:
 they are made on, so a phone on another Wi-Fi network or VLAN than the server
 hears nothing. The Homeframe app then tries the server it was last paired to,
 `homeframe.local`, `homeframe`, and `homeframe.<your network's domain>` (from
-DHCP), all on port 8080. Failing that it says so, and offers two ways in: type
+DHCP), all on port 8080 (so with the Home Assistant app on 8095, these
+fallbacks find nothing and you type the address). Failing that it says so, and offers two ways in: type
 the address you open the admin at, or tap **Scan a code** and scan the QR code
 under **Scan with the Homeframe app** on Add a screen. That code holds this
 server's address and a one-time invite (ten minutes, one use); the device that
@@ -313,6 +321,13 @@ More detail, troubleshooting and the manual (terminal) way:
 [PI-SETUP.md](PI-SETUP.md).
 
 ## An Android tablet with the Homeframe app (recommended)
+
+**The quickest way: the app and its code.** Install the app on the tablet
+(Google Play, or **Download the app** above) and open it: it shows a code and
+appears under **Showing a code now**. Press **Set it up**, as in **By its code** above. That works
+on Android 9 and later with no developer settings. The guide below is the
+second way, over Wireless debugging, for a wall tablet the server installs,
+makes the home screen, can lock down and updates when idle.
 
 Section: **Add an Android tablet (Homeframe app, recommended)**, above the Fully one. The
 Homeframe tablet app replaces Fully Kiosk: no license, nothing typed on the

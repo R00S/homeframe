@@ -12,7 +12,7 @@
  * not a change to anybody's script.
  */
 
-import { Fragment, useEffect, useState, type MutableRefObject } from 'react';
+import { Fragment, useEffect, useRef, useState, type MutableRefObject } from 'react';
 
 import { api, ApiError, type BoardTemplate, type RoomWindowPlan, type RoomWindowPreview, type WindowCandidate } from '../api';
 import { Button, Check, ChipButton, Empty, EmptyState, Input, Note, Select, Status, Table } from './ui/ad';
@@ -74,8 +74,10 @@ function describe(candidate: WindowCandidate | undefined): string {
     .filter(Boolean).join(' · ');
 }
 
-export function RoomWindow({ roomId, onDirty, onPublished, publishRef }: {
+export function RoomWindow({ roomId, onDirty, onPublished, publishRef, startTemplate }: {
   roomId: string;
+  /** Start the pick from this template once the room is read (Design → Templates → Use, #393). */
+  startTemplate?: string;
   /** Inside the board's editor (#356): told when the tiles are published, and no button over to it. */
   onPublished?: () => void;
   /** Whether there are picks not yet published, so closing can ask first. */
@@ -98,6 +100,9 @@ export function RoomWindow({ roomId, onDirty, onPublished, publishRef }: {
   useEffect(() => {
     api.windowTemplates().then(({ templates: list }) => setTemplates(list)).catch(() => undefined);
   }, []);
+
+  /** Whether `startTemplate` was applied: once, not again after a publish. */
+  const startedFrom = useRef(false);
 
   async function startFrom(id: string) {
     try {
@@ -124,9 +129,15 @@ export function RoomWindow({ roomId, onDirty, onPublished, publishRef }: {
         setScenes(next.pick.scenes);
         setTemplate(null);
         setAssign(next.panels.some((p) => p.dashboard_id !== next.board_id));
+        if (startTemplate && !startedFrom.current) {
+          startedFrom.current = true;
+          void startFrom(startTemplate);
+        }
       })
       .catch((error) => live && setStatus({ tone: 'error', message: (error as ApiError).message }));
     return () => { live = false; };
+    // startTemplate is read once, on the first read (startedFrom).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [roomId, read]);
 
   const said = (list: Pick[]) => JSON.stringify(list.map(({ key, label, kind }) => [key, label, kind ?? null]));
