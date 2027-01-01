@@ -43,6 +43,11 @@
   "admin.appearance.room.keepPausedHint": "— a kitchen panel that paused to answer the door wants it there to press play; a desk does not want a bar held up by something paused yesterday",
   "admin.appearance.room.calendarEdits": "Can add and edit events here",
   "admin.appearance.room.calendarEditsHint": "— the walls showing this board may add, change and delete events on its calendars, where Home Assistant lets them be changed. Phones signed in to an account always can.",
+  "admin.appearance.room.calendarViews": "More calendar views",
+  "admin.appearance.room.calendarFourWeeks": "4 weeks: this week and the next three, as a grid",
+  "admin.appearance.room.calendarHours": "Hour by hour: a day or a week as a time grid",
+  "admin.appearance.room.calendarWordColours": "Color events by word",
+  "admin.appearance.room.calendarViewsHint": "The full calendar on this board’s screens offers these beside List and Month. The words and their colors are under Design → Look → Calendar.",
   "admin.appearance.room.lightSensor": "This room’s light sensor (optional)",
   "admin.appearance.room.lightSensorHint": "A bright room keeps the light palette after sunset, because a dark palette under lit lamps is glare. It can only hold the board in day — never push it into evening while the clock says day.",
   "admin.appearance.rotate.screensaver": "As often as the screensaver changes photos",
@@ -110,5 +115,12 @@
   "admin.appearance.saved": "{count, plural, =0 {Saved. No screen needed a reload.} one {Saved. # screen reloaded.} other {Saved. # screens reloaded.}}",
   "admin.appearance.loading": "Loading…",
   "admin.appearance.loadFailed": "Could not load these settings",
-  "admin.appearance.saveFailed": "Could not save"
+  "admin.appearance.saveFailed": "Could not save",
+  "admin.appearance.calendarColours.label": "Color events containing",
+  "admin.appearance.calendarColours.hint": "An event whose title holds the word is drawn in its color, over its calendar’s own, on the boards that turn it on (Design → Boards → the board → This room). Capitals don’t matter; the first word that matches wins.",
+  "admin.appearance.calendarColours.word": "Word",
+  "admin.appearance.calendarColours.colour": "Color for “{word}”",
+  "admin.appearance.calendarColours.remove": "Remove “{word}”",
+  "admin.appearance.calendarColours.add": "Add a word",
+  "admin.appearance.calendarColours.placeholder": "Such as soccer"
 }

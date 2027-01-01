@@ -24,7 +24,7 @@ from pydantic import BaseModel, Field
 from homeframe.auth.deps import entity_scope, get_context, require_viewer
 from homeframe.auth.users import User
 from homeframe.core import calendar_edit
-from homeframe.core.calendar_filter import shown
+from homeframe.core.calendar_filter import shown, word_colour
 from homeframe.core.context import AppContext
 from homeframe.core.logging import get_logger
 from homeframe.ha.errors import HAError, HANotConnected
@@ -222,13 +222,19 @@ async def calendar_events(
     # HA keys the response by entity id; the widget wants one merged list with
     # each event knowing which calendar it came from (for color-coding).
     events: list[dict[str, Any]] = []
-    hide = ctx.appearance.get().calendar_hide
+    appearance = ctx.appearance.get()
+    hide = appearance.calendar_hide
+    # Colors by word (#398): said beside the event; a board that turns them on draws them.
+    rules = appearance.calendar_colours
     for entity_id, payload in response.items():
         # A linked calendar's own color (standalone/), so the screens match the admin.
         colour = _local_colour(ctx, entity_id)
         for event in (payload or {}).get("events", []):
             if shown(event, hide):
                 extra = {"colour": colour} if colour else {}
+                by_word = word_colour(event, rules) if rules else ""
+                if by_word:
+                    extra["word_colour"] = by_word
                 events.append({**event, "entity_id": entity_id, **extra})
 
     events.sort(key=lambda event: str(event.get("start", "")))

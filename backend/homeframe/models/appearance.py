@@ -55,6 +55,26 @@ class CalendarGoers(BaseModel):
         return out
 
 
+class CalendarColour(BaseModel):
+    """A color for the events whose title holds a word (#398): "soccer" green.
+
+    Matched anywhere in the title, ignoring case, as ``calendar_hide`` is; the
+    first rule that matches wins. Drawn over the calendar's own color where a
+    board turns it on (``Dashboard.calendar_word_colours``).
+    """
+
+    word: str = Field(min_length=1, max_length=80)
+    colour: str = Field(pattern=r"^#[0-9a-fA-F]{6}$")
+
+    @field_validator("word")
+    @classmethod
+    def _trimmed(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError("A word is needed")
+        return value
+
+
 class Appearance(BaseModel):
     """One record, read by every panel and by the admin."""
 
@@ -163,6 +183,10 @@ class Appearance(BaseModel):
     calendar_hide: list[Annotated[str, Field(min_length=1, max_length=80)]] = Field(
         default_factory=list, max_length=50
     )
+
+    # Colors by word (#398): an event whose title holds the word is drawn in
+    # its color, over its calendar's own, on the boards that turn it on.
+    calendar_colours: list[CalendarColour] = Field(default_factory=list, max_length=30)
 
     # The house's shared calendars and who their events are for (#365): the
     # leave-by reads these too, beside each person's own (People → their

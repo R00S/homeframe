@@ -170,7 +170,7 @@ span.hd-callegend__item { cursor: default; }
 .hd-win__agenda-legend[hidden] { display: none; }
 .hd-win__agenda-legend .hd-callegend { --cal-dim: var(--hd-win-fg-a62); }
 .hd-win__agenda-legend .hd-callegend { font-size: 1em; }
-.hd-win__agenda-modes { display: flex; gap: .4em; }
+.hd-win__agenda-modes { display: flex; flex-wrap: wrap; gap: .4em; }
 
 /* --- the month (#81) ---------------------------------------------------------- */
 /*
@@ -332,6 +332,186 @@ button.hd-calmonth__day { position: relative; overflow: hidden; }
   /* A day is a finger wide: a bar keeps its title (its colors still say whose; the day's sheet says when). */
   .hd-calmonth__time,
   .hd-calmonth__who { display: none; }
+}
+
+/* Four weeks (#398): the month's grid, this week and the three after it. A
+ * week has more room than a month's, so a day's number says the month where
+ * one starts ("Jan 1"), and it keeps to one line. */
+.hd-calmonth__num.is-dated { white-space: nowrap; }
+.hd-calmonth__num.is-bare { display: none; }
+@container (max-width: 560px) {
+  .hd-calmonth__num.is-dated { display: none; }
+  .hd-calmonth__num.is-bare { display: inline-grid; }
+}
+
+/* --- hour by hour (#398) ------------------------------------------------------ */
+/*
+ * A column a day beside the hours' gutter: the day names, the all-day band,
+ * then the hours, an hour `--hour-h` tall. A block is placed by its start and
+ * length (inset and size in percent of the day, set by calendar-hours.js), in
+ * its color's tint with its color's edge; ink stays the ink, so it reads on
+ * any color. The column under the blocks is the button.
+ */
+.hd-calhours {
+  --cal-dim: var(--hd-text-dim);
+  --cal-line: color-mix(in srgb, currentColor 13%, transparent);
+  --hour-h: 3.2em;
+  --slot-h: 1.7em;
+  --gutter: 5.2em;
+  display: grid;
+  grid-template-columns: var(--gutter) repeat(var(--days, 1), minmax(0, 1fr));
+  row-gap: .2em;
+}
+/* The view is the container: the grid's own gutter follows its width. */
+.hd-calhours__view { display: flex; flex-direction: column; gap: .6em; container-type: inline-size; }
+.hd-calhours__span { display: flex; flex-wrap: wrap; gap: .4em; }
+/* The day in words, for a screen reader: not on the glass (as the month's). */
+.hd-calhours__said {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  inline-size: 1px;
+  block-size: 1px;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.hd-win__agenda .hd-calhours { --cal-dim: var(--hd-win-fg-a62); }
+.hd-calhours__day {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: .35em;
+  min-inline-size: 0;
+  padding-block: .2em .35em;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.hd-calhours.is-day .hd-calhours__day { justify-content: flex-start; padding-inline-start: .5em; }
+.hd-calhours__weekday {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: .75em;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--cal-dim);
+}
+.hd-calhours__num {
+  display: inline-grid;
+  place-items: center;
+  min-inline-size: 1.75em;
+  block-size: 1.75em;
+  padding-inline: .2em;
+  border-radius: 999px;
+}
+.hd-calhours__day.is-past .hd-calhours__num { color: var(--cal-dim); font-weight: 500; }
+/* Today: the number in a ring of the ink, bold, as in the month. */
+.hd-calhours__day.is-today .hd-calhours__num { box-shadow: inset 0 0 0 .14em currentColor; font-weight: 800; }
+.hd-calhours__more { font-size: .8em; font-weight: 700; color: var(--cal-dim); }
+.hd-calhours__allday {
+  grid-column: 1;
+  align-self: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: .75em;
+  font-weight: 700;
+  color: var(--cal-dim);
+}
+.hd-calhours .hd-calmonth__bar { margin-inline: .15em; }
+.hd-calhours__target {
+  position: relative;
+  overflow: hidden;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-inline-start: 1px solid var(--cal-line);
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+button.hd-calhours__target { cursor: pointer; }
+button.hd-calhours__target:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+@media (hover: hover) {
+  button.hd-calhours__target:hover { background: color-mix(in srgb, currentColor 5%, transparent); }
+}
+.hd-calhours__target.is-today { background: color-mix(in srgb, currentColor 6%, transparent); }
+/* The hours: a line each, the hour's time under it. */
+.hd-calhours__hours,
+.hd-calhours__lane {
+  position: relative;
+  pointer-events: none;
+  background-image: repeating-linear-gradient(to bottom, var(--cal-line) 0 1px, transparent 1px var(--hour-h));
+}
+.hd-calhours__hours { grid-column: 1; background-image: none; }
+.hd-calhours__hour {
+  position: absolute;
+  inset-inline: 0 .4em;
+  padding-block-start: .15em;
+  overflow: hidden;
+  text-align: end;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: .75em;
+  color: var(--cal-dim);
+  font-variant-numeric: tabular-nums;
+}
+.hd-calhours__block {
+  position: absolute;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  min-block-size: 1.55em;
+  padding: .15em .35em .15em .5em;
+  overflow: hidden;
+  border-inline-start: .3em solid var(--lane-colour, currentColor);
+  border-radius: .35em;
+  background: color-mix(in srgb, var(--lane-colour, currentColor) 26%, transparent);
+  font-size: .8em;
+  line-height: 1.25;
+}
+/* Shared by several people: the plain tint, their initials are in the day's words. */
+.hd-calhours__block.is-shared { background: color-mix(in srgb, currentColor 11%, transparent); }
+.hd-calhours__block.is-short { flex-direction: row; gap: .35em; align-items: baseline; }
+.hd-calhours__title,
+.hd-calhours__time { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hd-calhours__title { font-weight: 650; }
+.hd-calhours__time { flex: none; color: var(--cal-dim); font-variant-numeric: tabular-nums; }
+.hd-calhours__block.is-short .hd-calhours__time { order: -1; }
+/* Now: a line across the day in the ink, a dot at its start. */
+.hd-calhours__now {
+  position: absolute;
+  inset-inline: 0;
+  z-index: 1;
+  block-size: 0;
+  border-block-start: 2px solid currentColor;
+}
+.hd-calhours__now::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: -.3em;
+  inset-block-start: calc(-.3em - 1px);
+  inline-size: .6em;
+  block-size: .6em;
+  border-radius: 50%;
+  background: currentColor;
+}
+.hd-calhours__now[hidden] { display: none; }
+/* A narrow screen: a shorter gutter, and a week's blocks keep their titles only. */
+@container (max-width: 560px) {
+  .hd-calhours__hour { font-size: .68em; padding-inline-end: .1em; }
+  .hd-calhours__weekday { letter-spacing: 0; }
+  .hd-calhours__day { flex-direction: column; align-items: center; gap: 0; }
+  .hd-calhours.is-day .hd-calhours__day { flex-direction: row; }
+}
+.hd-calhours.is-week { --gutter: 4.4em; }
+@container (max-width: 560px) {
+  .hd-calhours, .hd-calhours.is-week { --gutter: 3.6em; }
+  .hd-calhours__block { padding-inline: .2em .1em; border-inline-start-width: .2em; }
+  /* A week's column is a finger wide: a block keeps its title (the day's sheet says when). */
+  .hd-calhours.is-week .hd-calhours__time { display: none; }
 }
 
 /* All day, at the top of each day (#129): a band of whole-day events, each in

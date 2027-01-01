@@ -411,6 +411,27 @@ function RoomSettings({
         }
       />
 
+      {/* The full calendar's extra views and colors by word (#398), each opt-in. */}
+      <div className="grid gap-2xs" role="group" aria-label={t('admin.appearance.room.calendarViews')}>
+        <p className="m-0 text-sm font-semibold">{t('admin.appearance.room.calendarViews')}</p>
+        <Check
+          checked={dashboard.calendar_four_weeks === true}
+          onChange={(event) => onChange({ calendar_four_weeks: event.target.checked })}
+          label={t('admin.appearance.room.calendarFourWeeks')}
+        />
+        <Check
+          checked={dashboard.calendar_hours === true}
+          onChange={(event) => onChange({ calendar_hours: event.target.checked })}
+          label={t('admin.appearance.room.calendarHours')}
+        />
+        <Check
+          checked={dashboard.calendar_word_colours === true}
+          onChange={(event) => onChange({ calendar_word_colours: event.target.checked })}
+          label={t('admin.appearance.room.calendarWordColours')}
+        />
+        <p className="m-0 text-xs text-ink-2">{t('admin.appearance.room.calendarViewsHint')}</p>
+      </div>
+
       <div className="grid gap-2xs">
         <EntityListPicker
           label={t('admin.board.calendarHidden')}
