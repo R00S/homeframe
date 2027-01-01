@@ -30,6 +30,8 @@ address, user name and app password are used; nothing else to sign in to.
 ## What it shows
 
 - JPEG, PNG, WebP and HEIC pictures in that folder, in name order, up to 500.
+  An iPhone's HEIC photos are made into ordinary pictures on your server
+  ([iPhone photos](iphone-photos.md)).
 - Pictures in folders inside it are left out unless you turned on **Include
   the folders inside it**. Then folders up to 3 levels down are read too, 50
   folders at most, in order of their path (`2024/beach.jpg` before

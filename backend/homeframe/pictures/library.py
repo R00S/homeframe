@@ -29,6 +29,7 @@ from PIL import Image, ImageOps
 from homeframe.core.env import getenv
 from homeframe.core.logging import get_logger
 from homeframe.core.safepath import PathEscape, inside
+from homeframe.pictures import heif
 from homeframe.tv import store as db
 
 log = get_logger(__name__)
@@ -59,7 +60,9 @@ def bundled_dir() -> str:
 #: bundled folder, so a resting screen is never plain dark on day one.
 SAMPLES_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "samples")
 
-_PICTURE_EXT = (".jpg", ".jpeg", ".webp", ".png")
+#: HEIC and HEIF (an iPhone's photos) are served as WebP made here
+#: (pictures/heif.py `rendition`): most screens cannot draw them.
+_PICTURE_EXT = (".jpg", ".jpeg", ".webp", ".png", ".heic", ".heif", ".hif")
 
 
 def _pictures_in(folder: str) -> list[str]:
@@ -139,6 +142,9 @@ class NotAPicture(ValueError):
 
 
 def open_picture(data: bytes) -> Image.Image:
+    """The picture in `data`, loaded. A HEIC or HEIF (an iPhone's) is decoded
+    too (pictures/heif.py), turned by its own rotation."""
+    heif.ensure_for(data[:12])
     try:
         im = Image.open(io.BytesIO(data))
         im.load()
@@ -1018,9 +1024,9 @@ async def album_items(album_ids: list[str], *, videos: bool = False) -> list[str
             out += [f"i/{a}" for a in found]
             if videos:
                 out += [f"v/{a}" for a in await immich_clips(filters)]
-        elif album["kind"] in ("icloud", "links", "nextcloud"):
+        elif album["kind"] in ("icloud", "links", "nextcloud", "synology"):
             # Read from elsewhere (pictures/remote.py): an iCloud shared album,
-            # picture links, a Nextcloud folder.
+            # picture links, a Nextcloud folder, a Synology Photos album.
             from homeframe.pictures import remote
 
             out += [f"r/{key}" for key in await remote.album_keys(dict(album))]
@@ -1114,6 +1120,16 @@ async def image_path(kind: str, ref: str, size: str) -> str | None:
         return None
     if not (path and os.path.exists(path)):
         return None
+    if kind == "b" and heif.is_heif_name(path):
+        # An iPhone photo in the bundled folder: a WebP of it at the size asked
+        # for (the sd and blur ones are made from the hd one, below).
+        wide = "4k" if size == "4k" else "hd"
+        try:
+            out = inside(cache_dir(), f"heif-{wide}-{os.path.basename(ref)}.webp")
+            path = await asyncio.to_thread(heif.rendition, path, out, SIZES[wide])
+        except (OSError, ValueError, PathEscape, Image.DecompressionBombError):
+            log.warning("picture_heif_failed", kind=kind)
+            return None
     if size == "blur":
         try:
             return await asyncio.to_thread(blur_rendition, path, f"{kind}-{os.path.basename(ref)}")

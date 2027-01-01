@@ -231,10 +231,11 @@ class NewAlbum(BaseModel):
     # `immich_favorites`: every photo marked favorite in Immich;
     # `immich_person`: every photo of one person (their id in immich_album_id).
     kind: Literal["upload", "immich", "immich_favorites", "immich_person", "icloud",
-                  "links", "nextcloud"] = "upload"
+                  "links", "nextcloud", "synology"] = "upload"
     immich_album_id: str = Field(default="", max_length=128)
     # icloud: the shared album's public link; links: picture links, one per line;
-    # nextcloud: "<account id>:<folder>", a connected Nextcloud's folder (#239).
+    # nextcloud: "<account id>:<folder>", a connected Nextcloud's folder (#239);
+    # synology: "album:<id>", "personal" or "shared" (pictures/synology.py).
     source: str = Field(default="", max_length=200_000)
 
 
@@ -242,7 +243,8 @@ class NewAlbum(BaseModel):
 async def albums() -> list[dict[str, Any]]:
     from homeframe.pictures import remote
 
-    for album in tv_db.q("select * from albums where kind in ('icloud', 'links', 'nextcloud')"):
+    for album in tv_db.q("select * from albums where kind in"
+                         " ('icloud', 'links', 'nextcloud', 'synology')"):
         await remote.album_keys(dict(album))
     return pictures.albums()
 

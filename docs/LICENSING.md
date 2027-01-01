@@ -18,7 +18,7 @@ generated, checked by CI, copied into the server image as
 | --- | --- | --- | --- |
 | npm, shipped | the admin and the screen runtime (bundled JavaScript and CSS) | 112 | MIT 101, ISC 8, 0BSD 1, Apache-2.0 1 (@mediapipe/tasks-vision: its JavaScript and WebAssembly copied beside the screen runtime as they are, with its LICENSE and NOTICE, fetched by a wall screen only while its hand gestures are on); since #240 also abslink (Apache-2.0) and **jassub**, **rvfc-polyfill (not shipped)** below |
 | npm, build and test only | nowhere (build tools) | 271 | MIT, Apache-2.0, ISC, BSD, BlueOak-1.0.0, MPL-2.0 (axe-core, lightningcss), Python-2.0 |
-| pip | the server image (and the add-on and demo images) | 42 | MIT 15, BSD-3-Clause 10, Apache-2.0, PSF-2.0, MPL-2.0 (certifi), MIT-CMU (Pillow), dual-licensed packages; **EPL-2.0 (asyncssh)**, **LGPL-2.1+ (zeroconf)** and **LGPL-3.0+ (recurring-ical-events, x-wr-timezone)** below |
+| pip | the server image (and the add-on and demo images) | 42 | MIT 15, BSD-3-Clause 10, Apache-2.0, PSF-2.0, MPL-2.0 (certifi), MIT-CMU (Pillow), dual-licensed packages; **EPL-2.0 (asyncssh)**, **LGPL-2.1+ (zeroconf)** and **LGPL-3.0+ (recurring-ical-events, x-wr-timezone)** and **LGPL-3.0 (pi_heif's wheel)** below |
 | pip, test only | nowhere (the backend's test environment) | | pytest and its plugins, aiohttp, httpx; `mcp` 1.30.0 (MIT, the official MCP SDK, used only as the client in the MCP server's protocol test) and what it pulls in: httpx-sse (MIT), sse-starlette (BSD-3-Clause), jsonschema (MIT), PyJWT (MIT). The server itself speaks MCP without it. |
 | Gradle (Android) | the TV app and the tablet app (APKs) | 161 | Apache-2.0 157, BSD-3-Clause 2 (protobuf), MIT 1 (checker-qual), GPL-2.0-with-classpath-exception **or** MIT 1 (checker-compat-qual, taken as MIT) |
 | Code copied into the repo | the tablet app | 4 | Apache-2.0 (Ava, TensorFlow Lite Micro), MIT (aioesphomeapi protos), BSD-3-Clause (KISS FFT) |
@@ -113,6 +113,17 @@ license, apart from the items flagged below.
   LGPL-3.0-or-later, imported unmodified for calendars by link without Home
   Assistant (`homeframe/standalone/ics.py`). As with zeroconf, the source is in
   the image and a user can swap the package.
+- **pi_heif** (pip, #398) decodes iPhone photos (HEIC, HEIF) on the server
+  (`homeframe/pictures/heif.py`). Its own Python code is BSD-3-Clause; its
+  binary wheel is LGPL-3.0, because it carries **libheif** and **libde265**
+  (both LGPL-3.0) as separate shared libraries in `pi_heif.libs/`, which is
+  what its metadata declares. As with zeroconf, it is imported unmodified, a
+  user can replace the package or the libraries, and their source is
+  upstream's at the versions its `LICENSES_bundled.txt` names. It was chosen
+  over **pillow-heif** (the same author's full build) because that wheel also
+  carries the x265 HEVC encoder, which is GPL-2.0; Homeframe only decodes.
+  Wheels exist for amd64 and arm64 (manylinux and musllinux), so the server,
+  add-on and demo images build on both without a compiler.
 - **jassub** (npm, #240) is the wall player's ASS subtitle renderer: its
   JavaScript is MIT, and its WebAssembly build carries libass (ISC), FreeType
   (taken under the FTL, which asks for the credit THIRD_PARTY_NOTICES.md

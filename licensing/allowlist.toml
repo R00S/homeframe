@@ -49,6 +49,11 @@ reason = "LGPL-3.0-or-later: imported unmodified as a separate Python package (c
 
 [[exception]]
 ecosystem = "pip"
+name = "pi_heif"
+reason = "iPhone photos (HEIC) decoded on the server (homeframe/pictures/heif.py, #398). Its Python code is BSD-3-Clause; its binary wheel is LGPL-3.0 because it carries libheif and libde265 (both LGPL-3.0) as separate shared libraries (pi_heif.libs/). Imported unmodified as a separate package, which the LGPL permits from any licence; a user can replace the package or the libraries, as the LGPL requires, and their source is upstream's at the versions the wheel names (LICENSES_bundled.txt). Decode-only: no HEVC encoder (x265, GPL) is in this wheel, unlike pillow-heif's (docs/LICENSING.md)."
+
+[[exception]]
+ecosystem = "pip"
 name = "x-wr-timezone"
 reason = "LGPL-3.0-or-later: a dependency of recurring-ical-events, imported unmodified as a separate Python package, under the same terms as recurring-ical-events above."
 

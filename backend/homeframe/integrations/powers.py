@@ -173,6 +173,10 @@ def _albums(f: Facts) -> tuple[list[Line], int]:
     return [_line("albums")], 0
 
 
+def _synology(f: Facts) -> tuple[list[Line], int]:
+    return [_line("synology")], 0
+
+
 def _linked(*sources: str, provider: str = "") -> Callable[[Facts], tuple[list[Line], int]]:
     """Lists kept with a task manager (and, for a CalDAV account, its calendars)."""
 
@@ -217,6 +221,7 @@ READERS: dict[str, Callable[[Facts], tuple[list[Line], int]]] = {
     "calendar_microsoft": _calendars("microsoft"),
     "weather": _weather,
     "shared_albums": _albums,
+    "synology_photos": _synology,
     "todoist": _linked("todoist"),
     "microsoft_todo": _linked("microsoft_todo"),
     "icloud": _linked("caldav", provider="icloud"),

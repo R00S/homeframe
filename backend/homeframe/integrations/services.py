@@ -660,3 +660,51 @@ class Jellyfin(_MediaServer):
 class Emby(_MediaServer):
     id, name = "emby", "Emby"
     fix = "#/settings/connection-emby"
+
+
+class SynologyPhotos(Integration):
+    """Synology Photos (pictures/synology.py). Read when a screen shows one of
+    its albums, so the albums' last reads are the answer; Test signs in again
+    and reads the albums now."""
+
+    id, name, credential, help = "synology_photos", "Synology Photos", "login", "synology-photos"
+    fix = "#/settings/connection-synology"
+
+    def set_up(self, ctx: Any) -> bool:
+        from homeframe.pictures import synology
+
+        return synology.is_configured()
+
+    def address(self, ctx: Any) -> str:
+        from homeframe.pictures import synology
+
+        return synology.config.url() if synology.config is not None else ""
+
+    def secrets(self, ctx: Any) -> tuple[str, ...]:
+        from homeframe.pictures import synology
+
+        return (synology.config.password() if synology.config is not None else "",)
+
+    def kept(self, ctx: Any, memory: Memory) -> IntegrationStatus:
+        from homeframe.pictures import synology
+
+        error = synology.first_error()
+        if error:
+            return IntegrationStatus("problem", problem_of(error, secrets=self.secrets(ctx)))
+        if synology.albums_read():
+            return IntegrationStatus("ok")
+        return _last_check(memory, self.id) or IntegrationStatus("unknown")
+
+    async def probe(self, ctx: Any) -> IntegrationStatus | None:
+        from homeframe.pictures import remote, synology
+
+        result = await synology.test()
+        if not result.get("ok"):
+            return IntegrationStatus("problem", problem_of(str(result.get("error") or ""),
+                                                           secrets=self.secrets(ctx)))
+        for album in synology._albums():  # noqa: SLF001 - this module's own albums
+            await remote.read_now(album)
+        error = synology.first_error()
+        if error:
+            return IntegrationStatus("problem", problem_of(error, secrets=self.secrets(ctx)))
+        return IntegrationStatus("ok")

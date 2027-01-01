@@ -70,7 +70,9 @@ from homeframe.panels.battery import BatteryCare
 from homeframe.panels.pairing import PairingBook
 from homeframe.panels.tablet_presence import TabletCameraPresence
 from homeframe.pictures import library as picture_library
+from homeframe.pictures import synology as picture_synology
 from homeframe.pictures.immich import ImmichConfigStore
+from homeframe.pictures.synology import SynologyConfigStore
 from homeframe.rules.camera import CameraRules
 from homeframe.rules.engine import RuleEngine
 from homeframe.rules.looking import WhoIsLooking
@@ -356,6 +358,12 @@ class AppContext:
         )
         # The picture library reads Immich from here (pictures/library.py).
         picture_library.immich_config = immich_config
+        # And Synology Photos (pictures/synology.py): only a store, no request
+        # until someone connects a NAS and makes an album of it.
+        picture_synology.config = SynologyConfigStore(
+            store.collection(CONFIG_COLLECTION, current_version=HA_SCHEMA_VERSION),
+            secret_store,
+        )
         tv_connection = TvConnectionStore(
             store.collection(CONFIG_COLLECTION, current_version=HA_SCHEMA_VERSION),
             secret_store,

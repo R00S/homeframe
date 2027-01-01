@@ -80,6 +80,16 @@ def new_album(name: str, kind: str, immich_album_id: str, source: str = "") -> s
             raise Invalid("Name the Nextcloud folder the photos are in, like Photos/Frame.")
         subfolders = remote.nextcloud_subfolders(source)
         source = f"{account}:{folder}" + (f"\n{remote.SUBFOLDERS}" if subfolders else "")
+    elif kind == "synology":
+        from homeframe.pictures import synology
+
+        if not synology.is_configured():
+            raise Invalid("Connect Synology Photos first, in Settings → Connections.")
+        try:
+            space, album = synology.parse_source(source)
+        except ValueError as exc:
+            raise Invalid(str(exc)) from exc
+        source = f"album:{album}" if album else space
     aid = uuid.uuid4().hex[:10]
     db.x(
         "insert into albums (id, name, kind, immich_album_id, created, source)"

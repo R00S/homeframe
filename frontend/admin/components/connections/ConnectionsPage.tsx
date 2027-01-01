@@ -32,6 +32,7 @@ import { Mqtt } from './Mqtt';
 import { MusicAssistant } from './MusicAssistant';
 import { Overseerr } from './Overseerr';
 import { Plex } from './Plex';
+import { Synology } from './Synology';
 import { Tunarr } from './Tunarr';
 import { WatchTargets } from './WatchTargets';
 import { CONNECTION_FOR } from '../features/connectionFor';
@@ -62,6 +63,7 @@ export const CONNECTION_FORMS: ConnectionEntry[] = [
   { section: 'connection-tunarr', deps: ['tunarr'], Form: Tunarr },
   { section: 'connection-homedocs', deps: ['homedocs'], Form: Homedocs },
   { section: 'connection-immich', deps: ['immich'], Form: Immich },
+  { section: 'connection-synology', deps: ['synology_photos'], Form: Synology },
   { section: 'connection-mealie', deps: ['mealie'], Form: Mealie },
   { section: 'connection-kroger', deps: ['kroger'], Form: Kroger },
   { section: 'connection-music', deps: ['music_assistant', 'ha_music_assistant'], Form: MusicAssistant },

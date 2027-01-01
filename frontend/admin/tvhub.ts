@@ -367,7 +367,7 @@ export interface TvInfo {
 export interface TvAlbum {
   id: string;
   name: string;
-  kind: 'upload' | 'immich' | 'immich_favorites' | 'immich_person' | 'bundled' | 'icloud' | 'links' | 'nextcloud';
+  kind: 'upload' | 'immich' | 'immich_favorites' | 'immich_person' | 'bundled' | 'icloud' | 'links' | 'nextcloud' | 'synology';
   /** immich: the album's id; immich_person: the person's id. */
   immich_album_id?: string;
   /** icloud: the shared album's public link; links: picture links, one per line;

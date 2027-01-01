@@ -1,4 +1,4 @@
-/** Admin API: Home Assistant and the service connections (HA, MQTT, Frigate, Overseerr, Immich, Mealie, Tunarr, Homedocs, HDHomeRun, Music, access). */
+/** Admin API: Home Assistant and the service connections (HA, MQTT, Frigate, Overseerr, Immich, Synology Photos, Mealie, Tunarr, Homedocs, HDHomeRun, Music, access). */
 
 import type { EntityInfo, AreaInfo, FrigateCamera } from '../types';
 import { ifRevision, request } from './http';
@@ -119,6 +119,12 @@ export const serviceConnectionsApi = {
   saveImmich: (body: { base_url: string; api_key?: string }) =>
     request<{ ok: boolean; error?: string; albums?: number; connection: KeyedConnectionStatus }>('POST', '/api/pictures/immich', body),
   forgetImmich: () => request<{ ok: boolean }>('DELETE', '/api/pictures/immich'),
+  // Synology Photos (backend pictures/synology.py): saving signs in and counts the albums.
+  getSynology: () => request<SynologyStatus>('GET', '/api/pictures/synology'),
+  saveSynology: (body: { base_url: string; account: string; password?: string }) =>
+    request<{ ok: boolean; error?: string; albums?: number; connection: SynologyStatus }>('POST', '/api/pictures/synology', body),
+  forgetSynology: () => request<{ ok: boolean }>('DELETE', '/api/pictures/synology'),
+  synologyAlbums: () => request<{ albums: SynologyAlbum[]; error: string }>('GET', '/api/pictures/synology/albums'),
 
   /**
    * Mealie (recipes). Token in and never back out, same as every other
@@ -434,6 +440,22 @@ export interface OverseerrStatus {
 }
 
 /** A service reached by an address and an API key; the key is never sent back. */
+/** GET /api/pictures/synology: the password is never in this shape, only `has_password`. */
+export interface SynologyStatus {
+  configured: boolean;
+  base_url: string;
+  account: string;
+  verified: boolean;
+  has_password: boolean;
+}
+
+/** One Synology Photos album, to make a Homeframe album of. */
+export interface SynologyAlbum {
+  id: string;
+  name: string;
+  count: number;
+}
+
 export interface KeyedConnectionStatus {
   configured: boolean;
   base_url: string;
