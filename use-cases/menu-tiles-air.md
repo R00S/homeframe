@@ -1,13 +1,13 @@
-# Use cases: menu, weather and air quality screens, and tiles that open pages
+# Use cases: menu, weather and air quality screens, tiles that open pages
 
-Date: 2027-01-01. Status: proposed for Roos.
+Date: 2027-01-01. Status: agreed.
 
-## Household member (at the kitchen tablet, touch)
+## Household member (at the kitchen tablet)
 
 - **M1 See only Homeframe's own pages in the menu:** I open the menu on my kitchen screen and see only the pages Homeframe has itself, such as Väder and Luftkvalitet. Pages outside Homeframe are not in the menu.
   - Basic flow: I open the menu. Väder and Luftkvalitet are there. I tap Väder and Homeframe's own weather screen opens.
   - Alternative: the air quality feature is switched off. Luftkvalitet is not in the menu.
-- **M2 See the days ahead in Homeframe's weather screen:** I open Väder from the menu and see today's weather and the next days.
+- **M2 See the days ahead in Homeframe's weather screen:** I open Väder from the menu and see today's weather and the coming days.
   - Basic flow: I tap Väder. The screen shows today's weather and the coming days, the way it usually does.
   - Alternative: the forecast for the coming days is missing. The screen shows today's weather and says the rest is missing.
 - **M3 Open the air quality screen from the menu:** I tap Luftkvalitet in the menu and see outdoor air, pollen, UV and indoor air in Homeframe's own screen.
