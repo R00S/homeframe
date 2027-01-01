@@ -12,6 +12,9 @@ Date: 2027-01-01. Status: agreed.
 - **M1.1 Go back to my screen:** I leave the page and get my screen back as I left it.
   - Basic flow: I tap back. My kitchen screen shows again, in the same place.
   - Alternative: I am already back, so nothing changes.
+- **M2 Keep the tile's mini forecast:** I see a tile's live mini forecast, such as the weather icon and temperature, instead of the word "Öppna" on my kitchen screen.
+  - Basic flow: I open my kitchen screen and the Väder tile shows a weather icon and the temperature. I tap it and the page opens (M1). I go back (M1.1) and the mini forecast is still there.
+  - Alternative: the live value has no data right now. The tile shows its normal text, and the forecast returns when data comes back.
 
 ## Household admin (Roos in Homeframe admin)
 
@@ -20,6 +23,7 @@ Date: 2027-01-01. Status: agreed.
   - Alternative: the address is missing or badly written. Save tells me what is wrong.
   - Alternative: the address is not allowed (A2). The tile stays on the screen and refuses when tapped.
   - Alternative: the feature is switched off. The choice is not offered.
+  - Alternative: the tile already has a live mini forecast (M2). Saving keeps its icon and live value, and the open tile keeps showing its mini forecast.
 - **A2 Choose which addresses tiles may open:** I list the addresses an open tile may show, or block one.
   - Basic flow: I open the address settings, add or remove an address, and save. Tiles then open or refuse (M1).
   - Alternative: the list is empty, so every outside page is refused.
