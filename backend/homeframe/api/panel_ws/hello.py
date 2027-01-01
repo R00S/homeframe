@@ -165,7 +165,10 @@ class HelloMixin:
             if not links_on(self._ctx):
                 record = {**record, "links": []}
         if not self._ctx.mealie_config.is_configured:
-            record = without_mealie(record)
+            # The household's own meal plan, when it is on, is Meals (#398).
+            from homeframe.mealie import home_plan
+
+            record = without_mealie(record, keep=("meals",) if home_plan.enabled(self._ctx) else ())
         # The tiles' icons changed on a screen (#307): the board's for all its
         # screens, this screen's own over them. Absent while there are none.
         from homeframe.api.tile_icons import icons_for

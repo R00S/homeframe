@@ -5,6 +5,8 @@ offered both on every screen, and each only said so. They are left off as the
 board is served (api/panel_ws/hello.py `_board`), never written on it, so both
 are there as soon as Mealie is connected (api/mealie.py reloads the screens).
 A Mealie that is connected but not answering keeps them: the page says why.
+A house with its own meal plan on (mealie/home_plan.py) keeps Meals, which
+shows that plan; Recipes is still Mealie's alone.
 """
 
 from __future__ import annotations
@@ -15,15 +17,16 @@ from typing import Any
 MENU_ENTRIES = ("recipes", "meals")
 
 
-def without_mealie(record: dict[str, Any]) -> dict[str, Any]:
-    """The board with Mealie's entries left out of its house menu."""
+def without_mealie(record: dict[str, Any], *, keep: tuple[str, ...] = ()) -> dict[str, Any]:
+    """The board with Mealie's entries left out of its house menu, but those in `keep`."""
+    left_out = [entry for entry in MENU_ENTRIES if entry not in keep]
 
     def widget(item: dict[str, Any]) -> dict[str, Any]:
         if item.get("type") != "window":
             return item
         config = item.get("config") or {}
         hidden = list(config.get("menu_hide") or [])
-        hidden += [entry for entry in MENU_ENTRIES if entry not in hidden]
+        hidden += [entry for entry in left_out if entry not in hidden]
         return {**item, "config": {**config, "menu_hide": hidden}}
 
     return {

@@ -143,6 +143,7 @@
   "admin.arrange.kind.alarm": "Alarm keypad",
   "admin.arrange.kind.energy": "Energy today",
   "admin.arrange.kind.wifi": "Guest Wi-Fi",
+  "admin.arrange.kind.list": "List",
   "admin.arrange.kind.live_tv": "On TV now",
   "admin.arrange.kind.sports": "Sports",
   "admin.arrange.kind.packages": "Packages",

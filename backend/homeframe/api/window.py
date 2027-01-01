@@ -33,7 +33,13 @@ from homeframe.core.device_tiles import (
     kinds_of,
 )
 from homeframe.core.logging import get_logger
-from homeframe.core.window_plan import Candidate, build_config, house_context, plan_room
+from homeframe.core.window_plan import (
+    Candidate,
+    build_config,
+    house_context,
+    list_candidates,
+    plan_room,
+)
 from homeframe.ha import vehicles
 from homeframe.ha.cameras import frigate_twin, house_cameras
 from homeframe.hdhomerun.service import hdhomerun_of
@@ -173,6 +179,11 @@ async def _inputs(ctx: AppContext, room_id: str) -> dict[str, Any]:
         packages = Candidate("packages", "packages", "Packages", default=False)
         plan["_objects"].append(packages)
         plan["candidates"].append(packages.to_dict())
+    # The house's shopping and to-do lists (#398): a tile any board may have,
+    # with or without Home Assistant, never picked for anybody.
+    for listed in list_candidates(states):
+        plan["_objects"].append(listed)
+        plan["candidates"].append(listed.to_dict())
     return {
         "name": name,
         "plan": plan,
@@ -351,6 +362,9 @@ def _keep_unmatched(
             camera=tile.get("camera"),
             tv_room=tile.get("tv_room"),
             picked=bool(tile.get("picked")),
+            # An `open` tile's part of the wall (a first board's shopping list):
+            # without it, a republish kept a tile that opened nothing.
+            path=tile.get("path") if isinstance(tile.get("path"), str) else None,
         )
         plan["_objects"].append(kept)
         plan["candidates"].append(kept.to_dict())

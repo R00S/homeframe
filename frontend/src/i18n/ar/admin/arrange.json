@@ -154,6 +154,7 @@
   "admin.arrange.onlyWhenRule": "بشرط {rule}",
   "admin.arrange.kind.sports": "الرياضة",
   "admin.arrange.kind.packages": "الطرود",
+  "admin.arrange.kind.list": "قائمة",
   "admin.arrange.mode.tiles": "المربعات والمشاهد",
   "admin.arrange.swap.button": "تغيير الجهاز",
   "admin.arrange.swap.open": "تغيير الجهاز خلف {label}",

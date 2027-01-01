@@ -33,6 +33,7 @@ from homeframe.core.context import AppContext
 from homeframe.core.logging import get_logger
 from homeframe.ha import picked
 from homeframe.ha.errors import HAError, HANotConnected
+from homeframe.mealie import home_plan
 from homeframe.mealie.client import MealieError
 from homeframe.mealie.config import SHOPPING_TARGETS
 from homeframe.mealie.mealplan import (
@@ -94,10 +95,21 @@ async def read_week(
 
     `available: false` rather than a 503 for a house with no Mealie, the same
     answer `/status` gives: the house menu hides the entry instead of opening
-    a sheet that says "not configured" to somebody who never wanted it.
+    a sheet that says "not configured" to somebody who never wanted it. A
+    house with its own plan on instead (mealie/home_plan.py) gets that, as
+    `source: "home"`: a dinner a day, set in the admin.
     """
     if not ctx.mealie_config.is_configured:
-        return {"available": False}
+        if not home_plan.in_use(ctx):
+            return {"available": False}
+        first = _day(start)
+        entries = home_plan.plan_of(ctx).entries(first, first + timedelta(days=days - 1))
+        return {
+            "available": True,
+            "source": "home",
+            "slots": ["dinner"],
+            **week(entries, first, days),
+        }
     first = _day(start)
     entries = await _entries(ctx, first, first + timedelta(days=days - 1))
     return {
@@ -110,9 +122,11 @@ async def read_week(
 async def dinner_tonight(ctx: AppContext, day: date | None = None) -> dict | None:
     """Tonight's planned dinner, or None — for the evening screen and the
     morning brief. Never raises: a brief with no dinner line is still a brief."""
-    if not ctx.mealie_config.is_configured:
-        return None
     day = day or date.today()
+    if not ctx.mealie_config.is_configured:
+        if not home_plan.in_use(ctx):
+            return None
+        return dinner_on(home_plan.plan_of(ctx).entries(day, day), day)
     try:
         body = await ctx.mealie.mealplans(day.isoformat(), day.isoformat())
     except MealieError:
@@ -126,7 +140,7 @@ async def read_tonight(
     ctx: AppContext = Depends(get_context),
     _user: User = Depends(require_viewer),
 ) -> dict:
-    if not ctx.mealie_config.is_configured:
+    if not ctx.mealie_config.is_configured and not home_plan.in_use(ctx):
         return {"available": False, "dinner": None}
     return {"available": True, "dinner": await dinner_tonight(ctx, _day(day))}
 
@@ -394,3 +408,74 @@ async def read_shopping_lists(
         return {"lists": await ctx.mealie.shopping_lists()}
     except MealieError as exc:
         raise _fail(exc) from exc
+
+
+# --- the household's own plan (admin) -------------------------------------------
+#
+# A dish a day, kept here (mealie/home_plan.py), for a house with no Mealie.
+# Set in the admin only: a wall shows it and never writes it.
+
+#: The admin's editor shows a month at most at once.
+MAX_HOME_DAYS = 31
+
+
+class HomeDishIn(BaseModel):
+    #: Empty clears the day.
+    title: str = Field(default="", max_length=home_plan.MAX_TITLE * 2)
+    url: str = Field(default="", max_length=home_plan.MAX_URL)
+
+
+@router.get("/home-plan")
+def read_home_plan(
+    start: str | None = Query(default=None, max_length=10),
+    days: int = Query(default=14, ge=1, le=MAX_HOME_DAYS),
+    ctx: AppContext = Depends(get_context),
+    _user: User = Depends(require_admin),
+) -> dict:
+    """The days from `start` (the admin's today) with their dishes, every day
+    present; whether the plan is on, and whether Mealie's is used instead."""
+    first = _day(start)
+    last = first + timedelta(days=days - 1)
+    planned = {e["date"]: e for e in home_plan.plan_of(ctx).entries(first, last)}
+    out = []
+    for offset in range(days):
+        day = (first + timedelta(days=offset)).isoformat()
+        dish = planned.get(day) or {"title": "", "url": ""}
+        out.append({"date": day, "title": dish["title"], "url": dish["url"]})
+    return {
+        "enabled": home_plan.enabled(ctx),
+        "mealie": bool(ctx.mealie_config.is_configured),
+        "days": out,
+    }
+
+
+@router.put("/home-plan/{day}")
+def write_home_dish(
+    day: str,
+    body: HomeDishIn,
+    ctx: AppContext = Depends(get_context),
+    _user: User = Depends(require_admin),
+    today: str | None = Query(default=None, max_length=10),
+) -> dict:
+    """Plan a dish for `day`, or clear it. Planning the first one turns the
+    household's plan on (an opt-in feature: nothing else does); the screens'
+    menus offer Meals from then on, so they are reloaded once."""
+    when = _day(day)
+    try:
+        dish = home_plan.plan_of(ctx).set_day(when, body.title, body.url, today=_day(today))
+    except home_plan.PlanError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)
+        ) from exc
+    if dish is not None and not home_plan.enabled(ctx):
+        from homeframe.features.gates import switch_on_use
+
+        switch_on_use(ctx, home_plan.FEATURE)
+        if not ctx.mealie_config.is_configured:
+            ctx.directives.reload_all()
+    return {
+        "date": when.isoformat(),
+        "title": dish["title"] if dish else "",
+        "url": dish["url"] if dish else "",
+        "enabled": home_plan.enabled(ctx),
+    }

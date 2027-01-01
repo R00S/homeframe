@@ -43,6 +43,7 @@ import { themesApi } from './api/themes';
 import { packagesApi } from './api/packages';
 import { customTilesApi } from './api/customTiles';
 import { customLinksApi } from './api/customLinks';
+import { homeMealsApi } from './api/homeMeals';
 import { galleryApi } from './api/gallery';
 import { systemApi } from './api/system';
 import { standaloneApi } from './api/standalone';
@@ -106,6 +107,7 @@ export const api = {
   ...galleryApi,
   ...customTilesApi,
   ...customLinksApi,
+  ...homeMealsApi,
   ...systemApi,
   ...standaloneApi,
   ...byoApi,

@@ -39,6 +39,8 @@ const TILE_ICON = {
   camera: 'camera', page: 'list', timer: 'timer', entity: 'sensor', pets: 'food',
   sensor: 'sensor', switch: 'switch', lock: 'lock', appliance: 'autorenew', power: 'power', vacuum: 'vacuum',
   alarm: 'shieldHome', energy: 'flash', live_tv: 'mediaPlayer', wifi: 'wifi', packages: 'package',
+  // A shopping or to-do list (#398), Home Assistant's or Homeframe's own.
+  list: 'checkboxMarked',
   // A house without Home Assistant (core/starter.py `standalone_tiles`): a part
   // of the wall's own (the shopping list), its messages, and what is not set up.
   open: 'list', messages: 'textBox', setup: 'helpCircle',
@@ -321,6 +323,12 @@ export function tileValue(tile, states, ctx = {}) {
     case 'scene':
       if (tile.status_entity) return statusValue(tile, states?.[tile.status_entity], tile.status_entity);
       return { value: tile.value ?? tr('window.tile.set') };
+    case 'list': {
+      // What is still to do on it: the list's state, as Home Assistant counts it
+      // ("unavailable" is no number). Start-up's own words, not new ones (NFR-2).
+      const open = Number(list[0]?.state ?? NaN);
+      return { value: Number.isFinite(open) ? (open ? tr('window.tile.open', { count: open }) : tr('tiles.appliance.done')) : '—' };
+    }
     case 'page':
       return { value: tile.value ?? tr('window.tile.openPage') };
     case 'open':

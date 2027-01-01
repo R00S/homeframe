@@ -17,6 +17,7 @@ import {
   dayName,
   dinnerLine,
   isoDay,
+  linkSite,
   mealsWidget,
   plannedSlugs,
   rangeLabel,
@@ -223,6 +224,52 @@ describe('the week view', () => {
     expect(ctx.api.mealWeek).toHaveBeenLastCalledWith('2026-11-09', 7);
     // Tonight is not in that week, so it does not lead.
     expect(face.root.querySelector('.hd-meals__tonight').hidden).toBe(true);
+  });
+});
+
+describe("the household's own plan, without Mealie (#398)", () => {
+  const dish = (date, title, url = '') => ({ id: `home:${date}`, date, slot: 'dinner', title, note: '', recipe: null, url });
+  const homeWeek = (byDay) => ({ ...weekFrom('2026-11-02', byDay), source: 'home', slots: ['dinner'] });
+
+  it('shows the dishes, and plans, searches and shops for nothing', async () => {
+    const { face } = mount({ week: homeWeek({ '2026-11-03': [dish('2026-11-03', 'Pizza')] }) });
+    await face._loaded;
+    const hero = face.root.querySelector('.hd-meals__hero');
+    expect(hero.textContent).toContain('Nothing planned for dinner');
+    expect(hero.textContent).toContain('Household → Meals');
+    expect(button(hero, 'Plan tonight')).toBeUndefined();
+    expect(face.root.querySelector('.hd-meals__add')).toBeNull();
+    expect(face.root.querySelector('.hd-meals__change')).toBeNull();
+    expect(face.root.querySelector('.hd-meals__recipes').hidden).toBe(true);
+    expect(face.root.querySelector('.hd-meals__shop').hidden).toBe(true);
+    const tuesday = face.root.querySelector('[data-date="2026-11-03"]');
+    expect(tuesday.textContent).toContain('Pizza');
+    // A dish with no link is no button.
+    expect(tuesday.querySelector('button')).toBeNull();
+    expect(face.root.querySelector('[data-date="2026-11-04"]').textContent).toContain('Nothing planned');
+  });
+
+  it("opens a dish's recipe link as a code to scan, and Back returns to the week", async () => {
+    const { face } = mount({ week: homeWeek({ '2026-11-02': [dish('2026-11-02', 'Tacos', 'https://www.recipes.example/tacos')] }) });
+    await face._loaded;
+    const hero = face.root.querySelector('.hd-meals__hero');
+    expect(hero.tagName).toBe('BUTTON');
+    expect(hero.textContent).toContain('Recipe on recipes.example');
+    hero.click();
+    const view = face.root.querySelector('.hd-meals__linkview');
+    expect(view.hidden).toBe(false);
+    expect(view.textContent).toContain('Tacos');
+    expect(view.textContent).toContain('recipes.example');
+    await face._state.linking;
+    expect(view.querySelector('svg[role="img"]')).toBeTruthy();
+    expect(face.back()).toBe(true);
+    expect(view.hidden).toBe(true);
+    expect(face.root.querySelector('.hd-meals__week').hidden).toBe(false);
+  });
+
+  it("names a link's site as a person reads it", () => {
+    expect(linkSite('https://www.recipes.example/tacos?x=1')).toBe('recipes.example');
+    expect(linkSite('not a link')).toBe('');
   });
 });
 

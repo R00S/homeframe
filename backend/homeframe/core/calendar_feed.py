@@ -586,11 +586,16 @@ class CalendarFeed:
 
     async def _meals(self, today: date, locale: str) -> list[dict[str, Any]]:
         """The planned dinners; none when there is no meal plan or it will not answer."""
-        if not self._ctx.mealie_config.is_configured:
-            return []
         # From yesterday: the server's clock may be a day ahead of the house's.
         start = today - timedelta(days=1)
         end = start + timedelta(days=MEAL_DAYS)
+        if not self._ctx.mealie_config.is_configured:
+            # The household's own plan, when it is on (mealie/home_plan.py, #398).
+            from homeframe.mealie import home_plan
+
+            if not home_plan.in_use(self._ctx):
+                return []
+            return meal_events(home_plan.plan_of(self._ctx).entries(start, end), locale=locale)
         try:
             body = await self._ctx.mealie.mealplans(start.isoformat(), end.isoformat())
         except MealieError:

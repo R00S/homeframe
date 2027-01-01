@@ -232,6 +232,34 @@
   cursor: pointer;
 }
 
+/* The household's own plan (#398): a dish with no link is not a button, and a
+   day with none says so where the planner's Add would be. */
+.hd-meals__mealopen.is-static,
+.hd-meals__hero.is-static { cursor: default; }
+.hd-meals__none {
+  display: flex;
+  align-items: center;
+  min-height: var(--hd-touch-min);
+  margin-top: auto;
+  font-size: var(--hd-font-sm);
+  color: var(--hd-text-dim);
+}
+
+/* A recipe link: its code for a phone to scan, and on a phone the link. */
+.hd-meals__linkview {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--hd-gap);
+  overflow-y: auto;
+}
+.hd-meals__codebox { min-height: calc(160px * var(--hd-scale)); }
+.hd-meals__code { display: block; width: min(calc(240px * var(--hd-scale)), 70vw); height: auto; border-radius: var(--hd-radius-sm); background: #fff; }
+.hd-meals__linkopen { text-decoration: none; }
+
 /* --- the planner ----------------------------------------------------------- */
 
 .hd-meals__planhead { display: flex; align-items: center; gap: var(--hd-gap); flex: none; }

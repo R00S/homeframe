@@ -3068,6 +3068,21 @@ features:
         user_explanation: Pick the shopping list, or use Mealie's own.
         when_missing: A missing list returns Home Assistant's own error today (see gaps).
 
+  - id: home_meal_plan
+    name: Meal plan without Mealie
+    tier: optional
+    # Never switched on by an upgrade or the setup guide: planning a dish does it.
+    opt_in: true
+    maturity: beta
+    maturity_note: "Built and tested in a browser; not yet used for weeks on a real kitchen screen. Plan a dish for each day under Household → Meals; the screens show it in Meals and as tonight's dinner. If a dish does not show where you expect it, tell us on GitHub which screen it was."
+    standalone: full
+    summary: A dish for each day, with a recipe link if you like, set in the admin and kept on your own server. The screens show it in Meals and as tonight's dinner. When Mealie is connected, its plan is used instead. Off until you plan a dish.
+    devices: [wall, tablet, phone]
+    enable:
+      admin: "Household → Meals"
+    help_article: home-meal-plan
+    depends_on: []
+
   - id: recipes
     name: Recipes and cook mode
     tier: optional

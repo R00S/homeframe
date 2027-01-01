@@ -76,6 +76,7 @@
   "admin.featureWhere.ok_to_wake": "صفحة الشاشة → الليل والاستراحة → ساعة «حان وقت الاستيقاظ»؛ أو الأشخاص → طفل → ساعة «حان وقت الاستيقاظ»",
   "admin.featureWhere.inbox_wall": "الأسرة → الوارد → إعدادات الصندوق → الموافقة من شاشات الحائط",
   "admin.featureWhere.meal_plan": "الإعدادات → الاتصالات → Mealie",
+  "admin.featureWhere.home_meal_plan": "الأسرة → الوجبات",
   "admin.featureWhere.recipes": "الإعدادات → الاتصالات → Mealie",
   "admin.featureWhere.voice_search": "مفعّلة حين تحتوي الغرفة على سماعة صوتية",
   "admin.featureWhere.tablet_voice": "الشاشات → الجهاز اللوحي → الجهاز → الأوامر الصوتية",

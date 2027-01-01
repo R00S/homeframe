@@ -365,13 +365,15 @@ export function installMenu(w) {
     openHosted('People', 'person', parts, back, 'people');
   }
 
-  function openShopping() {
-    const id = shoppingList();
-    const face = todoListFace({ ...w.live, config: { entity_id: id, name: 'Shopping list' }, state: w.live.states?.[id] });
+  /** A list on its own sheet: the menu's Shopping list, or a board's list tile (#398). */
+  function openList(id, name = null, { back = null, route = `list:${id}` } = {}) {
+    // No name: the list's own (todoListFace).
+    const face = todoListFace({ ...w.live, config: { entity_id: id, ...(name ? { name } : {}) }, state: w.live.states?.[id] });
     if (!face) return;
     face.root.classList.add('hd-win__hosted');
-    w.openBuilt({ title: face.title, icon: 'checkboxMarked', wide: true, sections: [face.root], paint: () => {} }, { back: openHouse, route: 'shopping' });
+    w.openBuilt({ title: face.title, icon: 'checkboxMarked', wide: true, sections: [face.root], paint: () => {} }, { back, route });
   }
+  const openShopping = () => openList(shoppingList(), 'Shopping list', { back: openHouse, route: 'shopping' });
 
   /** Every room from anywhere: the phone's old room pages (lights with their
    *  members and scenes, blinds, a fan, the TV and speaker, its readings). */
@@ -704,6 +706,8 @@ export function installMenu(w) {
       } else if (name === 'link' && arg) {
         const link = boardLinks().find((l) => l.id === decodeURIComponent(arg));
         if (link) openLink(link);
+      } else if (name === 'list' && arg) {
+        openList(decodeURIComponent(arg));
       } else if (name === 'camera' && arg) {
         w.openCamera(decodeURIComponent(arg), openCameraGrid);
       } else routes[name]?.();

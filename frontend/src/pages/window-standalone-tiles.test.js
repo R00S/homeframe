@@ -20,3 +20,21 @@ describe('a house without Home Assistant: its own tiles', () => {
     for (const kind of ['open', 'messages', 'setup']) expect(tileNeedsHouse({ kind })).toBe(false);
   });
 });
+
+describe('a list as a tile on any board (#398)', () => {
+  const states = {
+    'todo.homeframe_shopping': { state: '3', attributes: { friendly_name: 'Shopping' } },
+    'todo.groceries': { state: '0', attributes: { friendly_name: 'Groceries' } },
+  };
+
+  it('says how much is still to do', () => {
+    expect(tileValue({ kind: 'list', entity: 'todo.homeframe_shopping' }, states)).toEqual({ value: '3 open' });
+    expect(tileValue({ kind: 'list', entity: 'todo.groceries' }, states)).toEqual({ value: 'Done' });
+    expect(tileValue({ kind: 'list', entity: 'todo.gone' }, states)).toEqual({ value: '—' });
+  });
+
+  it("needs Home Assistant only for Home Assistant's lists", () => {
+    expect(tileNeedsHouse({ kind: 'list', entity: 'todo.homeframe_shopping' })).toBe(false);
+    expect(tileNeedsHouse({ kind: 'list', entity: 'todo.groceries' })).toBe(true);
+  });
+});

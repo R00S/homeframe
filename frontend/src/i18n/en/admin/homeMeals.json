@@ -1,0 +1,21 @@
+{
+  "admin.homeMeals.title": "Meals",
+  "admin.homeMeals.hint": "A dish for each day, with a recipe link if you have one. The screens show it in Meals and as tonight's dinner. It stays on your own server.",
+  "admin.homeMeals.mealie": "Mealie is connected, so the screens show Mealie's meal plan. Plan meals in Mealie. To use this simple plan instead, disconnect Mealie under Settings → Connections → Mealie.",
+  "admin.homeMeals.off": "Off until you plan a dish: saving one turns it on, and Features → Meal plan without Mealie turns it off.",
+  "admin.homeMeals.earlier": "Earlier",
+  "admin.homeMeals.later": "Later",
+  "admin.homeMeals.today": "Back to today",
+  "admin.homeMeals.range": "{from} to {to}",
+  "admin.homeMeals.day": "Day",
+  "admin.homeMeals.dish": "Dish",
+  "admin.homeMeals.link": "Recipe link (optional)",
+  "admin.homeMeals.tonight": "tonight",
+  "admin.homeMeals.dishPlaceholder": "Tacos",
+  "admin.homeMeals.dishLabel": "Dish for {day}",
+  "admin.homeMeals.linkLabel": "Recipe link for {day}",
+  "admin.homeMeals.save": "Save meals",
+  "admin.homeMeals.saving": "Saving…",
+  "admin.homeMeals.saved": "{count, plural, one {Saved # day.} other {Saved # days.}}",
+  "admin.homeMeals.savedOn": "Saved. The meal plan is on: the screens show it in Meals."
+}

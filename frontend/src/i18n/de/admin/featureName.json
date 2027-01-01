@@ -75,6 +75,7 @@
   "admin.featureName.ok_to_wake": "Wecken-erlaubt-Uhr",
   "admin.featureName.inbox_wall": "Posteingangs-Genehmigungen auf Wandbildschirmen",
   "admin.featureName.meal_plan": "Essensplan",
+  "admin.featureName.home_meal_plan": "Essensplan ohne Mealie",
   "admin.featureName.recipes": "Rezepte und Kochmodus",
   "admin.featureName.voice_search": "Suche per Sprache",
   "admin.featureName.tablet_voice": "Tablet als Sprachassistent",

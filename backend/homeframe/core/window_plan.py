@@ -56,6 +56,8 @@ class Candidate:
     # (#366): marked on its tile, so a re-read keeps it its own tile rather
     # than folding it back into the room's lights.
     picked: bool = False
+    # A part of the wall's own an `open` tile opens ("shopping"), kept as it was.
+    path: str | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -78,7 +80,29 @@ class Candidate:
             tile["ends_entity"] = self.ends_entity
         if self.picked:
             tile["picked"] = True
+        if self.path:
+            tile["path"] = self.path
         return tile
+
+
+#: A list's tile (#398): key `list:<entity>`, offered on every board.
+LIST_KIND = "list"
+
+
+def list_candidates(states: dict[str, Any]) -> list[Candidate]:
+    """Every shopping and to-do list as a tile any board may have (#398):
+    Home Assistant's and Homeframe's own (`todo.homeframe_*`, standalone/hub.py),
+    with or without Home Assistant. Never picked for anybody."""
+    out = []
+    for entity_id in sorted(k for k in states if k.startswith("todo.")):
+        attrs = (states.get(entity_id) or {}).get("attributes") or {}
+        name = str(attrs.get("friendly_name") or "").strip() or entity_id.split(".", 1)[1].replace(
+            "_", " "
+        ).capitalize()
+        out.append(
+            Candidate(f"list:{entity_id}", LIST_KIND, name[:64], entity=entity_id, default=False)
+        )
+    return out
 
 
 def _usable(entity) -> bool:

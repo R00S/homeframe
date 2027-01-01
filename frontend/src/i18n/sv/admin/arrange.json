@@ -146,6 +146,7 @@
   "admin.arrange.kind.live_tv": "På TV nu",
   "admin.arrange.kind.sports": "Sport",
   "admin.arrange.kind.packages": "Paket",
+  "admin.arrange.kind.list": "Lista",
   "admin.arrange.pages": "{count, plural, one {Rutorna får plats på en sida.} other {Rutorna tar # sidor, {perPage} per sida. En skärm börjar på första sidan och går tillbaka dit när ingen använder den; svep över rutorna, eller använd piltangenterna, för nästa.}}",
   "admin.arrange.pastTheEnd": "{count, plural, one {En tavla visar {pages} sidor med {perPage} rutor, så den här visas inte: {labels}.} other {En tavla visar {pages} sidor med {perPage} rutor, så de här # visas inte: {labels}.}} Dölj eller ta bort en ruta för att göra plats.",
   "admin.arrange.page": "Sida för {label}",

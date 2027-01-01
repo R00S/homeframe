@@ -74,6 +74,7 @@
   "admin.featureName.ok_to_wake": "ساعة \"حان وقت الاستيقاظ\"",
   "admin.featureName.inbox_wall": "موافقات صندوق الوارد على الشاشات الجدارية",
   "admin.featureName.meal_plan": "خطة الوجبات",
+  "admin.featureName.home_meal_plan": "خطة وجبات بدون Mealie",
   "admin.featureName.recipes": "الوصفات ووضع الطهي",
   "admin.featureName.voice_search": "البحث بالصوت",
   "admin.featureName.tablet_voice": "الجهاز اللوحي كمساعد صوتي",

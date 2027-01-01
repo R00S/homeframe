@@ -76,6 +76,7 @@
   "admin.featureWhere.ok_to_wake": "a screen's page → Night and resting → OK-to-wake clock; or People → a child → OK-to-wake clock",
   "admin.featureWhere.inbox_wall": "Household → Inbox → Inbox settings → Approve on wall screens",
   "admin.featureWhere.meal_plan": "Settings → Connections → Mealie",
+  "admin.featureWhere.home_meal_plan": "Household → Meals",
   "admin.featureWhere.recipes": "Settings → Connections → Mealie",
   "admin.featureWhere.voice_search": "on when the room has a voice speaker",
   "admin.featureWhere.tablet_voice": "Screens → the tablet → Device → Voice satellite",

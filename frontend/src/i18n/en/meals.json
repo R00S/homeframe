@@ -11,6 +11,7 @@
   "meals.week.previous": "Previous week",
   "meals.week.next": "Next week",
   "meals.tonight.empty": "Nothing planned for dinner",
+  "meals.tonight.eyebrow": "Tonight",
   "meals.tonight.plan": "Plan tonight",
   "meals.surprise": "Surprise me",
   "meals.day.add": "Add",
@@ -43,5 +44,12 @@
   "meals.slot.breakfast": "Breakfast",
   "meals.slot.lunch": "Lunch",
   "meals.slot.dinner": "Dinner",
-  "meals.slot.side": "Side"
+  "meals.slot.side": "Side",
+  "meals.home.planned": "Dinners are planned in the admin, under Household → Meals",
+  "meals.home.none": "Nothing planned",
+  "meals.link.code": "Code for the recipe link",
+  "meals.link.scan": "Scan the code with your phone's camera to open the recipe",
+  "meals.link.scanFrom": "Scan the code with your phone's camera to open the recipe on {site}",
+  "meals.link.recipeOn": "Recipe on {site}",
+  "meals.link.open": "Open the recipe"
 }

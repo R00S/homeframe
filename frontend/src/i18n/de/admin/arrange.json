@@ -145,6 +145,7 @@
   "admin.arrange.kind.wifi": "Gäste-WLAN",
   "admin.arrange.kind.sports": "Sport",
   "admin.arrange.kind.packages": "Pakete",
+  "admin.arrange.kind.list": "Liste",
   "admin.arrange.pages": "{count, plural, one {Diese Kacheln passen auf eine Seite.} other {Diese Kacheln brauchen # Seiten, {perPage} pro Seite. Ein Bildschirm startet auf der ersten Seite und kehrt dorthin zurück, wenn ihn niemand benutzt; wische über die Kacheln oder nutze die Pfeiltasten für die nächste.}}",
   "admin.arrange.pastTheEnd": "{count, plural, one {Ein Board zeigt {pages} Seiten mit je {perPage} Kacheln, deshalb wird diese nicht angezeigt: {labels}.} other {Ein Board zeigt {pages} Seiten mit je {perPage} Kacheln, deshalb werden diese # nicht angezeigt: {labels}.}} Blende eine Kachel aus oder entferne sie, um Platz zu schaffen.",
   "admin.arrange.page": "Seite für {label}",

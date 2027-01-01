@@ -64,6 +64,7 @@ const Account = lazyPage(() => import('./Account').then((m) => m.Account), /^\/a
 const Alarms = lazyPage(() => import('./Alarms').then((m) => m.Alarms), /^\/household\/alarms(\/|$)/);
 const Countdowns = lazyPage(() => import('./standalone/Countdowns').then((m) => m.Countdowns), /^\/household\/countdowns(\/|$)/);
 const TrashDay = lazyPage(() => import('./standalone/TrashDay').then((m) => m.TrashDay), /^\/household\/trash(\/|$)/);
+const HomeMeals = lazyPage(() => import('./HomeMeals').then((m) => m.HomeMeals), /^\/household\/meals(\/|$)/);
 const InboxPage = lazyPage(() => import('./inbox/InboxPage').then((m) => m.InboxPage), /^\/household\/inbox(\/|$)/);
 const Templates = lazyPage(() => import('./templates/Templates').then((m) => m.Templates), /^\/design\/templates(\/|$)/);
 const CommunityGallery = lazyPage(() => import('./gallery/CommunityGallery').then((m) => m.CommunityGallery), /^\/design\/gallery(\/|$)/);
@@ -167,6 +168,7 @@ export function SettingsSection({
         : tab === 'chores' ? <><ReadTogether key="chores" paths={CHORES_READS} /><Chores /></>
         : tab === 'countdowns' ? <Countdowns />
         : tab === 'trash' ? <TrashDay />
+        : tab === 'meals' ? <HomeMeals />
         : tab === 'records' ? <HouseRecords />
         : tab === 'sports' ? <Sports />
         : tab === 'packages' ? <><DependencyBadge feature="packages" /><Packages /></>
